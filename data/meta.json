@@ -1,0 +1,5004 @@
+{
+  "commit": "a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1",
+  "pricingDate": "2026-09-07",
+  "retrievedAt": "2026-09-07T14:20:25Z",
+  "aaDate": "2026-09-06",
+  "aaVersion": "4.2",
+  "aaUrl": "https://artificialanalysis.ai/leaderboards/models",
+  "aaScores": {
+    "GPT-5.6 Sol (max)": {
+      "score": 51.0,
+      "estimated": false
+    },
+    "Claude Opus 5 (max)": {
+      "score": 54.0,
+      "estimated": false
+    },
+    "Grok 4.6 (high)": {
+      "score": 51.0,
+      "estimated": false
+    },
+    "Kimi K3 (max)": {
+      "score": 50.0,
+      "estimated": false
+    },
+    "GLM-5.3 (max)": {
+      "score": 49.0,
+      "estimated": false
+    },
+    "GLM-5.3-Flash": {
+      "score": 46.0,
+      "estimated": false
+    },
+    "MiniMax-M3": {
+      "score": 36.0,
+      "estimated": false
+    },
+    "Qwen3.7 Plus": {
+      "score": 31.0,
+      "estimated": true
+    },
+    "GPT-5.6 Luna (max)": {
+      "score": 43.0,
+      "estimated": false
+    },
+    "Kimi K2.7 Code": {
+      "score": 34.0,
+      "estimated": true
+    },
+    "MiMo-V2.5-Pro": {
+      "score": 33.0,
+      "estimated": false
+    },
+    "DeepSeek V4 Pro 0813 (max)": {
+      "score": 42.0,
+      "estimated": false
+    },
+    "DeepSeek V4 Flash 0731 (max)": {
+      "score": 41.0,
+      "estimated": false
+    },
+    "Hy3": {
+      "score": 33.0,
+      "estimated": true
+    },
+    "GPT-5.6 Terra (max)": {
+      "score": 47.0,
+      "estimated": false
+    },
+    "Claude Sonnet 5 (max)": {
+      "score": 45.0,
+      "estimated": false
+    },
+    "Claude Fable 5 (with fallback)": {
+      "score": 53.0,
+      "estimated": false
+    },
+    "Grok 4.5 (high)": {
+      "score": 45.0,
+      "estimated": false
+    }
+  },
+  "modelScores": {
+    "gpt-5.6-sol": {
+      "name": "GPT-5.6 Sol (max)",
+      "slug": "gpt-5-6-sol",
+      "score": 51,
+      "rawScore": 51.2551933761681,
+      "estimated": false,
+      "version": "4.2",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-sol",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.6-luna": {
+      "name": "GPT-5.6 Luna (max)",
+      "slug": "gpt-5-6-luna",
+      "score": 43,
+      "rawScore": 43.4414655969671,
+      "estimated": false,
+      "version": "4.2",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-luna",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.6-terra": {
+      "name": "GPT-5.6 Terra (max)",
+      "slug": "gpt-5-6-terra",
+      "score": 47,
+      "rawScore": 46.76875579302,
+      "estimated": false,
+      "version": "4.2",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-terra",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.5": {
+      "name": "GPT-5.5 (xhigh)",
+      "slug": "gpt-5-5",
+      "score": 46,
+      "rawScore": 45.617254030409,
+      "estimated": true,
+      "version": "4.2",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-opus-4.8": {
+      "name": "Claude Opus 4.8 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-opus-4-8",
+      "score": 48,
+      "rawScore": 47.7796560438238,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-4-8",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-opus-5": {
+      "name": "Claude Opus 5 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-opus-5",
+      "score": 54,
+      "rawScore": 54.0539443539342,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-sonnet-5": {
+      "name": "Claude Sonnet 5 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-sonnet-5",
+      "score": 45,
+      "rawScore": 45.1096349266365,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-fable-5": {
+      "name": "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
+      "slug": "claude-fable-5",
+      "score": 53,
+      "rawScore": 53.1913169443817,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-fable-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "grok-4.6": {
+      "name": "Grok 4.6 (high)",
+      "slug": "grok-4-6",
+      "score": 51,
+      "rawScore": 50.5767541460746,
+      "estimated": false,
+      "version": "4.2",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-6",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "grok-4.5": {
+      "name": "Grok 4.5 (high)",
+      "slug": "grok-4-5",
+      "score": 45,
+      "rawScore": 45.4782280369133,
+      "estimated": false,
+      "version": "4.2",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k3": {
+      "name": "Kimi K3 (max)",
+      "slug": "kimi-k3",
+      "score": 50,
+      "rawScore": 50.2337145305853,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.3": {
+      "name": "GLM-5.3 (max)",
+      "slug": "glm-5-3",
+      "score": 49,
+      "rawScore": 48.5840319700216,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.3-flash": {
+      "name": "GLM-5.3-Flash",
+      "slug": "glm-5-3-flash",
+      "score": 46,
+      "rawScore": 46.2237224739457,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.2": {
+      "name": "GLM-5.2 (max)",
+      "slug": "glm-5-2",
+      "score": 42,
+      "rawScore": 42.0811692114129,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.1": {
+      "name": "GLM-5.1 (Reasoning)",
+      "slug": "glm-5-1",
+      "score": 32,
+      "rawScore": 31.9114669377054,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-1",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k2.7-code": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": 34,
+      "rawScore": 33.8552519144942,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k2.6": {
+      "name": "Kimi K2.6",
+      "slug": "kimi-k2-6",
+      "score": 36,
+      "rawScore": 35.8472559127057,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-6",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "longcat-2.0": {
+      "name": "LongCat 2.0",
+      "slug": "longcat-2-0",
+      "score": 26,
+      "rawScore": 25.8458275725582,
+      "estimated": true,
+      "version": "4.2",
+      "company": "LongCat",
+      "color": "#2adb65",
+      "logo": "longcat_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/longcat-2-0",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "mimo-v2.5": {
+      "name": "MiMo-V2.5",
+      "slug": "mimo-v2-5-0424",
+      "score": 30,
+      "rawScore": 29.5309926962183,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-0424",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "mimo-v2.5-pro": {
+      "name": "MiMo-V2.5-Pro",
+      "slug": "mimo-v2-5-pro",
+      "score": 33,
+      "rawScore": 32.5863073576599,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-pro",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m3": {
+      "name": "MiniMax-M3",
+      "slug": "minimax-m3",
+      "score": 36,
+      "rawScore": 35.7477256720963,
+      "estimated": false,
+      "version": "4.2",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m2.7": {
+      "name": "MiniMax-M2.7",
+      "slug": "minimax-m2-7",
+      "score": 30,
+      "rawScore": 30.0577743401205,
+      "estimated": true,
+      "version": "4.2",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-7",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m2.5": {
+      "name": "MiniMax-M2.5",
+      "slug": "minimax-m2-5",
+      "score": 27,
+      "rawScore": 26.8282582278546,
+      "estimated": true,
+      "version": "4.2",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "muse-spark-1.3-contributor": {
+      "name": "Muse Spark 1.3 (xhigh)",
+      "slug": "muse-spark-1-3-xhigh",
+      "score": 52,
+      "rawScore": 51.5529761088958,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3-xhigh",
+      "match": "alias",
+      "note": "Contributor is treated as a data-sharing/pricing tier of the base Muse model. Uses xhigh as a conservative tested reasoning reference; equivalence and effort are inferred, not separately benchmarked."
+    },
+    "muse-spark-1.2-contributor": {
+      "name": "Muse Spark 1.2 (xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": 47,
+      "rawScore": 46.837245485457,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "alias",
+      "note": "Contributor is treated as a data-sharing/pricing tier of the base Muse model. Uses xhigh as a conservative tested reasoning reference; equivalence and effort are inferred, not separately benchmarked."
+    },
+    "qwen3.8-max": {
+      "name": "Qwen3.8 Max",
+      "slug": "qwen3-8-max",
+      "score": 47,
+      "rawScore": 46.9057464193788,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.7-max": {
+      "name": "Qwen3.7 Max",
+      "slug": "qwen3-7-max",
+      "score": 37,
+      "rawScore": 36.6159911438171,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-max",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.7-plus": {
+      "name": "Qwen3.7 Plus",
+      "slug": "qwen3-7-plus",
+      "score": 32,
+      "rawScore": 31.8583330058391,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-plus",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.6-plus": {
+      "name": "Qwen3.6 Plus",
+      "slug": "qwen3-6-plus",
+      "score": 32,
+      "rawScore": 31.5038788610933,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-6-plus",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "name": "DeepSeek V4 Flash Vision (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash-vision",
+      "score": 42,
+      "rawScore": 41.5421141494258,
+      "estimated": true,
+      "version": "4.2",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash-vision",
+      "match": "alias",
+      "note": "Experimental Vision listing is mapped to AA\u2019s DeepSeek V4 Flash Vision (Max Effort). Release/configuration equivalence is inferred."
+    },
+    "hy3": {
+      "name": "Hy3",
+      "slug": "hy3",
+      "score": 33,
+      "rawScore": 33.2451220391876,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Tencent",
+      "color": "#5CB9FF",
+      "logo": "tencent_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/hy3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "deepseek-v4-pro": {
+      "name": "DeepSeek V4 Pro 0813 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-pro",
+      "score": 42,
+      "rawScore": 42.1132549231516,
+      "estimated": false,
+      "version": "4.2",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-pro",
+      "match": "variant",
+      "note": "Matches the dated AA release at max reasoning effort; subscription effort may differ."
+    },
+    "deepseek-v4-flash": {
+      "name": "DeepSeek V4 Flash 0731 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash",
+      "score": 41,
+      "rawScore": 40.8390714993678,
+      "estimated": false,
+      "version": "4.2",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "variant",
+      "note": "Matches the dated AA release at max reasoning effort; subscription effort may differ."
+    },
+    "muse-spark-1.3": {
+      "name": "Muse Spark 1.3 (max)",
+      "slug": "muse-spark-1-3",
+      "score": 53,
+      "rawScore": 52.953112358762,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3",
+      "match": "variant",
+      "note": "Matched base Muse model to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "muse-spark-1.2": {
+      "name": "Muse Spark 1.2 (xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": 47,
+      "rawScore": 46.837245485457,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "variant",
+      "note": "Matched base Muse model to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "gemini-3.8-flash": {
+      "name": "Gemini 3.8 Flash (high)",
+      "slug": "gemini-3-8-flash",
+      "score": 47,
+      "rawScore": 47.0713231150669,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-8-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "gemini-3.7-flash": {
+      "name": "Gemini 3.7 Flash (high)",
+      "slug": "gemini-3-7-flash",
+      "score": 45,
+      "rawScore": 45.2420499147757,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-7-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "qwen3.8-27b": {
+      "name": "Qwen3.8 27B (xhigh)",
+      "slug": "qwen3-8-27b",
+      "score": 41,
+      "rawScore": 41.4059480116377,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-27b",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "qwen3.8-max-0902": {
+      "name": "Qwen3.8 Max",
+      "slug": "qwen3-8-max",
+      "score": 47,
+      "rawScore": 46.9057464193788,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max",
+      "match": "alias",
+      "note": "Dated 0902 release mapped to AA's Qwen3.8 Max. Release equivalence is inferred, not separately benchmarked."
+    },
+    "deepseek-v4-flash-fast": {
+      "name": "DeepSeek V4 Flash 0731 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash",
+      "score": 41,
+      "rawScore": 40.8390714993678,
+      "estimated": false,
+      "version": "4.2",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "alias",
+      "note": "Fast subscription mode mapped to AA's DeepSeek V4 Flash 0731 (Max Effort). Speed-tier equivalence is inferred."
+    },
+    "kimi-k2.7-code-highspeed": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": 34,
+      "rawScore": 33.8552519144942,
+      "estimated": true,
+      "version": "4.2",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "alias",
+      "note": "High-speed subscription mode mapped to AA's Kimi K2.7 Code. Speed-tier equivalence is inferred."
+    },
+    "glm-5.2-fast": {
+      "name": "GLM-5.2 (max)",
+      "slug": "glm-5-2",
+      "score": 42,
+      "rawScore": 42.0811692114129,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "alias",
+      "note": "Fast subscription mode mapped to AA's GLM-5.2 (max). Speed-tier equivalence is inferred."
+    },
+    "inkling": {
+      "name": "Inkling (xhigh)",
+      "slug": "inkling",
+      "score": 32,
+      "rawScore": 32.1665277396553,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "inkling-small": {
+      "name": "Inkling Small",
+      "slug": "inkling-small",
+      "score": 32,
+      "rawScore": 32.2275242718466,
+      "estimated": false,
+      "version": "4.2",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling-small",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "step-3.7-flash": {
+      "name": "Step 3.7 Flash",
+      "slug": "step-3-7-flash",
+      "score": 23,
+      "rawScore": 22.8784917656198,
+      "estimated": true,
+      "version": "4.2",
+      "company": "StepFun",
+      "color": "#017AFF",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-7-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "step-3.5-flash": {
+      "name": "Step 3.5 Flash 2603",
+      "slug": "step-3-5-flash",
+      "score": 20,
+      "rawScore": 19.5406712,
+      "estimated": true,
+      "version": "4.2",
+      "company": "StepFun",
+      "color": "#017AFF",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-5-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "nemotron-3-ultra": {
+      "name": "Nemotron 3 Ultra 550B A55B (Reasoning)",
+      "slug": "nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 29,
+      "rawScore": 29.3344634478529,
+      "estimated": false,
+      "version": "4.2",
+      "company": "NVIDIA",
+      "color": "#76b900",
+      "logo": "nvidia_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/nvidia-nemotron-3-ultra-550b-a55b",
+      "match": "alias",
+      "note": "Pricing identifier mapped to AA's Nemotron 3 Ultra 550B A55B (Reasoning). Vendor naming equivalence is inferred."
+    }
+  },
+  "aaCatalogueCount": 643,
+  "unmatchedNotes": {
+    "composer-2.5": "AA publishes a Coding Agent score for Composer, not a general Intelligence Index score. Switch to the Coding Agent benchmark.",
+    "qwen3.8-flash": "No verified match. Qwen3.8-Flash-Next is a distinct name; not substituted without evidence.",
+    "hy4-preview": "No verified AA Intelligence Index entry in the public catalogue (checked v4.2 643 variants and v4.3 644 variants).",
+    "omen-alpha": "Anonymous model identity; no verified AA match in v4.2 or v4.3 catalogues."
+  },
+  "pricingAudit": {
+    "checkedAt": "2026-09-07",
+    "source": "https://docs.z.ai/devpack/notice/usage-revision",
+    "glm": "Legacy GLM plans are no longer sold to new users. The repository lists China Lite at \u00a5118 for new customers versus \u00a549 for eligible existing customers. These are different eligibility prices, not evidence of a dated price increase. Global Z.AI Lite starts at $18; do not substitute it for the China plan.",
+    "globalSource": "https://docs.z.ai/devpack/overview",
+    "historyStatus": "Pricing snapshot 2026-09-07. The repository does not provide a complete 30-day per-plan price history; price and eligibility warnings remain based on offer metadata and available snapshot history. Refresh pricing replaces this snapshot; audit text is versioned with the snapshot.",
+    "historyCommits": [
+      "7f7ce49757d0d6486d576fadb460c32150aeab5a",
+      "a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1",
+      "2dbcb0f8d128af002eea8433e2d92e80b3881b07"
+    ]
+  },
+  "companies": {
+    "SK Telecom": {
+      "color": "#E1002A",
+      "logo": "sktelecom_small.svg"
+    },
+    "Sapiens AI": {
+      "color": "#1521a9",
+      "logo": "sapiens.svg"
+    },
+    "Swiss AI Initiative": {
+      "color": "#bee9fa",
+      "logo": "swiss-ai-initiative_small.png"
+    },
+    "Apodex": {
+      "color": "#0FD9D2",
+      "logo": "apodex.svg"
+    },
+    "ServiceNow": {
+      "color": "#80B6A1",
+      "logo": "servicenow_small.svg"
+    },
+    "Snowflake": {
+      "color": "#4e9cd7",
+      "logo": "snowflake_small.svg"
+    },
+    "Celeris": {
+      "color": "#ff8a75",
+      "logo": "celeris.svg"
+    },
+    "Anthropic": {
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg"
+    },
+    "Deep Cogito": {
+      "color": "#5080ec",
+      "logo": "deepcogito_small.png"
+    },
+    "Cohere": {
+      "color": "#D18EE2",
+      "logo": "cohere_small.svg"
+    },
+    "Databricks": {
+      "color": "#e4462f",
+      "logo": "databricks_small.png"
+    },
+    "Nous Research": {
+      "color": "#006fa8",
+      "logo": "nousresearch_small.jpg"
+    },
+    "DeepSeek": {
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg"
+    },
+    "Mistral": {
+      "color": "#fd6f00",
+      "logo": "mistral_small.png"
+    },
+    "Google": {
+      "color": "#34A853",
+      "logo": "google_small.svg"
+    },
+    "ByteDance Seed": {
+      "color": "#3c8bff",
+      "logo": "bytedance_small.svg"
+    },
+    "Baidu": {
+      "color": "#2436d8",
+      "logo": "baidu_small.svg"
+    },
+    "LG AI Research": {
+      "color": "#df3b8a",
+      "logo": "lg_small.png"
+    },
+    "TII UAE": {
+      "color": "#6502FF",
+      "logo": "tii_small.svg"
+    },
+    "AI9Stars": {
+      "color": "#795BCF",
+      "logo": "ai9stars.svg"
+    },
+    "Z AI": {
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg"
+    },
+    "OpenAI": {
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg"
+    },
+    "IBM": {
+      "color": "#0f62fe",
+      "logo": "ibm_small.svg"
+    },
+    "SpaceXAI": {
+      "color": "#736cd3",
+      "logo": "spacexai.svg"
+    },
+    "Tencent": {
+      "color": "#5CB9FF",
+      "logo": "tencent_small.svg"
+    },
+    "Naver": {
+      "color": "#03c75b",
+      "logo": "naver_small.webp"
+    },
+    "Multiverse Computing": {
+      "color": "#f11338",
+      "logo": "multiversecomputing_small.svg"
+    },
+    "Prime Intellect": {
+      "color": "#000000",
+      "logo": "prime-intellect_small.svg"
+    },
+    "Thinking Machines": {
+      "color": "#676767",
+      "logo": "thinking_machines.svg"
+    },
+    "China Mobile": {
+      "color": "#00b8ea",
+      "logo": "china_mobile_small.png"
+    },
+    "AI21 Labs": {
+      "color": "#d63864",
+      "logo": "ai21_small.svg"
+    },
+    "MBZUAI Institute of Foundation Models": {
+      "color": "#1521a9",
+      "logo": "mbzuai_small.svg"
+    },
+    "KwaiKAT": {
+      "color": "#489034",
+      "logo": "kwaikat_small.svg"
+    },
+    "Kimi": {
+      "color": "#047AFE",
+      "logo": "kimi.jpg"
+    },
+    "Liquid AI": {
+      "color": "#000000",
+      "logo": "liquidai_small.svg"
+    },
+    "InclusionAI": {
+      "color": "#4fb5ff",
+      "logo": "inclusionai_small.jpg"
+    },
+    "Meta": {
+      "color": "#0089f4",
+      "logo": "meta_small.svg"
+    },
+    "NVIDIA": {
+      "color": "#76b900",
+      "logo": "nvidia_small.svg"
+    },
+    "Allen Institute for AI": {
+      "color": "#F0529C",
+      "logo": "ai2_small.svg"
+    },
+    "LongCat": {
+      "color": "#2adb65",
+      "logo": "longcat_small.svg"
+    },
+    "Inception": {
+      "color": "#021B30",
+      "logo": "inceptionlabs_small.svg"
+    },
+    "Korea Telecom": {
+      "color": "black",
+      "logo": "korea-telecom_small.png"
+    },
+    "Xiaomi": {
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg"
+    },
+    "OpenBMB": {
+      "color": "#3B62EC",
+      "logo": "openbmb_small.svg"
+    },
+    "MiniMax": {
+      "color": "#EB3568",
+      "logo": "minimax_small.svg"
+    },
+    "Motif Technologies": {
+      "color": "#6a93eb",
+      "logo": "motif_small.svg"
+    },
+    "Nanbeige": {
+      "color": "#023c3e",
+      "logo": "nanbeige_small.png"
+    },
+    "Nex AGI": {
+      "color": "#0351bc",
+      "logo": "nex_small.svg"
+    },
+    "Amazon": {
+      "color": "#FF9900",
+      "logo": "aws_small.svg"
+    },
+    "OpenChat": {
+      "color": "#5a80de",
+      "logo": "openchat_small.png"
+    },
+    "Microsoft": {
+      "color": "#0078D5",
+      "logo": "microsoft_small.svg"
+    },
+    "Alibaba": {
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg"
+    },
+    "Perplexity": {
+      "color": "#1B818E",
+      "logo": "perplexity.svg"
+    },
+    "Reka AI": {
+      "color": "#172136",
+      "logo": "reka_small.svg"
+    },
+    "Sarvam": {
+      "color": "#807D77",
+      "logo": "sarvam.svg"
+    },
+    "Upstage": {
+      "color": "#7c59f5",
+      "logo": "upstage_small.svg"
+    },
+    "StepFun": {
+      "color": "#017AFF",
+      "logo": "stepfun_small.svg"
+    },
+    "Trillion Labs": {
+      "color": "#1f2120",
+      "logo": "trillionlabs_small.svg"
+    },
+    "Arcee AI": {
+      "color": "#008c8d",
+      "logo": "arcee_small.svg"
+    },
+    "Cursor": {
+      "logo": "cursor.svg",
+      "color": "#a3a3a3"
+    }
+  },
+  "githubBoards": {
+    "arena_code": {
+      "name": "Code Arena | WebDev Overall",
+      "metric": "Arena Score",
+      "url": "https://arena.ai/leaderboard/code",
+      "snapshot": "2026-09-05"
+    },
+    "arena_agent_mode": {
+      "name": "Agent Arena \u00b7 Overall (Ranking / Pareto)",
+      "metric": "Net Improvement %",
+      "url": "https://arena.ai/leaderboard/agent",
+      "snapshot": "2026-09-01"
+    },
+    "aa_intelligence_index": {
+      "name": "Artificial Analysis Intelligence Index v4.1.1",
+      "metric": "Intelligence Index",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "snapshot": "2026-09-05"
+    },
+    "aa_coding_agent_index": {
+      "name": "Artificial Analysis Coding Agent Index v1.4",
+      "metric": "Coding Agent Index",
+      "url": "https://artificialanalysis.ai/agents/coding-agents",
+      "snapshot": "2026-09-06"
+    }
+  },
+  "pricingPoints": 184,
+  "modelScoresV43": {
+    "gpt-5.6-sol": {
+      "name": "GPT-5.6 Sol (max)",
+      "slug": "gpt-5-6-sol",
+      "score": 47,
+      "rawScore": 47.0613568915036,
+      "estimated": false,
+      "version": "4.3",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-sol",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.6-luna": {
+      "name": "GPT-5.6 Luna (max)",
+      "slug": "gpt-5-6-luna",
+      "score": 38,
+      "rawScore": 37.5048489690841,
+      "estimated": false,
+      "version": "4.3",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-luna",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.6-terra": {
+      "name": "GPT-5.6 Terra (max)",
+      "slug": "gpt-5-6-terra",
+      "score": 42,
+      "rawScore": 42.2514998239494,
+      "estimated": false,
+      "version": "4.3",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-terra",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "gpt-5.5": {
+      "name": "GPT-5.5 (xhigh)",
+      "slug": "gpt-5-5",
+      "score": 39,
+      "rawScore": 38.6291937590607,
+      "estimated": false,
+      "version": "4.3",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-opus-4.8": {
+      "name": "Claude Opus 4.8 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-opus-4-8",
+      "score": 42,
+      "rawScore": 41.9915603794639,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-4-8",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-opus-5": {
+      "name": "Claude Opus 5 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-opus-5",
+      "score": 51,
+      "rawScore": 50.7001865797629,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-sonnet-5": {
+      "name": "Claude Sonnet 5 (Adaptive Reasoning, Max Effort)",
+      "slug": "claude-sonnet-5",
+      "score": 38,
+      "rawScore": 38.3576962882576,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "claude-fable-5": {
+      "name": "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
+      "slug": "claude-fable-5",
+      "score": 50,
+      "rawScore": 49.6994452733378,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-fable-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "grok-4.6": {
+      "name": "Grok 4.6 (high)",
+      "slug": "grok-4-6",
+      "score": 44,
+      "rawScore": 44.4050073012592,
+      "estimated": false,
+      "version": "4.3",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-6",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "grok-4.5": {
+      "name": "Grok 4.5 (high)",
+      "slug": "grok-4-5",
+      "score": 39,
+      "rawScore": 39.0842403240657,
+      "estimated": false,
+      "version": "4.3",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k3": {
+      "name": "Kimi K3 (max)",
+      "slug": "kimi-k3",
+      "score": 44,
+      "rawScore": 43.7841729518782,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.3": {
+      "name": "GLM-5.3 (max)",
+      "slug": "glm-5-3",
+      "score": 45,
+      "rawScore": 44.855717385614,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.3-flash": {
+      "name": "GLM-5.3-Flash",
+      "slug": "glm-5-3-flash",
+      "score": 42,
+      "rawScore": 41.907366113455,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.2": {
+      "name": "GLM-5.2 (max)",
+      "slug": "glm-5-2",
+      "score": 39,
+      "rawScore": 38.6392888040106,
+      "estimated": true,
+      "version": "4.3",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "glm-5.1": {
+      "name": "GLM-5.1 (Reasoning)",
+      "slug": "glm-5-1",
+      "score": 27,
+      "rawScore": 27.3986859271071,
+      "estimated": true,
+      "version": "4.3",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-1",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k2.7-code": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": 26,
+      "rawScore": 26.2686562401836,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "kimi-k2.6": {
+      "name": "Kimi K2.6",
+      "slug": "kimi-k2-6",
+      "score": 31,
+      "rawScore": 31.3197019837053,
+      "estimated": true,
+      "version": "4.3",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-6",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "longcat-2.0": {
+      "name": "LongCat 2.0",
+      "slug": "longcat-2-0",
+      "score": 20,
+      "rawScore": 19.6877756610623,
+      "estimated": false,
+      "version": "4.3",
+      "company": "LongCat",
+      "color": "#2adb65",
+      "logo": "longcat_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/longcat-2-0",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "mimo-v2.5": {
+      "name": "MiMo-V2.5",
+      "slug": "mimo-v2-5-0424",
+      "score": 22,
+      "rawScore": 22.3038928794953,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-0424",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "mimo-v2.5-pro": {
+      "name": "MiMo-V2.5-Pro",
+      "slug": "mimo-v2-5-pro",
+      "score": 26,
+      "rawScore": 26.4078138896511,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-pro",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m3": {
+      "name": "MiniMax-M3",
+      "slug": "minimax-m3",
+      "score": 30,
+      "rawScore": 29.6125932236316,
+      "estimated": false,
+      "version": "4.3",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m2.7": {
+      "name": "MiniMax-M2.7",
+      "slug": "minimax-m2-7",
+      "score": 23,
+      "rawScore": 23.2171400287271,
+      "estimated": false,
+      "version": "4.3",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-7",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "minimax-m2.5": {
+      "name": "MiniMax-M2.5",
+      "slug": "minimax-m2-5",
+      "score": 23,
+      "rawScore": 22.7966473221872,
+      "estimated": true,
+      "version": "4.3",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-5",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "muse-spark-1.3-contributor": {
+      "name": "Muse Spark 1.3 (max)",
+      "slug": "muse-spark-1-3",
+      "score": 48,
+      "rawScore": 48.1690107719685,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3",
+      "match": "alias",
+      "note": "Contributor is treated as a data-sharing/pricing tier of the base Muse model. Uses base max as tested reasoning reference; equivalence and effort are inferred, not separately benchmarked."
+    },
+    "muse-spark-1.2-contributor": {
+      "name": "Muse Spark 1.2 (xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": 40,
+      "rawScore": 39.8039107970943,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "alias",
+      "note": "Contributor is treated as a data-sharing/pricing tier of the base Muse model. Uses base max as tested reasoning reference; equivalence and effort are inferred, not separately benchmarked."
+    },
+    "qwen3.8-max": {
+      "name": "Qwen3.8 Max",
+      "slug": "qwen3-8-max",
+      "score": 40,
+      "rawScore": 40.3048623585941,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.7-max": {
+      "name": "Qwen3.7 Max",
+      "slug": "qwen3-7-max",
+      "score": 30,
+      "rawScore": 29.8725384255623,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-max",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.7-plus": {
+      "name": "Qwen3.7 Plus",
+      "slug": "qwen3-7-plus",
+      "score": 26,
+      "rawScore": 25.8186965821984,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-plus",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "qwen3.6-plus": {
+      "name": "Qwen3.6 Plus",
+      "slug": "qwen3-6-plus",
+      "score": 27,
+      "rawScore": 27.0099232636747,
+      "estimated": true,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-6-plus",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "name": "DeepSeek V4 Flash Vision (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash-vision",
+      "score": 35,
+      "rawScore": 35.0122378035969,
+      "estimated": false,
+      "version": "4.3",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash-vision",
+      "match": "alias",
+      "note": "Experimental Vision listing is mapped to AA\u2019s DeepSeek V4 Flash Vision (Max Effort). Release/configuration equivalence is inferred."
+    },
+    "hy3": {
+      "name": "Hy3",
+      "slug": "hy3",
+      "score": 26,
+      "rawScore": 25.7716025731571,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Tencent",
+      "color": "#5CB9FF",
+      "logo": "tencent_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/hy3",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; this is a benchmark reference, not a guarantee of that setting."
+    },
+    "deepseek-v4-pro": {
+      "name": "DeepSeek V4 Pro 0813 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-pro",
+      "score": 36,
+      "rawScore": 36.2828791278402,
+      "estimated": false,
+      "version": "4.3",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-pro",
+      "match": "variant",
+      "note": "Matches the dated AA release at max reasoning effort; subscription effort may differ."
+    },
+    "deepseek-v4-flash": {
+      "name": "DeepSeek V4 Flash 0731 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash",
+      "score": 35,
+      "rawScore": 34.5281879347816,
+      "estimated": false,
+      "version": "4.3",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "variant",
+      "note": "Matches the dated AA release at max reasoning effort; subscription effort may differ."
+    },
+    "muse-spark-1.3": {
+      "name": "Muse Spark 1.3 (max)",
+      "slug": "muse-spark-1-3",
+      "score": 48,
+      "rawScore": 48.1690107719685,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3",
+      "match": "variant",
+      "note": "Matched base Muse model to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "muse-spark-1.2": {
+      "name": "Muse Spark 1.2 (xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": 40,
+      "rawScore": 39.8039107970943,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "variant",
+      "note": "Matched base Muse model to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "gemini-3.8-flash": {
+      "name": "Gemini 3.8 Flash (high)",
+      "slug": "gemini-3-8-flash",
+      "score": 41,
+      "rawScore": 41.1863571765904,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-8-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "gemini-3.7-flash": {
+      "name": "Gemini 3.7 Flash (high)",
+      "slug": "gemini-3-7-flash",
+      "score": 39,
+      "rawScore": 39.4295316404896,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-7-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "qwen3.8-27b": {
+      "name": "Qwen3.8 27B (xhigh)",
+      "slug": "qwen3-8-27b",
+      "score": 34,
+      "rawScore": 33.9015108057476,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-27b",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration. Subscription reasoning effort is not specified; benchmark reference only."
+    },
+    "qwen3.8-max-0902": {
+      "name": "Qwen3.8 Max",
+      "slug": "qwen3-8-max",
+      "score": 40,
+      "rawScore": 40.3048623585941,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max",
+      "match": "alias",
+      "note": "Dated 0902 release mapped to AA's Qwen3.8 Max. Release equivalence is inferred, not separately benchmarked."
+    },
+    "deepseek-v4-flash-fast": {
+      "name": "DeepSeek V4 Flash 0731 (Reasoning, Max Effort)",
+      "slug": "deepseek-v4-flash",
+      "score": 35,
+      "rawScore": 34.5281879347816,
+      "estimated": false,
+      "version": "4.3",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "alias",
+      "note": "Fast subscription mode mapped to AA's DeepSeek V4 Flash 0731 (Max Effort). Speed-tier equivalence is inferred."
+    },
+    "kimi-k2.7-code-highspeed": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": 26,
+      "rawScore": 26.2686562401836,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "alias",
+      "note": "High-speed subscription mode mapped to AA's Kimi K2.7 Code. Speed-tier equivalence is inferred."
+    },
+    "glm-5.2-fast": {
+      "name": "GLM-5.2 (max)",
+      "slug": "glm-5-2",
+      "score": 39,
+      "rawScore": 38.6392888040106,
+      "estimated": true,
+      "version": "4.3",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "alias",
+      "note": "Fast subscription mode mapped to AA's GLM-5.2 (max). Speed-tier equivalence is inferred."
+    },
+    "inkling": {
+      "name": "Inkling (xhigh)",
+      "slug": "inkling",
+      "score": 26,
+      "rawScore": 25.5423060999384,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "inkling-small": {
+      "name": "Inkling Small",
+      "slug": "inkling-small",
+      "score": 26,
+      "rawScore": 26.0860584411942,
+      "estimated": false,
+      "version": "4.3",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling-small",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "step-3.7-flash": {
+      "name": "Step 3.7 Flash",
+      "slug": "step-3-7-flash",
+      "score": 19,
+      "rawScore": 19.4812572685302,
+      "estimated": true,
+      "version": "4.3",
+      "company": "StepFun",
+      "color": "#017AFF",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-7-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "step-3.5-flash": {
+      "name": "Step 3.5 Flash 2603",
+      "slug": "step-3-5-flash",
+      "score": 17,
+      "rawScore": 16.964120603515,
+      "estimated": true,
+      "version": "4.3",
+      "company": "StepFun",
+      "color": "#017AFF",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-5-flash",
+      "match": "variant",
+      "note": "Matched model family to the displayed AA configuration."
+    },
+    "nemotron-3-ultra": {
+      "name": "Nemotron 3 Ultra 550B A55B (Reasoning)",
+      "slug": "nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 23,
+      "rawScore": 23.4145123422858,
+      "estimated": false,
+      "version": "4.3",
+      "company": "NVIDIA",
+      "color": "#76b900",
+      "logo": "nvidia_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/nvidia-nemotron-3-ultra-550b-a55b",
+      "match": "alias",
+      "note": "Pricing identifier mapped to AA's Nemotron 3 Ultra 550B A55B (Reasoning). Vendor naming equivalence is inferred."
+    }
+  },
+  "aaVersionV43": "4.3",
+  "aaDateV43": "2026-09-08",
+  "aaCatalogueV43Count": 644,
+  "aaCatalogueV42Count": 643,
+  "aaDateV42": "2026-09-06",
+  "benchmarks": {
+    "aa-intelligence-4.3": {
+      "label": "AA Intelligence v4.3",
+      "short": "v4.3",
+      "version": "4.3",
+      "date": "2026-09-08",
+      "count": 644,
+      "kind": "intelligence"
+    },
+    "aa-intelligence-4.2": {
+      "label": "AA Intelligence v4.2",
+      "short": "v4.2",
+      "version": "4.2",
+      "date": "2026-09-06",
+      "count": 643,
+      "kind": "intelligence"
+    },
+    "aa-intelligence-4.1.1": {
+      "label": "AA Intelligence v4.1.1",
+      "short": "v4.1.1",
+      "version": "4.1.1",
+      "date": "2026-09-05",
+      "kind": "intelligence"
+    },
+    "aa-coding-1.4": {
+      "label": "AA Coding Agent v1.4",
+      "short": "Coding v1.4",
+      "version": "1.4",
+      "date": "2026-09-06",
+      "kind": "coding"
+    }
+  },
+  "archivedScores": {
+    "chatgpt_plus::gpt-5.6-sol": {
+      "intelligence": 61,
+      "intelligenceVariant": "GPT-5.6 Sol (max)",
+      "coding": 65.0524,
+      "codingVariant": "Codex - GPT-5.6 Sol (max)"
+    },
+    "chatgpt_pro_5x::gpt-5.6-sol": {
+      "intelligence": 61,
+      "intelligenceVariant": "GPT-5.6 Sol (max)",
+      "coding": 65.0524,
+      "codingVariant": "Codex - GPT-5.6 Sol (max)"
+    },
+    "chatgpt_pro_20x::gpt-5.6-sol": {
+      "intelligence": 61,
+      "intelligenceVariant": "GPT-5.6 Sol (max)",
+      "coding": 65.0524,
+      "codingVariant": "Codex - GPT-5.6 Sol (max)"
+    },
+    "claude_pro::claude-opus-4.8": {
+      "intelligence": 57.3,
+      "intelligenceVariant": "Claude Opus 4.8",
+      "coding": 62.1405,
+      "codingVariant": "Claude Code - Opus 4.8 (max)"
+    },
+    "claude_max_20x::claude-opus-5": {
+      "intelligence": 63,
+      "intelligenceVariant": "Claude Opus 5 (max)",
+      "coding": 68.1498,
+      "codingVariant": "Claude Code - Opus 5 (xhigh)"
+    },
+    "claude_max_5x::claude-opus-5": {
+      "intelligence": 63,
+      "intelligenceVariant": "Claude Opus 5 (max)",
+      "coding": 68.1498,
+      "codingVariant": "Claude Code - Opus 5 (xhigh)"
+    },
+    "supergrok::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "supergrok_plus::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "supergrok_heavy::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "supergrok_lite::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "cursor_ultra::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "cursor_ultra_fast::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "cursor_pro::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "cursor_pro_plus::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_allegretto_cn::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "kimi_moderato_cn::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "kimi_allegro_cn::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "glm_coding_lite_cn_new_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_new_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_new_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_new_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_new_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_new_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_lite_cn_old_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_new_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_pro_cn_old_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_new_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_peak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_mid::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_offpeak::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_peak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_mid::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "glm_coding_max_cn_old_offpeak::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_plus_cn::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_max_cn::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_ultra_cn::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_plus_global::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_max_global::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_ultra_global::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "aliyun_coding_pro_cn::qwen3.7-plus": {
+      "intelligence": 39,
+      "intelligenceVariant": "Qwen3.7 Plus",
+      "coding": 38.1218,
+      "codingVariant": "Claude Code - Qwen3.7 Plus (thinking)"
+    },
+    "aliyun_coding_pro_global::qwen3.7-plus": {
+      "intelligence": 39,
+      "intelligenceVariant": "Qwen3.7 Plus",
+      "coding": 38.1218,
+      "codingVariant": "Claude Code - Qwen3.7 Plus (thinking)"
+    },
+    "opencode_go::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "opencode_go::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::glm-5.2": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::glm-5.1": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "opencode_go::kimi-k2.7-code": {
+      "intelligence": 43,
+      "intelligenceVariant": "Kimi K2.7 Code",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::kimi-k2.6": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::longcat-2.0": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::mimo-v2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::mimo-v2.5-pro": {
+      "intelligence": 43,
+      "intelligenceVariant": "MiMo-V2.5-Pro",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::minimax-m2.7": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::minimax-m2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::muse-spark-1.3-contributor": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::muse-spark-1.2-contributor": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::qwen3.8-max": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::qwen3.8-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::qwen3.7-max": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::qwen3.7-plus": {
+      "intelligence": 39,
+      "intelligenceVariant": "Qwen3.7 Plus",
+      "coding": 38.1218,
+      "codingVariant": "Claude Code - Qwen3.7 Plus (thinking)"
+    },
+    "opencode_go::qwen3.6-plus": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "opencode_go::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "opencode_go::deepseek-v4-flash-vision-exp": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::hy4-preview": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::hy3": {
+      "intelligence": 42,
+      "intelligenceVariant": "Hy3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::omen-alpha": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::gpt-5.6-sol": {
+      "intelligence": 61,
+      "intelligenceVariant": "GPT-5.6 Sol (max)",
+      "coding": 65.0524,
+      "codingVariant": "Codex - GPT-5.6 Sol (max)"
+    },
+    "command_code_goat::glm-5.2": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::hy3": {
+      "intelligence": 42,
+      "intelligenceVariant": "Hy3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::qwen3.8-27b": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "command_code_goat::kimi-k2.7-code": {
+      "intelligence": 43,
+      "intelligenceVariant": "Kimi K2.7 Code",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::gemini-3.8-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::qwen3.7-max": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::qwen3.7-plus": {
+      "intelligence": 39,
+      "intelligenceVariant": "Qwen3.7 Plus",
+      "coding": 38.1218,
+      "codingVariant": "Claude Code - Qwen3.7 Plus (thinking)"
+    },
+    "command_code_goat::qwen3.6-plus": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::mimo-v2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "command_code_goat::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "command_code_goat::qwen3.8-max": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::mimo-v2.5-pro": {
+      "intelligence": 43,
+      "intelligenceVariant": "MiMo-V2.5-Pro",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::qwen3.8-max-0902": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::hy4-preview": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::qwen3.8-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::deepseek-v4-flash-vision-exp": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::deepseek-v4-flash-fast": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::muse-spark-1.3": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::muse-spark-1.3-contributor": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::muse-spark-1.2": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::muse-spark-1.2-contributor": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "command_code_goat::kimi-k2.7-code-highspeed": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::grok-4.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "Grok 4.5 (high)",
+      "coding": 64.09,
+      "codingVariant": "Grok Build - Grok 4.5 (high)"
+    },
+    "command_code_goat::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::gemini-3.7-flash": {
+      "intelligence": 56,
+      "intelligenceVariant": "Gemini 3.7 Flash (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::glm-5.2-fast": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::inkling": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::inkling-small": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::step-3.7-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::step-3.5-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::nemotron-3-ultra": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "ollama_pro::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "ollama_pro::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::glm-5.2": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::glm-5.1": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "ollama_pro::kimi-k2.7-code": {
+      "intelligence": 43,
+      "intelligenceVariant": "Kimi K2.7 Code",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_pro::minimax-m2.7": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "ollama_max::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "ollama_max::glm-5.3": {
+      "intelligence": 60,
+      "intelligenceVariant": "GLM-5.3 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::glm-5.3-flash": {
+      "intelligence": 57,
+      "intelligenceVariant": "GLM-5.3-Flash",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::glm-5.2": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::glm-5.1": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::kimi-k3": {
+      "intelligence": 60,
+      "intelligenceVariant": "Kimi K3 (max)",
+      "coding": 62.6388,
+      "codingVariant": "Kimi Code CLI - Kimi K3"
+    },
+    "ollama_max::kimi-k2.7-code": {
+      "intelligence": 43,
+      "intelligenceVariant": "Kimi K2.7 Code",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::minimax-m3": {
+      "intelligence": 45,
+      "intelligenceVariant": "MiniMax-M3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "ollama_max::minimax-m2.7": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "chatgpt_plus::gpt-5.6-terra": {
+      "intelligence": 57,
+      "intelligenceVariant": "GPT-5.6 Terra (max)",
+      "coding": 60.4201,
+      "codingVariant": "Codex - GPT-5.6 Terra (max)"
+    },
+    "chatgpt_plus::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "chatgpt_plus::gpt-5.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "GPT-5.5",
+      "coding": 61.0333,
+      "codingVariant": "Codex - GPT-5.5 (xhigh)"
+    },
+    "chatgpt_pro_5x::gpt-5.6-terra": {
+      "intelligence": 57,
+      "intelligenceVariant": "GPT-5.6 Terra (max)",
+      "coding": 60.4201,
+      "codingVariant": "Codex - GPT-5.6 Terra (max)"
+    },
+    "chatgpt_pro_5x::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "chatgpt_pro_5x::gpt-5.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "GPT-5.5",
+      "coding": 61.0333,
+      "codingVariant": "Codex - GPT-5.5 (xhigh)"
+    },
+    "chatgpt_pro_20x::gpt-5.6-terra": {
+      "intelligence": 57,
+      "intelligenceVariant": "GPT-5.6 Terra (max)",
+      "coding": 60.4201,
+      "codingVariant": "Codex - GPT-5.6 Terra (max)"
+    },
+    "chatgpt_pro_20x::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "chatgpt_pro_20x::gpt-5.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "GPT-5.5",
+      "coding": 61.0333,
+      "codingVariant": "Codex - GPT-5.5 (xhigh)"
+    },
+    "claude_pro::claude-sonnet-5": {
+      "intelligence": 55,
+      "intelligenceVariant": "Claude Sonnet 5 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "claude_max_20x::claude-sonnet-5": {
+      "intelligence": 55,
+      "intelligenceVariant": "Claude Sonnet 5 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "claude_max_20x::claude-opus-4.8": {
+      "intelligence": 57.3,
+      "intelligenceVariant": "Claude Opus 4.8",
+      "coding": 62.1405,
+      "codingVariant": "Claude Code - Opus 4.8 (max)"
+    },
+    "claude_max_20x::claude-fable-5": {
+      "intelligence": 62,
+      "intelligenceVariant": "Claude Fable 5 (with fallback)",
+      "coding": 67.1728,
+      "codingVariant": "Claude Code - Fable 5 (max) (with fallback)"
+    },
+    "claude_max_5x::claude-sonnet-5": {
+      "intelligence": 55,
+      "intelligenceVariant": "Claude Sonnet 5 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "claude_max_5x::claude-fable-5": {
+      "intelligence": 62,
+      "intelligenceVariant": "Claude Fable 5 (with fallback)",
+      "coding": 67.1728,
+      "codingVariant": "Claude Code - Fable 5 (max) (with fallback)"
+    },
+    "cursor_ultra::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5"
+    },
+    "cursor_ultra::grok-4.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "Grok 4.5 (high)",
+      "coding": 64.09,
+      "codingVariant": "Grok Build - Grok 4.5 (high)"
+    },
+    "cursor_pro::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5"
+    },
+    "cursor_pro_plus::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5"
+    },
+    "supergrok_heavy::grok-4.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "Grok 4.5 (high)",
+      "coding": 64.09,
+      "codingVariant": "Grok Build - Grok 4.5 (high)"
+    },
+    "supergrok::grok-4.5": {
+      "intelligence": 56,
+      "intelligenceVariant": "Grok 4.5 (high)",
+      "coding": 64.09,
+      "codingVariant": "Grok Build - Grok 4.5 (high)"
+    },
+    "minimax_token_plus_cn::minimax-m2.7": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "minimax_token_plus_global::minimax-m2.7": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "cursor_ultra_composer_fast::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5 Fast"
+    },
+    "cursor_pro_composer_fast::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5 Fast"
+    },
+    "cursor_pro_plus_composer_fast::composer-2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": 38.3008,
+      "codingVariant": "Cursor CLI - Composer 2.5 Fast"
+    },
+    "deepseek_v4_flash_offpeak::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "deepseek_v4_flash_peak::deepseek-v4-flash": {
+      "intelligence": 52,
+      "intelligenceVariant": "DeepSeek V4 Flash 0731 (max)",
+      "coding": 49.7576,
+      "codingVariant": "Codex - DeepSeek V4 Flash 0731 (max)"
+    },
+    "deepseek_v4_pro_offpeak::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "deepseek_v4_pro_peak::deepseek-v4-pro": {
+      "intelligence": 53,
+      "intelligenceVariant": "DeepSeek V4 Pro 0813 (max)",
+      "coding": 42.7797,
+      "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
+    },
+    "openai_sol_api::gpt-5.6-sol": {
+      "intelligence": 61,
+      "intelligenceVariant": "GPT-5.6 Sol (max)",
+      "coding": 65.0524,
+      "codingVariant": "Codex - GPT-5.6 Sol (max)"
+    },
+    "xai_grok46_api::grok-4.6": {
+      "intelligence": 61,
+      "intelligenceVariant": "Grok 4.6 (high)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "anthropic_opus5_api::claude-opus-5": {
+      "intelligence": 63,
+      "intelligenceVariant": "Claude Opus 5 (max)",
+      "coding": 68.1498,
+      "codingVariant": "Claude Code - Opus 5 (xhigh)"
+    },
+    "anthropic_sonnet5_api::claude-sonnet-5": {
+      "intelligence": 55,
+      "intelligenceVariant": "Claude Sonnet 5 (max)",
+      "coding": null,
+      "codingVariant": null
+    },
+    "anthropic_fable5_api::claude-fable-5": {
+      "intelligence": 62,
+      "intelligenceVariant": "Claude Fable 5 (with fallback)",
+      "coding": 67.1728,
+      "codingVariant": "Claude Code - Fable 5 (max) (with fallback)"
+    },
+    "openai_terra_api::gpt-5.6-terra": {
+      "intelligence": 57,
+      "intelligenceVariant": "GPT-5.6 Terra (max)",
+      "coding": 60.4201,
+      "codingVariant": "Codex - GPT-5.6 Terra (max)"
+    },
+    "openai_luna_api::gpt-5.6-luna": {
+      "intelligence": 52,
+      "intelligenceVariant": "GPT-5.6 Luna (max)",
+      "coding": 57.1661,
+      "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    }
+  },
+  "archiveCommit": "a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1",
+  "offerTerms": {
+    "chatgpt_plus::gpt-5.6-sol": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_5x::gpt-5.6-sol": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_20x::gpt-5.6-sol": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_pro::claude-opus-4.8": {
+      "classification": "standard",
+      "eligibility": [
+        "historical"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_20x::claude-opus-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_5x::claude-opus-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok_plus::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok_heavy::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok_lite::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_ultra::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_ultra_fast::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro_plus::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "kimi_allegretto_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "kimi_moderato_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "kimi_allegro_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_new_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_lite_cn_old_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_new_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_pro_cn_old_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_new_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_peak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_mid::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_offpeak::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_peak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_mid::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "glm_coding_max_cn_old_offpeak::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [
+        "existing",
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_plus_cn::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_max_cn::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_ultra_cn::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_plus_global::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_max_global::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_ultra_global::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "aliyun_coding_pro_cn::qwen3.7-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "aliyun_coding_pro_global::qwen3.7-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::glm-5.2": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::glm-5.1": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::kimi-k2.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::longcat-2.0": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::mimo-v2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::mimo-v2.5-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::minimax-m2.7": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::minimax-m2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::muse-spark-1.3-contributor": {
+      "classification": "standard",
+      "eligibility": [
+        "data-sharing"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::muse-spark-1.2-contributor": {
+      "classification": "standard",
+      "eligibility": [
+        "data-sharing"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::qwen3.8-max": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::qwen3.8-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::qwen3.7-max": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::qwen3.7-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::qwen3.6-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::deepseek-v4-flash-vision-exp": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::hy4-preview": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::hy3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "opencode_go::omen-alpha": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::gpt-5.6-sol": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::glm-5.2": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::hy3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.8-27b": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::gemini-3.8-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.7-max": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.7-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.6-plus": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::mimo-v2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.8-max": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::mimo-v2.5-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.8-max-0902": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::hy4-preview": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::qwen3.8-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::deepseek-v4-flash-vision-exp": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::deepseek-v4-flash-fast": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::muse-spark-1.3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::muse-spark-1.3-contributor": {
+      "classification": "standard",
+      "eligibility": [
+        "data-sharing"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::muse-spark-1.2": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::muse-spark-1.2-contributor": {
+      "classification": "standard",
+      "eligibility": [
+        "data-sharing"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::kimi-k2.7-code-highspeed": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::grok-4.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::gemini-3.7-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::glm-5.2-fast": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::inkling": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::inkling-small": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::step-3.7-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::step-3.5-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "command_code_goat::nemotron-3-ultra": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::glm-5.2": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::glm-5.1": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_pro::minimax-m2.7": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::glm-5.3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::glm-5.3-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::glm-5.2": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::glm-5.1": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::minimax-m3": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "ollama_max::minimax-m2.7": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_plus::gpt-5.6-terra": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_plus::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_plus::gpt-5.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_5x::gpt-5.6-terra": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_5x::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_5x::gpt-5.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_20x::gpt-5.6-terra": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_20x::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "chatgpt_pro_20x::gpt-5.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_pro::claude-sonnet-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_20x::claude-sonnet-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_20x::claude-opus-4.8": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_20x::claude-fable-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_5x::claude-sonnet-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "claude_max_5x::claude-fable-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": "2026-09-14",
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_ultra::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_ultra::grok-4.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro_plus::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok_heavy::grok-4.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "supergrok::grok-4.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_plus_cn::minimax-m2.7": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "minimax_token_plus_global::minimax-m2.7": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_ultra_composer_fast::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro_composer_fast::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "cursor_pro_plus_composer_fast::composer-2.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "deepseek_v4_flash_offpeak::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "deepseek_v4_flash_peak::deepseek-v4-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "deepseek_v4_pro_offpeak::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "deepseek_v4_pro_peak::deepseek-v4-pro": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "openai_sol_api::gpt-5.6-sol": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "xai_grok46_api::grok-4.6": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "anthropic_opus5_api::claude-opus-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "anthropic_sonnet5_api::claude-sonnet-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "anthropic_fable5_api::claude-fable-5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "openai_terra_api::gpt-5.6-terra": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    },
+    "openai_luna_api::gpt-5.6-luna": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+      "checkedAt": "2026-09-08"
+    }
+  },
+  "introductoryAudit": {
+    "checkedAt": "2026-09-08",
+    "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1/data/adopted.csv",
+    "result": "No verified introductory offers. New-customer regional prices, data-sharing tiers and scheduled permanent allowances are not introductory discounts."
+  },
+  "categoricalColors": {
+    "company:AI21 Labs": "#4790f5",
+    "company:AI9Stars": "#26d926",
+    "company:Alibaba": "#f20d0d",
+    "company:Allen Institute for AI": "#dec89c",
+    "company:Amazon": "#f20df2",
+    "company:Anthropic": "#bf4075",
+    "company:Apodex": "#0ddff2",
+    "company:Arcee AI": "#f2b90d",
+    "company:Baidu": "#309149",
+    "company:ByteDance Seed": "#4747f5",
+    "company:Celeris": "#a5561d",
+    "company:China Mobile": "#db81f8",
+    "company:Cohere": "#307191",
+    "company:Cursor": "#bbd926",
+    "company:Databricks": "#de9cac",
+    "company:Deep Cogito": "#919130",
+    "company:DeepSeek": "#f20da6",
+    "company:Google": "#5ae2b5",
+    "company:IBM": "#f20d59",
+    "company:Inception": "#f27f0d",
+    "company:InclusionAI": "#309181",
+    "company:Kimi": "#b79cde",
+    "company:Korea Telecom": "#9cc2de",
+    "company:KwaiKAT": "#a51da5",
+    "company:LG AI Research": "#26d971",
+    "company:Liquid AI": "#f56447",
+    "company:LongCat": "#f89f81",
+    "company:MBZUAI Institute of Foundation Models": "#61a51d",
+    "company:Meta": "#930df2",
+    "company:Microsoft": "#f881c7",
+    "company:MiniMax": "#e2a95a",
+    "company:Mistral": "#5a66e2",
+    "company:Motif Technologies": "#a6cf6e",
+    "company:Multiverse Computing": "#0db9f2",
+    "company:NVIDIA": "#bf404a",
+    "company:Nanbeige": "#1d61a5",
+    "company:Naver": "#f88195",
+    "company:Nex AGI": "#87e25a",
+    "company:Nous Research": "#917130",
+    "company:OpenAI": "#6e96cf",
+    "company:OpenBMB": "#b8aa0a",
+    "company:OpenChat": "#bb47f5",
+    "company:Perplexity": "#966ecf",
+    "company:Prime Intellect": "#7f40bf",
+    "company:Reka AI": "#f20d80",
+    "company:SK Telecom": "#b8270a",
+    "company:Sapiens AI": "#b87e0a",
+    "company:Sarvam": "#40aabf",
+    "company:ServiceNow": "#6ecf7e",
+    "company:Snowflake": "#b80a7e",
+    "company:SpaceXAI": "#f547d8",
+    "company:StepFun": "#cfc66e",
+    "company:Swiss AI Initiative": "#6ecfbe",
+    "company:TII UAE": "#f2590d",
+    "company:Tencent": "#e25ac0",
+    "company:Thinking Machines": "#deac9c",
+    "company:Trillion Labs": "#1da534",
+    "company:Upstage": "#cf766e",
+    "company:Xiaomi": "#1da578",
+    "company:Z AI": "#699130",
+    "plan:aliyun_coding_pro_cn": "#8ea51d",
+    "plan:aliyun_coding_pro_global": "#4060bf",
+    "plan:anthropic_fable5_api": "#d92635",
+    "plan:anthropic_opus5_api": "#f59047",
+    "plan:anthropic_sonnet5_api": "#de9ccd",
+    "plan:chatgpt_plus": "#44b80a",
+    "plan:chatgpt_pro_20x": "#cf6e96",
+    "plan:chatgpt_pro_5x": "#cf9e6e",
+    "plan:claude_max_20x": "#0d59f2",
+    "plan:claude_max_5x": "#bf8040",
+    "plan:claude_pro": "#8e8eeb",
+    "plan:command_code_goat": "#8ed926",
+    "plan:cursor_pro": "#cc8eeb",
+    "plan:cursor_pro_composer_fast": "#915130",
+    "plan:cursor_pro_plus": "#e2715a",
+    "plan:cursor_pro_plus_composer_fast": "#26d98e",
+    "plan:cursor_ultra": "#b55ae2",
+    "plan:cursor_ultra_composer_fast": "#0a7eb8",
+    "plan:cursor_ultra_fast": "#f5bb47",
+    "plan:deepseek_v4_flash_offpeak": "#d96226",
+    "plan:deepseek_v4_flash_peak": "#d92662",
+    "plan:deepseek_v4_pro_offpeak": "#bfaa40",
+    "plan:deepseek_v4_pro_peak": "#cf6ebe",
+    "plan:glm_coding_lite_cn_new_mid": "#0da6f2",
+    "plan:glm_coding_lite_cn_new_offpeak": "#81a9f8",
+    "plan:glm_coding_lite_cn_new_peak": "#9581f8",
+    "plan:glm_coding_lite_cn_old_mid": "#0ab8b8",
+    "plan:glm_coding_lite_cn_old_offpeak": "#81bdf8",
+    "plan:glm_coding_lite_cn_old_peak": "#308991",
+    "plan:glm_coding_max_cn_new_mid": "#8db80a",
+    "plan:glm_coding_max_cn_new_offpeak": "#f5479e",
+    "plan:glm_coding_max_cn_new_peak": "#d926d9",
+    "plan:glm_coding_max_cn_old_mid": "#26d953",
+    "plan:glm_coding_max_cn_old_offpeak": "#0ab861",
+    "plan:glm_coding_max_cn_old_peak": "#e25a7c",
+    "plan:glm_coding_pro_cn_new_mid": "#0dccf2",
+    "plan:glm_coding_pro_cn_new_offpeak": "#cc0df2",
+    "plan:glm_coding_pro_cn_new_peak": "#26d9ca",
+    "plan:glm_coding_pro_cn_old_mid": "#9047f5",
+    "plan:glm_coding_pro_cn_old_offpeak": "#a53f1d",
+    "plan:glm_coding_pro_cn_old_peak": "#4095bf",
+    "plan:kimi_allegretto_cn": "#40bf9f",
+    "plan:kimi_allegro_cn": "#f20d33",
+    "plan:kimi_moderato_cn": "#e25a9e",
+    "plan:minimax_token_max_cn": "#f881e4",
+    "plan:minimax_token_max_global": "#6ec6cf",
+    "plan:minimax_token_plus_cn": "#b8610a",
+    "plan:minimax_token_plus_global": "#a5831d",
+    "plan:minimax_token_ultra_cn": "#f8b381",
+    "plan:minimax_token_ultra_global": "#d9ca26",
+    "plan:ollama_max": "#cf6e7e",
+    "plan:ollama_pro": "#60bf40",
+    "plan:openai_luna_api": "#e2875a",
+    "plan:openai_sol_api": "#b80a61",
+    "plan:openai_terra_api": "#d926ac",
+    "plan:opencode_go": "#6e86cf",
+    "plan:supergrok": "#aab80a",
+    "plan:supergrok_heavy": "#f88b81",
+    "plan:supergrok_lite": "#bfbf40",
+    "plan:supergrok_plus": "#e2cb5a",
+    "plan:xai_grok46_api": "#7c5ae2"
+  },
+  "categoricalPaletteAudit": {
+    "method": "Greedy maximin CIELAB over bounded HSL candidates; permanent identity assignments",
+    "entries": 121,
+    "minimumDeltaE76": 12.34,
+    "note": "Color alone cannot reliably identify dozens of points. Keyboard/touch legend highlighting and explicit overlap lists provide identification."
+  }
+}

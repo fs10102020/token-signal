@@ -1,0 +1,215 @@
+// Screenshot-request regressions and edge cases found in the September 28 review.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-polish-20260928';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],failures=[],errors=[];
+async function check(name,run){
+  const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
+  p.on('pageerror',e=>errors.push(e.message));
+  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name);}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
+  finally{await p.close();}
+}
+try{
+  await check('Page header keeps title left and actions right; presets align to the graph edge',async p=>{
+    await p.screenshot({path:out+'/desktop.png',fullPage:true});
+    for(const width of [1920,1440,1250,1100,820,390,320]){
+      await p.setViewportSize({width,height:1000});
+      for(let toggle=0;toggle<2;toggle++){
+        const m=await p.evaluate(()=>{
+          const R=s=>document.querySelector(s).getBoundingClientRect();
+          const h=R('.section-heading'),t=R('.section-heading h1'),a=R('.toolbar'),sc=R('.scatter-panel');
+          const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
+          const chips=[...qv.querySelectorAll('button')];
+          return{titleInset:t.left-h.left,actionInset:h.right-a.right,presetDelta:chips[chips.length-1].getBoundingClientRect().right-sc.right};
+        });
+        assert.ok(Math.abs(m.titleInset)<=17,JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.actionInset)<=17,JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.presetDelta)<=2,JSON.stringify({width,m}));
+        await p.locator('#mobile-filter').click();
+      }
+    }
+  });
+  await check('Desktop footer has one line; every link and selector remains usable on phones',async p=>{
+    for(const width of [1920,1440,1250,820,390,320]){
+      await p.setViewportSize({width,height:1000});
+      await p.locator('footer').scrollIntoViewIfNeeded();
+      const layout=await p.locator('footer').evaluate(el=>{
+        const items=[...el.querySelectorAll('a,button,select')].map(e=>{const r=e.getBoundingClientRect();return{text:e.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height,mid:r.y+r.height/2}});
+        return {items,overflow:document.documentElement.scrollWidth>innerWidth};
+      });
+      assert.equal(layout.overflow,false,JSON.stringify({width,layout}));
+      assert.ok(layout.items.every(i=>i.w>0&&i.h>=40),JSON.stringify({width,layout}));
+      if(width>=1440)assert.ok(Math.max(...layout.items.map(i=>i.mid))-Math.min(...layout.items.map(i=>i.mid))<=2,JSON.stringify({width,layout}));
+    }
+  });
+  await check('Empty and unscored-only selections report a missing best score explicitly',async p=>{
+    await p.locator('#search').fill('no-such-offer-xyz');
+    await expect(p.locator('#result-count')).toHaveText('0');
+    await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
+    // MiMo V2.6 is now scored in AA v4.3.2; Composer remains a real unscored result.
+    await p.locator('#search').fill('Composer 2.5');
+    await expect(p.locator('#result-count')).not.toHaveText('0');
+    await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
+  });
+  await check('Rejected fourth comparison does not claim the option was added',async p=>{
+    for(let i=0;i<3;i++)await p.locator('.compare-checkbox').nth(i).check();
+    await p.locator('.model-link').nth(3).click();
+    await p.locator('[data-toggle-detail]').click();
+    await expect(p.locator('#compare-count')).toHaveText('3');
+    await expect(p.locator('[data-toggle-detail]')).toHaveText('Add to comparison');
+    await p.keyboard.press('Escape');
+    await expect(p.locator('.compare-checkbox').nth(3)).not.toBeChecked();
+  });
+  await check('Unmetered-only allowance panel explains why its matching offer has no bar',async p=>{
+    await p.locator('#search').fill('SWE-2');
+    await expect(p.locator('#result-count')).not.toHaveText('0');
+    await expect(p.locator('#bars')).toContainText('Unmetered');
+    await expect(p.locator('#bars')).not.toContainText('No matching subscriptions');
+  });
+  await check('Pressed state is exposed for allowance modes and quick-view presets',async p=>{
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveAttribute('aria-pressed','true');
+    await p.locator('[data-bars="allowance"]').click();
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveAttribute('aria-pressed','false');
+    await expect(p.locator('[data-bars="allowance"]')).toHaveAttribute('aria-pressed','true');
+    await p.locator('[data-preset="budget20"]').click();
+    await expect(p.locator('[data-preset="budget20"]')).toHaveAttribute('aria-pressed','true');
+    await expect(p.locator('[data-preset="all"]')).toHaveAttribute('aria-pressed','false');
+  });
+  await check('Keyboard focus in ranking stays above both mobile overlays',async p=>{
+    await p.setViewportSize({width:390,height:844});
+    await p.locator('.compare-checkbox').first().check();
+    await p.locator('#mobile-summary-toggle').click();
+    const target=p.locator('.model-link').nth(3);
+    await target.evaluate(e=>window.scrollTo({top:scrollY+e.getBoundingClientRect().bottom-innerHeight+12,behavior:'instant'}));
+    await target.focus();
+    await expect.poll(async()=>{
+      const t=await target.boundingBox(),overlay=await p.locator('#compare-tray').boundingBox();
+      return t.y+t.height-overlay.y;
+    }).toBeLessThanOrEqual(-8);
+    await expect(target).toBeFocused();
+    await target.press('Enter');await expect(p.locator('#modal')).toBeVisible();
+    await p.keyboard.press('Escape');await expect(target).toBeFocused();
+  });
+  await check('Every benchmark label fits the desktop sidebar and mobile filter panel',async p=>{
+    for(const width of [1920,1250,1100,760,390,320]){
+      await p.setViewportSize({width,height:1000});
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const labels=await p.locator('#benchmark').evaluate(el=>{
+        const s=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');c.font=s.font;
+        const available=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-20;
+        return [...el.options].map(o=>({text:o.textContent,width:c.measureText(o.textContent).width,available}));
+      });
+      assert.ok(labels.every(l=>l.width<=l.available),JSON.stringify({width,labels}));
+    }
+  });
+  await check('Theme changes paint controls in the new palette without an intermediate transition',async p=>{
+    const result=await p.evaluate(()=>{
+      const select=document.querySelector('#theme-mode'),button=document.querySelector('#share');
+      select.value='light';select.dispatchEvent(new Event('change',{bubbles:true}));
+      select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));
+      return {background:getComputedStyle(button).backgroundColor,animations:button.getAnimations().length};
+    });
+    assert.equal(result.background,'rgb(20, 27, 37)');
+    assert.equal(result.animations,0);
+  });
+  await check('Comparison limit feedback is visible inside the open detail dialog',async p=>{
+    for(let i=0;i<3;i++)await p.locator('.compare-checkbox').nth(i).check();
+    await p.locator('.model-link').nth(3).click();
+    await p.locator('[data-toggle-detail]').click();
+    await expect(p.locator('#modal [role="status"]')).toContainText('Compare up to 3 options');
+    await expect(p.locator('#modal [role="status"]')).toBeInViewport();
+  });
+  await check('Comparison checkbox padding is clickable and removal targets are large enough',async p=>{
+    for(const width of [1920,390]){
+      await p.setViewportSize({width,height:1000});
+      const checkbox=p.locator('.compare-checkbox').first();
+      await checkbox.scrollIntoViewIfNeeded();
+      const box=await checkbox.boundingBox();
+      await p.mouse.click(box.x-8,box.y+box.height/2);
+      await expect(checkbox).toBeChecked();
+      const remove=p.locator('#compare-chips button').first(),target=await remove.boundingBox();
+      assert.ok(target.width>=24&&target.height>=24,JSON.stringify(target));
+      await remove.click();await expect(checkbox).not.toBeChecked();
+      await expect(p.locator('#compare-tray')).toBeHidden();
+    }
+  });
+  await check('Long mobile dialogs keep Close visible without covering status feedback',async p=>{
+    await p.setViewportSize({width:390,height:844});
+    await p.locator('[data-open-method]').first().click();
+    await p.locator('#modal').evaluate(e=>e.scrollTop=e.scrollHeight);
+    await expect(p.getByRole('button',{name:'Close dialog'})).toBeInViewport();
+    await p.getByRole('button',{name:'Close dialog'}).click();
+    await expect(p.locator('#modal')).toBeHidden();
+    for(let i=0;i<3;i++)await p.locator('.compare-checkbox').nth(i).check();
+    await p.locator('.model-link').nth(3).click();await p.locator('[data-toggle-detail]').click();
+    await p.locator('#modal').evaluate(e=>e.scrollTop=e.scrollHeight);
+    const close=await p.locator('#close-modal').boundingBox(),status=await p.locator('#modal-status').boundingBox();
+    assert.ok(close.y>=0&&close.y+close.height<=status.y,JSON.stringify({close,status}));
+    await p.getByRole('button',{name:'Close dialog'}).click();await expect(p.locator('#modal')).toBeHidden();
+  });
+  await check('Scrolled dialog header covers content at desktop and phone widths',async p=>{
+    for(const viewport of [{width:1100,height:600},{width:390,height:844}]){
+      await p.setViewportSize(viewport);
+      await p.locator('[data-open-method]').first().click();
+      await p.locator('#modal').evaluate(e=>e.scrollTop=e.scrollHeight/2);
+      const edge=await p.locator('#modal').evaluate(dialog=>{
+        const r=dialog.getBoundingClientRect();
+        return document.elementFromPoint(r.left+r.width/2,r.top+5)?.closest('.modal-top')===dialog.querySelector('.modal-top');
+      });
+      assert.ok(edge,`Methodology content visible above sticky header at ${viewport.width}px`);
+      await expect(p.getByRole('button',{name:'Close dialog'})).toBeInViewport();
+      await p.getByRole('button',{name:'Close dialog'}).click();
+    }
+  });
+  await check('Text-spacing and RTL stress preserve ranking values, controls and local scrolling',async p=>{
+    const evidence=[];
+    for(const width of [320,390,820,1440])for(const theme of ['dark','light']){
+      await p.setViewportSize({width,height:1000});await p.goto(base+'?special=1&scenario=all');await expect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#theme-mode').selectOption(theme);
+      await p.addStyleTag({content:'body *:not(svg):not(svg *) { line-height:1.5!important; letter-spacing:0.12em!important; word-spacing:0.16em!important; } p { margin-bottom:2em!important; }'});
+      for(const option of ['value','intelligence','monthly','allowance']){
+        await p.locator('#sort').selectOption(option);
+        const layout=await p.locator('.ranking-panel').evaluate(el=>{
+          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),csv=el.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect(),count=el.querySelector('#result-count').getBoundingClientRect();
+          const clipped=[...el.querySelectorAll('td')].filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
+          return {overflow:document.documentElement.scrollWidth>innerWidth,contained:[sort,csv].every(r=>r.left>=box.left&&r.right<=box.right),titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<count.right&&title.right>count.left&&title.top<count.bottom&&title.bottom>count.top,clipped};
+        });
+        assert.equal(layout.overflow,false,JSON.stringify({width,theme,option,layout}));assert.ok(layout.contained);assert.equal(layout.titleAlign,'start');assert.equal(layout.titleOverlap,false,JSON.stringify({width,theme,option,layout}));assert.deepEqual(layout.clipped,[]);evidence.push({width,theme,option,layout});
+      }
+      await p.locator('.ranking-heading').screenshot({path:out+`/spacing-header-${width}-${theme}.png`});
+      await p.evaluate(()=>document.documentElement.dir='rtl');
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'RTL overflow '+width);
+      await expect(p.locator('#export')).toBeVisible();await expect(p.locator('.allowance-text').first()).toBeVisible();
+    }
+    fs.writeFileSync(out+'/text-spacing.json',JSON.stringify(evidence,null,2));
+  });
+  await check('Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable',async p=>{
+    const evidence=[];
+    for(const width of [320,390,1440])for(const theme of ['dark','light']){
+      await p.setViewportSize({width,height:844});await p.locator('#theme-mode').selectOption(theme);
+      for(const kind of ['method','eligibility','detail','comparison']){
+        if(kind==='method'||kind==='eligibility'){await p.locator('[data-open-method]').first().click();if(kind==='eligibility')await p.locator('[data-open-pricing]').click();}
+        else if(kind==='detail')await p.locator('.model-link').first().click();
+        else{await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();await p.locator('#open-compare').click();}
+        const layout=await p.locator('#modal').evaluate(el=>({width:el.clientWidth,content:el.scrollWidth,paragraphs:[...el.querySelectorAll('#modal-content>p,.detail-note p')].map(p=>({width:p.getBoundingClientRect().width,cap:getComputedStyle(p).maxInlineSize})),grid:el.querySelector('.method-grid,.detail-grid,.compare-table')?.getBoundingClientRect().width}));
+        assert.ok(layout.content<=layout.width+1,JSON.stringify({width,theme,kind,layout}));
+        for(const para of layout.paragraphs)assert.ok(para.width<=parseFloat(para.cap)+1);
+        if(width===1440&&kind==='method')assert.ok(layout.grid>Math.max(...layout.paragraphs.map(p=>p.width)),'Reading cap must not narrow method grid');
+        await p.locator('#modal').evaluate(el=>el.scrollTop=el.scrollHeight);
+        await expect(p.locator('#close-modal')).toBeInViewport();
+        await p.screenshot({path:out+`/dialog-${width}-${theme}-${kind}.png`});await p.keyboard.press('Escape');
+        evidence.push({width,theme,kind,layout});
+      }
+    }
+    fs.writeFileSync(out+'/dialog-measure.json',JSON.stringify(evidence,null,2));
+  });
+  fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+}finally{await browser.close();}

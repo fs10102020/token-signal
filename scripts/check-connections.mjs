@@ -1,0 +1,89 @@
+// Focused browser checks for the site's data and export connections.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {normalize,selectRows,defaults} from '../model.js';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],errors=[];
+const ok=name=>{checks.push(name);console.log('PASS',name)};
+try{
+  const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
+  const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base+'/'))errors.push(`${r.status()} ${r.url()}`)});
+  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  const data=await (await context.request.get(base+'/data/points.json')).json();
+  const meta=await (await context.request.get(base+'/data/meta.json')).json();
+  const all=normalize(data,meta);
+  const providers=await p.locator('#provider option').evaluateAll(els=>els.map(e=>e.value).filter(v=>v!=='all'));
+  for(const provider of providers){
+    await p.locator('#provider').selectOption(provider);
+    await expect(p.locator('#result-count')).toHaveText(String(selectRows(all,{...defaults,provider}).rows.length));
+  }
+  ok(`All ${providers.length} provider filters match the normalized data`);
+  for(const logo of new Set(all.map(p=>p.logo).filter(Boolean))){
+    assert.equal((await context.request.get(base+'/assets/'+logo)).status(),200,logo);
+  }
+  for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
+  ok('Every referenced logo, runtime module and catalogue is reachable');
+  await p.locator('#provider').selectOption('OpenAI');await p.locator('#search').fill('astra');
+  await p.locator('#benchmark').selectOption('aa-coding-1.5');
+  await p.locator('.model-link[data-detail="chatgpt_pro_20x::gpt-6-astra"]').click();
+  await expect(p.locator('#modal-content')).toContainText('Codex - GPT-6 Astra');
+  await expect(p.locator('#modal-content')).toContainText('3.812 billion');
+  await expect(p.locator('#modal-content')).toContainText('Coding v1.5');
+  await p.keyboard.press('Escape');
+  const downloadEvent=p.waitForEvent('download');await p.locator('#export').click();const csvDownload=await downloadEvent;
+  const csv=await fs.readFile(await csvDownload.path(),'utf8');
+  assert.match(csv,/AA Coding Agent v1.5/);assert.match(csv,/61.645/);assert.ok(csv.includes(meta.commit));
+  assert.equal(csv.split('\r\n').length,selectRows(all,{...defaults,provider:'OpenAI',q:'astra',benchmark:'aa-coding-1.5'}).rows.length+1);
+  ok('Coding v1.5 details and downloaded CSV carry current configuration and provenance');
+  await p.locator('#share').click();await expect(p.locator('#toast')).toContainText('View link copied');
+  assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),p.url());
+  await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('Denied')}});
+  await p.locator('#share').click();await expect(p.locator('#share-url')).toHaveValue(p.url());await p.keyboard.press('Escape');
+  ok('Share copies the active view and offers a usable fallback when clipboard access fails');
+  await p.locator('[data-open-coverage]').click();
+  const catalogueEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download v4.3.2 catalogue'}).click();
+  const catalogue=JSON.parse(await fs.readFile(await (await catalogueEvent).path(),'utf8'));
+  assert.equal(catalogue.version,'4.3.2');assert.equal(catalogue.models.length,meta.aaCatalogueV432Count);
+  const archiveEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download v4.3 catalogue',exact:true}).click();
+  const archive=JSON.parse(await fs.readFile(await (await archiveEvent).path(),'utf8'));
+  assert.equal(archive.version,'4.3');assert.equal(archive.models.length,meta.aaCatalogueV43Count);await p.keyboard.press('Escape');
+  ok('Catalogue download contains the selected published snapshot');
+  await p.goto(base+'?provider=StepFun&q=step%205');await expect(p.locator('.bar-row')).toHaveCount(4);
+  await p.locator('.model-link[data-detail="stepfun_plus_cn::step-5-preview"]').click();
+  await expect(p.locator('#modal-content')).toContainText('85% cached input');
+  await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
+  ok('Step Plan displays the updated workload and monthly allowance period');
+  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.locator('#provider').selectOption('Xiaomi');
+  const daytime=selectRows(all,{...defaults,provider:'Xiaomi'}).rows.length;
+  await expect(p.locator('#result-count')).toHaveText(String(daytime));
+  await p.locator('#special').check();
+  const allWindows=selectRows(all,{...defaults,provider:'Xiaomi',special:true}).rows.length;
+  assert.equal(allWindows-daytime,16);
+  await expect(p.locator('#result-count')).toHaveText(String(allWindows));
+  await p.locator('#search').fill('MiMo V2.6 Pro');
+  await p.locator('.model-link[data-detail="mimo_token_lite_night::mimo-v2.6-pro"]').click();
+  await expect(p.locator('#modal-content')).toContainText('00:00 to 08:00 Beijing');
+  await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
+  ok('MiMo daytime is the default; all 16 Beijing night estimates are opt-in and explained');
+  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#bars-more').click();
+  const snapshot=await p.locator('#ranking-body').textContent();const url=p.url();
+  await p.route('https://api.github.com/**',route=>route.fulfill({json:{sha:'a'.repeat(40)}}));
+  const changed=structuredClone(data);changed.boards.aa_coding_agent_index.name='Coding Agent Index v9.0';
+  for(const candidate of [{...data,generatedAt:'2026-09-01'},changed]){
+    await p.route('https://raw.githubusercontent.com/**',route=>route.fulfill({json:candidate}));
+    await p.locator('#refresh').click();await expect(p.locator('#refresh')).toBeEnabled();
+    await expect(p.locator('#toast')).toContainText('Could not refresh');
+    assert.equal(await p.locator('#ranking-body').textContent(),snapshot);assert.equal(p.url(),url);
+    await expect(p.locator('.bar-row')).toHaveCount(10);await p.unroute('https://raw.githubusercontent.com/**');
+  }
+  ok('Older snapshots and unknown benchmark versions preserve the loaded data and view');
+  assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
+  console.log(JSON.stringify({checks:checks.length,errors}));
+}finally{await browser.close()}

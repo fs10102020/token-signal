@@ -1,8 +1,22 @@
 # Benchmark and eligibility audit
 
+## Current snapshot — 2026-09-28
+
+Pricing is pinned to [5ebdca1](https://github.com/FeiZhuLulu/real-api-pricing/commit/5ebdca116bf2bcd39d73b5aee58ba6dcfdc7c20d): 267 rows, 248 subscriptions and 19 API references, with no removals. Two measured $20 ChatGPT Plus entries add GPT-6 Sol (1.048B monthly tokens) and GPT-6 Luna (9.177B); a $200 Devin Max entry adds Claude Opus 5.5 (6.69B). Each is classified as a standard plan, with no invented introductory eligibility. Devin Max Astra falls from 1.402B to 1.115B and its confidence changes from high to medium; Claude Opus 5.5 allowances and five Anthropic API reference rates also change. The importer reviewed all eleven changed rows and found no unreviewed offer terms. Workload, sharing, special-window, and unmetered rules are unchanged.
+
+[Artificial Analysis methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking) names the current Intelligence revision v4.3.2, while its public leaderboard still labels the v4.3 family. The September 28 leaderboard extract contains 679 variants. The default v4.3.2 map has 57 reviewed families, 56 present in this 62-family pricing sample. Exact model configurations now cover GPT-6 Sol, GPT-6 Luna, Claude Opus 5.5, MiMo V2.6 Pro and Flash. The previous 646-variant v4.3 catalogue and 52-family map remain archived, as do v4.2, v4.1.1 and both Coding Agent versions. No score crosses versions or fills an unmatched model. MiMo UltraSpeed remains unmatched because it is a distinct service mode.
+
+## Previous snapshot — 2026-09-24
+
+At that time, the reviewed pricing revision was [07b7a3a](https://github.com/FeiZhuLulu/real-api-pricing/commit/07b7a3adcda253f76fc4daea6851c361c759420d), dated 2026-09-23. The imported file has 264 rows: 245 subscriptions and 19 API references. The upstream token mix is 97% cached input, 2.5% fresh input and 0.5% output. Step Plan uses its separate 85% / 14.5% / 0.5% workload. MiMo night rows use a 00:00–08:00 Beijing 0.8× Credit burn and are excluded from the default ranking; all 50 new offers have reviewed conditions. Grok 4.7 maps to the exact v4.3 xhigh catalogue entry; the newly adopted Opus 5.5 and MiMo V2.6 families have no invented AA scores. Coding Agent v1.5 is separate from the preserved v1.4 archive. The earlier inventory below records the September 20 audit and may not describe the current pricing set.
+
+## Earlier audit — 2026-09-20
+
 Verified 2026-09-08 against the live AA v4.3 leaderboard (644 variants) and preserved v4.2 catalogue (643 variants). Every mapped slug and rounded score agrees with its corresponding catalogue. No cross-version score fallback.
 
-The upstream main branch was inspected at f8e341bea3c638d76a8b16a1440b27ac61159988. It now contains 188 points, a 2026-09-09 benchmark board, and revised Luna allowances. This release retains its explicitly dated September 7 pricing snapshot; Refresh pricing can fetch newer points while both repository benchmark archives remain pinned to their original commit.
+Adopted pricing snapshot 2026-09-11 on September 20, pinned to 202b04a2a68f1b633f7ec21e349ad0b4722f4ead: 202 points (188 subscriptions + 14 API references). Eighteen additions include GPT-6 Astra on ChatGPT Plus and Devin Max, DeepSeek V4.1 Flash subscriptions/API references, eight Step Plan entries, SWE-2 on Devin Pro, and Claude Fable 5.1 API. Four retired OpenCode/Command Code DeepSeek entries were removed. Six Kimi prices changed; measured token pools remain unchanged. New offers have reviewed source links and regional/promotion conditions. SWE-2 is an explicitly unmetered promotion: $20 subscription fee, no measured finite allowance, and an October 31 end date supplied by the upstream author rather than confirmed by its cited announcement. Finite-allowance bars omit it and details explain the $0/MTok convention.
+
+Luna retains its measured Plus baseline (7.511B tokens / four weeks). Kimi K3 retains five-week monthly pools; K2.7 Code keeps its own measured baseline. Coding Agent v1.4 references retain their own date, tested harness/effort and source. Existing Intelligence v4.3/v4.2 maps and catalogues are unchanged; 46 of their 47 mapped families remain in the adopted sample. Archived Intelligence v4.1.1 values remain pinned for retained rows; new rows receive no fabricated historical score. Omen Alpha keeps OpenCode as seller with Anomaly Co branding and no fabricated intelligence score. Deployment remains blocked as recorded in DEPLOYMENT.md.
 
 ## Model inventory
 

@@ -1,0 +1,145 @@
+{
+  "source": "https://token-signal-28c9j2i6k-fspersonal.vercel.app",
+  "files": [
+    {
+      "file": "index.html",
+      "sha256": "d0e5043d0bcc4fbd16a7ba0212a970612ef2a45eef38a7e192e6bd5f064de3b7",
+      "matchesLocal": false
+    },
+    {
+      "file": "styles.css",
+      "sha256": "cb61c29b59124588ed80bc4f1bda9172310ea3ff3442b197bffeb647a620a94e",
+      "matchesLocal": false
+    },
+    {
+      "file": "app.js",
+      "sha256": "0a6a6f0145cf3eefc4576f4bed2680438e8429541af2492ee1f65565d45f54ba",
+      "matchesLocal": false
+    },
+    {
+      "file": "chart.js",
+      "sha256": "b9d747c66a3d756308cc5eca057da704d2c807d4127781c599dbca503a7a7b79",
+      "matchesLocal": false
+    },
+    {
+      "file": "model.js",
+      "sha256": "74d17532e08f617a53ba2922689f4b791e00be2824d508ec6d91754cfbf50e70",
+      "matchesLocal": false
+    },
+    {
+      "file": "favicon.svg",
+      "sha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/deepseek_small.svg",
+      "sha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/tencent_small.svg",
+      "sha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/thinking_machines.svg",
+      "sha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/anthropic_small.svg",
+      "sha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/zai_small.svg",
+      "sha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/meta_small.svg",
+      "sha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/stepfun_small.svg",
+      "sha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/xiaomi_small.svg",
+      "sha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/alibaba_small.svg",
+      "sha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/minimax_small.svg",
+      "sha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/anomaly.png",
+      "sha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/nvidia_small.svg",
+      "sha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/google_small.svg",
+      "sha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/cursor.svg",
+      "sha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/spacexai.svg",
+      "sha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/openai_small.svg",
+      "sha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/longcat_small.svg",
+      "sha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "matchesLocal": true
+    },
+    {
+      "file": "data/meta.json",
+      "sha256": "80bd142181636f07e42fbd4b281495df0326b45594114766b228bb7083e20a37",
+      "matchesLocal": true
+    },
+    {
+      "file": "data/aa-catalogue.json",
+      "sha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "matchesLocal": true
+    },
+    {
+      "file": "data/aa-catalogue-v4.2.json",
+      "sha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "matchesLocal": true
+    },
+    {
+      "file": "data/points.json",
+      "sha256": "e193522aa495aa781ca37c19350fef1b9d07f7cbb7177a161ab9ef859cdb78dd",
+      "matchesLocal": true
+    },
+    {
+      "file": "assets/kimi.jpg",
+      "sha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "matchesLocal": true
+    }
+  ]
+}

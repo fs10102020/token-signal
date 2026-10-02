@@ -1,0 +1,161 @@
+{
+  "status": "verified-local-not-published",
+  "date": "2026-10-02",
+  "nodeTests": 41,
+  "browserChecks": 117,
+  "suites": [
+    {
+      "suite": "topbar-presets",
+      "exitCode": 0,
+      "checks": 3,
+      "evidence": "/var/tmp/token-signal-topbar-qa/presets/results.json"
+    },
+    {
+      "suite": "browser",
+      "exitCode": 0,
+      "checks": 27,
+      "output": "PASS Initial v4.3.2, five allowance entries, device theme\nPASS Unmetered promotion remains visible but is unranked against finite token rates\nPASS Equal 44px toolbar buttons\nPASS Compact footer, preserved section anchors, hash state and downloads across widths\nPASS Section and panel titles follow the compact left-aligned header pattern\nPASS Ranking title left, result count centered and controls right\nPASS Filter checkboxes: grid rows, actual 12px gap, 44px targets, aligned wrapped text, single toggle\nPASS Five-step expansion to total, fewer, collapse, focus and metric reset\nPASS Inclusive budget/premium presets and useful introductory empty state\nPASS Current-offers chip tracks every control it would reset\nPASS Invalid ranges explain the empty result and recover\nPASS Distinct color key, keyboard and persistent highlight\nPASS Keyboard overlap list and detail selection\nPASS Comparison retains data-sharing conditions\nPASS Legacy URL version and scenario URL compatibility\nPASS Five light palettes meet 4.5:1 text contrast on panels and selected rows; appearance persists outside URL\nPASS 320–1440px: no page overflow, visible appearance, equal controls, nav breakpoint, filter disclosure\nPASS 200% text setting and zoom-equivalent narrow viewport\nPASS Catalogue downloads reachable at 390–1440px\nPASS Network refresh failure preserves data, URL and allowance depth\nPASS Malformed refresh is rejected without replacing loaded data\nPASS Methodology, coverage and eligibility dialogs\nPASS Fixed chart selection panel follows the active benchmark\nPASS Kimi images load locally\nPASS No browser errors or failed local assets\nPASS Standalone file opens with embedded snapshots, controls, appearance and coverage\nPASS Rebuilt standalone includes range associations, result announcements and visible mobile allowance\n"
+    },
+    {
+      "suite": "chart",
+      "exitCode": 0,
+      "checks": 18,
+      "output": "PASS Default chart begins with a fixed empty selection panel\nPASS Click selects a point without moving plot geometry\nPASS Pointer departure keeps selection and panel actions\nPASS Details return focus to the fixed panel action\nPASS Clear selection restores a stable focus target\nPASS Escape from panel clears selection without losing keyboard focus\nPASS Keyboard navigation, Enter and dialog focus restoration\nPASS Static frontier labels and None mode\nPASS Legacy shared links migrate to None\nPASS Overlapping options use the existing chooser\nPASS Selection survives expansion and resize\nPASS Filtering away the selected option clears stale content\nPASS API references and Coding benchmark remain selectable\nPASS Chart and fixed panel fit phone, tablet and desktop widths\nPASS Chart stays idle after pointer activity\nPASS Touch selects a point without a moving callout\nPASS No chart page errors or failed first-party assets\nPASS Standalone chart selection works\n{\"checks\":18,\"errors\":[]}\n"
+    },
+    {
+      "suite": "connections",
+      "exitCode": 0,
+      "checks": 9,
+      "output": "PASS All 16 provider filters match the normalized data\nPASS Every referenced logo, runtime module and catalogue is reachable\nPASS Coding v1.5 details and downloaded CSV carry current configuration and provenance\nPASS Share copies the active view and offers a usable fallback when clipboard access fails\nPASS Catalogue download contains the selected published snapshot\nPASS Step Plan displays the updated workload and monthly allowance period\nPASS MiMo daytime is the default; all 16 Beijing night estimates are opt-in and explained\nPASS Older snapshots and unknown benchmark versions preserve the loaded data and view\nPASS No page errors or failed first-party requests\n{\"checks\":9,\"errors\":[]}\n"
+    },
+    {
+      "suite": "final-review",
+      "exitCode": 0,
+      "checks": 9,
+      "output": "PASS Range errors mark each affected field, preserve descriptions and recover without moving focus\nPASS Disabled unscored control explains range, frontier and combined exclusions without losing its choice\nPASS Results status is initially silent and debounces rapid input to the latest result only\nPASS Results status covers sort, pages, budgets, presets, empty and single results, and cancels invalid edits\nPASS Comparison selection retains keyboard focus and can be toggled twice\nPASS Dialogs have accessible names, including nested content changes\nPASS Closing chart details returns focus to the fixed panel action\nPASS Filter disclosure tracks visibility across desktop and mobile breakpoints\nPASS Rejected delayed refresh preserves edits, comparison and allowance expansion made while waiting\n{\"checks\":9,\"errors\":[]}\n"
+    },
+    {
+      "suite": "float-card",
+      "exitCode": 0,
+      "checks": 10,
+      "output": "PASS Wide viewports float the overview card without blocking the page\nPASS A slow drag settles exactly where it is dropped, away from corners\nPASS A quick throw carries past release and stops inside the viewport\nPASS Dragging past an edge gives elasticity, then springs back in bounds\nPASS Interrupted pointer capture ends the drag and permits another gesture\nPASS Keyboard users move the card in steps and reset it with Home\nPASS Reduced motion removes the throw instead of animating it\nPASS The comparison tray claims the lower edge without covering the card\nPASS Mobile widths and portrait desktops keep the existing flow implementation\nPASS Exactly 4:3 floats; a portrait aspect stays in document flow\n{\"checks\":10,\"failures\":0,\"errors\":0}\n"
+    },
+    {
+      "suite": "redesign",
+      "exitCode": 0,
+      "checks": 12,
+      "output": "PASS One compact document footer with five inline groups, unique controls and one pricing-source link\nPASS Same-hit pointer jitter produces zero DOM mutations; approaching actions keeps selection\nPASS Toggle-free selection, empty-space clear, stable plot bounds and Home/End/Space/Tab support\nPASS Dialog focus has a visible fallback when filtering removes its invoking option\nPASS Panel and chooser share the exact 14 CSS-pixel group including visible API references\nPASS Legacy label migration preserves other parameters and hash\nPASS 20 resize/expand/select/clear cycles retain no accumulated DOM nodes, handlers or recurring frames\nPASS 72 labeled renders: all nine widths, both themes, both chart sizes and both selection states\nPASS Focused footer controls stay visible with expanded summary and comparison tray\nPASS 72 ranking width/text/sort combinations have nonintersecting title/count and contained 44px CSV controls\nPASS Normal/200% HTML text and reduced motion keep the fixed panel and page usable at all nine widths\nPASS Mobile/tablet allowances match active-use model values for finite, shared-pool, restricted and unmetered offers\n{\"checks\":12,\"renders\":72,\"errors\":[]}\n"
+    },
+    {
+      "suite": "polish",
+      "exitCode": 0,
+      "checks": 15,
+      "output": "PASS Page header and presets follow the viewport, with title left and actions right\nPASS Desktop footer has one line; every link and selector remains usable on phones\nPASS Empty and unscored-only selections report a missing best score explicitly\nPASS Rejected fourth comparison does not claim the option was added\nPASS Unmetered-only allowance panel explains why its matching offer has no bar\nPASS Pressed state is exposed for allowance modes and quick-view presets\nPASS Keyboard focus in ranking stays above both mobile overlays\nPASS Every benchmark label fits the desktop sidebar and mobile filter panel\nPASS Theme changes paint controls in the new palette without an intermediate transition\nPASS Comparison limit feedback is visible inside the open detail dialog\nPASS Comparison checkbox padding is clickable and removal targets are large enough\nPASS Long mobile dialogs keep Close visible without covering status feedback\nPASS Scrolled dialog header covers content at desktop and phone widths\nPASS Text-spacing and RTL stress preserve ranking values, controls and local scrolling\nPASS Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable\n"
+    },
+    {
+      "suite": "data-refresh",
+      "exitCode": 0,
+      "checks": 9,
+      "output": "PASS Published snapshot has 318 entries and 64/74 reviewed model-family coverage\nPASS Factory filter and details distinguish the shared seller pool from model developers\nPASS New Mistral artwork decodes and its exact AA configuration is reachable\nPASS GPT-6.1 Sol details carry reviewed score, normalized allowance and source caveat\nPASS Annual billing, raw estimates and evidence survive ranking, details, comparison and CSV\nPASS All 56 added offer details retain evidence dates and valid values\nPASS Annual details fit phone, tablet and desktop in both themes with reachable Close\nPASS API evidence dates describe the pricing source rather than a measured allowance\nPASS No page errors or failed first-party assets\n"
+    },
+    {
+      "suite": "compact",
+      "exitCode": 0,
+      "checks": 5,
+      "output": "PASS Wide headers share a row, title left and controls right\nPASS Allowance rows keep a compact natural rhythm beside either chart size\nPASS Floating grip spans the control strip and focus outlines the complete card\nPASS Compact headers fit all widths, enlarged text and both themes\nPASS Footer omits crossed-out jump links and keeps the remaining controls\n"
+    }
+  ],
+  "startedAt": "2026-10-02T05:03:30.593Z",
+  "finishedAt": "2026-10-02T05:12:00.136Z",
+  "sourceAudit": {
+    "checkedAt": "2026-10-02T05:14:01.495Z",
+    "baseline": "review/compact-2026-10-02/verification.json",
+    "changedPublicFiles": [
+      "index.html",
+      "styles.css"
+    ],
+    "unchangedPublicFiles": [
+      "app.js",
+      "assets/alibaba_small.svg",
+      "assets/anomaly.png",
+      "assets/anthropic_small.svg",
+      "assets/cursor.svg",
+      "assets/deepseek_small.svg",
+      "assets/google_small.svg",
+      "assets/kimi.jpg",
+      "assets/longcat_small.svg",
+      "assets/meta_small.svg",
+      "assets/minimax_small.svg",
+      "assets/mistral_small.png",
+      "assets/nvidia_small.svg",
+      "assets/openai_small.svg",
+      "assets/spacexai.svg",
+      "assets/stepfun_small.svg",
+      "assets/tencent_small.svg",
+      "assets/thinking_machines.svg",
+      "assets/xiaomi_small.svg",
+      "assets/zai_small.svg",
+      "chart.js",
+      "data/aa-catalogue-v4.2.json",
+      "data/aa-catalogue-v4.3.json",
+      "data/aa-catalogue.json",
+      "data/meta.json",
+      "data/points.json",
+      "favicon.svg",
+      "model.js"
+    ],
+    "localSha256": {
+      "app.js": "31fcb74ded4bf772e3cefdebffbe13af1ded70e5ba183a62c455ce1b3818374c",
+      "assets/alibaba_small.svg": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "assets/anomaly.png": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "assets/anthropic_small.svg": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "assets/cursor.svg": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "assets/deepseek_small.svg": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "assets/google_small.svg": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "assets/kimi.jpg": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "assets/longcat_small.svg": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "assets/meta_small.svg": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "assets/minimax_small.svg": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "assets/mistral_small.png": "f7aef3e4df47f19b23c6aa07627e385fcdb2fd7002bf131e51997a1960400465",
+      "assets/nvidia_small.svg": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "assets/openai_small.svg": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "assets/spacexai.svg": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "assets/stepfun_small.svg": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "assets/tencent_small.svg": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "assets/thinking_machines.svg": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "assets/xiaomi_small.svg": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "assets/zai_small.svg": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "chart.js": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "data/aa-catalogue.json": "d15d1bdc06d07db52e822966a481cc9edd2015ab847d7b1aed91e78587174aac",
+      "data/meta.json": "d6ff3f4419a714d642193a48043249d312ab7d68148a2d29e2a525a51c55eac8",
+      "data/points.json": "95ea2c08f07340ce2c32edb1efaf40cc46f1fe1e7255cce29019282e62697497",
+      "favicon.svg": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "index.html": "119a3e44bb70bbd2756e389962df99d633cc882785354de0a96565c6d25aa5cc",
+      "model.js": "94955fa2a50b863079507315011894a6b42f8346a836cccac347e7472aaf3cda",
+      "styles.css": "f3a43986166b7d6d5731d8f0713fd3b1fbc0e0cc2725fa948cd0afefa6a4a0c0"
+    },
+    "standaloneSha256": "a956007541ab476f025ddc4ae54f004525bc10750cef99172be2cdadc0272e5c"
+  },
+  "coverage": {
+    "desktopWidthFilterStates": 6,
+    "presetWidthTextCases": 20,
+    "compactWidthThemeTextCases": 36,
+    "responsiveRenders": 72,
+    "rankingWidthTextSortCases": 72,
+    "allowanceStates": 28,
+    "standalone": true
+  },
+  "baselineRegression": {
+    "exitCode": 1,
+    "expectedQuickViewsInsideHeader": 1,
+    "actualQuickViewsInsideHeader": 0
+  },
+  "limits": [
+    "Chromium only",
+    "Native zoom, spoken screen-reader output and physical devices unverified",
+    "Other engines and field performance unverified",
+    "Not published"
+  ]
+}

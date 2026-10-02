@@ -1,0 +1,183 @@
+// Additional acceptance evidence for the fixed-panel redesign. No network refresh.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {normalize,tokens,allowanceOf,stateFromURL} from '../model.js';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-redesign';fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const results=[],errors=[];
+const ok=name=>{results.push(name);console.log('PASS',name)};
+try{
+ const p=await browser.newPage({viewport:{width:1440,height:1000}});
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))errors.push(r.status()+' '+r.url())});
+ await p.addInitScript(()=>{
+  const raf=requestAnimationFrame.bind(window),cancel=cancelAnimationFrame.bind(window);
+  window.audit={pending:new Set(),calls:0};
+  window.requestAnimationFrame=fn=>{let id=raf(t=>{audit.pending.delete(id);audit.calls++;fn(t)});audit.pending.add(id);return id};
+  window.cancelAnimationFrame=id=>{audit.pending.delete(id);cancel(id)};
+ });
+ await p.goto(base);await expect(p.locator('.point').first()).toBeVisible();
+ await expect(p.locator('footer')).toHaveCount(1);
+ for(const selector of ['#theme-mode','#theme-accent','.site-nav','a[download]','[data-open-coverage]']){
+  assert.equal(await p.locator(selector).count(),await p.locator('footer '+selector).count());
+ }
+ const footer=await p.locator('footer').evaluate(el=>({position:getComputedStyle(el).position,groups:[el.querySelector('.brand'),el.querySelector('nav'),el.querySelector('.appearance'),...el.querySelector('.footer-grid').children].map(e=>{const r=e.getBoundingClientRect();return r.y+r.height/2})}));
+ assert.equal(footer.position,'static');assert.equal(footer.groups.length,5);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
+ await expect(p.locator('footer a[href="https://github.com/FeiZhuLulu/real-api-pricing"]')).toHaveCount(1);
+ ok('One compact document footer with five inline groups, unique controls and one pricing-source link');
+ await p.locator('.point').first().click();
+ const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');
+ const box=await point.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);
+ await p.evaluate(()=>{audit.mutations=0;audit.observer=new MutationObserver(rs=>audit.mutations+=rs.length);audit.observer.observe(document.querySelector('.scatter-panel'),{subtree:true,childList:true,attributes:true,characterData:true})});
+ for(let i=0;i<40;i++)await p.mouse.move(box.x+box.width/2+(i%2)*.2,box.y+box.height/2);
+ await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>audit.mutations),0);await p.evaluate(()=>audit.observer.disconnect());
+ await p.locator('#chart-selection-detail').hover();await expect(p.locator('.point-selected')).toHaveAttribute('data-point',id);
+ ok('Same-hit pointer jitter produces zero DOM mutations; approaching actions keeps selection');
+ const before=await p.locator('#scatter').boundingBox();await p.locator('.point-selected').click();await expect(p.locator('.point-selected')).toHaveAttribute('data-point',id);
+ await p.locator('#scatter svg').click({position:{x:8,y:8}});await expect(p.locator('.point-selected')).toHaveCount(0);
+ const after=await p.locator('#scatter').boundingBox();assert.deepEqual(after,before);
+ await p.locator('.point').first().focus();await p.keyboard.press('End');await expect(p.locator('.point').last()).toBeFocused();
+ await p.keyboard.press('Home');await expect(p.locator('.point').first()).toBeFocused();await p.keyboard.press('Escape');
+ await p.setViewportSize({width:1420,height:1000});await expect(p.locator('#chart-selection')).toContainText('Select a point');
+ await p.keyboard.press('Space');await expect(p.locator('#chart-selection-detail')).toBeVisible();await p.keyboard.press('Tab');await expect(p.locator('#chart-selection-detail')).toBeFocused();
+ ok('Toggle-free selection, empty-space clear, stable plot bounds and Home/End/Space/Tab support');
+ await p.locator('#chart-selection-detail').click();
+ // Simulate a background filter update while the modal owns focus.
+ await p.evaluate(()=>{const input=document.querySelector('#search');input.value='no-matching-model';input.dispatchEvent(new Event('input',{bubbles:true}))});
+ await expect(p.locator('.point')).toHaveCount(0);await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
+ await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible();
+ ok('Dialog focus has a visible fallback when filtering removes its invoking option');
+ await p.locator('#show-api').check();
+ const group=await p.evaluate(()=>{
+  const points=[...document.querySelectorAll('.point')],origin=points.find(e=>Number(e.dataset.overlap)>1),r=origin.getBoundingClientRect();
+  const count=points.filter(e=>{const q=e.getBoundingClientRect();return Math.hypot(q.x+q.width/2-r.x-r.width/2,q.y+q.height/2-r.y-r.height/2)<14}).reduce((sum,e)=>sum+Number(e.dataset.overlap),0);
+  return{id:origin.dataset.point,count};
+ });
+ await p.locator(`.point[data-point="${group.id}"]`).click();await expect(p.locator('#chart-selection h3')).toHaveText(`${group.count} options near this point`);
+ await p.locator('#chart-selection-detail').click();await expect(p.locator('.overlap-list button')).toHaveCount(group.count);await p.keyboard.press('Escape');
+ ok('Panel and chooser share the exact 14 CSS-pixel group including visible API references');
+ await p.goto(base+'?labels=all&usage=50#landscape');
+ // The select exists in HTML before the async pricing snapshot has loaded and bound its change handler.
+ await expect(p.locator('.point').first()).toBeVisible();
+ await expect(p.locator('#chart-labels')).toHaveValue('off');
+ await p.locator('#chart-labels').selectOption('frontier');assert.equal(new URL(p.url()).searchParams.get('usage'),'50');assert.equal(new URL(p.url()).hash,'#landscape');
+ await expect(p.locator('.frontier-label').first()).toBeVisible();
+ ok('Legacy label migration preserves other parameters and hash');
+ await p.goto(base);await expect(p.locator('.point').first()).toBeVisible();await p.setViewportSize({width:1440,height:1000});
+ const c=await p.context().newCDPSession(p);
+ const cycle=async()=>{
+  await p.locator('.point').first().click();await p.locator('#expand-chart').click();await p.setViewportSize({width:1250,height:1000});
+  await p.locator('#clear-chart-focus').click();await p.locator('#expand-chart').click();await p.setViewportSize({width:1440,height:1000});
+ };
+ // Include one-time lazy decoding and native SVG instance caches in the baseline.
+ await cycle();await p.waitForTimeout(300);await c.send('HeapProfiler.collectGarbage');const initial=await c.send('Memory.getDOMCounters'),connectedBefore=await p.locator('*').count();
+ for(let i=0;i<20;i++)await cycle();
+ await p.waitForTimeout(300);await c.send('HeapProfiler.collectGarbage');const final=await c.send('Memory.getDOMCounters');
+ assert.ok(final.jsEventListeners<=initial.jsEventListeners,JSON.stringify({initial,final}));assert.ok(final.nodes<=initial.nodes+5,JSON.stringify({initial,final}));assert.equal(final.documents,initial.documents);
+ const connectedAfter=await p.locator('*').count();assert.equal(connectedAfter,connectedBefore,'Connected nodes accumulated across 20 cycles');
+ const idle=await p.evaluate(()=>({pending:audit.pending.size,calls:audit.calls}));await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>audit.calls),idle.calls);assert.equal(idle.pending,0);
+ fs.writeFileSync(out+'/cleanup.json',JSON.stringify({initial,final,connectedBefore,connectedAfter,idle},null,2));ok('20 resize/expand/select/clear cycles retain no accumulated DOM nodes, handlers or recurring frames');
+ let renders=0;
+ for(const width of [320,390,760,820,950,1100,1250,1440,1920])for(const theme of ['dark','light'])for(const expanded of [false,true])for(const selected of [false,true]){
+  await p.setViewportSize({width,height:1000});await p.goto(base+(expanded?'?expanded=1':''));await expect(p.locator('.point').first()).toBeVisible();
+  // URL representation is owned by the application; toggle if necessary.
+  if((await p.locator('#expand-chart').getAttribute('aria-pressed'))!==String(expanded))await p.locator('#expand-chart').click();
+  await p.locator('#theme-mode').selectOption(theme);
+  if(selected)await p.locator('.point').first().click();
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(80);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow ${width} ${theme} ${expanded} ${selected}`);
+  const centers=await p.evaluate(()=>{
+   const center=el=>{const r=el.getBoundingClientRect();return(r.left+r.right)/2};
+   const bars=document.querySelector('.efficiency-panel'),acts=document.querySelector('.bars-actions');
+   const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
+   const chips=[...qv.querySelectorAll('button')],sc=document.querySelector('.scatter-panel');
+   const legend=document.querySelector('.value-legend'),heading=document.querySelector('.ranking-heading');
+   return{barsDelta:Math.abs(center(acts)-center(bars)),presetDelta:Math.abs(chips[chips.length-1].getBoundingClientRect().right-sc.getBoundingClientRect().right),legendInHeader:!!legend.closest('.ranking-heading')&&legend.getBoundingClientRect().right<=heading.getBoundingClientRect().right+1};
+  });
+  assert.ok(centers.barsDelta<=2&&centers.legendInHeader&&(expanded||centers.presetDelta<=2),JSON.stringify({width,expanded,centers}));
+  const headers=await p.evaluate(()=>[...document.querySelectorAll('.section-heading,.scatter-panel .panel-header,.efficiency-panel .panel-header')].map(el=>{
+    const r=el.getBoundingClientRect(),title=el.querySelector('h1,h2').getBoundingClientRect(),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs').getBoundingClientRect();
+    return {inset:title.left-r.left,rightInset:r.right-controls.right,overlap:title.left<controls.right&&title.right>controls.left&&title.top<controls.bottom&&title.bottom>controls.top};
+  }));
+  assert.ok(headers.every(h=>h.inset>=-1&&h.inset<=17&&h.rightInset>=-1&&h.rightInset<=17&&!h.overlap),JSON.stringify({width,headers}));
+  const ranking=await p.locator('.ranking-heading').evaluate(el=>{
+   const rect=x=>x.getBoundingClientRect(),box=rect(el),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),controls=rect(el.querySelector('.table-controls'));
+   return{titleInset:title.left-box.left,countCenter:(count.left+count.right)/2,boxCenter:(box.left+box.right)/2,controlsInset:box.right-controls.right,sameRow:Math.abs(title.top-count.top)<12&&Math.abs(count.top-controls.top)<12};
+  });
+  assert.ok(ranking.titleInset>=15&&ranking.titleInset<=22&&ranking.controlsInset>=15&&ranking.controlsInset<=22,JSON.stringify({width,ranking}));
+  assert.ok(Math.abs(ranking.countCenter-ranking.boxCenter)<=2,JSON.stringify({width,ranking}));
+  if(width>760)assert.ok(ranking.sameRow,JSON.stringify({width,ranking}));
+  await p.screenshot({path:`${out}/${width}-${theme}-${expanded?'expanded':'compact'}-${selected?'selected':'empty'}.png`,fullPage:true});renders++;
+ }
+ ok(`${renders} labeled renders: all nine widths, both themes, both chart sizes and both selection states`);
+ await p.setViewportSize({width:390,height:844});await p.goto(base);await p.locator('.compare-checkbox').first().check();await p.locator('#mobile-summary-toggle').click();
+ for(const selector of ['#theme-mode','#theme-accent','.site-footer a[download]']){
+  await p.locator(selector).first().focus();await p.waitForTimeout(100);
+  const bounds=await p.locator(selector).first().boundingBox(),overlay=await p.locator('#compare-tray').boundingBox();
+  assert.ok(bounds.y>=0&&bounds.y+bounds.height<=overlay.y,JSON.stringify({selector,bounds,overlay}));
+ }
+ await p.screenshot({path:out+'/mobile-footer-overlays.png',fullPage:true});ok('Focused footer controls stay visible with expanded summary and comparison tray');
+ await p.emulateMedia({reducedMotion:'reduce'});
+ const geometryFailures=[],geometry=[];
+ for(const width of [320,390,760,820,950,1100,1250,1440,1920])for(const factor of [1,2]){
+   for(const option of ['value','intelligence','monthly','allowance']){
+  await p.setViewportSize({width,height:1000});await p.goto(base+'?sort='+option);await expect(p.locator('.point').first()).toBeVisible();
+  // Sorting can put the first point behind an overlap; keyboard selection still reaches it.
+  await p.locator('.point').first().focus();await p.keyboard.press('Space');
+  await p.evaluate(factor=>{
+   // Real text enlargement: snapshot computed sizes before changing any inheritance.
+   const sizes=[...document.querySelectorAll('body *:not(svg):not(svg *)')].map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]);
+   for(const [e,size]of sizes)e.style.setProperty('font-size',size*factor+'px','important');
+  },factor);
+  if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))geometryFailures.push(`document overflow ${width} text ${factor}`);
+  await expect(p.locator('#chart-selection-detail')).toBeVisible();
+    const fit=await p.locator('#sort').evaluate(el=>{
+      const st=getComputedStyle(el),measure=document.createElement('canvas').getContext('2d');measure.font=st.font;
+      return {option:el.value,text:el.selectedOptions[0].textContent,width:measure.measureText(el.selectedOptions[0].textContent).width,available:el.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-24};
+    });
+    const bounds=await p.locator('.ranking-heading').evaluate(el=>{
+      const rect=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
+      const panel=rect(el.closest('.ranking-panel')),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),sort=rect(el.querySelector('#sort')),csv=rect(el.querySelector('#export'));
+      const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
+      return{panel,title,count,sort,csv,titleOverlap:intersects(title,count),controlsOverlap:intersects(sort,csv),countDelta:Math.abs((count.x+count.right-panel.x-panel.right)/2)};
+    });
+    const row={width,factor,option,fit,...bounds};geometry.push(row);
+    if(bounds.titleOverlap)geometryFailures.push('M1 title/count intersect: '+JSON.stringify(row));
+    if(bounds.countDelta>2)geometryFailures.push('count off center: '+JSON.stringify(row));
+    if(bounds.controlsOverlap||[bounds.sort,bounds.csv].some(r=>r.x<bounds.panel.x||r.right>bounds.panel.right)||bounds.csv.width<40||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
+    if(fit.width>fit.available)geometryFailures.push('sort text clipped: '+JSON.stringify(row));
+  if(width<=760){
+   const clipped=await p.locator('.ranking-table td').evaluateAll(cells=>cells.filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>({text:e.textContent,width:e.clientWidth,content:e.scrollWidth})));
+   assert.deepEqual(clipped,[],'ranking content clipped at 200% text');
+  }
+   }
+  await p.locator('.ranking-heading').screenshot({path:out+`/ranking-text-${factor*100}-${width}.png`});
+  await p.screenshot({path:out+`/text-${factor*100}-${width}.png`,fullPage:true});
+ }
+ fs.writeFileSync(out+'/ranking-geometry.json',JSON.stringify({geometry,failures:geometryFailures},null,2));
+ assert.deepEqual(geometryFailures,[]);
+ ok('72 ranking width/text/sort combinations have nonintersecting title/count and contained 40px CSV controls');
+ ok('Normal/200% HTML text and reduced motion keep the fixed panel and page usable at all nine widths');
+ const all=normalize(JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url))),JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url))));
+ const allowanceEvidence=[];
+ for(const width of [320,390,760,820,950,1250,1440])for(const query of ['', '?q=step&usage=40','?q=SWE-2','?provider=GLM&special=1&scenario=all&usage=40']){
+  await p.setViewportSize({width,height:1000});await p.goto(base+query);await expect(p.locator('#ranking-body tr').first()).toBeVisible();
+  const state=stateFromURL(new URL(p.url()).search);
+  const rows=await p.locator('#ranking-body tr').evaluateAll(els=>els.map(el=>({id:el.querySelector('[data-compare]').dataset.compare,value:el.querySelector('.allowance-text').textContent,cellDisplay:getComputedStyle(el.querySelector('.allowance-col')).display,labelDisplay:getComputedStyle(el.querySelector('.allowance-label')).display,label:el.querySelector('.allowance-label').textContent})));
+  for(const row of rows){
+   assert.equal(row.value,tokens(allowanceOf(all.find(p=>p.id===row.id),state)),JSON.stringify({width,query,row}));
+   assert.notEqual(row.cellDisplay,'none');assert.equal(row.label,'Tokens / month');assert.equal(row.labelDisplay==='none',width>760);
+  }
+  allowanceEvidence.push({width,query,rows});
+  if(width<=390||width===820)await p.locator('.ranking-panel').screenshot({path:out+`/allowance-${width}-${query.includes('SWE')?'unmetered':query.includes('step')?'shared':query.includes('GLM')?'restricted':'default'}.png`});
+ }
+ fs.writeFileSync(out+'/allowance.json',JSON.stringify(allowanceEvidence,null,2));
+ ok('Mobile/tablet allowances match active-use model values for finite, shared-pool, restricted and unmetered offers');
+ assert.deepEqual(errors,[]);fs.writeFileSync(out+'/results.json',JSON.stringify({checks:results,errors,renders},null,2));
+ console.log(JSON.stringify({checks:results.length,renders,errors}));
+}finally{await browser.close()}

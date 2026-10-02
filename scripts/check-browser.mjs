@@ -2,7 +2,10 @@
 // PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node scripts/check-browser.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {normalize,scoreOf} from '../model.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {expect}=await import(process.env.PLAYWRIGHT_MODULE?new URL('test.mjs',pathToFileURL(process.env.PLAYWRIGHT_MODULE)).href:'playwright/test');
 const base=process.env.TEST_URL||'http://localhost:3000';
 const out=process.env.QA_OUTPUT||'/tmp/token-signal-qa';fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
@@ -14,17 +17,82 @@ const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
 p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
 await p.goto(base);await p.waitForSelector('.bar-row');
 assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('.bar-row').count(),5);
-assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.3');
-assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v4.3, five allowance entries, device theme');
+assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.3.2');
+assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v4.3.2, five allowance entries, device theme');
+assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
+assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
+await p.locator('#search').fill('SWE-2');
+assert.match(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
+assert.ok(await p.locator('#ranking-body tr').first().locator('.value-unmetered').isVisible());
+await p.locator('#search').fill('');
+ok('Unmetered promotion remains visible but is unranked against finite token rates');
 const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));
-assert.deepEqual(dims[0],dims[1]);assert.deepEqual(dims[1],dims[2]);assert.equal(dims[0][1],44);ok('Equal 44px toolbar buttons');
+assert.deepEqual(dims[0],dims[1]);assert.deepEqual(dims[1],dims[2]);assert.equal(dims[0][1],40);ok('Equal 40px desktop toolbar buttons');
+// Footer groups form centered rows; navigation and appearance stay reachable.
+for(const width of [320,390,760,820,950,1100,1250,1440,1920]){
+  await p.setViewportSize({width,height:1000});
+  const m=await p.evaluate(()=>{
+    const footer=document.querySelector('.site-footer').getBoundingClientRect();
+    const groups=[...document.querySelectorAll('.site-footer>.brand,.site-nav,.site-footer>.appearance,.footer-grid>div')].map(e=>e.getBoundingClientRect());
+    return{mid:(Math.min(...groups.map(r=>r.left))+Math.max(...groups.map(r=>r.right)))/2,footerMid:(footer.left+footer.right)/2,visible:groups.every(r=>r.width>0)};
+  });
+  assert.ok(m.visible&&Math.abs(m.mid-m.footerMid)<=2,`footer content centered at ${width}px`);
+  assert.ok(await p.locator('.site-footer a[download]').first().isVisible());
+}
+await p.setViewportSize({width:1440,height:1000});
+await p.goto(base+'#landscape');await p.waitForSelector('.bar-row');
+await expect(p.locator('#landscape')).toBeVisible();
+await expect(p.locator('.site-nav a[href^="#"]')).toHaveCount(0);
+await p.goto(base+'#explorer');await expect(p.locator('#explorer')).toBeVisible();
+await p.goBack();assert.match(p.url(),/#landscape$/);
+await p.locator('#usage').fill('40');assert.match(p.url(),/#landscape$/);
+await p.locator('.site-nav [data-open-method]').click();await p.keyboard.press('Escape');
+assert.match(p.url(),/#landscape$/);
+ok('Compact footer, preserved section anchors, hash state and downloads across widths');
+for(const selector of ['.section-heading h1','.scatter-panel .panel-header h2','.efficiency-panel .panel-header h2']){
+  const m=await p.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect(),header=el.closest('.panel-header,.section-heading'),b=header.getBoundingClientRect();return{inset:r.left-b.left}});
+  assert.ok(m.inset>=0&&m.inset<=17,`${selector} is not left-aligned: ${JSON.stringify(m)}`);
+}
+ok('Section and panel titles follow the compact left-aligned header pattern');
+for(const width of [761,950,1440]){
+  await p.setViewportSize({width,height:1000});
+  const m=await p.locator('.ranking-heading').evaluate(el=>{
+    const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),controls=box(el.querySelector('.table-controls')),panel=box(el);
+    return {titleLeft:heading.left,countCenter:(count.left+count.right)/2,panelCenter:(panel.left+panel.right)/2,controlsRight:controls.right,panelRight:panel.right,sameRow:Math.abs(heading.top-count.top)<12&&Math.abs(count.top-controls.top)<12,overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  assert.ok(m.sameRow,`Ranking header wraps at ${width}px`);
+  assert.ok(Math.abs(m.countCenter-m.panelCenter)<=2,`Ranking count is off-center at ${width}px`);
+  assert.ok(m.titleLeft<m.countCenter&&m.controlsRight>m.countCenter&&m.panelRight-m.controlsRight<=22,`Ranking header alignment fails at ${width}px`);
+  assert.equal(m.overflow,false,`Horizontal overflow at ${width}px`);
+}
+await p.setViewportSize({width:1440,height:1000});
+ok('Ranking title left, result count centered and controls right');
+// Filter checkboxes: explicit columns, real gap, 44px rows and single-toggle labels.
+await p.goto(base);await p.waitForSelector('.bar-row');
+const boxes=await p.locator('.checks .check-label').evaluateAll(els=>els.map(l=>{
+  const input=l.querySelector('input').getBoundingClientRect();
+  const span=l.querySelector('span').getBoundingClientRect();
+  const row=l.getBoundingClientRect(),cs=getComputedStyle(l);
+  return{display:cs.display,columns:cs.gridTemplateColumns,gap:cs.columnGap,actual:+(span.left-(input.left+input.width)).toFixed(1),height:row.height,spanLeft:Math.round(span.left)};
+}));
+assert.ok(boxes.every(b=>b.display==='grid'&&/^18px/.test(b.columns)),JSON.stringify(boxes));
+assert.ok(boxes.every(b=>Math.abs(b.actual-12)<1),'not a 12px gap: '+JSON.stringify(boxes));
+assert.ok(boxes.every(b=>b.height>=40),'row under 40px: '+JSON.stringify(boxes));
+assert.equal(new Set(boxes.map(b=>b.spanLeft)).size,1,'wrapped text leaves its column');
+const unscoredBefore=await p.locator('#unscored').isChecked();
+await p.locator('.checks .check-label',{hasText:'Include unscored models'}).click();
+assert.equal(await p.locator('#unscored').isChecked(),!unscoredBefore,'label text did not toggle exactly once');
+await p.locator('.checks .check-label',{hasText:'Include unscored models'}).click();
+ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned wrapped text, single toggle');
 await p.screenshot({path:out+'/desktop-dark.png',fullPage:true});
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),15);
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-collapse').click();assert.equal(await p.locator('.bar-row').count(),5);assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-more');
 while(await p.locator('#bars-more').isVisible())await p.locator('#bars-more').click();
-const total=Number(await p.locator('#result-count').textContent());assert.equal(await p.locator('.bar-row').count(),total);
+// This snapshot includes one unmetered promotion, which has no finite bar length.
+const total=Number(await p.locator('#result-count').textContent())-1;assert.equal(await p.locator('.bar-row').count(),total);
+assert.match(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(total/5)*5-5);
 await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.bar-row').count(),5);ok('Five-step expansion to total, fewer, collapse, focus and metric reset');
@@ -33,6 +101,16 @@ assert.ok(Number(await p.locator('#result-count').textContent())>0);
 await p.locator('[data-preset=premium]').click();assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
 await p.locator('[data-preset=intro]').click();assert.equal(await p.locator('#result-count').textContent(),'0');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
 await p.locator('[data-preset=all]').click();ok('Inclusive budget/premium presets and useful introductory empty state');
+// The quick-view chip must deactivate whenever a filter it would reset is off-default.
+await p.locator('#special').check();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
+await p.locator('#special').uncheck();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),true);
+await p.locator('#sort').selectOption('monthly');assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
+await p.locator('#sort').selectOption('value');ok('Current-offers chip tracks every control it would reset');
+await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('5');
+assert.equal(await p.locator('#result-count').textContent(),'0');
+assert.match(await p.locator('#empty-text').textContent(),/minimum must not exceed maximum/);
+await p.locator('#price-min').fill('');await p.locator('#price-max').fill('');
+assert.ok(Number(await p.locator('#result-count').textContent())>0);ok('Invalid ranges explain the empty result and recover');
 await p.locator('#chart-colors').selectOption('company');await p.locator('#color-key summary').click();
 const colors=await p.locator('.key-item i').evaluateAll(els=>els.map(e=>e.style.background));assert.equal(new Set(colors).size,colors.length);
 await p.locator('.key-item').first().focus();assert.ok(await p.locator('.point-dimmed').count()>0);
@@ -47,42 +125,79 @@ await p.locator('#search').fill('');await p.locator('#scenario').selectOption('p
 await p.locator('#scenario').selectOption('all');assert.match(p.url(),/scenario=all/);
 await p.goto(base+'?benchmark=current&scenario=all');await p.waitForSelector('.bar-row');assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.2');ok('Legacy URL version and scenario URL compatibility');
 await p.locator('#theme-mode').selectOption('light');
+await p.locator('.compare-checkbox').first().check();
 for(const accent of ['blue','lime','teal','violet','amber']){
  await p.locator('#theme-accent').selectOption(accent);
  assert.equal(await p.locator('html').getAttribute('data-accent'),accent);
  const contrast=await p.evaluate(()=>{
-  const root=getComputedStyle(document.documentElement);const rgb=x=>(x.length===4?'#'+[...x.slice(1)].map(c=>c+c).join(''):x).match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)/255);const lum=c=>rgb(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);const pair=(a,b)=>{const x=lum(root.getPropertyValue(a).trim()),y=lum(root.getPropertyValue(b).trim());return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-  return Math.min(pair('--text','--panel'),pair('--muted','--panel'),pair('--accent','--panel'),pair('--ok','--panel'),pair('--warn','--panel'),pair('--bad','--panel'));
+  const root=getComputedStyle(document.documentElement);const rgb=x=>{x=x.trim();if(x.startsWith('color(srgb '))return x.match(/[\d.]+/g).slice(0,3).map(Number);return(x.length===4?'#'+[...x.slice(1)].map(c=>c+c).join(''):x).match(/[\da-f]{2}/gi).map(v=>parseInt(v,16)/255)};const lum=c=>rgb(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const panel=root.getPropertyValue('--panel').trim(),selected=getComputedStyle(document.querySelector('.ranking-table tr.selected')).backgroundColor;
+  return Math.min(...['--text','--muted','--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),panel)),...['--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),selected)));
  });assert.ok(contrast>=4.5,`${accent}: contrast ${contrast}`);
 }
-await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes meet 4.5:1 text contrast; appearance persists outside URL');
-for(const width of [320,390,768,1440]){
+await p.locator('.compare-checkbox').first().uncheck();
+await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes meet 4.5:1 text contrast on panels and selected rows; appearance persists outside URL');
+for(const width of [320,390,760,768,1024,1250,1251,1440]){
  await p.setViewportSize({width,height:900});await p.waitForTimeout(250);
  assert.ok(await p.locator('#theme-mode').isVisible());
  const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false,'overflow at '+width);
- const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));assert.ok(Math.max(...dims.map(x=>x[0]))-Math.min(...dims.map(x=>x[0]))<1);assert.ok(dims.every(x=>x[1]>=44));
+ const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));assert.ok(Math.max(...dims.map(x=>x[0]))-Math.min(...dims.map(x=>x[0]))<1);assert.ok(dims.every(x=>x[1]>=(width<=760?44:40)));
+ assert.ok(await p.locator('.site-nav').isVisible(),'footer navigation at '+width);
+ if(width===768){const layout=await p.evaluate(()=>{const c=document.querySelector('.scatter-panel').getBoundingClientRect(),b=document.querySelector('.efficiency-panel').getBoundingClientRect();return{chartWidth:c.width,barsBelow:b.top>=c.bottom}});assert.ok(layout.chartWidth>650&&layout.barsBelow,'tablet chart should use full width');}
  await p.screenshot({path:out+`/light-${width}.png`,fullPage:true});
  if(width<760){
   await p.locator('#mobile-filter').click();assert.ok(await p.locator('#filters').isVisible());await p.locator('#mobile-filter').click();assert.ok(!await p.locator('#filters').isVisible());
  }
-}ok('320/390/tablet/desktop: no page overflow, visible appearance, equal controls, filter disclosure');
+}ok('320–1440px: no page overflow, visible appearance, equal controls, nav breakpoint, filter disclosure');
 await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:out+'/zoom-text.png',fullPage:true});await p.evaluate(()=>document.documentElement.style.fontSize='');ok('200% text setting and zoom-equivalent narrow viewport');
+// Catalogue downloads must stay reachable at every breakpoint, not just desktop.
+for(const width of [390,768,1024,1440]){
+  await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
+  assert.ok(await p.locator('.site-footer a[download]').first().isVisible(),'catalogue downloads hidden at '+width+'px');
+}
+ok('Catalogue downloads reachable at 390–1440px');
 await p.setViewportSize({width:1440,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
 await p.locator('#bars-more').click();const snapshot=await p.locator('#ranking-body').textContent(),url=p.url();
 await p.route('https://api.github.com/**',route=>route.abort());await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);assert.equal(await p.locator('#ranking-body').textContent(),snapshot);assert.equal(p.url(),url);assert.equal(await p.locator('.bar-row').count(),10);assert.match(await p.locator('#toast').textContent(),/Could not refresh/);await p.unroute('https://api.github.com/**');ok('Network refresh failure preserves data, URL and allowance depth');
 await p.route('https://api.github.com/**',route=>route.fulfill({json:{sha:'a'.repeat(40)}}));
 await p.route('https://raw.githubusercontent.com/**',route=>route.fulfill({json:{generatedAt:'2026-09-08',points:[]}}));await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);assert.equal(await p.locator('#ranking-body').textContent(),snapshot);ok('Malformed refresh is rejected without replacing loaded data');
 await p.unroute('https://api.github.com/**');await p.unroute('https://raw.githubusercontent.com/**');
+const bundledData=await (await context.request.get(base+'/data/points.json')).json();
+const bundledMeta=await (await context.request.get(base+'/data/meta.json')).json();
+const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[row.model,row])).values()];
+let expectedCoverage=`${bundledFamilies.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${bundledFamilies.length}`;
 if(process.env.LIVE_REFRESH==='1'){
- await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,{},{timeout:40000});assert.match(await p.locator('#toast').textContent(),/Pricing checked/);ok('Live upstream refresh succeeds');
+ const refreshed=p.waitForResponse(r=>r.url().startsWith('https://raw.githubusercontent.com/FeiZhuLulu/real-api-pricing/')&&r.url().endsWith('/derived/points.json'));
+ await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,{},{timeout:40000});assert.match(await p.locator('#toast').textContent(),/Pricing checked/);
+ const payload=await (await refreshed).json(),metadata=await (await context.request.get(base+'/data/meta.json')).json();
+ const families=[...new Map(normalize(payload,metadata).map(row=>[row.model,row])).values()];
+ expectedCoverage=`${families.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${families.length}`;
+ console.log('Live snapshot:',payload.generatedAt,'entries:',payload.points.length,'coverage:',expectedCoverage);
+ ok('Live upstream refresh succeeds');
 }
-await p.locator('[data-open-method]').first().click();assert.ok(await p.locator('.method-grid').isVisible());await p.keyboard.press('Escape');
-await p.locator('[data-open-coverage]').click();assert.match(await p.locator('#modal-content h2').textContent(),/47 \/ 51/);await p.keyboard.press('Escape');
-await p.locator('[data-open-pricing]').click();assert.match(await p.locator('#modal-content').textContent(),/97.5%/);await p.keyboard.press('Escape');ok('Methodology, coverage and eligibility dialogs');
+await p.locator('[data-open-method]').first().click();assert.ok(await p.locator('.method-grid').isVisible());
+await p.locator('[data-open-pricing]').click();assert.match(await p.locator('#modal-content').textContent(),/97%/);await p.keyboard.press('Escape');
+await p.locator('[data-open-coverage]').click();assert.equal(await p.locator('#modal-content h2').textContent(),expectedCoverage+' model families matched');await p.keyboard.press('Escape');
+ok('Methodology, coverage and eligibility dialogs');
+// Selection panel names the active benchmark without moving cards.
+await p.selectOption('#benchmark','aa-coding-1.5');
+await p.locator('.point').first().focus();
+assert.match(await p.locator('#chart-selection').textContent(),/Coding score/);
+assert.doesNotMatch(await p.locator('#chart-selection').textContent(),/Intelligence/);
+await p.selectOption('#benchmark','aa-intelligence-4.3.2');
+ok('Fixed chart selection panel follows the active benchmark');
 await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal(await p.locator('.provider-mark img').count(),await p.locator('.model-cell').count());assert.ok(await p.locator('.provider-mark img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));ok('Kimi images load locally');
 assert.deepEqual(errors,[]);ok('No browser errors or failed local assets');
 if(process.env.STANDALONE_PATH){
- const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number(await file.locator('#result-count').textContent())>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),/47 \/ 51/);assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
+ const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number(await file.locator('#result-count').textContent())>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
+}
+if(process.env.STANDALONE_PATH){
+ const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await expect(file.locator('.bar-row')).toHaveCount(5);
+ await file.locator('#price-min').fill('100');await file.locator('#price-max').fill('20');
+ await expect(file.locator('#price-max')).toHaveAttribute('aria-invalid','true');await expect(file.locator('#price-max')).toHaveAccessibleDescription('Monthly price: minimum must not exceed maximum.');
+ await file.locator('#reset').click();await expect(file.locator('#results-status')).toContainText('matching options.');
+ await file.setViewportSize({width:390,height:844});await expect(file.locator('.allowance-label').first()).toBeVisible();
+ await file.locator('.ranking-panel').screenshot({path:out+'/standalone-ranking.png'});await file.close();ok('Rebuilt standalone includes range associations, result announcements and visible mobile allowance');
 }
 fs.writeFileSync(out+'/results.json',JSON.stringify({base,checks,errors},null,2));
 }finally{await browser.close()}

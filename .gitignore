@@ -1,7 +1,6 @@
 # Development artifacts (excluded from deploy via .vercelignore)
-Image1.jpeg
-Image2.jpeg
-Image3.jpeg
+Image*.jpeg
+Image*.jpg
 token-signal-conversation.md
 
 # Python
@@ -11,6 +10,10 @@ __pycache__/
 # Logs / OS noise
 *.log
 .DS_Store
+node_modules/
+package-lock.json
 
 # Vercel local project link (machine-specific)
 .vercel/
+.vercel
+.env*

@@ -1,6 +1,15 @@
-Image1.jpeg
-Image2.jpeg
-Image3.jpeg
-token-signal-conversation.md
-token-signal.html
-*.log
+/*
+# Deploy only the static site and Vercel configuration, including uncommitted files.
+!/index.html
+!/app.js
+!/model.js
+!/chart.js
+!/styles.css
+!/favicon.svg
+!/vercel.json
+!/package.json
+!/.vercelignore
+!/assets
+!/data
+/data/UPSTREAM-LICENSE
+/data/UPSTREAM-SOURCES.md

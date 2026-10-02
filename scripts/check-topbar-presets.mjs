@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3001';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-topbar-presets';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],errors=[],geometry=[];
+const floor=p=>p.evaluate(()=>matchMedia('(pointer: coarse)').matches||innerWidth<=760?44:40);
+try{
+  const p=await browser.newPage({viewport:{width:1524,height:900},reducedMotion:'reduce'});
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
+  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await expect(p.locator('.section-heading .quick-views')).toHaveCount(1);
+  // Wide single row: presets right edge lands exactly on the graph panel's right edge.
+  for(const width of [1440,1524,1920])for(const hidden of [false,true]){
+    await p.setViewportSize({width,height:900});
+    if((await p.locator('#filters').isHidden())!==hidden)await p.locator('#mobile-filter').click();
+    const row=await p.evaluate(()=>{
+      const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,mid:r.top+r.height/2}};
+      const chips=[...document.querySelectorAll('.quick-views button')];
+      const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
+      return{title:rect(document.querySelector('.section-heading h1')),presets:rect(document.querySelector('.quick-views')),lastChip:rect(chips[chips.length-1]),scatter:rect(document.querySelector('.scatter-panel')),actions:rect(document.querySelector('.toolbar')),header:rect(document.querySelector('.section-heading'))};
+    });
+    assert.ok(Math.abs(row.lastChip.right-row.scatter.right)<=2,JSON.stringify({width,hidden,row}));
+    assert.ok(Math.abs(row.title.left-row.header.left)<=17&&Math.abs(row.header.right-row.actions.right)<=17,JSON.stringify({width,hidden,row}));
+    // Wide header is a single row at every width, including a collapsed sidebar; the toolbar never touches the presets.
+    assert.ok(row.presets.top<row.title.bottom,JSON.stringify({width,hidden,row}));
+    assert.ok(row.title.right<=row.presets.left,JSON.stringify({width,hidden,row}));
+    assert.ok(row.header.bottom-row.header.top<=48,JSON.stringify({width,hidden,row}));
+    assert.ok(row.actions.left-row.presets.right>=2,JSON.stringify({width,hidden,row}));
+    assert.ok(row.lastChip.right<=row.actions.left-2,JSON.stringify({width,hidden,row}));
+    geometry.push({width,hidden,...row});
+  }
+  console.log('PASS Presets share one compact desktop row, right edge aligned to the graph panel, under both filter states');checks.push('Desktop row');
+  // Expanded chart: the toolbar joins the single header row, so its gap to the preset scroller must stay visible.
+  for(const width of [1440,1524,1920]){
+    await p.setViewportSize({width,height:900});await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+    if((await p.locator('#expand-chart').getAttribute('aria-pressed'))!=='true')await p.locator('#expand-chart').click();
+    const expanded=await p.evaluate(()=>{
+      const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
+      const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
+      return{qv:r(qv),toolbar:r(document.querySelector('.section-heading .toolbar')),header:r(document.querySelector('.section-heading'))};
+    });
+    assert.ok(expanded.toolbar.left-expanded.qv.right>=2,JSON.stringify({width,expanded}));
+    assert.ok(expanded.header.bottom-expanded.header.top<=48,JSON.stringify({width,expanded}));
+    if(width===1440)geometry.push({width,expandedGap:+(expanded.toolbar.left-expanded.qv.right).toFixed(1)});
+  }
+  console.log('PASS Expanded chart keeps a visible toolbar gap and a single header row');checks.push('Expanded row');
+  // Responsive: no clipping, page overflow, overlap; every chip reachable, last chip still graph-aligned.
+  for(const width of [320,390,760,820,950,1100,1250,1440,1524,1920])for(const enlarged of [false,true]){
+    await p.setViewportSize({width,height:900});await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+    if(enlarged)await p.evaluate(()=>{const style=document.createElement('style');style.textContent=[...document.querySelectorAll('.section-heading h1,.section-heading button')].map((el,i)=>{el.dataset.enlarge=i;return`[data-enlarge="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(style)});
+    const itemFloor=await floor(p);
+    const layout=await p.locator('.section-heading').evaluate(el=>{
+      const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};
+      const info=e=>({text:e.textContent.trim(),...r(e),scroll:e.scrollWidth,client:e.clientWidth});
+      const header=r(el);
+      const actions=[...el.querySelectorAll('.toolbar button')].map(info);
+      const qv=document.querySelector('.quick-views'),chipEls=[...qv.querySelectorAll('button')];
+      const chips=chipEls.map(info),firstChip=r(chipEls[0]);
+      qv.scrollLeft=qv.scrollWidth;
+      const lastChip=r(chipEls[chipEls.length-1]),scatter=r(document.querySelector('.scatter-panel'));
+      const groups=[...el.querySelectorAll(':scope>div')].map(r);
+      const overlap=groups.some((a,i)=>groups.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top));
+      return{header,actions,chips,firstChip,lastChip,scatter,overlap,overflow:document.documentElement.scrollWidth>innerWidth,lastChipDelta:+(lastChip.right-scatter.right).toFixed(1),scrollable:qv.scrollWidth>qv.clientWidth+1,reachesEnd:qv.scrollLeft+qv.clientWidth>=qv.scrollWidth-1};
+    });
+    assert.equal(layout.overflow,false,JSON.stringify({width,enlarged,layout}));assert.equal(layout.overlap,false,JSON.stringify({width,enlarged,layout}));
+    assert.ok(layout.actions.every(i=>i.height>=itemFloor-0.5&&i.left>=layout.header.left-1&&i.right<=layout.header.right+1&&i.scroll<=i.client+2),JSON.stringify({width,enlarged,itemFloor,layout}));
+    assert.ok(layout.chips.every(i=>i.height>=itemFloor-0.5&&i.scroll<=i.client+2),JSON.stringify({width,enlarged,itemFloor,layout}));
+    assert.ok(layout.firstChip.left>=layout.header.left-1,JSON.stringify({width,enlarged,layout}));
+    assert.ok(layout.reachesEnd,JSON.stringify({width,enlarged,layout}));
+    if(!enlarged)assert.ok(Math.abs(layout.lastChipDelta)<=2,JSON.stringify({width,itemFloor,layout}));
+    if(!enlarged&&[320,820,1524].includes(width)){
+      if(await p.locator('#stats-handle').isVisible()){await p.locator('#stats-handle').focus();await p.locator('#stats-handle').press('Home');}
+      await p.locator('.section-heading').screenshot({path:`${out}/header-${width}.png`});
+    }
+  }
+  console.log('PASS All six presets and three actions fit 20 width/text cases without clipping or overlap');checks.push('Responsive row');
+  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  for(const preset of ['budget20','premium','intro','intelligence','frontier','all']){
+    const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
+    if(preset==='intro')await expect(p.locator('#result-count')).toHaveText('0');
+    if(preset==='all')await expect(p.locator('#result-count')).toHaveText('252');
+  }
+  await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();
+  console.log('PASS Moved presets retain keyboard activation, pressed states and result filtering; actions remain usable');checks.push('Preset behavior');
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors,geometry},null,2));
+}finally{await browser.close()}

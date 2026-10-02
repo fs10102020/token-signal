@@ -1,11 +1,13 @@
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off'};
-export const BENCHMARK_ORDER = ['aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1','aa-coding-1.4'];
+export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false};
+export const BENCHMARK_ORDER = ['aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1','aa-coding-1.5','aa-coding-1.4'];
 export const BENCHMARKS = {
+  'aa-intelligence-4.3.2':{score:'v432Score',variant:'v432Variant',estimated:'v432Estimated',match:'v432Match',note:'v432Note',source:'v432Source',threshold:45,label:'AA Intelligence v4.3.2',short:'v4.3.2',version:'4.3.2',kind:'intelligence'},
   'aa-intelligence-4.3':{score:'v43Score',variant:'v43Variant',estimated:'v43Estimated',match:'v43Match',note:'v43Note',source:'v43Source',threshold:45,label:'AA Intelligence v4.3',short:'v4.3',version:'4.3',kind:'intelligence'},
   'aa-intelligence-4.2':{score:'currentScore',variant:'scoreVariant',estimated:'currentEstimated',match:'scoreMatch',note:'scoreNote',source:'scoreSource',threshold:50,label:'AA Intelligence v4.2',short:'v4.2',version:'4.2',kind:'intelligence'},
   'aa-intelligence-4.1.1':{score:'archivedScore',variant:'archivedVariant',threshold:50,label:'AA Intelligence v4.1.1',short:'v4.1.1',version:'4.1.1',kind:'intelligence'},
-  'aa-coding-1.4':{score:'codingScore',variant:'codingVariant',threshold:50,label:'AA Coding Agent v1.4',short:'Coding v1.4',version:'1.4',kind:'aa-coding-1.4'}
+  'aa-coding-1.5':{score:'codingV15Score',variant:'codingV15Variant',source:'codingV15Source',estimated:'codingV15Estimated',match:'codingV15Match',note:'codingV15Note',threshold:50,label:'AA Coding Agent v1.5',short:'Coding v1.5',version:'1.5',kind:'coding'},
+  'aa-coding-1.4':{score:'codingScore',variant:'codingVariant',source:'codingSource',estimated:'codingEstimated',match:'codingMatch',note:'codingNote',threshold:50,label:'AA Coding Agent v1.4',short:'Coding v1.4',version:'1.4',kind:'coding'}
 };
 export function benchmarkInfo(meta, id){
   id=normalizeBenchmark(id);
@@ -13,9 +15,9 @@ export function benchmarkInfo(meta, id){
 }
 export const money = (n, digits=2) => n == null ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
 export const precise = n => '$'+Number(n).toFixed(5);
-export const tokens = n => {if(n==null)return '—';if(n>=1e9)return (n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(n>=1e6)return(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M';if(n>=1e3)return(n/1e3).toLocaleString('en-US',{maximumFractionDigits:0})+'K';return Math.round(n).toLocaleString('en-US');};
+export const tokens = n => {if(n==null)return '—';if(n===Infinity)return 'Unmetered';if(n>=1e9)return (n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(n>=1e6)return(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M';if(n>=1e3)return(n/1e3).toLocaleString('en-US',{maximumFractionDigits:0})+'K';return Math.round(n).toLocaleString('en-US');};
 export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function englishPlan(s){return s.replace('阿里云百炼','Alibaba Cloud Bailian').replaceAll('新客','new customer').replaceAll('老客','existing customer').replaceAll('会员','Membership').replaceAll('闲时','off-peak').replaceAll('忙时','peak').replaceAll('中间值','midpoint').replace('(9/14+)','(Sep 14+)');}
+export function englishPlan(s){return s.replace('阿里云百炼','Alibaba Cloud Bailian').replaceAll('新客','new customer').replaceAll('老客','existing customer').replaceAll('会员','Membership').replaceAll('闲时','off-peak').replaceAll('忙时','peak').replaceAll('中间值','midpoint').replaceAll('促销至','promotion through').replaceAll('夜间0.8×','night 00:00–08:00 Beijing (0.8× Credit burn)').replaceAll('(Night 0.8x)','(night 00:00–08:00 Beijing (0.8× Credit burn))').replaceAll('(Day)','(daytime)').replaceAll('日间','daytime').replace('(9/14+)','(Sep 14+)');}
 export function scenarioOf(id='', plan=''){
   const t = `${id} ${plan}`.toLowerCase();
   if(/offpeak|off-peak|off_peak/.test(t))return 'offpeak';
@@ -45,19 +47,36 @@ export function validatePayload(data){
   }
   const ids=new Set();
   for(const p of data.points){
-    if(typeof p.id!=='string'||ids.has(p.id)||typeof p.model!=='string'||typeof p.plan!=='string'||typeof p.vendor!=='string'||!['subscription','metered'].includes(p.billing)||!(Number.isFinite(p.real_usd_per_mtok)&&p.real_usd_per_mtok>0))throw new Error('Invalid pricing row');
-    if(p.billing==='subscription'&&(!(Number.isFinite(p.price_usd)&&p.price_usd>0)||!(Number.isFinite(p.monthly_yi)&&p.monthly_yi>0)))throw new Error('Invalid subscription allowance');
+    if(p.workload!=null&&!['','standard','anthropic','lowCache','measured'].includes(p.workload))throw new Error('Unknown allowance workload; review before adoption');
+    const unmetered=p.unmetered===true&&p.billing==='subscription'&&p.real_usd_per_mtok===0&&p.monthly_yi===null&&validDate(p.promo_until);
+    if(p.unmetered===true&&!unmetered)throw new Error('Invalid unmetered promotion');
+    if(typeof p.id!=='string'||ids.has(p.id)||typeof p.model!=='string'||typeof p.plan!=='string'||typeof p.vendor!=='string'||!['subscription','metered'].includes(p.billing)||!(Number.isFinite(p.real_usd_per_mtok)&&(p.real_usd_per_mtok>0||unmetered)))throw new Error('Invalid pricing row');
+    if(p.billing==='subscription'&&(!(Number.isFinite(p.price_usd)&&p.price_usd>0)||!(Number.isFinite(p.monthly_yi)&&p.monthly_yi>0)&&!unmetered))throw new Error('Invalid subscription allowance');
     for(const key of ['aa_intelligence_index__score','aa_coding_agent_index__score'])if(p[key]!=null&&(!Number.isFinite(p[key])||p[key]<0||p[key]>100))throw new Error('Invalid benchmark score');
     ids.add(p.id);
   }return data;
+}
+export function validateRefresh(next,previous){
+  validatePayload(next);
+  if(next.generatedAt<previous.generatedAt)throw new Error('Refusing an older pricing snapshot');
+  for(const key of ['aa_intelligence_index','aa_coding_agent_index']){
+    const version=board=>board?.name?.match(/\bv(\d+(?:\.\d+)+)\b/)?.[1];
+    if(!version(next.boards[key])||version(next.boards[key])!==version(previous.boards[key]))throw new Error('Benchmark version changed; review before refreshing');
+  }
+  return next;
 }
 export function validateMeta(meta){
   if(!meta||typeof meta.commit!=='string'||!/^[a-f0-9]{40}$/.test(meta.commit))throw new Error('Invalid pricing commit metadata');
   if(!validDate(meta.pricingDate))throw new Error('Invalid pricing date metadata');
   if(!meta.modelScores||typeof meta.modelScores!=='object')throw new Error('Invalid v4.2 score map');
-  for(const [key,version] of [['modelScores','4.2'],['modelScoresV43','4.3']]){
+  if(!meta.modelScoresV432||typeof meta.modelScoresV432!=='object')throw new Error('Missing current v4.3.2 score map');
+  for(const [key,version] of [['modelScores','4.2'],['modelScoresV43','4.3'],['modelScoresV432','4.3.2']]){
     for(const r of Object.values(meta[key]||{}))if(r.version!==version||!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error('Invalid versioned benchmark mapping');
   }
+  for(const [key,version] of [['codingScores','1.4'],['codingScoresV15','1.5']])for(const r of Object.values(meta[key]||{})){
+    if(r.version!==version||r.score!=null&&(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/agents\/coding-agents/.test(r.source||'')))throw new Error('Invalid coding benchmark mapping');
+  }
+  for(const offer of Object.values(meta.offerTerms||{}))if(offer.billingCycle==='annual'&&(!(Number.isFinite(offer.upfrontPrice)&&offer.upfrontPrice>0)||typeof offer.upfrontCurrency!=='string'||!/^[A-Z]{3}$/.test(offer.upfrontCurrency)))throw new Error('Invalid annual prepayment metadata');
   return meta;
 }
 export function normalize(data,meta){
@@ -68,21 +87,32 @@ export function normalize(data,meta){
     const legacy = (!v42 && meta.aaScores) ? meta.aaScores[p.aa_intelligence_index__variant] : null;
     const v42rec = v42 || (legacy ? {name:p.aa_intelligence_index__variant, slug:p.aa_intelligence_index__variant, score:legacy.score, rawScore:legacy.score, estimated:!!legacy.estimated, version:'4.2', company:null, color:null, logo:null, source:meta.aaUrl, match:'variant', note:''} : null);
     const v43rec = meta.modelScoresV43?.[p.model] ?? null;
+    const v432rec = meta.modelScoresV432?.[p.model] ?? null;
     const offer=meta.offerTerms?.[p.id]||{classification:'unreviewed',eligibility:[]};
     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
     const scenario=scenarioOf(p.id,p.plan);
     const intro=isIntroductory(offer);
-    const ref = v43rec || v42rec;
-    const company=(v43rec||v42rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
-    const provider=p.id.startsWith('opencode_')?'OpenCode':p.id.startsWith('command_code_')?'Command Code':p.id.startsWith('ollama_')?'Ollama':p.id.startsWith('glm_coding_')?'GLM':p.id.startsWith('cursor_')?'Cursor':p.vendor;
+    const ref = v432rec || v43rec || v42rec;
+    const branding=meta.modelBranding?.[p.model];
+    const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
+    const company=(v432rec||v43rec||v42rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
+    const provider=p.id.startsWith('opencode_')?'OpenCode':p.id.startsWith('command_code_')?'Command Code':p.id.startsWith('ollama_')?'Ollama':p.id.startsWith('glm_coding_')?'GLM':p.id.startsWith('cursor_')?'Cursor':p.id.startsWith('devin_')?'Devin':p.id.startsWith('droid_')?'Factory':p.vendor;
     return {...p,
       company,
-      companyColor:(v43rec||v42rec)?.color||companyMeta?.color||'#9ca3af',
-      logo:(v43rec||v42rec)?.logo||companyMeta?.logo||null,
+      companyColor:(v432rec||v43rec||v42rec)?.color||companyMeta?.color||'#9ca3af',
+      logo:branding?.logo||(v432rec||v43rec||v42rec)?.logo||companyMeta?.logo||null,
+      logoLabel:branding?.label||company,
       vendor:provider,
-      plan:englishPlan(p.plan),
+      plan:englishPlan(p.plan_en||p.plan),
       display:p.model_display||p.model,
-      // v4.3 (new default). Null when no verified v4.3 match — never fall back to v4.2 silently.
+      // Current v4.3.2 snapshot. Missing exact reviewed matches stay unscored.
+      v432Score:v432rec?.score??null,
+      v432Estimated:v432rec?.estimated??false,
+      v432Match:v432rec?.match||'unmatched',
+      v432Note:v432rec?.note||meta.unmatchedNotes?.[p.model]||'',
+      v432Variant:v432rec?.name||null,
+      v432Source:v432rec?.source||meta.aaUrl,
+      // Archived v4.3. Never fall back to it in the current view.
       v43Score:v43rec?.score??null,
       v43Estimated:v43rec?.estimated??false,
       v43Match:v43rec?.match||'variant',
@@ -99,8 +129,19 @@ export function normalize(data,meta){
       scoreVersion:v42rec?.version||'4.2',
       archivedScore:meta.archivedScores?.[p.id]?.intelligence??null,
       archivedVariant:meta.archivedScores?.[p.id]?.intelligenceVariant??null,
-      codingScore:meta.archivedScores?.[p.id]?.coding??null,
-      codingVariant:meta.archivedScores?.[p.id]?.codingVariant??null,
+      codingV15Score:codingV15?.score??null,
+      codingV15Variant:codingV15?.variant??null,
+      codingV15Source:codingV15?.source||'https://artificialanalysis.ai/agents/coding-agents',
+      codingV15Estimated:codingV15?.estimated||false,
+      codingV15Match:codingV15?.match||'unmatched',
+      codingV15Note:codingV15?.note||'No verified Coding Agent v1.5 configuration for this model.',
+      codingScore:coding?coding.score:meta.archivedScores?.[p.id]?.coding??null,
+      codingVariant:coding?coding.variant:meta.archivedScores?.[p.id]?.codingVariant??null,
+      codingSource:coding?.source||SOURCE_REPO+'/blob/'+(meta.archiveCommit||meta.commit)+'/derived/points.json',
+      codingEstimated:coding?.estimated||false,
+      codingMatch:coding?.match||'archived',
+      codingNote:coding?.note||'Archived configuration reference; the subscription harness and effort are not verified.',
+      allowancePeriod:p.unmetered?'unmetered promotion':(p.id.startsWith('kimi_')||p.id.startsWith('stepfun_')||p.id.startsWith('mimo_token_')||p.id.startsWith('opencode_')||p.id.startsWith('command_code_'))?'monthly pool':'four weeks',
       allowance:p.monthly_yi==null?null:p.monthly_yi*1e8,
       existing,future:futureByName,futureByName,historical,
       special:existing||futureByName||historical,
@@ -113,11 +154,14 @@ export function isFutureActive(p, asOf=new Date()){
   return !!p.offer?.startsOn && new Date(asOf)<new Date(p.offer.startsOn+'T00:00:00Z');
 }
 export function isOfferSpecial(p, asOf=new Date()){
-  return p.existing||p.historical||p.offer?.classification==='unreviewed'||isFutureActive(p,asOf)||!!(p.offer?.endsOn && new Date(asOf)>new Date(p.offer.endsOn+'T23:59:59.999Z'));
+  return p.existing||p.historical||p.offer?.eligibility?.includes('night')||p.offer?.classification==='unreviewed'||isFutureActive(p,asOf)||!!(p.offer?.endsOn && new Date(asOf)>new Date(p.offer.endsOn+'T23:59:59.999Z'));
 }
 export function conditionsFor(p, asOf=new Date()){
-  const labels={existing:'Existing customers',historical:'Historical measurement','data-sharing':'Data sharing required',china:'China plan'};
+  const labels={existing:'Existing customers',historical:'Historical measurement','data-sharing':'Data sharing required',china:p.plan_en?'International fee; China allowance estimate':'China plan',night:'Night rate · 00:00–08:00 Beijing only'};
   const out=(p.offer?.eligibility||[]).map(id=>({id,label:labels[id]||id}));
+  if(p.plan_en&&!out.some(c=>c.id==='china'))out.push({id:'china',label:labels.china});
+  if(p.offer?.billingCycle==='annual')out.push({id:'annual',label:'Annual prepayment; fee shown as monthly equivalent'});
+  if(p.unmetered)out.push({id:'unmetered',label:'Unmetered promotion; end date supplied by upstream'});
   if(p.offer?.classification==='unreviewed')out.push({id:'unreviewed',label:'Eligibility not yet reviewed'});
   if(p.offer?.startsOn)out.push({id:isFutureActive(p,asOf)?'scheduled':'active',label:(isFutureActive(p,asOf)?'Scheduled from ':'Active since ')+p.offer.startsOn});
   if(p.offer?.endsOn)out.push({id:'ends',label:'Offer ends '+p.offer.endsOn});
@@ -127,16 +171,33 @@ export function conditionsFor(p, asOf=new Date()){
 }
 export const rowFlags=(p,asOf)=>conditionsFor(p,asOf).map(c=>c.label);
 export const rowFlag=p=>rowFlags(p)[0]||'';
+export function workloadBasis(p){
+  if(p.unmetered)return 'Unmetered promotion; no finite allowance measured.';
+  return ({standard:'Standard workload: 97% cached input, 2.5% fresh input, 0.5% output.',anthropic:'Anthropic workload: 97% cache reads, 2.5% cache writes at the 5-minute rate, 0.5% output.',lowCache:'Low-cache workload: 85% cached input, 14.5% fresh input, 0.5% output.',measured:'Raw token total; not workload-normalized. May be measured, an official token table, or derived from another raw allowance.'})[p.workload]||'Source workload not specified.';
+}
 export const scoreOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].score]??null;
 export const variantOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].variant]??null;
 export const sourceOf=(p,s,meta)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].source] || SOURCE_REPO+'/blob/'+meta.archiveCommit+'/derived/points.json';
 export const estimatedOf=(p,s)=>!!p[BENCHMARKS[normalizeBenchmark(s.benchmark)].estimated];
 export const matchOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].match]||(scoreOf(p,s)==null?'unmatched':'archived reference');
 export const noteOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].note]||'';
-export const costOf=(p,s)=>p.billing==='metered'?p.real_usd_per_mtok:p.price_usd/(p.allowance*(s.usage/100)/1e6);
-export const allowanceOf=(p,s)=>p.allowance==null?null:p.allowance*s.usage/100;
-export function isFrontier(p,rows,s){const score=scoreOf(p,s);if(score==null)return false;const cost=costOf(p,s);return !rows.some(q=>q.id!==p.id&&scoreOf(q,s)!=null&&costOf(q,s)<=cost*(1+1e-10)&&scoreOf(q,s)>=score&&(costOf(q,s)<cost*(1-1e-10)||scoreOf(q,s)>score));}
-export function rangeError(s){for(const [lo,hi,label]of[[s.priceMin,s.priceMax,'Monthly price'],[s.scoreMin,s.scoreMax,'Intelligence score']]){if(lo!==''&&hi!==''&&Number(lo)>Number(hi))return label+': minimum must not exceed maximum.';if([lo,hi].some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0)))return label+': enter a non-negative number.';}return '';}
+export const costOf=(p,s)=>p.unmetered?0:p.billing==='metered'?p.real_usd_per_mtok:p.price_usd/(p.allowance*(s.usage/100)/1e6);
+export const allowanceOf=(p,s)=>p.unmetered?Infinity:p.allowance==null?null:p.allowance*s.usage/100;
+const comparableCost=(p,s)=>p.unmetered?Infinity:costOf(p,s);
+export function isFrontier(p,rows,s){const score=scoreOf(p,s);if(score==null||p.unmetered)return false;const cost=costOf(p,s);return !rows.some(q=>q.id!==p.id&&!q.unmetered&&scoreOf(q,s)!=null&&costOf(q,s)<=cost*(1+1e-10)&&scoreOf(q,s)>=score&&(costOf(q,s)<cost*(1-1e-10)||scoreOf(q,s)>score));}
+export function rangeIssues(s){
+  const issues=[];
+  for(const [min,max,label]of[['priceMin','priceMax','Monthly price'],['scoreMin','scoreMax','Benchmark score']]){
+    const lo=s[min],hi=s[max];
+    if(lo!==''&&hi!==''&&Number(lo)>Number(hi))issues.push({fields:[min,max],message:label+': minimum must not exceed maximum.'});
+    else{
+      const fields=[min,max].filter(key=>s[key]!==''&&(!Number.isFinite(Number(s[key]))||Number(s[key])<0));
+      if(fields.length)issues.push({fields,message:label+': enter a non-negative number.'});
+    }
+  }
+  return issues;
+}
+export function rangeError(s){return rangeIssues(s)[0]?.message||'';}
 export function selectRows(all,s,asOf=new Date()){
   if(rangeError(s))return {rows:[],base:[],frontier:[],grades:new Map()};
   const hasScoreRange=s.scoreMin!==''||s.scoreMax!=='';
@@ -157,13 +218,13 @@ export function selectRows(all,s,asOf=new Date()){
     if((s.scenario||'midpoint')!=='all'&&p.scenario&&p.scenario!==s.scenario)return false;
     return true;
   });
-  if(s.unique){const best=new Map();for(const p of base){const q=best.get(p.model);if(!q||costOf(p,s)<costOf(q,s)-1e-10||(Math.abs(costOf(p,s)-costOf(q,s))<1e-10&&p.price_usd<q.price_usd))best.set(p.model,p);}base=[...best.values()];}
+  if(s.unique){const best=new Map();for(const p of base){const q=best.get(p.model);if(!q||comparableCost(p,s)<comparableCost(q,s)-1e-10||(comparableCost(p,s)===comparableCost(q,s)&&p.price_usd<q.price_usd))best.set(p.model,p);}base=[...best.values()];}
   const frontier=base.filter(p=>isFrontier(p,base,{...s,benchmark:bench}));
   let rows=s.frontier?[...frontier]:[...base];
-  rows.sort((a,b)=>{if(s.sort==='intelligence')return(scoreOf(b,{benchmark:bench})??-1)-(scoreOf(a,{benchmark:bench})??-1)||costOf(a,s)-costOf(b,s);if(s.sort==='monthly')return a.price_usd-b.price_usd||costOf(a,s)-costOf(b,s);if(s.sort==='allowance')return b.allowance-a.allowance||a.price_usd-b.price_usd;return costOf(a,s)-costOf(b,s)||a.price_usd-b.price_usd||a.display.localeCompare(b.display)||a.id.localeCompare(b.id);});
+  rows.sort((a,b)=>{if(s.sort==='intelligence')return(scoreOf(b,{benchmark:bench})??-1)-(scoreOf(a,{benchmark:bench})??-1)||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='monthly')return a.price_usd-b.price_usd||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='allowance')return (b.unmetered?-Infinity:b.allowance)-(a.unmetered?-Infinity:a.allowance)||a.price_usd-b.price_usd;return comparableCost(a,s)-comparableCost(b,s)||a.price_usd-b.price_usd||a.display.localeCompare(b.display)||a.id.localeCompare(b.id);});
   // Tied token prices always receive the same grade. Tiers use distinct-cost thirds.
-  const costs=[...new Set(rows.map(p=>Number(costOf(p,s).toPrecision(8))))].sort((a,b)=>a-b);
-  const grades=new Map(rows.map(p=>{const i=costs.indexOf(Number(costOf(p,s).toPrecision(8)));const frac=costs.length<=1?0:i/(costs.length-1);return[p.id,frac<=1/3?'great':frac<=2/3?'okay':'poor'];}));
+  const costs=[...new Set(rows.filter(p=>!p.unmetered).map(p=>Number(costOf(p,s).toPrecision(8))))].sort((a,b)=>a-b);
+  const grades=new Map(rows.map(p=>{if(p.unmetered)return[p.id,'unmetered'];const i=costs.indexOf(Number(costOf(p,s).toPrecision(8)));const frac=costs.length<=1?0:i/(costs.length-1);return[p.id,frac<=1/3?'great':frac<=2/3?'okay':'poor'];}));
   return{rows,base,frontier,grades};
 }
 export function stateFromURL(search){
@@ -173,7 +234,9 @@ export function stateFromURL(search){
   // Legacy migration: current -> v42 (preserves old shared views on v4.2 scale).
   if(params.has('benchmark')&&params.get('benchmark')==='current')s.benchmark='aa-intelligence-4.2';
   s.benchmark=normalizeBenchmark(s.benchmark);
-  if(!['value','company'].includes(s.chartColors))s.chartColors='value';if(!['off','frontier','all'].includes(s.labels))s.labels='off';
+  if(!['value','company'].includes(s.chartColors))s.chartColors='value';
+  if(s.labels==='all'||s.labels==='nearby')s.labels='off';
+  if(!['off','frontier'].includes(s.labels))s.labels=defaults.labels;
   if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
   return s;
@@ -186,10 +249,10 @@ export function benchmarkLabel(s,meta){
 }
 export function csvFor(rows,s,meta){
   const b=normalizeBenchmark(s.benchmark);
-  const headers=['Model','Subscription','Provider','Monthly USD','Effective USD per million tokens','Usable tokens at selected utilization','Utilization percent','Benchmark','Benchmark version','Benchmark date','Intelligence score','Benchmark variant','Score match','AA estimated','Allowance confidence','Offer conditions','GLM scenario','Pricing snapshot','Pricing commit','Benchmark source','Match notes'];
+  const headers=['Model','Subscription','Provider','Monthly USD','Effective USD per million tokens','Usable tokens at selected utilization','Utilization percent','Benchmark','Benchmark version','Benchmark date','Benchmark score','Benchmark variant','Score match','AA estimated','Allowance confidence','Offer conditions','GLM scenario','Pricing snapshot','Pricing commit','Benchmark source','Match notes','Allowance period','Model developer','Workload basis','Allowance evidence date','Allowance evidence kind','Derived from','Billing cycle','Upfront price','Upfront currency','Allowance review notes','Pricing source'];
   const vals=rows.map(p=>{
     const conds=conditionsFor(p).map(c=>c.label).join('; ');
-    return [p.display,p.plan,p.vendor,p.price_usd,costOf(p,s).toFixed(8),Math.round(allowanceOf(p,s)),s.usage,benchmarkLabel(s,meta),(BENCHMARKS[b]||{}).version||'',meta?.benchmarks?.[b]?.date||meta?.aaDate||'',scoreOf(p,{benchmark:b})??'',variantOf(p,{benchmark:b}),b==='aa-intelligence-4.1.1'||b==='aa-coding-1.4'?'archived':matchOf(p,{benchmark:b}),estimatedOf(p,{benchmark:b})?'yes':'',p.confidence,conds,p.scenario||'',meta.pricingDate,meta.commit,sourceOf(p,{benchmark:b},meta),noteOf(p,{benchmark:b})];
+    return [p.display,p.plan,p.vendor,p.price_usd,costOf(p,s).toFixed(8),p.unmetered?'Unmetered':Math.round(allowanceOf(p,s)),s.usage,benchmarkLabel(s,meta),(BENCHMARKS[b]||{}).version||'',meta?.benchmarks?.[b]?.date||meta?.aaDate||'',scoreOf(p,{benchmark:b})??'',variantOf(p,{benchmark:b}),b==='aa-intelligence-4.1.1'?'archived':matchOf(p,{benchmark:b}),estimatedOf(p,{benchmark:b})?'yes':'',p.confidence,conds,p.scenario||'',meta.pricingDate,meta.commit,sourceOf(p,{benchmark:b},meta),noteOf(p,{benchmark:b}),p.allowancePeriod,p.company,workloadBasis(p),p.data_date||'',p.data_date_kind||'',p.data_date_from||'',p.offer?.billingCycle||(p.billing==='metered'?'metered':'monthly'),p.offer?.upfrontPrice??'',p.offer?.upfrontCurrency||'',(p.offer?.notes||[]).join('; '),SOURCE_REPO+'/blob/'+meta.commit+'/data/adopted.csv'];
   });
   const safe=v=>{let str=String(v??'');if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replaceAll('"','""')+'"';};return[headers,...vals].map(r=>r.map(safe).join(',')).join('\r\n');
 }

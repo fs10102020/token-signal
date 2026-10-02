@@ -1,0 +1,1095 @@
+{
+  "deploymentId": "dpl_6U9ou8UkgDi4xYvgzD7E88HaGwzL",
+  "immutableUrl": "https://token-signal-3i24qg1gf-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "inspectorUrl": "https://vercel.com/fspersonal/token-signal/6U9ou8UkgDi4xYvgzD7E88HaGwzL",
+  "target": "production",
+  "readyState": "READY",
+  "cliVersion": "59.26.0",
+  "nodeVersion": "v26.10.0",
+  "manifest": {
+    "fileCount": 32,
+    "publicFileCount": 29,
+    "totalSize": 3927573,
+    "assetCount": 18,
+    "dataCount": 5
+  },
+  "localValidation": {
+    "nodeTests": 36,
+    "browserChecks": 90,
+    "responsiveRenders": 72,
+    "additionalDialogCases": 12
+  },
+  "verifiedAt": "2026-09-29T11:57:13.787444+00:00",
+  "localSha256": {
+    "app.js": "2fcc0d9fd7533464a501c672d2be4d6cd760b8e89df42a00acc56e4c9489f39d",
+    "assets/alibaba_small.svg": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+    "assets/anomaly.png": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+    "assets/anthropic_small.svg": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+    "assets/cursor.svg": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+    "assets/deepseek_small.svg": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+    "assets/google_small.svg": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+    "assets/kimi.jpg": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+    "assets/longcat_small.svg": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+    "assets/meta_small.svg": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+    "assets/minimax_small.svg": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+    "assets/nvidia_small.svg": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+    "assets/openai_small.svg": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+    "assets/spacexai.svg": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+    "assets/stepfun_small.svg": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+    "assets/tencent_small.svg": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+    "assets/thinking_machines.svg": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+    "assets/xiaomi_small.svg": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+    "assets/zai_small.svg": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+    "chart.js": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+    "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+    "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+    "data/aa-catalogue.json": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+    "data/meta.json": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+    "data/points.json": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+    "favicon.svg": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+    "index.html": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+    "model.js": "99bcf90f6e54a2d69dd23e72c6a0d711d6ebd1449293c862309c9e52a1662fd6",
+    "styles.css": "441f2e2339374000d32a5388180495f03d89c11889691d70db66ac5a8bb416e2"
+  },
+  "results": [
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "app.js",
+      "status": 200,
+      "sha256": "2fcc0d9fd7533464a501c672d2be4d6cd760b8e89df42a00acc56e4c9489f39d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/alibaba_small.svg",
+      "status": 200,
+      "sha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/anomaly.png",
+      "status": 200,
+      "sha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/anthropic_small.svg",
+      "status": 200,
+      "sha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/cursor.svg",
+      "status": 200,
+      "sha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/deepseek_small.svg",
+      "status": 200,
+      "sha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/google_small.svg",
+      "status": 200,
+      "sha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "sha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/longcat_small.svg",
+      "status": 200,
+      "sha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/meta_small.svg",
+      "status": 200,
+      "sha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/minimax_small.svg",
+      "status": 200,
+      "sha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/nvidia_small.svg",
+      "status": 200,
+      "sha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/openai_small.svg",
+      "status": 200,
+      "sha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/spacexai.svg",
+      "status": 200,
+      "sha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/stepfun_small.svg",
+      "status": 200,
+      "sha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/tencent_small.svg",
+      "status": 200,
+      "sha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/thinking_machines.svg",
+      "status": 200,
+      "sha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/xiaomi_small.svg",
+      "status": 200,
+      "sha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/zai_small.svg",
+      "status": 200,
+      "sha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "chart.js",
+      "status": 200,
+      "sha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "sha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "sha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/aa-catalogue.json",
+      "status": 200,
+      "sha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "sha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/points.json",
+      "status": 200,
+      "sha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "favicon.svg",
+      "status": 200,
+      "sha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "index.html",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "model.js",
+      "status": 200,
+      "sha256": "99bcf90f6e54a2d69dd23e72c6a0d711d6ebd1449293c862309c9e52a1662fd6",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "styles.css",
+      "status": 200,
+      "sha256": "441f2e2339374000d32a5388180495f03d89c11889691d70db66ac5a8bb416e2",
+      "passed": true
+    },
+    {
+      "kind": "root",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": ".env.local",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": ".vercelignore",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "AGENTS.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "DEPLOYMENT.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "package.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "scripts/check-float-card.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "tests/model.test.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "vercel.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-3i24qg1gf-fspersonal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "app.js",
+      "status": 200,
+      "sha256": "2fcc0d9fd7533464a501c672d2be4d6cd760b8e89df42a00acc56e4c9489f39d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/alibaba_small.svg",
+      "status": 200,
+      "sha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/anomaly.png",
+      "status": 200,
+      "sha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/anthropic_small.svg",
+      "status": 200,
+      "sha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/cursor.svg",
+      "status": 200,
+      "sha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/deepseek_small.svg",
+      "status": 200,
+      "sha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/google_small.svg",
+      "status": 200,
+      "sha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "sha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/longcat_small.svg",
+      "status": 200,
+      "sha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/meta_small.svg",
+      "status": 200,
+      "sha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/minimax_small.svg",
+      "status": 200,
+      "sha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/nvidia_small.svg",
+      "status": 200,
+      "sha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/openai_small.svg",
+      "status": 200,
+      "sha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/spacexai.svg",
+      "status": 200,
+      "sha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/stepfun_small.svg",
+      "status": 200,
+      "sha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/tencent_small.svg",
+      "status": 200,
+      "sha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/thinking_machines.svg",
+      "status": 200,
+      "sha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/xiaomi_small.svg",
+      "status": 200,
+      "sha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "assets/zai_small.svg",
+      "status": 200,
+      "sha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "chart.js",
+      "status": 200,
+      "sha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "sha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "sha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "data/aa-catalogue.json",
+      "status": 200,
+      "sha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "sha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "data/points.json",
+      "status": 200,
+      "sha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "favicon.svg",
+      "status": 200,
+      "sha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "index.html",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "model.js",
+      "status": 200,
+      "sha256": "99bcf90f6e54a2d69dd23e72c6a0d711d6ebd1449293c862309c9e52a1662fd6",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal.vercel.app",
+      "path": "styles.css",
+      "status": 200,
+      "sha256": "441f2e2339374000d32a5388180495f03d89c11889691d70db66ac5a8bb416e2",
+      "passed": true
+    },
+    {
+      "kind": "root",
+      "host": "token-signal.vercel.app",
+      "path": "",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": ".env.local",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": ".vercelignore",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "AGENTS.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "DEPLOYMENT.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "package.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "scripts/check-float-card.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "tests/model.test.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal.vercel.app",
+      "path": "vercel.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal.vercel.app",
+      "path": "",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "app.js",
+      "status": 200,
+      "sha256": "2fcc0d9fd7533464a501c672d2be4d6cd760b8e89df42a00acc56e4c9489f39d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/alibaba_small.svg",
+      "status": 200,
+      "sha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/anomaly.png",
+      "status": 200,
+      "sha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/anthropic_small.svg",
+      "status": 200,
+      "sha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/cursor.svg",
+      "status": 200,
+      "sha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/deepseek_small.svg",
+      "status": 200,
+      "sha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/google_small.svg",
+      "status": 200,
+      "sha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "sha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/longcat_small.svg",
+      "status": 200,
+      "sha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/meta_small.svg",
+      "status": 200,
+      "sha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/minimax_small.svg",
+      "status": 200,
+      "sha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/nvidia_small.svg",
+      "status": 200,
+      "sha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/openai_small.svg",
+      "status": 200,
+      "sha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/spacexai.svg",
+      "status": 200,
+      "sha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/stepfun_small.svg",
+      "status": 200,
+      "sha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/tencent_small.svg",
+      "status": 200,
+      "sha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/thinking_machines.svg",
+      "status": 200,
+      "sha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/xiaomi_small.svg",
+      "status": 200,
+      "sha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/zai_small.svg",
+      "status": 200,
+      "sha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "chart.js",
+      "status": 200,
+      "sha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "sha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "sha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/aa-catalogue.json",
+      "status": 200,
+      "sha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "sha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/points.json",
+      "status": 200,
+      "sha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "favicon.svg",
+      "status": 200,
+      "sha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "index.html",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "model.js",
+      "status": 200,
+      "sha256": "99bcf90f6e54a2d69dd23e72c6a0d711d6ebd1449293c862309c9e52a1662fd6",
+      "passed": true
+    },
+    {
+      "kind": "parity",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "styles.css",
+      "status": 200,
+      "sha256": "441f2e2339374000d32a5388180495f03d89c11889691d70db66ac5a8bb416e2",
+      "passed": true
+    },
+    {
+      "kind": "root",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "",
+      "status": 200,
+      "sha256": "5143a4e86dd3f0b938c6a493d1af10bcd4f6d7d8edd10efc153079ba2c5ed04b",
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": ".env.local",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": ".vercelignore",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "AGENTS.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "DEPLOYMENT.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "package.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "scripts/check-float-card.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "tests/model.test.mjs",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "excluded",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "vercel.json",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "data/meta.json",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    },
+    {
+      "kind": "headers",
+      "host": "token-signal-fspersonal.vercel.app",
+      "path": "assets/kimi.jpg",
+      "status": 200,
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "productionValidation": {
+    "browserSuites": {
+      "general": 25,
+      "chart": 17,
+      "connections": 9,
+      "finalReview": 5,
+      "floatCard": 10,
+      "redesign": 10,
+      "polish": 13
+    },
+    "browserChecks": 89,
+    "responsiveRenders": 72,
+    "liveRefresh": {
+      "pricingDate": "2026-09-29",
+      "entries": 268,
+      "matchedFamilies": 56,
+      "totalFamilies": 62
+    },
+    "savedReportErrors": {
+      "check-browser": [],
+      "check-float-card": [],
+      "check-redesign": [],
+      "check-polish": []
+    },
+    "verifiedAt": "2026-09-29T12:04:08.382141+00:00"
+  }
+}

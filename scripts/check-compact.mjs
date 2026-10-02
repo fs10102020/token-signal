@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3001';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-compact';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],failures=[],errors=[];
+async function check(name,run){
+  const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
+  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message)}
+  finally{await p.close()}
+}
+try{
+  await check('Wide headers share a row, title left and controls right',async p=>{
+    await p.screenshot({path:out+'/desktop.png',fullPage:true});
+    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','.table-controls'],['.filter-heading','h2','#reset']]){
+      const geometry=await p.locator(header).evaluate((el,{title,controls})=>{
+        const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,mid:b.top+b.height/2}};
+        return{header:r(el),title:r(el.querySelector(title)),controls:r(el.querySelector(controls))};
+      },{title,controls});
+      assert.ok(Math.abs(geometry.title.mid-geometry.controls.mid)<=2,JSON.stringify({header,geometry}));
+      assert.ok(geometry.title.right<=geometry.controls.left,JSON.stringify({header,geometry}));
+      assert.ok(geometry.title.left-geometry.header.left<=17&&geometry.header.right-geometry.controls.right<=17,JSON.stringify({header,geometry}));
+    }
+  });
+  await check('Allowance rows keep a compact natural rhythm beside either chart size',async p=>{
+    for(const expanded of [false,true]){
+      if(expanded)await p.locator('#expand-chart').click();
+      await expect(p.locator('#expand-chart')).toHaveAttribute('aria-label',expanded?'Compact chart':'Expand chart');
+      await expect(p.locator('#expand-chart use')).toHaveAttribute('href',expanded?'#i-compact':'#i-expand');
+      const gaps=await p.locator('.bar-row').evaluateAll(els=>els.slice(1).map((el,i)=>el.getBoundingClientRect().top-els[i].getBoundingClientRect().bottom));
+      assert.ok(gaps.every(g=>g>=8&&g<=20),JSON.stringify({expanded,gaps}));
+      const height=await p.locator('.efficiency-panel').evaluate(el=>el.getBoundingClientRect().height);
+      assert.ok(height<=450,JSON.stringify({expanded,height}));
+      for(const selector of ['#bars-more','#bars-less','#bars-collapse'])if(await p.locator(selector).isVisible())assert.ok((await p.locator(selector).boundingBox()).height>=40);
+    }
+    await p.locator('#bars-more').click();await expect(p.locator('.bar-row')).toHaveCount(10);
+    await p.locator('#bars-collapse').click();await expect(p.locator('.bar-row')).toHaveCount(5);
+  });
+  await check('Floating grip spans the control strip and focus outlines the complete card',async p=>{
+    await p.locator('#stats-handle').focus();
+    const style=await p.locator('#stats-card').evaluate(el=>{
+      const cs=getComputedStyle(el),handle=el.querySelector('button'),hs=getComputedStyle(handle),grip=getComputedStyle(handle,'::before'),r=el.getBoundingClientRect(),h=handle.getBoundingClientRect();
+      return{outline:cs.outlineStyle,outlineWidth:parseFloat(cs.outlineWidth),outlineColor:cs.outlineColor,accent:cs.getPropertyValue('--accent').trim(),border:cs.borderTopColor,handleOutline:hs.outlineStyle,gripWidth:parseFloat(grip.width),height:h.height,inset:h.left-r.left,rightInset:r.right-h.right,background:hs.backgroundColor,dockBorder:getComputedStyle(el).borderTopColor};
+    });
+    assert.equal(style.outline,'solid',JSON.stringify(style));assert.ok(style.outlineWidth>=2,JSON.stringify(style));
+    assert.equal(style.handleOutline,'none',JSON.stringify(style));assert.ok(style.gripWidth>=112,JSON.stringify(style));
+    assert.ok(style.inset<=2&&style.rightInset<=2&&style.height>=40,JSON.stringify(style));
+    assert.notEqual(style.background,'rgba(0, 0, 0, 0)',JSON.stringify(style));
+    for(const theme of ['dark','light'])for(const accent of ['blue','lime','teal','violet','amber']){
+      await p.locator('#theme-mode').selectOption(theme);await p.locator('#theme-accent').selectOption(accent);await p.locator('#stats-handle').focus();
+      const colors=await p.locator('#stats-card').evaluate(el=>{const cs=getComputedStyle(el),probe=document.createElement('i');probe.style.color='var(--accent)';el.append(probe);const accent=getComputedStyle(probe).color;probe.remove();return{accent,outline:cs.outlineColor,border:cs.borderTopColor}});
+      assert.equal(colors.outline,colors.accent,JSON.stringify({theme,accent,colors}));assert.equal(colors.border,colors.accent,JSON.stringify({theme,accent,colors}));
+    }
+    const b=await p.locator('#stats-shell').boundingBox();
+    await p.screenshot({path:out+'/floating-focused.png',clip:{x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}});
+  });
+  await check('Filter sidebar is compact and the tablet grid keeps single gaps',async p=>{
+    for(const width of [1524,900]){
+      await p.setViewportSize({width,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const m=await p.evaluate(()=>{
+        const panel=document.querySelector('.filters'),form=document.querySelector('#filter-form');
+        const fields=[...form.querySelectorAll(':scope>.field')],gaps=[];
+        for(const a of fields){const ra=a.getBoundingClientRect();let best=Infinity;for(const b of fields){if(a===b)continue;const rb=b.getBoundingClientRect();if(Math.abs(ra.left-rb.left)<2&&rb.top>=ra.bottom-1)best=Math.min(best,rb.top-ra.bottom);}if(Number.isFinite(best))gaps.push(+best.toFixed(1));}
+        return {height:+panel.getBoundingClientRect().height.toFixed(1),fieldMargin:parseFloat(getComputedStyle(fields[0]).marginBottom),formDisplay:getComputedStyle(form).display,gaps};
+      });
+      assert.ok(m.gaps.every(g=>g<=14),JSON.stringify({width,m}));
+      if(width===1524)assert.ok(m.height<=880,JSON.stringify({width,m}));
+      const floor=await p.evaluate(()=>matchMedia('(pointer: coarse)').matches||innerWidth<=760?44:40);
+      const control=await p.locator('#filter-form select').first().evaluate(el=>el.getBoundingClientRect().height);
+      assert.ok(control>=floor,JSON.stringify({width,control,floor}));
+    }
+  });
+  await check('Compact headers fit all widths, enlarged text and both themes',async p=>{
+    for(const width of [320,390,760,820,950,1100,1250,1440,1920])for(const theme of ['dark','light'])for(const enlarged of [false,true]){
+      await p.setViewportSize({width,height:1000});await p.locator('#theme-mode').selectOption(theme);
+      await p.evaluate(on=>{document.querySelector('#compact-text')?.remove();if(on){const s=document.createElement('style');s.id='compact-text';s.textContent='body *:not(svg):not(svg *) { font-size:200% !important; }';document.head.append(s)}},false);
+      // Double each rendered font independently, avoiding compounded inherited percentages.
+      if(enlarged)await p.evaluate(()=>{const s=document.createElement('style');s.id='compact-text';s.textContent=[...document.querySelectorAll('h1,h2,.toolbar button,.quick-views button,.chart-controls label,.chart-controls select,.chart-controls button,.chart-tabs button,.table-controls select,.table-controls button')].map((el,i)=>{el.dataset.compactText=i;return`[data-compact-text="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(s)});
+      const layout=await p.evaluate(()=>{
+        const rect=el=>{const b=el.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
+        const bad=[];
+        for(const el of document.querySelectorAll('.section-heading h1,.toolbar button,.quick-views button,.panel-header h2,.chart-controls label,.chart-controls button,.chart-tabs button,.table-controls select,.table-controls button')){
+          const r=rect(el),parent=rect(el.closest('.section-heading,.panel-header'));
+          const inScroller=!!el.closest('.quick-views,.value-legend');
+          if((!inScroller&&(r.left<parent.left-1||r.right>parent.right+1))||el.scrollWidth>el.clientWidth+2)bad.push({text:el.textContent.trim(),r,parent,scroll:el.scrollWidth,client:el.clientWidth});
+        }
+        const headerOverlaps=[...document.querySelectorAll('.section-heading,.panel-header')].filter(el=>{const title=el.querySelector('h1,h2'),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs,.table-controls');if(!title||!controls)return false;const a=rect(title),b=rect(controls);return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}).map(el=>el.className);
+        return{overflow:document.documentElement.scrollWidth>innerWidth,bad,headerOverlaps};
+      });
+      assert.equal(layout.overflow,false,JSON.stringify({width,theme,enlarged,layout}));assert.deepEqual(layout.bad,[],JSON.stringify({width,theme,enlarged,layout}));assert.deepEqual(layout.headerOverlaps,[],JSON.stringify({width,theme,enlarged,layout}));
+      if([320,820,1440,1920].includes(width)&&!enlarged)await p.screenshot({path:`${out}/${width}-${theme}.png`,fullPage:true});
+    }
+  });
+  await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
+    await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
+    await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');
+    for(const selector of ['#theme-mode','#theme-accent','footer a[download]','footer [data-open-coverage]'])await expect(p.locator(selector).first()).toBeVisible();
+  });
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
+  assert.deepEqual(failures,[]);
+}finally{await browser.close()}

@@ -1,0 +1,16 @@
+{
+  "initial": {
+    "documents": 6,
+    "nodes": 2108,
+    "jsEventListeners": 62
+  },
+  "final": {
+    "documents": 6,
+    "nodes": 2112,
+    "jsEventListeners": 62
+  },
+  "idle": {
+    "pending": 0,
+    "calls": 61
+  }
+}

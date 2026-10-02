@@ -1,0 +1,276 @@
+// Floating selection-overview card: wide-viewport PiP behavior, edge docking and mobile parity.
+// Run the local server first, then:
+//   env TEST_URL=http://127.0.0.1:3000 node scripts/check-float-card.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-float-card';fs.mkdirSync(out,{recursive:true});
+// Keep the real scrollbar so the right-edge gutter is observable.
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage'],ignoreDefaultArgs:['--hide-scrollbars']});
+const checks=[],failures=[],errors=[];
+const box=(p,sel)=>p.locator(sel).evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}});
+const pos=p=>box(p,'#stats-card');
+const clientW=p=>p.evaluate(()=>document.documentElement.clientWidth);
+const clientH=p=>p.evaluate(()=>document.documentElement.clientHeight);
+const handleCenter=async p=>{const b=await p.locator('#stats-handle').boundingBox();return{x:b.x+b.width/2,y:b.y+b.height/2}};
+async function drag(p,from,to,{steps=10,delay=0,hold=0}={}){
+  await p.mouse.move(from.x,from.y);await p.mouse.down();
+  for(let i=1;i<=steps;i++){await p.mouse.move(from.x+(to.x-from.x)*i/steps,from.y+(to.y-from.y)*i/steps);if(delay)await p.waitForTimeout(delay);}
+  if(hold)await p.waitForTimeout(hold);
+  await p.mouse.up();
+}
+async function dragIntoEdge(p,side,y){
+  const from=await handleCenter(p);
+  const target=side==='left'?-140:(await clientW(p))+140;
+  await drag(p,from,{x:target,y},{steps:12,delay:12});
+}
+async function stable(p,timeout=2500){
+  let last=await pos(p),same=0;
+  const start=Date.now();
+  while(Date.now()-start<timeout){
+    await p.waitForTimeout(80);
+    const now=await pos(p);
+    if(Math.abs(now.x-last.x)<.1&&Math.abs(now.y-last.y)<.1){if(++same>=3)return now;}
+    else same=0;
+    last=now;
+  }
+  return last;
+}
+const dockState=p=>p.evaluate(()=>{
+  const card=document.querySelector('#stats-card'),r=card.getBoundingClientRect();
+  const dock=document.querySelector('#stats-dock'),stats=document.querySelector('#stats'),handle=document.querySelector('#stats-handle');
+  return{left:r.left,top:r.top,width:r.width,height:r.height,right:r.right,bottom:r.bottom,docked:document.documentElement.dataset.statsDocked||null,aria:dock.getAttribute('aria-expanded'),animations:card.getAnimations().length,statsVisibility:getComputedStyle(stats).visibility,handleVisibility:getComputedStyle(handle).visibility,dockVisibility:getComputedStyle(dock).visibility,dockPointer:getComputedStyle(dock).pointerEvents,flip:getComputedStyle(dock.querySelector('.icon')).transform,clientW:document.documentElement.clientWidth,clientH:document.documentElement.clientHeight,stored:localStorage.getItem('ts-stats-card')};
+});
+async function scenario(name,{viewport={width:1440,height:1000},reducedMotion='no-preference',stored=null}={},run){
+  const context=await browser.newContext({viewport,reducedMotion,colorScheme:'dark'});
+  const p=await context.newPage();
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))errors.push(r.status()+' '+r.url())});
+  await p.addInitScript(()=>{
+    const raf=requestAnimationFrame.bind(window),cancel=cancelAnimationFrame.bind(window);
+    window.audit={pending:new Set(),calls:0};
+    window.requestAnimationFrame=fn=>{let id=raf(t=>{audit.pending.delete(id);audit.calls++;fn(t)});audit.pending.add(id);return id};
+    window.cancelAnimationFrame=id=>{audit.pending.delete(id);cancel(id)};
+  });
+  if(stored)await p.addInitScript(value=>localStorage.setItem('ts-stats-card',value),JSON.stringify(stored));
+  try{await p.goto(base);await p.waitForSelector('.bar-row');await run(p);checks.push(name);console.log('PASS',name);}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
+  finally{await context.close();}
+}
+try{
+  await scenario('Wide viewports float the card with a scrollbar-safe gutter and click-through body',{},async p=>{
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).position),'fixed');
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.statsReady),'1');
+    assert.ok(await p.getByRole('button',{name:'Move statistics card'}).isVisible());
+    assert.equal(await p.locator('#stats .stat').count(),4);
+    assert.equal(await p.locator('#stats').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    assert.equal(await p.locator('#stats-handle').evaluate(el=>getComputedStyle(el).pointerEvents),'auto');
+    const handle=await box(p,'#stats-handle');
+    assert.ok(handle.height>=40,`handle target ${handle.height}px`);
+    const card=await pos(p),cw=await clientW(p);
+    assert.ok(await p.evaluate(()=>innerWidth-document.documentElement.clientWidth)>8,'a real scrollbar is expected for this regression');
+    assert.ok(card.x>=0&&card.y>=0&&card.right<=cw-11.5&&card.bottom<=1000,JSON.stringify({card,cw}));
+    const pass=await p.evaluate(()=>{
+      const r=document.querySelector('#stats-shell').getBoundingClientRect();
+      const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height*.8);
+      return {inside:!!el?.closest?.('#stats-shell'),tag:el?.tagName};
+    });
+    assert.equal(pass.inside,false,JSON.stringify(pass));
+    await p.setViewportSize({width:390,height:844});
+    await expect(p.locator('#mobile-summary')).toBeVisible();
+    await p.locator('#mobile-summary-toggle').click();
+    await expect(p.locator('#mobile-summary-details .stat')).toHaveCount(4);
+    assert.equal(await p.locator('#mobile-summary-details').textContent(),await p.locator('#stats').textContent());
+    await p.setViewportSize({width:1440,height:1000});
+    await p.screenshot({path:out+'/wide-card.png'});
+  });
+  await scenario('A slow drag settles exactly where it is dropped, away from the edges',{},async p=>{
+    const start=await pos(p),from=await handleCenter(p);
+    await drag(p,from,{x:from.x+(300-start.x),y:from.y+(300-start.y)},{steps:10,delay:25,hold:200});
+    const settled=await stable(p);
+    assert.ok(Math.abs(settled.x-300)<=1.5&&Math.abs(settled.y-300)<=1.5,JSON.stringify(settled));
+    const cw=await clientW(p);
+    const corners=[[12,12],[cw-settled.width-12,12],[12,1000-settled.height-12],[cw-settled.width-12,1000-settled.height-12]];
+    assert.ok(Math.min(...corners.map(([x,y])=>Math.hypot(settled.x-x,settled.y-y)))>40,JSON.stringify({settled,corners,cw}));
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.statsDocked||null),null);
+    const stored=JSON.parse(await p.evaluate(()=>localStorage.getItem('ts-stats-card')));
+    assert.ok(Math.abs(stored.x-settled.x)<=1&&Math.abs(stored.y-settled.y)<=1&&!stored.docked,JSON.stringify({stored,settled}));
+    await p.reload();await p.waitForSelector('.bar-row');
+    const restored=await stable(p);
+    assert.ok(Math.abs(restored.x-settled.x)<=1.5&&Math.abs(restored.y-settled.y)<=1.5,JSON.stringify({restored,settled}));
+    await p.screenshot({path:out+'/wide-dropped-anywhere.png'});
+  });
+  await scenario('A quick throw carries past release, stops in bounds and leaves no recurring frames',{},async p=>{
+    const start=await pos(p),from=await handleCenter(p);
+    await drag(p,from,{x:from.x-40,y:from.y-240},{steps:4,hold:0});
+    const released=await pos(p);
+    const settled=await stable(p);
+    assert.ok(settled.y<released.y-40,`momentum missing: ${JSON.stringify({released,settled})}`);
+    const cw=await clientW(p);
+    assert.ok(settled.x>=12&&settled.right<=cw-11.5&&settled.y>=12&&settled.bottom<=988,JSON.stringify({settled,cw}));
+    assert.ok(Math.abs(settled.x-start.x)>20||Math.abs(settled.y-start.y)>20,'throw did not move the card');
+    await p.waitForTimeout(250);
+    const idle=await p.evaluate(()=>({pending:audit.pending.size,calls:audit.calls}));
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>audit.calls),idle.calls,'animation keeps running after settling');
+    assert.equal(idle.pending,0);
+  });
+  await scenario('Dragging into the left edge gives elasticity, then docks into a chevron tab',{},async p=>{
+    const from=await handleCenter(p);
+    await p.mouse.move(from.x,from.y);await p.mouse.down();
+    for(let i=1;i<=8;i++){await p.mouse.move(from.x-i*220,from.y-i*14);await p.waitForTimeout(16);}
+    const stretched=await pos(p);
+    assert.ok(stretched.x<12,'no elastic give at the edge: '+JSON.stringify(stretched));
+    assert.ok(stretched.x>-1440,'elastic give is unbounded: '+JSON.stringify(stretched));
+    await p.waitForTimeout(120);await p.mouse.up();
+    await p.waitForTimeout(60);
+    const mid=await dockState(p);
+    assert.equal(mid.docked,'left',JSON.stringify(mid));
+    assert.ok(mid.animations>=1,'morph animation should be running: '+JSON.stringify(mid));
+    await p.waitForTimeout(650);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left');assert.equal(d.aria,'false');
+    assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5&&Math.abs(d.height-112)<=.5,JSON.stringify(d));
+    assert.equal(d.statsVisibility,'hidden');assert.equal(d.handleVisibility,'hidden');assert.equal(d.dockVisibility,'visible');assert.equal(d.dockPointer,'auto');
+    assert.equal(d.flip,'none');assert.equal(d.animations,0);
+    await p.screenshot({path:out+'/docked-left.png'});
+    const beforeUndock=JSON.parse(d.stored);
+    await p.locator('#stats-dock').click();
+    await p.waitForTimeout(60);
+    const umid=await dockState(p);
+    assert.ok(umid.animations>=1,JSON.stringify(umid));
+    await p.waitForTimeout(650);
+    const u=await dockState(p);
+    assert.equal(u.docked,null);assert.equal(u.aria,'true');
+    assert.ok(Math.abs(u.width-640)<=1,JSON.stringify(u));
+    assert.ok(Math.abs(u.left-beforeUndock.restore.x)<=2&&Math.abs(u.top-beforeUndock.restore.y)<=2,JSON.stringify({u,beforeUndock}));
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'stats-handle');
+    assert.equal(u.animations,0);
+  });
+  await scenario('A dominant horizontal fling docks to the right with a flipped chevron and scrollbar gutter',{},async p=>{
+    const cw=await clientW(p),from=await handleCenter(p);
+    await drag(p,from,{x:cw+120,y:from.y-30},{steps:5,hold:0});
+    await p.waitForTimeout(650);
+    const d=await dockState(p);
+    assert.equal(d.docked,'right',JSON.stringify(d));
+    assert.ok(Math.abs(d.right-(cw-6))<=.5,JSON.stringify({d,cw}));
+    assert.equal(d.flip,'matrix(-1, 0, 0, 1, 0, 0)',JSON.stringify(d));
+    assert.equal(d.aria,'false');
+    assert.ok(d.left>=0&&d.right<=cw,JSON.stringify(d));
+    await p.screenshot({path:out+'/docked-right.png'});
+    await p.locator('#stats-dock').click();await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,null);
+  });
+  await scenario('The docked state and vertical position restore on reload without an expanded flash',{},async p=>{
+    await dragIntoEdge(p,'left',260);
+    await p.waitForTimeout(650);
+    const docked=await dockState(p);
+    assert.equal(docked.docked,'left');
+    await p.reload();await p.waitForSelector('.bar-row');
+    const restored=await dockState(p);
+    assert.equal(restored.docked,'left',JSON.stringify(restored));
+    assert.ok(Math.abs(restored.top-docked.top)<=1.5,JSON.stringify({docked,restored}));
+    assert.ok(Math.abs(restored.width-40)<=.5&&Math.abs(restored.height-112)<=.5,JSON.stringify(restored));
+    assert.equal(restored.animations,0,'restore must not animate');
+    assert.equal(restored.handleVisibility,'hidden');
+    await p.screenshot({path:out+'/docked-restored.png'});
+  });
+  await scenario('Placement suppresses animation and docking still snaps instantly',{reducedMotion:'reduce'},async p=>{
+    const from=await handleCenter(p);
+    await drag(p,from,{x:from.x-500,y:from.y-250},{steps:4});
+    const released=await pos(p);
+    await p.waitForTimeout(400);
+    const settled=await pos(p);
+    assert.ok(Math.abs(settled.x-released.x)<1&&Math.abs(settled.y-released.y)<1,JSON.stringify({released,settled}));
+    assert.ok(settled.x>=-1&&settled.y>=-1);
+    await dragIntoEdge(p,'left',released.y);
+    await p.waitForTimeout(30);
+    const mid=await dockState(p);
+    assert.equal(mid.docked,'left');assert.equal(mid.animations,0,JSON.stringify(mid));
+    assert.ok(Math.abs(mid.left)<=.5&&Math.abs(mid.width-40)<=.5,JSON.stringify(mid));
+    await p.locator('#stats-dock').click();
+    await p.waitForTimeout(30);
+    const u=await dockState(p);
+    assert.equal(u.docked,null);assert.equal(u.animations,0);assert.ok(Math.abs(u.width-640)<=1,JSON.stringify(u));
+  });
+  await scenario('Keyboard users move the card in steps; Home undocks and resets it',{},async p=>{
+    const handle=p.getByRole('button',{name:'Move statistics card'});
+    await dragIntoEdge(p,'left',300);await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,'left');
+    await p.locator('#stats-dock').focus();
+    await p.keyboard.press('Home');await p.waitForTimeout(650);
+    const home=await dockState(p);
+    assert.equal(home.docked,null,'Home must undock');
+    const cw=await clientW(p),ch=await clientH(p);
+    assert.ok(Math.abs(home.left-(cw-home.width-12))<=1&&Math.abs(home.top-(ch-home.height-10))<=1,JSON.stringify({home,cw,ch}));
+    await p.locator('#stats-handle').focus();
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(Math.round((await pos(p)).x),Math.round(home.left-32));
+    await p.keyboard.press('ArrowUp');await p.keyboard.press('ArrowUp');
+    assert.equal(Math.round((await pos(p)).y),Math.round(home.top-64));
+    await p.keyboard.press('Shift+ArrowLeft');
+    assert.equal(Math.round((await pos(p)).x),Math.round(home.left-32-96));
+    await p.keyboard.press('Shift+ArrowRight');
+    assert.equal(Math.round((await pos(p)).x),Math.round(home.left-32));
+  });
+  await scenario('Interrupted pointer capture ends the drag without docking and permits another gesture',{},async p=>{
+    const handle=p.locator('#stats-handle');
+    await handle.evaluate(el=>el.addEventListener('pointerdown',e=>window.auditPointerId=e.pointerId,{once:true}));
+    const from=await handleCenter(p);
+    await p.mouse.move(from.x,from.y);await p.mouse.down();
+    await p.mouse.move(from.x-120,from.y-90);
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>el.classList.contains('dragging')),true);
+    await handle.evaluate(el=>el.releasePointerCapture(window.auditPointerId));
+    await p.mouse.move(100,100);
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>el.classList.contains('dragging')),false);
+    const settled=await stable(p);
+    const cw=await clientW(p);
+    assert.ok(settled.x>=12&&settled.y>=12&&settled.right<=cw-11.5&&settled.bottom<=988,JSON.stringify(settled));
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.statsDocked||null),null);
+    await p.mouse.up();
+    const next=await handleCenter(p);
+    await drag(p,next,{x:next.x-60,y:next.y-40},{steps:6,hold:200});
+    const moved=await stable(p);
+    assert.ok(moved.x<settled.x-40&&moved.y<settled.y-20,JSON.stringify({settled,moved}));
+  });
+  await scenario('The comparison tray claims the lower edge without covering the docked tab',{},async p=>{
+    await dragIntoEdge(p,'left',700);await p.waitForTimeout(650);
+    await p.locator('.compare-checkbox').first().check();
+    await expect(p.locator('#compare-tray')).toBeVisible();
+    await p.waitForTimeout(400);
+    const settled=await dockState(p);
+    const tray=await box(p,'#compare-tray');
+    assert.ok(settled.bottom<=tray.y+1,JSON.stringify({settled,tray}));
+    assert.equal(settled.docked,'left');
+    await p.locator('#clear-compare').click();
+    await expect(p.locator('#compare-tray')).toBeHidden();
+  });
+  await scenario('Mobile widths and portrait desktops keep the existing flow implementation',{viewport:{width:390,height:844}},async p=>{
+    assert.equal(await p.locator('#stats').evaluate(el=>getComputedStyle(el).display),'none');
+    assert.equal(await p.locator('#stats-handle').evaluate(el=>getComputedStyle(el).display),'none');
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).display),'contents');
+    assert.ok(await p.locator('#mobile-summary').isVisible());
+    await p.setViewportSize({width:700,height:400});
+    assert.equal(await p.locator('#stats').evaluate(el=>getComputedStyle(el).display),'none');
+    assert.ok(await p.locator('#mobile-summary').isVisible());
+    await p.setViewportSize({width:800,height:1000});
+    assert.notEqual(await p.locator('#stats').evaluate(el=>getComputedStyle(el).display),'none');
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).position),'static');
+    assert.equal(await p.locator('#stats-handle').evaluate(el=>getComputedStyle(el).display),'none');
+    assert.ok(await p.locator('#stats').evaluate(el=>el.getBoundingClientRect().width>=700));
+  });
+  await scenario('Exactly 4:3 floats; a portrait aspect stays in document flow',{viewport:{width:1024,height:768}},async p=>{
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).position),'fixed');
+    await p.setViewportSize({width:1024,height:800});
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).position),'static');
+    assert.equal(await p.locator('#stats-handle').evaluate(el=>getComputedStyle(el).display),'none');
+  });
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
+  assert.deepEqual(failures,[]);
+  console.log(JSON.stringify({checks:checks.length,failures:failures.length,errors:errors.length}));
+}finally{await browser.close()}

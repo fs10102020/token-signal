@@ -1,0 +1,765 @@
+{
+  "verifiedAt": "2026-10-02T03:41:24.976Z",
+  "status": "published-and-verified",
+  "project": {
+    "name": "fspersonal/token-signal",
+    "projectId": "prj_PGuM1RSmKcpT5OqtkrcqeHQCAcvt",
+    "orgId": "team_IeCxKfD8wcSDiBgBgNOeidrt",
+    "account": "frontstreet2020-4759"
+  },
+  "receipt": {
+    "id": "dpl_4fMFyR9zdztDFpzfjF629L6NUY26",
+    "url": "https://token-signal-ay7wfvntg-fspersonal.vercel.app",
+    "inspector": "https://vercel.com/fspersonal/token-signal/4fMFyR9zdztDFpzfjF629L6NUY26",
+    "target": "production",
+    "state": "READY",
+    "aliases": [
+      "https://token-signal.vercel.app",
+      "https://token-signal-fspersonal.vercel.app"
+    ],
+    "cli": "59.26.0",
+    "node": "v26.10.0",
+    "upload": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "vercel@59.26.0",
+        "deploy",
+        "--prod",
+        "--yes",
+        "--scope",
+        "fspersonal"
+      ],
+      "started": "2026-10-02T03:33:29.869Z",
+      "finished": "2026-10-02T03:33:39.469Z",
+      "exitCode": 0,
+      "signal": null,
+      "sourceUnchanged": true
+    },
+    "inspection": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "vercel@59.26.0",
+        "inspect",
+        "https://token-signal-ay7wfvntg-fspersonal.vercel.app",
+        "--scope",
+        "fspersonal"
+      ],
+      "started": "2026-10-02T03:34:41.802Z",
+      "finished": "2026-10-02T03:34:46.148Z",
+      "exitCode": 0,
+      "signal": null,
+      "sourceUnchanged": true
+    },
+    "createdAt": "2026-10-02T03:33:33.000Z"
+  },
+  "source": {
+    "repository": "https://github.com/FeiZhuLulu/real-api-pricing",
+    "pricingCommit": "35b06e01ea25dd0ee0d34cf43e4654042c286f84",
+    "pricingDate": "2026-10-01",
+    "entries": 318,
+    "subscriptions": 299,
+    "apiReferences": 19,
+    "economicChanges": {
+      "oldEntries": 267,
+      "newEntries": 318,
+      "added": 56,
+      "removed": 5,
+      "existingFeeChanges": 0,
+      "existingAllowanceChanges": 27,
+      "existingConfidenceChanges": 1,
+      "existingVendorChanges": 21,
+      "existingWorkloadChanges": 21
+    },
+    "csvRowsVerified": 318,
+    "priceAndAllowanceFieldsVerified": 954,
+    "provenanceFieldsVerified": 1590,
+    "upstreamBytesMatch": true,
+    "roundingNote": "Source rates use unrounded CNY-to-USD conversions. The app formula uses the published two-decimal USD fee; small rounding differences are expected.",
+    "githubHeadRecheck": "2026-10-02T03:06:33.648Z",
+    "aa": {
+      "version": "4.3.2",
+      "retrievedAt": "2026-10-02T02:37:27.497513+00:00",
+      "variants": 689,
+      "matchedServedFamilies": 64,
+      "servedFamilies": 74,
+      "newExactMappings": {
+        "gpt-6.1-sol": "gpt-6-1-sol",
+        "gemini-3.6-flash": "gemini-3-6-flash",
+        "claude-sonnet-5.5": "claude-sonnet-5-5",
+        "kimi-k2.5": "kimi-k2-5",
+        "glm-5": "glm-5",
+        "qwen3.6-max-preview": "qwen3-6-max",
+        "mistral-medium-3.5": "mistral-medium-3-5"
+      }
+    },
+    "mappingOfferAudit": {
+      "checkedAt": "2026-10-02T03:08:56.867Z",
+      "checkedCurrentExactMappings": 7,
+      "currentCatalogueVariants": 689,
+      "activeUnreviewed": []
+    },
+    "finalGithubHeadRecheck": "2026-10-02T03:37:19.179Z"
+  },
+  "package": {
+    "checkedAt": "2026-10-02T03:32:52.787Z",
+    "manifest": {
+      "fileCount": 33,
+      "totalSize": 4573011,
+      "assetCount": 19,
+      "dataCount": 5,
+      "publicFileCount": 30
+    },
+    "files": [
+      ".vercelignore",
+      "app.js",
+      "assets/alibaba_small.svg",
+      "assets/anomaly.png",
+      "assets/anthropic_small.svg",
+      "assets/cursor.svg",
+      "assets/deepseek_small.svg",
+      "assets/google_small.svg",
+      "assets/kimi.jpg",
+      "assets/longcat_small.svg",
+      "assets/meta_small.svg",
+      "assets/minimax_small.svg",
+      "assets/mistral_small.png",
+      "assets/nvidia_small.svg",
+      "assets/openai_small.svg",
+      "assets/spacexai.svg",
+      "assets/stepfun_small.svg",
+      "assets/tencent_small.svg",
+      "assets/thinking_machines.svg",
+      "assets/xiaomi_small.svg",
+      "assets/zai_small.svg",
+      "chart.js",
+      "data/aa-catalogue-v4.2.json",
+      "data/aa-catalogue-v4.3.json",
+      "data/aa-catalogue.json",
+      "data/meta.json",
+      "data/points.json",
+      "favicon.svg",
+      "index.html",
+      "model.js",
+      "package.json",
+      "styles.css",
+      "vercel.json"
+    ],
+    "publicFiles": [
+      "app.js",
+      "assets/alibaba_small.svg",
+      "assets/anomaly.png",
+      "assets/anthropic_small.svg",
+      "assets/cursor.svg",
+      "assets/deepseek_small.svg",
+      "assets/google_small.svg",
+      "assets/kimi.jpg",
+      "assets/longcat_small.svg",
+      "assets/meta_small.svg",
+      "assets/minimax_small.svg",
+      "assets/mistral_small.png",
+      "assets/nvidia_small.svg",
+      "assets/openai_small.svg",
+      "assets/spacexai.svg",
+      "assets/stepfun_small.svg",
+      "assets/tencent_small.svg",
+      "assets/thinking_machines.svg",
+      "assets/xiaomi_small.svg",
+      "assets/zai_small.svg",
+      "chart.js",
+      "data/aa-catalogue-v4.2.json",
+      "data/aa-catalogue-v4.3.json",
+      "data/aa-catalogue.json",
+      "data/meta.json",
+      "data/points.json",
+      "favicon.svg",
+      "index.html",
+      "model.js",
+      "styles.css"
+    ],
+    "localSha256": {
+      ".vercelignore": "8240b9c5a876bbb04338b3d53d14c3f13627aaed7df777d91d112b7cd9cd8cc2",
+      "app.js": "180a2a552bb264c80529b8266a6d0ecba36075bc0c695c64062fa5c5da08573d",
+      "assets/alibaba_small.svg": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "assets/anomaly.png": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "assets/anthropic_small.svg": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "assets/cursor.svg": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "assets/deepseek_small.svg": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "assets/google_small.svg": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "assets/kimi.jpg": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "assets/longcat_small.svg": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "assets/meta_small.svg": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "assets/minimax_small.svg": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "assets/mistral_small.png": "f7aef3e4df47f19b23c6aa07627e385fcdb2fd7002bf131e51997a1960400465",
+      "assets/nvidia_small.svg": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "assets/openai_small.svg": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "assets/spacexai.svg": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "assets/stepfun_small.svg": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "assets/tencent_small.svg": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "assets/thinking_machines.svg": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "assets/xiaomi_small.svg": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "assets/zai_small.svg": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "chart.js": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "data/aa-catalogue.json": "d15d1bdc06d07db52e822966a481cc9edd2015ab847d7b1aed91e78587174aac",
+      "data/meta.json": "d6ff3f4419a714d642193a48043249d312ab7d68148a2d29e2a525a51c55eac8",
+      "data/points.json": "95ea2c08f07340ce2c32edb1efaf40cc46f1fe1e7255cce29019282e62697497",
+      "favicon.svg": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "index.html": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "model.js": "94955fa2a50b863079507315011894a6b42f8346a836cccac347e7472aaf3cda",
+      "package.json": "09320fa74c6e8fce6b1c488bb959904decacea80bf726e3814d09ce421181cb8",
+      "styles.css": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "vercel.json": "1beb52d2deb9f5f3e3db312dded048875bcd3d6d96fd213acd7e7f11fd129d42"
+    },
+    "changedSinceLastRelease": [
+      "app.js",
+      "assets/mistral_small.png",
+      "data/aa-catalogue.json",
+      "data/meta.json",
+      "data/points.json",
+      "model.js"
+    ],
+    "unchangedReviewedFiles": [
+      "chart.js",
+      "index.html",
+      "styles.css",
+      "scripts/update-pricing.mjs",
+      "scripts/catalogue-aa.py",
+      "data/aa-catalogue-v4.2.json",
+      "data/aa-catalogue-v4.3.json",
+      "assets/alibaba_small.svg",
+      "assets/anomaly.png",
+      "assets/anthropic_small.svg",
+      "assets/cursor.svg",
+      "assets/deepseek_small.svg",
+      "assets/google_small.svg",
+      "assets/kimi.jpg",
+      "assets/longcat_small.svg",
+      "assets/meta_small.svg",
+      "assets/minimax_small.svg",
+      "assets/nvidia_small.svg",
+      "assets/openai_small.svg",
+      "assets/spacexai.svg",
+      "assets/stepfun_small.svg",
+      "assets/tencent_small.svg",
+      "assets/thinking_machines.svg",
+      "assets/xiaomi_small.svg",
+      "assets/zai_small.svg"
+    ],
+    "standaloneSha256": "30c93a726a8029d6c4f3cc35341ea01ce3dc2433f28f1d2508f1ffe77dab902a"
+  },
+  "local": {
+    "nodeTests": 41,
+    "syntaxChecks": 4,
+    "whitespace": true,
+    "standaloneRebuilt": true,
+    "standaloneSha256": "30c93a726a8029d6c4f3cc35341ea01ce3dc2433f28f1d2508f1ffe77dab902a",
+    "browserChecks": 108,
+    "gates": [
+      {
+        "name": "browser",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T02:59:54.479Z",
+        "finished": "2026-10-02T03:00:39.769Z",
+        "checks": 27,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-browser-gate.json"
+      },
+      {
+        "name": "chart",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:03:29.098Z",
+        "finished": "2026-10-02T03:03:41.838Z",
+        "checks": 18,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-chart-gate.json"
+      },
+      {
+        "name": "connections",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:04:02.583Z",
+        "finished": "2026-10-02T03:04:12.844Z",
+        "checks": 9,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-connections-gate.json"
+      },
+      {
+        "name": "final-review",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:04:13.059Z",
+        "finished": "2026-10-02T03:04:38.401Z",
+        "checks": 9,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-final-review-gate.json"
+      },
+      {
+        "name": "float-card",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:04:38.618Z",
+        "finished": "2026-10-02T03:05:04.227Z",
+        "checks": 10,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-float-card-gate.json"
+      },
+      {
+        "name": "redesign",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:05:04.457Z",
+        "finished": "2026-10-02T03:09:10.939Z",
+        "checks": 12,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-redesign-gate.json"
+      },
+      {
+        "name": "polish",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:09:11.173Z",
+        "finished": "2026-10-02T03:10:18.117Z",
+        "checks": 15,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-polish-gate.json"
+      },
+      {
+        "name": "data-refresh",
+        "base": "http://127.0.0.1:3000",
+        "started": "2026-10-02T03:10:18.351Z",
+        "finished": "2026-10-02T03:11:10.904Z",
+        "checks": 8,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-data-refresh-gate.json"
+      }
+    ],
+    "viewportDetails": {
+      "base": "http://127.0.0.1:3000",
+      "results": [
+        {
+          "width": 320,
+          "theme": "light",
+          "closeBounds": {
+            "x": 239,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 239,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "closeBounds": {
+            "x": 239,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 239,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 390,
+          "theme": "light",
+          "closeBounds": {
+            "x": 309,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 309,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "closeBounds": {
+            "x": 309,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 309,
+            "y": 67.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 820,
+          "theme": "light",
+          "closeBounds": {
+            "x": 729,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 729,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 820,
+          "theme": "dark",
+          "closeBounds": {
+            "x": 729,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 729,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "closeBounds": {
+            "x": 1075,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 1075,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        },
+        {
+          "width": 1440,
+          "theme": "dark",
+          "closeBounds": {
+            "x": 1075,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "scrolledCloseBounds": {
+            "x": 1075,
+            "y": 75.640625,
+            "width": 44,
+            "height": 44
+          },
+          "clickedClose": true
+        }
+      ],
+      "regionalDisclosure": true
+    },
+    "finalCopyValidation": {
+      "nodeTests": 41,
+      "syntaxChecks": 4,
+      "standaloneRebuilt": true,
+      "browserChecks": 51,
+      "gates": [
+        {
+          "name": "browser",
+          "base": "http://127.0.0.1:3000",
+          "started": "2026-10-02T03:30:02.806Z",
+          "finished": "2026-10-02T03:30:50.076Z",
+          "checks": 27,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-copy-browser-gate.json"
+        },
+        {
+          "name": "polish",
+          "base": "http://127.0.0.1:3000",
+          "started": "2026-10-02T03:30:50.289Z",
+          "finished": "2026-10-02T03:31:56.986Z",
+          "checks": 15,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-copy-polish-gate.json"
+        },
+        {
+          "name": "data-refresh",
+          "base": "http://127.0.0.1:3000",
+          "started": "2026-10-02T03:31:57.234Z",
+          "finished": "2026-10-02T03:32:52.502Z",
+          "checks": 9,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-copy-data-refresh-gate.json"
+        }
+      ]
+    }
+  },
+  "production": {
+    "browserChecks": 106,
+    "gates": [
+      {
+        "name": "browser",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:18:01.900Z",
+        "finished": "2026-10-02T03:18:46.377Z",
+        "checks": 26,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-browser-gate.json"
+      },
+      {
+        "name": "chart",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:18:46.626Z",
+        "finished": "2026-10-02T03:19:02.202Z",
+        "checks": 17,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-chart-gate.json"
+      },
+      {
+        "name": "connections",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:19:02.420Z",
+        "finished": "2026-10-02T03:19:17.617Z",
+        "checks": 9,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-connections-gate.json"
+      },
+      {
+        "name": "final-review",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:19:17.842Z",
+        "finished": "2026-10-02T03:19:51.169Z",
+        "checks": 9,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-final-review-gate.json"
+      },
+      {
+        "name": "float-card",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:19:51.417Z",
+        "finished": "2026-10-02T03:20:28.724Z",
+        "checks": 10,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-float-card-gate.json"
+      },
+      {
+        "name": "redesign",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:20:28.939Z",
+        "finished": "2026-10-02T03:25:36.164Z",
+        "checks": 12,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-redesign-gate.json"
+      },
+      {
+        "name": "polish",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:25:36.422Z",
+        "finished": "2026-10-02T03:27:04.318Z",
+        "checks": 15,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-polish-gate.json"
+      },
+      {
+        "name": "data-refresh",
+        "base": "https://token-signal.vercel.app",
+        "started": "2026-10-02T03:27:04.541Z",
+        "finished": "2026-10-02T03:28:13.649Z",
+        "checks": 8,
+        "exitCode": 0,
+        "sourceUnchanged": true,
+        "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-data-refresh-gate.json"
+      }
+    ],
+    "httpSummary": {
+      "parity": {
+        "passed": 90,
+        "total": 90
+      },
+      "excluded": {
+        "passed": 54,
+        "total": 54
+      },
+      "headers": {
+        "passed": 9,
+        "total": 9
+      },
+      "roots": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    "httpEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/http-verification-final.json",
+    "initialHttpEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/http-verification.json",
+    "finalCopyValidation": {
+      "browserChecks": 50,
+      "gates": [
+        {
+          "name": "browser",
+          "base": "https://token-signal.vercel.app",
+          "started": "2026-10-02T03:34:44.415Z",
+          "finished": "2026-10-02T03:35:31.496Z",
+          "checks": 26,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-copy-browser-gate.json"
+        },
+        {
+          "name": "polish",
+          "base": "https://token-signal.vercel.app",
+          "started": "2026-10-02T03:35:31.728Z",
+          "finished": "2026-10-02T03:36:56.011Z",
+          "checks": 15,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-copy-polish-gate.json"
+        },
+        {
+          "name": "data-refresh",
+          "base": "https://token-signal.vercel.app",
+          "started": "2026-10-02T03:36:56.238Z",
+          "finished": "2026-10-02T03:38:04.122Z",
+          "checks": 9,
+          "exitCode": 0,
+          "sourceUnchanged": true,
+          "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/production-copy-data-refresh-gate.json"
+        }
+      ]
+    },
+    "baselineReceipt": {
+      "id": "dpl_58XwT44HZEZQNnAb8E6zy8FH8FHJ",
+      "url": "https://token-signal-p69si5vjl-fspersonal.vercel.app",
+      "httpEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/http-verification.json"
+    },
+    "finalCopyInitialHttpEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/http-verification-copy-initial.json"
+  },
+  "coverage": {
+    "responsiveRendersPerTarget": 72,
+    "rankingWidthTextSortCasesPerTarget": 72,
+    "allowanceStatesPerTarget": 28,
+    "scrolledDialogCasesPerTarget": 24,
+    "allAddedOfferDetailsPerTarget": 56,
+    "annualDialogCasesPerTarget": 8,
+    "browser": "153.0.8010.52",
+    "emulatedTouch": true,
+    "computedTextEnlargement": true
+  },
+  "chartTimingDiagnostic": {
+    "runs": 24,
+    "workload": "300 pointer events over 10 seconds; densest region; 1440x1000",
+    "viewport": "1440x1000",
+    "cpuRates": [
+      1,
+      4
+    ],
+    "maxCallbackP95Ms": 2.0999999940395355,
+    "maxFrameP95Ms": 33.399999999999636,
+    "longTasks": 0,
+    "maxIdlePending": 0,
+    "rawEvidence": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m/local-release-chart-performance/performance.json",
+    "interpretation": "Diagnostic host timings, not field Core Web Vitals or a retry-until-green threshold."
+  },
+  "testScriptSha256": {
+    "scripts/check-browser.mjs": "3a5cce72dcf55c686a77a3f19a18a4f74fd2c4dd9bf626a4fa637e4a5d0c8cc2",
+    "scripts/check-chart.mjs": "92e7e724e6fbe035fc03a5870350407c6c92b7b6e02d437e36deb881ac8d466e",
+    "scripts/check-connections.mjs": "09f867bfd5bf7cbc758522e0116d44ce8eea916ca1c7c7c4745c9b143ac34374",
+    "scripts/check-final-review.mjs": "0baa63c4197b1b2e6b7a351aa9e891472a49220fe04304dcd78e29a413dffc8d",
+    "scripts/check-float-card.mjs": "2cc94c9d180461e8cac655a0f3dcc3ac85e0188e4ccb691151ba4ae3f513f699",
+    "scripts/check-redesign.mjs": "339cd7dff941095a364b523fc93c7166f0e436b2997e4626f16ea0046854a595",
+    "scripts/check-polish.mjs": "bb526cfdf107db45cd846b2be818c09b4391410c2270128d40a086d2320457df",
+    "scripts/check-data-refresh.mjs": "a3005861ddfac7effa92e5f041c3cdb04f4d36dcc9c451d3b203ba3bfa6185a8",
+    "tests/model.test.mjs": "c664468bb072af502023f6992d08fc6472ee71884f899dd7d34149d55da8203b",
+    "tests/chart.test.mjs": "7acb0161b9c01a4d2488f889a337b05d74aae49f63aeb08ca1dfd42aa25efc35"
+  },
+  "finalReview": {
+    "releaseBlockingFindings": [],
+    "notes": [
+      "International Kimi/MiMo fees and China-derived allowances are distinguished in names, conditions, details and CSV.",
+      "Factory multiplier estimates, shared pools and unmeasured extra capacity remain qualified.",
+      "MiniMax annual prepayment and provisional raw estimates remain qualified and unscored.",
+      "The v4.2/v4.3 model maps, Coding v1.4 map, archive commit and archived catalogues retain their hashes. Current Intelligence and Coding v1.5 remain separate; no missing score is invented.",
+      "API price evidence uses the generic Source evidence label rather than implying a measured allowance. The change is one literal, verified separately from the full-suite baseline."
+    ]
+  },
+  "diagnostics": {
+    "acceptedPhase": "local-release / production full-suite baseline; local-copy / production-copy final display-literal correction",
+    "earlierPhases": "local, local-accepted and local-final are intermediate or failed diagnostics, not final source QA.",
+    "repairs": [
+      "Stale count/label expectations were updated to the new source; unknown score and archive assertions remain.",
+      "The new browser test initially used a stale modal Close selector; corrected to actual #close-modal.",
+      "A new regional regression exposed missing MiMo disclosure when eligibility metadata was empty/night-only; conditionsFor now supplies the source plan_en disclosure.",
+      "CSV formula reconstruction was corrected to match unrounded CNY conversion and explicit international fee overrides."
+    ],
+    "initialPreflight": "preflight-initial.json lacked the favicon baseline; final preflight compares against the prior verified release."
+  },
+  "limitations": [
+    "Chromium only; touch and CPU throttling are emulated.",
+    "Spoken screen-reader output, native browser zoom, other engines, physical devices and field Core Web Vitals are unverified.",
+    "Upstream quotas and provider-specific cache/pricing assumptions were reviewed but not independently measured."
+  ],
+  "worktree": {
+    "branch": "codex/chart-focus-data-refresh",
+    "baseCommit": "f6e7a374140b506d25802162f39de097cc3228be",
+    "uncommitted": true,
+    "noCommitCreated": true
+  },
+  "rawEvidenceRoot": "/var/tmp/token-signal-data-refresh-2026-10-01-xp8n0m",
+  "apiDateRegression": [
+    {
+      "phase": "baseline",
+      "desiredAssertionPassed": false,
+      "expectedFailure": true,
+      "error": "The input did not match the regular expression /Source evidence: 2026-09-10 \\(official\\)/. Input:",
+      "actualEvidenceLabel": "Allowance evidence: 2026-09-10 (official)"
+    },
+    {
+      "phase": "final",
+      "desiredAssertionPassed": true,
+      "expectedFailure": false,
+      "error": null,
+      "actualEvidenceLabel": "Source evidence: 2026-09-10 (official)"
+    }
+  ],
+  "copyCorrection": {
+    "verifiedAt": "2026-10-02T03:29:59.827Z",
+    "change": "Allowance evidence: -> Source evidence:",
+    "beforeSha256": "0edb681f4e1c74065e6ab0a15c9a36e4f1aa1434dd404bf88bc36c23081ac049",
+    "afterSha256": "180a2a552bb264c80529b8266a6d0ecba36075bc0c695c64062fa5c5da08573d",
+    "onlyOneLiteralChanged": true,
+    "allOtherDeploymentFilesUnchanged": true,
+    "interpretation": "Full eight-suite runs verified the baseline release. The final source changes exactly one display literal from Allowance evidence to Source evidence; all other deployment files are unchanged. Final-source general, polish and data-refresh suites rerun locally and on the final deployment, including a new API-evidence regression."
+  }
+}

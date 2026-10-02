@@ -1,0 +1,1157 @@
+{
+  "deploymentId": "dpl_6pVEC6hpkM11FPD9JHDMkVnJXCBe",
+  "immutableUrl": "https://token-signal-emp7aqsok-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "inspectorUrl": "https://vercel.com/fspersonal/token-signal/6pVEC6hpkM11FPD9JHDMkVnJXCBe",
+  "target": "production",
+  "readyState": "READY",
+  "cliVersion": "59.26.0",
+  "nodeVersion": "v26.10.0",
+  "verifiedAt": "2026-10-02T01:35:37.851Z",
+  "manifest": {
+    "fileCount": 32,
+    "totalSize": 3923928,
+    "assetCount": 18,
+    "dataCount": 5,
+    "publicFileCount": 29
+  },
+  "localSha256": {
+    ".vercelignore": "8240b9c5a876bbb04338b3d53d14c3f13627aaed7df777d91d112b7cd9cd8cc2",
+    "app.js": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+    "assets/alibaba_small.svg": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+    "assets/anomaly.png": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+    "assets/anthropic_small.svg": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+    "assets/cursor.svg": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+    "assets/deepseek_small.svg": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+    "assets/google_small.svg": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+    "assets/kimi.jpg": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+    "assets/longcat_small.svg": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+    "assets/meta_small.svg": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+    "assets/minimax_small.svg": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+    "assets/nvidia_small.svg": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+    "assets/openai_small.svg": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+    "assets/spacexai.svg": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+    "assets/stepfun_small.svg": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+    "assets/tencent_small.svg": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+    "assets/thinking_machines.svg": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+    "assets/xiaomi_small.svg": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+    "assets/zai_small.svg": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+    "chart.js": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+    "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+    "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+    "data/aa-catalogue.json": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+    "data/meta.json": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+    "data/points.json": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+    "favicon.svg": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+    "index.html": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+    "model.js": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+    "package.json": "09320fa74c6e8fce6b1c488bb959904decacea80bf726e3814d09ce421181cb8",
+    "styles.css": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+    "vercel.json": "1beb52d2deb9f5f3e3db312dded048875bcd3d6d96fd213acd7e7f11fd129d42"
+  },
+  "changedPublicFiles": [
+    "app.js",
+    "index.html",
+    "model.js",
+    "styles.css"
+  ],
+  "localValidation": {
+    "acceptedImplementation": {
+      "nodeTests": 37,
+      "browserChecks": 100,
+      "sourceHashesMatchedBeforeReview": true,
+      "evidence": "/var/tmp/token-signal-review-implementation-2026-10-01-WXuW0k/accepted-gates.json"
+    },
+    "freshReleaseReview": {
+      "nodeTests": 37,
+      "generalBrowser": 27,
+      "finalInteraction": 9,
+      "syntaxFiles": 4
+    },
+    "afterCopyCorrection": {
+      "generalBrowserIncludingStandalone": 27,
+      "polish": 15,
+      "standaloneRebuilt": true,
+      "appSyntaxAndDiffCheckPassed": true,
+      "exactTwoStringChangeVerified": true
+    }
+  },
+  "productionValidation": {
+    "base": "https://token-signal.vercel.app",
+    "browserChecks": 98,
+    "gates": [
+      {
+        "name": "browser",
+        "command": "node",
+        "args": [
+          "scripts/check-browser.mjs"
+        ],
+        "started": "2026-10-02T01:19:42.635Z",
+        "finished": "2026-10-02T01:20:22.147Z",
+        "exitCode": 0,
+        "checks": 26
+      },
+      {
+        "name": "chart",
+        "command": "node",
+        "args": [
+          "scripts/check-chart.mjs"
+        ],
+        "started": "2026-10-02T01:20:22.148Z",
+        "finished": "2026-10-02T01:20:36.620Z",
+        "exitCode": 0,
+        "checks": 17
+      },
+      {
+        "name": "connections",
+        "command": "node",
+        "args": [
+          "scripts/check-connections.mjs"
+        ],
+        "started": "2026-10-02T01:20:36.620Z",
+        "finished": "2026-10-02T01:20:49.714Z",
+        "exitCode": 0,
+        "checks": 9
+      },
+      {
+        "name": "final-review",
+        "command": "node",
+        "args": [
+          "scripts/check-final-review.mjs"
+        ],
+        "started": "2026-10-02T01:20:49.715Z",
+        "finished": "2026-10-02T01:21:21.608Z",
+        "exitCode": 0,
+        "checks": 9
+      },
+      {
+        "name": "float-card",
+        "command": "node",
+        "args": [
+          "scripts/check-float-card.mjs"
+        ],
+        "started": "2026-10-02T01:21:21.608Z",
+        "finished": "2026-10-02T01:21:56.399Z",
+        "exitCode": 0,
+        "checks": 10
+      },
+      {
+        "name": "redesign",
+        "command": "node",
+        "args": [
+          "scripts/check-redesign.mjs"
+        ],
+        "exitCode": 0,
+        "checks": 12,
+        "completedAt": "2026-10-02T01:31:25.034Z",
+        "evidence": "/var/tmp/token-signal-release-2026-10-01-5m9eRD/production-redesign-complete/results.json"
+      },
+      {
+        "name": "polish",
+        "command": "node",
+        "args": [
+          "scripts/check-polish.mjs"
+        ],
+        "exitCode": 0,
+        "checks": 15,
+        "completedAt": "2026-10-02T01:34:23.697Z",
+        "evidence": "/var/tmp/token-signal-release-2026-10-01-5m9eRD/production-polish-diagnostic/results.json"
+      }
+    ],
+    "responsiveRenders": 72,
+    "rankingGeometryCases": 72,
+    "rankingGeometryFailures": 0,
+    "allowanceCases": 28,
+    "dialogCases": 24,
+    "liveRefresh": {
+      "date": "2026-10-01",
+      "entries": 318,
+      "matchedFamilies": 57,
+      "totalFamilies": 74
+    },
+    "errors": []
+  },
+  "bundledData": {
+    "commit": "5ebdca116bf2bcd39d73b5aee58ba6dcfdc7c20d",
+    "pricingDate": "2026-09-28",
+    "entries": 267,
+    "benchmark": "aa-intelligence-4.3.2",
+    "dataAdopted": false
+  },
+  "httpSummary": {
+    "parity": {
+      "passed": 87,
+      "total": 87
+    },
+    "excluded": {
+      "passed": 45,
+      "total": 45
+    },
+    "headers": {
+      "passed": 9,
+      "total": 9
+    },
+    "roots": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "parity": [
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/app.js",
+      "status": 200,
+      "expectedSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "actualSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/alibaba_small.svg",
+      "status": 200,
+      "expectedSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "actualSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/anomaly.png",
+      "status": 200,
+      "expectedSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "actualSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/anthropic_small.svg",
+      "status": 200,
+      "expectedSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "actualSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/cursor.svg",
+      "status": 200,
+      "expectedSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "actualSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/deepseek_small.svg",
+      "status": 200,
+      "expectedSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "actualSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/google_small.svg",
+      "status": 200,
+      "expectedSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "actualSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/kimi.jpg",
+      "status": 200,
+      "expectedSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "actualSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/longcat_small.svg",
+      "status": 200,
+      "expectedSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "actualSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/meta_small.svg",
+      "status": 200,
+      "expectedSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "actualSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/minimax_small.svg",
+      "status": 200,
+      "expectedSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "actualSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/nvidia_small.svg",
+      "status": 200,
+      "expectedSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "actualSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/openai_small.svg",
+      "status": 200,
+      "expectedSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "actualSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/spacexai.svg",
+      "status": 200,
+      "expectedSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "actualSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/stepfun_small.svg",
+      "status": 200,
+      "expectedSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "actualSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/tencent_small.svg",
+      "status": 200,
+      "expectedSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "actualSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/thinking_machines.svg",
+      "status": 200,
+      "expectedSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "actualSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/xiaomi_small.svg",
+      "status": 200,
+      "expectedSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "actualSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/zai_small.svg",
+      "status": 200,
+      "expectedSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "actualSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/chart.js",
+      "status": 200,
+      "expectedSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "actualSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "expectedSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "actualSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "expectedSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "actualSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/aa-catalogue.json",
+      "status": 200,
+      "expectedSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "actualSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/meta.json",
+      "status": 200,
+      "expectedSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "actualSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/points.json",
+      "status": 200,
+      "expectedSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "actualSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/favicon.svg",
+      "status": 200,
+      "expectedSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "actualSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/index.html",
+      "status": 200,
+      "expectedSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "actualSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/model.js",
+      "status": 200,
+      "expectedSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "actualSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/styles.css",
+      "status": 200,
+      "expectedSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "actualSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/app.js",
+      "status": 200,
+      "expectedSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "actualSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/alibaba_small.svg",
+      "status": 200,
+      "expectedSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "actualSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/anomaly.png",
+      "status": 200,
+      "expectedSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "actualSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/anthropic_small.svg",
+      "status": 200,
+      "expectedSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "actualSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/cursor.svg",
+      "status": 200,
+      "expectedSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "actualSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/deepseek_small.svg",
+      "status": 200,
+      "expectedSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "actualSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/google_small.svg",
+      "status": 200,
+      "expectedSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "actualSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/kimi.jpg",
+      "status": 200,
+      "expectedSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "actualSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/longcat_small.svg",
+      "status": 200,
+      "expectedSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "actualSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/meta_small.svg",
+      "status": 200,
+      "expectedSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "actualSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/minimax_small.svg",
+      "status": 200,
+      "expectedSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "actualSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/nvidia_small.svg",
+      "status": 200,
+      "expectedSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "actualSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/openai_small.svg",
+      "status": 200,
+      "expectedSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "actualSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/spacexai.svg",
+      "status": 200,
+      "expectedSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "actualSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/stepfun_small.svg",
+      "status": 200,
+      "expectedSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "actualSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/tencent_small.svg",
+      "status": 200,
+      "expectedSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "actualSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/thinking_machines.svg",
+      "status": 200,
+      "expectedSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "actualSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/xiaomi_small.svg",
+      "status": 200,
+      "expectedSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "actualSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/zai_small.svg",
+      "status": 200,
+      "expectedSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "actualSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/chart.js",
+      "status": 200,
+      "expectedSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "actualSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "expectedSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "actualSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "expectedSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "actualSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/aa-catalogue.json",
+      "status": 200,
+      "expectedSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "actualSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/meta.json",
+      "status": 200,
+      "expectedSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "actualSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/points.json",
+      "status": 200,
+      "expectedSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "actualSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/favicon.svg",
+      "status": 200,
+      "expectedSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "actualSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/index.html",
+      "status": 200,
+      "expectedSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "actualSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/model.js",
+      "status": 200,
+      "expectedSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "actualSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/styles.css",
+      "status": 200,
+      "expectedSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "actualSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/app.js",
+      "status": 200,
+      "expectedSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "actualSha256": "4959346d77602cdf162092ca8d5f370e04506a9be77caf24cf1438237c801577",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/alibaba_small.svg",
+      "status": 200,
+      "expectedSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "actualSha256": "1ebf7c1daf047eba7aa8303a49f3e6935869a6a548dc1b736d09425867261b63",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/anomaly.png",
+      "status": 200,
+      "expectedSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "actualSha256": "721c0d4cb938ac5b105a942319c99ccc1b8682004b065cc75c7bec02990f890f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/anthropic_small.svg",
+      "status": 200,
+      "expectedSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "actualSha256": "621687f5746b775c46a9019e136b4678a296e879bd80b8f6caf6a6eab3b7cce0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/cursor.svg",
+      "status": 200,
+      "expectedSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "actualSha256": "78f169abca311d70e18ada789ccf1a55b4ca0306822f21a9ab0c2658ed88dbe0",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/deepseek_small.svg",
+      "status": 200,
+      "expectedSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "actualSha256": "b4605874bbc5aef0b11be909f17ebfe1b6507dc6b4d725799563754a126d8505",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/google_small.svg",
+      "status": 200,
+      "expectedSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "actualSha256": "8b694251c4d88e7ac9f0725f502b3ef3fba57291c6e9408ca15d8df74e71a627",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/kimi.jpg",
+      "status": 200,
+      "expectedSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "actualSha256": "6a3bf6203d2bbbff2e3e7e9470b5acf9eeb9135872647dde8a9f645204b61682",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/longcat_small.svg",
+      "status": 200,
+      "expectedSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "actualSha256": "21a7e6cb25f0d288aceb7d70241bfddf37699342fb836db96b5bb7ba98792ebe",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/meta_small.svg",
+      "status": 200,
+      "expectedSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "actualSha256": "a4434fd238babcee1042be15c65a4c7986da0fa547ba2b3bef28b9f96c12b8ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/minimax_small.svg",
+      "status": 200,
+      "expectedSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "actualSha256": "3e874b67c47b0cea22eaf611e521f938510887f1cbea331004d3591c7808a62b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/nvidia_small.svg",
+      "status": 200,
+      "expectedSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "actualSha256": "70b5f8849d61ae022496cc6257cf4942ad6e5b5a8a83048d3512ba7fb9dda30e",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/openai_small.svg",
+      "status": 200,
+      "expectedSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "actualSha256": "f067fbdf1e3bf44575b53998d0b7e31765a02af3c37bfdc5c06c89975cca7cb7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/spacexai.svg",
+      "status": 200,
+      "expectedSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "actualSha256": "d083b932becc3c3c1a8113aa3a212e39364cd247d891268e3ef73e2fe53ec6bb",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/stepfun_small.svg",
+      "status": 200,
+      "expectedSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "actualSha256": "d4c82aa7dbe52c33cba65996a0ccfdf71b250f00344b9c54fb4a1a0ebe18cb9b",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/tencent_small.svg",
+      "status": 200,
+      "expectedSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "actualSha256": "ab99db1cd28c5fe9e0a88f08415f00d33d230f6f011eed84663736cafe5932fc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/thinking_machines.svg",
+      "status": 200,
+      "expectedSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "actualSha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/xiaomi_small.svg",
+      "status": 200,
+      "expectedSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "actualSha256": "57e336f5e377fc36db3f54456ff3a55f39307457d6fa92ac1fc13fa35d1191f9",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/zai_small.svg",
+      "status": 200,
+      "expectedSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "actualSha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/chart.js",
+      "status": 200,
+      "expectedSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "actualSha256": "25769ab15adc511908750a48c4431fdbca47ca94810ef309d85859e6f28dcbec",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/aa-catalogue-v4.2.json",
+      "status": 200,
+      "expectedSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "actualSha256": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/aa-catalogue-v4.3.json",
+      "status": 200,
+      "expectedSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "actualSha256": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/aa-catalogue.json",
+      "status": 200,
+      "expectedSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "actualSha256": "477e99e6cd3c7b6a0f5e16eb0b62e8cf2c9a771139ad6fb02a5f2a6625498ea4",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/meta.json",
+      "status": 200,
+      "expectedSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "actualSha256": "9f6cfe4311abea3d0f3988d1ef46ab3892f79d96ab086c0752147678c1f63e88",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/points.json",
+      "status": 200,
+      "expectedSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "actualSha256": "4bac140cf411c9ec365c7a4a0419e4304b5080e45dc58f94506053eb9250d042",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/favicon.svg",
+      "status": 200,
+      "expectedSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "actualSha256": "63064433c6993b6f6cacdfc93e45a5f212530dd155330055e338516a2efa194f",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/index.html",
+      "status": 200,
+      "expectedSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "actualSha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/model.js",
+      "status": 200,
+      "expectedSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "actualSha256": "a77bf0efe5f7e05497e8b66f890c39e0e9f756cf4b33f17c17c51e7a38914ffc",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/styles.css",
+      "status": 200,
+      "expectedSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "actualSha256": "54471467dde030fd4b6e0764104cb05fc7656aba23d37153ba2074c44a105cfb",
+      "pass": true
+    }
+  ],
+  "excluded": [
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/.env.local",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/.vercel/project.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/.vercelignore",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/vercel.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/AGENTS.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/README.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/DEPLOYMENT.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/PLAN.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/scripts/check-browser.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/tests/model.test.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/node_modules/playwright/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/review/release-2026-09-29-modal/verification.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/token-signal-conversation.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/.env.local",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/.vercel/project.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/.vercelignore",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/vercel.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/AGENTS.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/README.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/DEPLOYMENT.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/PLAN.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/scripts/check-browser.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/tests/model.test.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/node_modules/playwright/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/review/release-2026-09-29-modal/verification.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/token-signal-conversation.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/.env.local",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/.vercel/project.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/.vercelignore",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/vercel.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/AGENTS.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/README.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/DEPLOYMENT.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/PLAN.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/scripts/check-browser.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/tests/model.test.mjs",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/node_modules/playwright/package.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/review/release-2026-09-29-modal/verification.json",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/UPSTREAM-SOURCES.md",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/token-signal-conversation.md",
+      "status": 404,
+      "pass": true
+    }
+  ],
+  "headers": [
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/assets/anomaly.png",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/data/meta.json",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/assets/anomaly.png",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/data/meta.json",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/assets/anomaly.png",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/data/meta.json",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/",
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "pass": true
+    }
+  ],
+  "roots": [
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app/",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal.vercel.app/",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app/",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c",
+      "pass": true
+    }
+  ],
+  "finalRoots": [
+    {
+      "url": "https://token-signal-emp7aqsok-fspersonal.vercel.app",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c"
+    },
+    {
+      "url": "https://token-signal.vercel.app",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c"
+    },
+    {
+      "url": "https://token-signal-fspersonal.vercel.app",
+      "status": 200,
+      "sha256": "2f46829a544559aee31ac264fc151e980e6757bea6f5da2f8025ca1ff99aaa2c"
+    }
+  ],
+  "packageDrift": [],
+  "standaloneSha256": "30d36cc3de037faf9d677216518fd55c3f81537a07a82416a3632704feb0e127",
+  "executionNotes": [
+    {
+      "attempt": "combined production runner",
+      "exitCode": 143,
+      "completedChecks": 71,
+      "interruptedSuite": "redesign",
+      "resolution": "Redesign and polish run separately; partial run excluded from final suite completion."
+    },
+    {
+      "attempt": "first separate polish run",
+      "exitCode": 1,
+      "error": "Browser connection closed during initial page readiness in the benchmark-label case.",
+      "resolution": "Unchanged suite rerun with DEBUG=pw:browser. All 15 checks passed; browser exited with code 0 and signal null."
+    }
+  ],
+  "coverageLimits": [
+    "Chromium only",
+    "Emulated touch and computed text enlargement",
+    "Spoken screen-reader output, native browser zoom, physical devices, other engines and field Core Web Vitals not verified",
+    "No new dense-chart performance benchmark"
+  ],
+  "rawEvidenceDirectory": "/var/tmp/token-signal-release-2026-10-01-5m9eRD"
+}

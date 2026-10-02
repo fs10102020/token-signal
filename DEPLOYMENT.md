@@ -2,7 +2,24 @@
 
 Production: https://token-signal-fspersonal.vercel.app
 
-## Current production release - compact UI and presets (2026-10-02)
+## Current production release - single-row wide header fix (2026-10-02)
+
+The wide explorer header is now always one row, including at 1440px with the filter sidebar collapsed, which previously pushed the preset strip onto its own line. The content-fit title no longer shrinks and the preset scroller absorbs the remaining width and scrolls when the graph-edge inset leaves it less than its natural width. With the chart expanded the toolbar returns to the header row and keeps at least a 2px gap (16px by default) from the presets, so the two never touch. `AGENTS.md`, `AGENT-HANDOFF.md` and the top-bar regression suite were updated with the new behavior.
+
+- Deployment ID: `dpl_gVtQbE7kfEDMiZDQPyZvEcH4eBEK`
+- Immutable URL: https://token-signal-85jxsr4a1-fspersonal.vercel.app
+- Inspector: https://vercel.com/fspersonal/token-signal/gVtQbE7kfEDMiZDQPyZvEcH4eBEK
+- Production aliases: https://token-signal.vercel.app and https://token-signal-fspersonal.vercel.app
+- Created: 2026-10-02 22:21:03 UTC / 18:21:03 EDT. Pinned Vercel CLI **59.26.0** on Node **26.10.0**; the linked `fspersonal/token-signal` project and account were rechecked. The CLI reported `READY`, target `production`, with both aliases assigned.
+- Package: **33 allowlisted files**, **4,583,303 bytes**, including **30 public files**, five data files and 19 assets. Only `styles.css` differs among public files from `dpl_A5tneJZNoyc1CKAJhbBzKXqd5TBE`; the other 29 public hashes match. Credentials, internal documents, scripts, tests, review artifacts, `.git/` and `node_modules/` are excluded.
+- Local validation: **41/41 Node tests**, `node --check` on `app.js`/`model.js`/`chart.js`, `git diff --check` clean and **121 browser checks across ten serial suites** (0 failures, 0 page errors), including three local-only standalone checks against the rebuilt `../token-signal.html`. The top-bar suite now also verifies the single-row wide header and the expanded-chart toolbar gap.
+- Public proof: all **90/90** public-file SHA-256 comparisons match on the immutable URL and both aliases, all three root responses match `index.html`, all **54/54** exclusion probes return 404, and all **9/9** security-header checks pass.
+- Production runtime on https://token-signal.vercel.app: **118 browser checks across ten serial suites** pass - general 25, chart 17, connections nine, final interactions nine, floating card 12, redesign 12 (plus 72 responsive renders), polish 15, data-refresh nine, compact six and top-bar presets four. No page errors or failed first-party assets were reported. The production count excludes the three local-only standalone checks.
+- Git: the working tree is committed locally at **`53bd35e`** on `main` (parent `f6e7a37`) with no remote, no credential helper and no token configured or printed.
+
+Bundled pricing and data are unchanged from the previous release. See [the release report](review/release-2026-10-02-header-fix/release-report.md) and [machine-readable receipt and proof](review/release-2026-10-02-header-fix/verification.json). Chromium and emulated touch/text enlargement were tested; spoken screen readers, native zoom, other engines, physical devices and field performance remain unverified.
+
+## Previous production release - compact UI and presets (2026-10-02)
 
 The screenshot-guided compact layout and preset-bar follow-up are published to `fspersonal/token-signal`. Titles and controls share their header rows where they fit, all six quick-view presets sit in the explorer's top bar, and narrow or enlarged-text layouts wrap without clipping. Allowance spacing is tighter. The floating overview has a 112px grip, a full-width 44px control strip, a continuous accent border and whole-card keyboard focus. Existing chart, filter, comparison, refresh and download behavior remains intact.
 

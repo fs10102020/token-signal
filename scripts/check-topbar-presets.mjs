@@ -17,7 +17,7 @@ try{
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
   await expect(p.locator('.section-heading .quick-views')).toHaveCount(1);
   // Wide single row: presets right edge lands exactly on the graph panel's right edge.
-  for(const width of [1440,1524,1920])for(const hidden of [false,true]){
+  for(const width of [1393,1440,1524,1920])for(const hidden of [false,true]){
     await p.setViewportSize({width,height:900});
     if((await p.locator('#filters').isHidden())!==hidden)await p.locator('#mobile-filter').click();
     const row=await p.evaluate(()=>{

@@ -17,7 +17,7 @@ Status: **published and verified** on `fspersonal/token-signal`.
 3. **Docs and regression updated** (`AGENTS.md`, `AGENT-HANDOFF.md`,
    `scripts/check-topbar-presets.mjs`). The top-bar suite now asserts the
    single row, the graph-edge alignment and the expanded toolbar gap at
-   1440/1524/1920px in both filter states, and adds one expanded-row check.
+   1393/1440/1524/1920px in both filter states, and adds one expanded-row check.
 
 ## Package
 

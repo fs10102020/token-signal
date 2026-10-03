@@ -1,0 +1,80 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Point the suites at Playwright's Chromium
+        run: echo "CHROMIUM_PATH=$(node -e "import('playwright').then(p => console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - run: npm run preflight
+      - run: npm run verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-output
+          path: qa/
+          retention-days: 14
+
+  # Optional automatic release. Enable by setting the repository variable
+  # ENABLE_AUTO_RELEASE=true and the secrets VERCEL_TOKEN, VERCEL_ORG_ID and
+  # VERCEL_PROJECT_ID. Receipt-only commits and non-runtime changes are skipped
+  # so the release commit cannot trigger another release.
+  release:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ENABLE_AUTO_RELEASE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Does this commit change runtime files?
+        id: runtime
+        run: |
+          if git log -1 --pretty=%s | grep -q '^Record production release:'; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD^ HEAD | grep -qE '^(index\.html|app\.js|model\.js|chart\.js|styles\.css|favicon\.svg|assets/|data/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Require deployment credentials
+        if: steps.runtime.outputs.changed == 'true'
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "VERCEL_TOKEN is not configured; run npm run release locally instead"; exit 1; }
+      - uses: actions/setup-node@v4
+        if: steps.runtime.outputs.changed == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: steps.runtime.outputs.changed == 'true'
+      - run: npx playwright install --with-deps chromium
+        if: steps.runtime.outputs.changed == 'true'
+      - name: Point the suites at Playwright's Chromium
+        if: steps.runtime.outputs.changed == 'true'
+        run: echo "CHROMIUM_PATH=$(node -e "import('playwright').then(p => console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Staged release
+        if: steps.runtime.outputs.changed == 'true'
+        run: npm run release -- --execute --topic auto

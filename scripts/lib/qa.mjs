@@ -1,0 +1,130 @@
+// Shared local verification runner: free port, one server, serial suites,
+// exclusive lock, per-suite logs and durations, own-process cleanup only.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+
+export const SUITES = [
+  'check-browser',
+  'check-chart',
+  'check-connections',
+  'check-final-review',
+  'check-float-card',
+  'check-redesign',
+  'check-polish',
+  'check-data-refresh',
+  'check-compact',
+  'check-topbar-presets',
+];
+
+export function repoRoot() {
+  return path.resolve(new URL('../..', import.meta.url).pathname);
+}
+
+export function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+export async function waitForServer(url, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+  throw new Error(`Server did not answer at ${url}`);
+}
+
+export async function acquireLock(root, name = 'verify') {
+  const dir = path.join(root, 'qa');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${name}.lock`);
+  if (fs.existsSync(file)) {
+    const pid = Number(fs.readFileSync(file, 'utf8').trim());
+    let alive = false;
+    try { process.kill(pid, 0); alive = true; } catch {}
+    if (alive) throw new Error(`Another ${name} run is active (pid ${pid}); refusing to start a second one.`);
+    fs.rmSync(file, { force: true });
+  }
+  fs.writeFileSync(file, String(process.pid));
+  return () => fs.rmSync(file, { force: true });
+}
+
+export function stamp() {
+  return new Date().toISOString().replace(/[:.]/g, '-');
+}
+
+export function runSuite(suite, { root, url, outDir, extraEnv = {}, timeoutMs = 900000 }) {
+  return new Promise(resolve => {
+    const logFile = path.join(outDir, `${suite}.log`);
+    const log = fs.createWriteStream(logFile);
+    const started = Date.now();
+    const child = spawn(process.execPath, [path.join('scripts', `${suite}.mjs`)], {
+      cwd: root,
+      env: { ...process.env, TEST_URL: url, QA_OUTPUT: path.join(outDir, suite), ...extraEnv },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout.on('data', chunk => log.write(chunk));
+    child.stderr.on('data', chunk => log.write(chunk));
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      log.write(`\n[runner] ${suite} exceeded ${timeoutMs}ms and was killed\n`);
+    }, timeoutMs);
+    child.on('error', error => {
+      clearTimeout(timer);
+      log.end(() => resolve({ suite, code: 1, durationMs: Date.now() - started, logFile, error: String(error) }));
+    });
+    child.on('close', code => {
+      clearTimeout(timer);
+      log.end(() => {
+        const text = fs.readFileSync(logFile, 'utf8');
+        resolve({
+          suite,
+          code,
+          durationMs: Date.now() - started,
+          logFile,
+          pass: (text.match(/^PASS /gm) || []).length,
+          fail: (text.match(/^FAIL /gm) || []).length,
+          tail: text.split('\n').filter(Boolean).slice(-12).join('\n'),
+        });
+      });
+    });
+  });
+}
+
+export function startServer(root, port) {
+  const child = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+    cwd: root,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  child.stdout.resume();
+  child.stderr.resume();
+  return child;
+}
+
+export function printResults(results) {
+  let pass = 0;
+  let fail = 0;
+  console.log('\nSuite                    Result   PASS  FAIL   Time');
+  for (const result of results) {
+    pass += result.pass;
+    fail += result.fail;
+    const status = result.code === 0 ? 'ok  ' : 'FAIL';
+    console.log(`${result.suite.padEnd(24)} ${status}  ${String(result.pass).padStart(4)}  ${String(result.fail).padStart(4)}  ${(result.durationMs / 1000).toFixed(1)}s`);
+    if (result.code !== 0) console.log(result.tail);
+  }
+  const total = results.reduce((sum, result) => sum + result.durationMs, 0);
+  console.log(`\n${pass} checks passed, ${fail} failed, ${results.length} suites in ${(total / 60000).toFixed(1)} min`);
+  return fail === 0 && results.every(result => result.code === 0);
+}

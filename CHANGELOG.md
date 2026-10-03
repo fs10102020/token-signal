@@ -1,0 +1,47 @@
+# Changelog
+
+Release receipts and full evidence live under `review/`; the deployment
+history lives in `DEPLOYMENT.md`.
+
+## Unreleased
+
+- Five corrected UI behaviors: model names take the readable accent shade while
+  value grades color the effective cost; the monthly-subscription, provider and
+  confidence headings are visually removed but keep accessible names and the
+  price fields read “Min USD/mo”/“Max USD/mo”; light accents split readable
+  text/focus shades from vivid fills with boundaries; the floating card docks
+  only on a release with 24px past an edge, never from momentum, animates with
+  a 280ms transform/opacity transition and settles inside 1.2s; side-by-side
+  panel headers share a height so their centerlines align.
+- P0 tooling: `preflight`, `verify`, `verify:production` and staged `release`
+  commands, pinned dev tooling with a committed lockfile, command table,
+  changelog and repository hygiene.
+- Private `fs10102020/token-signal` repository with the full history.
+
+## 2026-10-02 — single-row wide header fix
+
+Fixed the wide header wrapping the preset strip onto a second line at 1440px
+with a collapsed sidebar and added the expanded-chart toolbar-gap guard.
+Receipt: `review/release-2026-10-02-header-fix/`.
+
+## 2026-10-02 — compact UI and preset bar
+
+Compact explorer spacing, chart controls in title rows, allowance rows on a
+natural 12px gap, all six quick views in the top bar and the full-card floating
+control treatment. Receipts: `review/release-2026-10-02-compact/`,
+`review/topbar-presets-2026-10-02/`.
+
+## 2026-09-29 — light palette review
+
+Brighter accessible light tokens, 4% selection tint and rendered selected-row
+contrast checks. Receipt: `review/release-2026-09-29-light/`.
+
+## 2026-09-28 — floating statistics card
+
+PiP-style draggable selection overview with docking, plus the interrupted
+pointer-capture fix. Receipt: `review/release-2026-09-28-pip/`.
+
+## Earlier
+
+See `review/` and the dated sections in `README.md`/`AGENT-HANDOFF.md` for the
+compact-header, redesign, style-review, light-theme and data-refresh passes.

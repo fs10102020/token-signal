@@ -6,7 +6,25 @@ For future-agent context, read [AGENT-HANDOFF.md](AGENT-HANDOFF.md) for design i
 
 ## Run
 
-`python3 -m http.server 8000` from this directory. No package installation is needed.
+`npm run dev` serves the working tree at http://127.0.0.1:3000 with no runtime
+dependency. Development tooling is pinned in `package.json` and
+`.nvmrc` (Node 26.10.0, Playwright 1.63.0, Vercel 59.26.0, axe-core 4.13.0);
+install with `npm ci` once.
+
+## Commands
+
+| Command | Behavior |
+| --- | --- |
+| `npm run dev` | Serve the static site on a local port. |
+| `npm run preflight` | Syntax, unit tests, data/manifest validation and whitespace. Never deploys. |
+| `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
+| `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites]` | Remote parity, root/index equality, exclusion probes, headers and compression. Adds runtime suites with `--suites`. Never uploads. |
+| `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed. |
+| `npm run data:diff` | Dry-run report for the upstream pricing snapshot. |
+| `npm run data:adopt -- --commit <40-hex> --write` | Adopt exactly one reviewed revision through validation (new offers still need reviewed terms). |
+
+Ordinary test commands never deploy. `npm run release` is the only path that
+uploads, and it verifies the immutable candidate before promoting it.
 
 ## Data
 

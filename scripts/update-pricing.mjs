@@ -8,6 +8,8 @@ const args=process.argv.slice(2);
 const at=args.indexOf('--commit');
 const requested=at>=0?args[at+1]:'main';
 if(!requested||requested!=='main'&&!/^[a-f0-9]{40}$/.test(requested))throw new Error('Use --commit with a full Git revision');
+// Adoption must name the reviewed revision; `main` is only acceptable for a dry run.
+if(args.includes('--write')&&!/^[a-f0-9]{40}$/.test(requested))throw new Error('Adoption requires an explicit 40-character --commit revision');
 const get=async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw new Error(`${r.status} fetching ${url}`);

@@ -43,6 +43,23 @@ async function fetchBytes(url) {
   return { status: response.status, headers: response.headers, buffer: Buffer.from(await response.arrayBuffer()) };
 }
 
+async function checkIntegrity(host, label) {
+  const response = await fetch(`${host}/data/integrity.json`, { redirect: 'follow' });
+  if (response.status !== 200) {
+    failures.push(`${label}: data/integrity.json is missing (${response.status})`);
+    return;
+  }
+  const manifest = await response.json();
+  let checked = 0;
+  for (const [file, expected] of Object.entries(manifest.files || {})) {
+    const { status, buffer } = await fetchBytes(`${host}/${file}`);
+    if (status !== 200 || sha256(buffer) !== expected) failures.push(`${label}: integrity mismatch for ${file}`);
+    else checked += 1;
+  }
+  evidence.integrity = evidence.integrity || {};
+  evidence.integrity[label] = { files: Object.keys(manifest.files || {}).length, checked, generatedAt: manifest.generatedAt || null };
+}
+
 async function checkHost(host, label) {
   evidence.files[label] = { host, ok: 0, mismatched: [], missing: [] };
   let matched = 0;
@@ -66,6 +83,7 @@ async function checkHost(host, label) {
     }
   }
   evidence.files[label].ok = matched;
+  await checkIntegrity(host, label);
   // Root must serve exactly the local index.html.
   try {
     const { status, buffer } = await fetchBytes(`${host}/`);
@@ -160,6 +178,7 @@ const summary = {
     fileChecks: Object.values(evidence.files).reduce((sum, host) => sum + host.ok + host.mismatched.length + host.missing.length, 0),
     exclusionProbes: Object.values(evidence.exclusions).reduce((sum, host) => sum + host.probes, 0),
     exclusionLeaks: Object.values(evidence.exclusions).reduce((sum, host) => sum + host.leaked.length, 0),
+    integrityChecked: Object.values(evidence.integrity || {}).reduce((sum, host) => sum + host.checked, 0),
     suitePass: suiteResults.reduce((sum, result) => sum + result.pass, 0),
     suiteFail: suiteResults.reduce((sum, result) => sum + result.fail, 0),
   },
@@ -170,7 +189,7 @@ fs.writeFileSync(path.join(outDir, 'verification.json'), JSON.stringify(summary,
 
 console.log(`deploy files: ${deploySet.length} (${publicSet.length} public)`);
 for (const [label, host] of Object.entries(evidence.files)) console.log(`${label.padEnd(10)} ${host.ok}/${publicSet.length} files match, root=${host.root}`);
-console.log(`exclusions: ${summary.totals.exclusionProbes} probes, ${summary.totals.exclusionLeaks} leaks`);
+console.log(`exclusions: ${summary.totals.exclusionProbes} probes, ${summary.totals.exclusionLeaks} leaks; integrity: ${summary.totals.integrityChecked} files verified`);
 if (runSuites) printResults(suiteResults.map(result => ({ ...result, suite: result.slug })));
 console.log(`evidence: ${path.join(outDir, 'verification.json')}`);
 if (!summary.ok) {

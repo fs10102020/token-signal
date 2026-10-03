@@ -1,7 +1,10 @@
 // Dry-run by default. --write adopts a pinned upstream snapshot after validation.
 // New offers remain unreviewed until their terms are explicitly added to meta.json.
 import fs from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {validatePayload,validateMeta,normalize,planKey,stableColor} from '../model.js';
+import {snapshotCurrent} from './snapshot-data.mjs';
+import {writeIntegrity} from './write-integrity.mjs';
 
 const root=new URL('../',import.meta.url);
 const args=process.argv.slice(2);
@@ -21,7 +24,7 @@ const raw=await get(`https://raw.githubusercontent.com/FeiZhuLulu/real-api-prici
 const next=validatePayload(JSON.parse(raw));
 const oldRaw=await fs.readFile(new URL('data/points.json',root),'utf8');
 const oldMetaRaw=await fs.readFile(new URL('data/meta.json',root),'utf8');
-const old=JSON.parse(oldRaw),meta=JSON.parse(oldMetaRaw);
+const old=JSON.parse(oldRaw),meta=JSON.parse(oldMetaRaw),originMeta=JSON.parse(oldMetaRaw);
 if(next.generatedAt<old.generatedAt)throw new Error('Refusing to replace a newer snapshot with an older one');
 const codingVersion=next.boards.aa_coding_agent_index.name.match(/\bv(1\.[45])\b/)?.[1];
 if(!codingVersion)throw new Error('Coding index changed; review its version before adoption');
@@ -57,9 +60,42 @@ for(const key of new Set(rows.flatMap(p=>['company:'+p.company,'plan:'+planKey(p
 }
 meta.categoricalPaletteAudit={...meta.categoricalPaletteAudit,count:Object.keys(meta.categoricalColors).length,checkedAt:meta.retrievedAt.slice(0,10)};
 const unreviewed=rows.filter(p=>p.offer.classification==='unreviewed').map(p=>p.id);
-console.log(JSON.stringify({commit:commit.sha,date:next.generatedAt,points:rows.length,changes,removed,unreviewed},null,2));
+const added=next.points.filter(p=>!before.has(p.id)).map(p=>p.id);
+// Benchmark transitions across every preserved mapping family.
+const transitionKeys=['modelScoresV432','modelScoresV43','modelScores','codingScores','codingScoresV15'];
+const transitions={changed:[],added:[],removed:[]};
+for(const key of transitionKeys){
+  const oldMap=originMeta[key]||{},newMap=meta[key]||{};
+  for(const model of new Set([...Object.keys(oldMap),...Object.keys(newMap)])){
+    const pack=m=>m?{score:m.score??null,variant:m.variant??null,match:m.match??null,date:m.date??null}:null;
+    const from=pack(oldMap[model]),to=pack(newMap[model]);
+    if(!from&&to)transitions.added.push({key,model,to});
+    else if(from&&!to)transitions.removed.push({key,model,from});
+    else if(JSON.stringify(from)!==JSON.stringify(to))transitions.changed.push({key,model,from,to});
+  }
+}
+const unmatched=transitionKeys.flatMap(key=>Object.entries(meta[key]||{}).filter(([,m])=>m.match==='unmatched').map(([model])=>({key,model})));
+const newlyUnmatched=transitionKeys.flatMap(key=>Object.entries(meta[key]||{}).filter(([model,m])=>m.match==='unmatched'&&(originMeta[key]?.[model]?.match)!=='unmatched').map(([model])=>({key,model})));
+const economicsFields=new Set(['price_usd','monthly_yi','real_usd_per_mtok','unmetered']);
+const report={
+  commit:commit.sha,
+  date:next.generatedAt,
+  points:rows.length,
+  added,
+  removed,
+  economics:changes.filter(c=>Object.keys(c.changes).some(f=>economicsFields.has(f))),
+  provenance:changes.filter(c=>Object.keys(c.changes).some(f=>!economicsFields.has(f))),
+  offerTerms:{newOffers:added,newlyUnreviewed:unreviewed.filter(id=>!Object.prototype.hasOwnProperty.call(originMeta.offerTerms||{},id)),unreviewed},
+  benchmarkTransitions:transitions,
+  unmatched:{total:unmatched.length,newly:newlyUnmatched},
+};
+console.log(JSON.stringify(report,null,2));
 if(args.includes('--write')){
   if(unreviewed.length)throw new Error('Review new offer terms in data/meta.json before writing this snapshot');
+  const rootPath=fileURLToPath(root);
+  const snapshot=await snapshotCurrent(rootPath);
+  console.log(`archived previous snapshot ${snapshot.label}; retained ${snapshot.kept.length} of ${snapshot.kept.length+snapshot.archived.length} (limit 6)`);
+  meta.previousPricing={commit:originMeta.commit,pricingDate:originMeta.pricingDate};
   const nextMetaRaw=JSON.stringify(meta,null,2)+'\n';
   const pointsPath=new URL('data/points.json',root),metaPath=new URL('data/meta.json',root);
   try{
@@ -73,5 +109,6 @@ if(args.includes('--write')){
     await fs.rm(new URL('data/points.json.tmp',root),{force:true});
     await fs.rm(new URL('data/meta.json.tmp',root),{force:true});
   }
-  console.log('Adopted validated pricing and coding references. Archived intelligence mappings preserved.');
+  const integrity=writeIntegrity(rootPath);
+  console.log(`Adopted validated pricing and coding references. Archived intelligence mappings preserved. Integrity manifest: ${Object.keys(integrity.files).length} files.`);
 }

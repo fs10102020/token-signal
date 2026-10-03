@@ -10,8 +10,10 @@ url='https://artificialanalysis.ai/leaderboards/models'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('html',nargs='?')
 parser.add_argument('--version',choices=['4.2','4.3','4.3.2'])
+parser.add_argument('--out-dir',help='Isolated data directory for fixture tests; defaults to ./data')
 args=parser.parse_args()
 version_arg=args.version
+data_dir=pathlib.Path(args.out_dir).resolve() if args.out_dir else root/'data'
 html_arg=args.html
 raw=pathlib.Path(html_arg).read_text() if html_arg else urllib.request.urlopen(url, timeout=30).read().decode(errors='ignore')
 mver=re.search(r'Updated to Intelligence Index v([0-9.]+):',raw)
@@ -47,17 +49,17 @@ if want=='4.3.2':
   result['methodology']=methodology
   result['note']='AA labels the leaderboard v4.3 while its current methodology identifies the v4.3.2 revision.'
 # Preserve previous catalogue before replacing.
-prev_path=root/'data/aa-catalogue.json'
+prev_path=data_dir/'aa-catalogue.json'
 try:
   prev=json.loads(prev_path.read_text())
   if prev.get('version')!=want:
-    shutil.copyfile(prev_path, root/f"data/aa-catalogue-v{prev.get('version')}.json")
+    shutil.copyfile(prev_path, data_dir/f"aa-catalogue-v{prev.get('version')}.json")
 except FileNotFoundError:
   pass
 (prev_path).write_text(json.dumps(result,indent=2)+'\n')
 print(len(records),'catalogued variants v'+want)
 # Refresh only previously reviewed mappings by exact AA slug. Never fuzzy-match a new release.
-meta_path=root/'data/meta.json'
+meta_path=data_dir/'meta.json'
 meta=json.loads(meta_path.read_text())
 target_key={'4.3.2':'modelScoresV432','4.3':'modelScoresV43','4.2':'modelScores'}[want]
 target=meta.get(target_key,{})

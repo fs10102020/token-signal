@@ -87,6 +87,23 @@ try{
   assert.match(apiText,/Metered API reference/);assert.match(apiText,/Source evidence: 2026-09-10 \(official\)/);
   assert.doesNotMatch(apiText,/Allowance evidence:/);await p.keyboard.press('Escape');
   ok('API evidence dates describe the pricing source rather than a measured allowance');
+  await goto('');
+  await p.locator('[data-open-method]').first().click();
+  assert.match(await p.locator('#modal-content').textContent(),/SHA-256 verified at load/);
+  await p.keyboard.press('Escape');
+  ok('Methodology reports the SHA-256-verified bundled revision');
+  // A tampered manifest must block first render with the specific failure message.
+  {
+    const tampered=await browser.newContext({viewport:{width:1440,height:1000}});
+    const tp=await tampered.newPage();tp.on('pageerror',()=>{});
+    await tp.route('**/data/integrity.json',route=>route.fulfill({json:{generatedAt:'x',algorithm:'sha256',files:{'data/points.json':'0'.repeat(64),'data/meta.json':'0'.repeat(64)}}}));
+    await tp.goto(base);
+    await tp.locator('#load-status').waitFor({state:'visible'});
+    assert.match(await tp.locator('#load-status').textContent(),/did not match its integrity manifest/);
+    assert.equal(await tp.locator('#ranking-body tr').count(),0);
+    await tampered.close();
+  }
+  ok('Tampered bundled data fails integrity verification with a useful message and no ranking');
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party assets');
   await fs.writeFile(path.join(out,'results.json'),JSON.stringify({base,checks,errors,detailCases:added.length,responsiveCases:8},null,2));
 }finally{await browser.close();}

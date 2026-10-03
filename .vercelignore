@@ -11,5 +11,6 @@
 !/.vercelignore
 !/assets
 !/data
+/data/snapshots
 /data/UPSTREAM-LICENSE
 /data/UPSTREAM-SOURCES.md

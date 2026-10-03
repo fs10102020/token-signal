@@ -2,7 +2,7 @@ import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,va
 import {layoutLabels,directionalPoint} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false;
+let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
 let barsLimit=5, highlightedKey=null;
 let resultsTimer;
 let plot=null;
@@ -371,7 +371,7 @@ function showCompare(){
 }
 function showMethod(){
   const b432=meta.benchmarks?.['aa-intelligence-4.3.2'], b43=meta.benchmarks?.['aa-intelligence-4.3'], b42=meta.benchmarks?.['aa-intelligence-4.2'];
-  modal('Methodology',`<h2>Methodology</h2><p>Subscription prices and allowances come from Real API Pricing. Scores come from reviewed Artificial Analysis matches.</p><div class="formula">Effective $ / 1M = monthly fee ÷ (allowance × usage %) × 1,000,000</div><div class="method-grid"><div class="method-box"><h3>Value colors</h3><p>Great / okay / poor mark the low / middle / high thirds of distinct token costs in the current results.</p></div><div class="method-box"><h3>Scores</h3><p>Default: AA Intelligence v${b432?.version||'4.3.2'}${b432?.date?` (${b432.date})`:''}. Older Intelligence and Coding versions are available in Filters. Compare within one version. * = AA estimate; ≈ = inferred alias.</p></div><div class="method-box"><h3>Token estimates</h3><p>Converted estimates use 97% cached input / 2.5% fresh input / 0.5% output. Anthropic uses cache writes for the 2.5% share; Step Plan and Google use 85% / 14.5% / 0.5%. Raw totals are marked not workload-normalized. Most monthly estimates use four weeks; explicit monthly pools retain provider limits.</p></div><div class="method-box"><h3>Usage</h3><p>The slider scales usable tokens; the monthly fee stays fixed.</p></div><div class="method-box"><h3>Frontier</h3><p>Frontier options have no rival with a higher or equal score and lower or equal token cost, with one strict improvement.</p></div><div class="method-box"><h3>Offer terms</h3><p>Confidence and offer restrictions come from the pricing source. Models on one plan share a pool. GLM defaults to the midpoint scenario. <button class="text-button" data-open-pricing>Prices &amp; eligibility</button></p></div></div><h3>Data provenance</h3><p>Pricing: ${esc(meta.pricingDate)} · ${all.filter(p=>p.billing==='subscription').length} subscription combinations · ${all.filter(p=>p.billing==='metered').length} API references · <a href="${SOURCE_REPO}/commit/${esc(meta.commit)}" target="_blank" rel="noopener noreferrer">commit ${esc(meta.commit.slice(0,7))}</a>.<br>AA Intelligence: v4.3.2 ${esc(b432?.date||'')} (${meta.aaCatalogueV432Count||''} variants); v4.3 ${esc(b43?.date||'')} (${meta.aaCatalogueV43Count||''}); v4.2 ${esc(b42?.date||meta.aaDate||'')} (${meta.aaCatalogueV42Count||meta.aaCatalogueCount}). Older Intelligence and Coding snapshots remain selectable.</p><p>Refresh loads a validated pricing snapshot from GitHub. AA scores keep their listed dates.</p><h3>Sources</h3><p><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">Real API Pricing</a> · <a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> · <a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">Attribution &amp; licenses</a></p><p>API points are metered references outside subscription rankings. They follow score limits, but not subscription fee, provider, usage or confidence filters. USD comparisons use the source’s CNY conversion of 6.7787 per USD (Sep 4, 2026).</p>`);
+  modal('Methodology',`<h2>Methodology</h2><p>Subscription prices and allowances come from Real API Pricing. Scores come from reviewed Artificial Analysis matches.</p><div class="formula">Effective $ / 1M = monthly fee ÷ (allowance × usage %) × 1,000,000</div><div class="method-grid"><div class="method-box"><h3>Value colors</h3><p>Great / okay / poor mark the low / middle / high thirds of distinct token costs in the current results.</p></div><div class="method-box"><h3>Scores</h3><p>Default: AA Intelligence v${b432?.version||'4.3.2'}${b432?.date?` (${b432.date})`:''}. Older Intelligence and Coding versions are available in Filters. Compare within one version. * = AA estimate; ≈ = inferred alias.</p></div><div class="method-box"><h3>Token estimates</h3><p>Converted estimates use 97% cached input / 2.5% fresh input / 0.5% output. Anthropic uses cache writes for the 2.5% share; Step Plan and Google use 85% / 14.5% / 0.5%. Raw totals are marked not workload-normalized. Most monthly estimates use four weeks; explicit monthly pools retain provider limits.</p></div><div class="method-box"><h3>Usage</h3><p>The slider scales usable tokens; the monthly fee stays fixed.</p></div><div class="method-box"><h3>Frontier</h3><p>Frontier options have no rival with a higher or equal score and lower or equal token cost, with one strict improvement.</p></div><div class="method-box"><h3>Offer terms</h3><p>Confidence and offer restrictions come from the pricing source. Models on one plan share a pool. GLM defaults to the midpoint scenario. <button class="text-button" data-open-pricing>Prices &amp; eligibility</button></p></div></div><h3>Data provenance</h3><p>Pricing: ${esc(meta.pricingDate)} · ${all.filter(p=>p.billing==='subscription').length} subscription combinations · ${all.filter(p=>p.billing==='metered').length} API references · <a href="${SOURCE_REPO}/commit/${esc(meta.commit)}" target="_blank" rel="noopener noreferrer">commit ${esc(meta.commit.slice(0,7))}</a> · retrieved ${esc((meta.retrievedAt||'').slice(0,10)||'not recorded')}. Integrity: ${integrity?`SHA-256 verified at load (${esc(integrity.points)}…)`:'not verified in this edition'}. Previous revision: ${meta.previousPricing?`${esc((meta.previousPricing.commit||'').slice(0,7))} (${esc(meta.previousPricing.pricingDate||'')})`:'none recorded'}.<br>AA Intelligence: v4.3.2 ${esc(b432?.date||'')} (${meta.aaCatalogueV432Count||''} variants); v4.3 ${esc(b43?.date||'')} (${meta.aaCatalogueV43Count||''}); v4.2 ${esc(b42?.date||meta.aaDate||'')} (${meta.aaCatalogueV42Count||meta.aaCatalogueCount}). Older Intelligence and Coding snapshots remain selectable.</p><p>Refresh loads a validated pricing snapshot from GitHub. AA scores keep their listed dates.</p><h3>Sources</h3><p><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">Real API Pricing</a> · <a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> · <a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">Attribution &amp; licenses</a></p><p>API points are metered references outside subscription rankings. They follow score limits, but not subscription fee, provider, usage or confidence filters. USD comparisons use the source’s CNY conversion of 6.7787 per USD (Sep 4, 2026).</p>`);
 }
 async function refreshPricing(){
   const b=$('#refresh');b.disabled=true;const original=b.innerHTML;b.innerHTML=icon('refresh')+'<span>Refreshing…</span>';
@@ -388,7 +388,7 @@ async function refreshPricing(){
     const nextAll=normalize(next,nextMeta);
     // Capture the latest view after the network wait, immediately before mutation.
     prev={data,meta,all,state:{...state},chosen:new Set(chosen),page,barsLimit};
-    data=next;meta=nextMeta;all=nextAll;
+    data=next;meta=nextMeta;all=nextAll;integrity=null;
     chosen=new Set([...chosen].filter(id=>all.some(p=>p.id===id)));
     populateProviders();
     if(state.provider!=='all'&&!all.some(p=>p.vendor===state.provider))state.provider='all';
@@ -499,6 +499,26 @@ function bind(){
   window.addEventListener('scroll',()=>{ix.geometry=null;},{passive:true,capture:true});
   window.addEventListener('popstate',()=>{state=stateFromURL(location.search);syncForm();page=1;barsLimit=5;render();});
 }
+// Bundled-data integrity: hash the fetched points/meta against the sidecar
+// manifest before the first render. The hosted edition must match; the
+// standalone edition has no sidecar and skips the check.
+async function verifyIntegrity(){
+  let manifest=null;
+  try{
+    const response=await fetch('/data/integrity.json',{cache:'no-store'});
+    if(response.ok)manifest=await response.json();
+  }catch{return null;}
+  if(!manifest||manifest.algorithm!=='sha256'||!manifest.files)return null;
+  const hex=async bytes=>{const digest=await crypto.subtle.digest('SHA-256',bytes);return[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');};
+  for(const path of ['data/points.json','data/meta.json']){
+    const expected=manifest.files[path];if(!expected)continue;
+    const response=await fetch('/'+path,{cache:'no-store'});
+    if(!response.ok)throw new Error('The bundled data files could not be re-read for integrity verification.');
+    if(await hex(await response.arrayBuffer())!==expected)throw new Error(`The bundled ${path} did not match its integrity manifest. Reload the page; if this persists, clear offline data or re-download the site.`);
+  }
+  integrity={generatedAt:manifest.generatedAt||null,points:(manifest.files['data/points.json']||'').slice(0,12),meta:(manifest.files['data/meta.json']||'').slice(0,12)};
+  return integrity;
+}
 async function init(){
   initTheme();
   bindFloatingStats();
@@ -506,6 +526,7 @@ async function init(){
     const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);
     if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');
     [data,meta]=await Promise.all(responses.map(r=>r.json()));
+    await verifyIntegrity();
     validateMeta(meta);validatePayload(data);
     all=normalize(data,meta);
     populateProviders();
@@ -514,7 +535,7 @@ async function init(){
   }catch(e){
     $('#ranking-body').innerHTML='';$('#page-label').textContent='Data could not be loaded';
     $('#scatter').innerHTML='<div class="loading-error">The pricing snapshot could not be loaded. Please reload the page.</div>';
-    $('#load-status').textContent='Pricing data could not be loaded. Reload the page to try again.';$('#load-status').hidden=false;
+    const detail=String(e?.message||'');$('#load-status').textContent=detail.startsWith('The bundled')?detail:'Pricing data could not be loaded. Reload the page to try again.';$('#load-status').hidden=false;
     $('#result-count').textContent='0';console.error(e);
   }
 }

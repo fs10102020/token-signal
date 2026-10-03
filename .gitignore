@@ -13,6 +13,10 @@ __pycache__/
 node_modules/
 qa/
 
+# Retained locally, never deployed or committed
+data/snapshots/
+review/archive/
+
 # Vercel local project link (machine-specific)
 .vercel/
 .vercel

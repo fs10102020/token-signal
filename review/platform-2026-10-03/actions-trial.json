@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-10-03T07:50:00Z",
+  "repository": "fs10102020/token-signal",
+  "visibility": "private",
+  "pushedBranches": ["main", "codex/chart-focus-data-refresh"],
+  "actions": {
+    "repoEnabled": true,
+    "workflow": "verify",
+    "workflowState": "active",
+    "runsCreated": 0,
+    "dispatchError": "HTTP 422: Actions has been disabled for this user.",
+    "conclusion": "blocked-by-account",
+    "fallback": "npm run preflight / npm run verify / npm run release --execute run locally; the workflow stays in the repository for when the restriction is lifted"
+  },
+  "branchProtection": {
+    "attempted": true,
+    "error": "HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this feature.",
+    "conclusion": "unavailable on a private repository without a paid plan",
+    "mitigation": "main advances only through the local gates; no remote branch protection is claimed"
+  }
+}

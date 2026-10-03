@@ -37,6 +37,36 @@ try{
       }
     }
   });
+  await check('Side-by-side panel headers share one height with aligned title and control centerlines',async p=>{
+    for(const width of [1920,1440,1251]){
+      await p.setViewportSize({width,height:1000});
+      const m=await p.evaluate(()=>{
+        const R=s=>document.querySelector(s).getBoundingClientRect();
+        const sT=R('.scatter-panel .panel-header h2'),eT=R('.efficiency-panel .panel-header h2');
+        const exp=R('#expand-chart'),tabs=R('.efficiency-panel .chart-tabs');
+        const control=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control'));
+        return{min:parseFloat(getComputedStyle(document.querySelector('.scatter-panel .panel-header')).minHeight),control,
+          sH:R('.scatter-panel .panel-header').height,eH:R('.efficiency-panel .panel-header').height,
+          sC:sT.top+sT.height/2,eC:eT.top+eT.height/2,expC:exp.top+exp.height/2,tabsC:tabs.top+tabs.height/2,
+          singleRow:Math.abs(sT.top-exp.top)<2&&Math.abs(eT.top-tabs.top)<2};
+      });
+      assert.ok(Math.abs(m.min-(m.control+22))<.51,JSON.stringify({width,m}));
+      assert.ok(m.sH>=m.control+21.5&&m.eH>=m.control+21.5,JSON.stringify({width,m}));
+      if(m.singleRow){
+        assert.ok(Math.abs(m.sC-m.eC)<=.5,JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.expC-m.tabsC)<=.5,JSON.stringify({width,m}));
+      }
+    }
+    // Stacked layouts and the expanded chart keep their natural header height.
+    await p.setViewportSize({width:1250,height:1000});
+    const stacked=await p.evaluate(()=>({min:parseFloat(getComputedStyle(document.querySelector('.scatter-panel .panel-header')).minHeight)}));
+    assert.equal(stacked.min,0,JSON.stringify(stacked));
+    await p.setViewportSize({width:1440,height:1000});
+    await p.locator('#expand-chart').click();
+    const expanded=await p.evaluate(()=>({min:parseFloat(getComputedStyle(document.querySelector('.scatter-panel .panel-header')).minHeight)}));
+    assert.equal(expanded.min,0,JSON.stringify(expanded));
+    await p.locator('#expand-chart').click();
+  });
   await check('Desktop footer has one line; every link and selector remains usable on phones',async p=>{
     for(const width of [1920,1440,1250,820,390,320]){
       await p.setViewportSize({width,height:1000});

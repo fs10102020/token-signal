@@ -1,155 +1,221 @@
-# Light theme color revision — plan
+# Token Signal: finalized implementation and release plan (canonical roadmap)
 
-## Goal
+Status: active. Live execution tracking lives in the parent `TODO.md`; release
+receipts live in `review/`. The prior light-theme palette plan is archived at
+[review/plans/light-theme-2026-09-28.md](review/plans/light-theme-2026-09-28.md).
 
-Make the light theme brighter and more vibrant without changing the dark theme,
-the data-driven identity colors, or the repository's accessibility gate.
-`scripts/check-browser.mjs` (lines 113–122) already asserts that, for all five
-light accents, `--text`, `--muted`, `--accent`, `--ok`, `--warn`, and `--bad`
-each keep **≥ 4.5:1** contrast against `--panel` (#fff). That gate fixes the
-boundary; this plan moves the palette from the 6–7:1 range down to the
-4.8–5.7:1 band where more chroma is available.
+## 1. Objective and agreed boundaries
 
-## Review findings
+Complete the unfinished P0–P6 roadmap, incorporating the four original critiques and the newly measured panel-header alignment issue. This plan replaces the previous proposal.
 
-- The light tokens were chosen almost purely for contrast. Measured on white:
-  `--accent` 6.35:1, `--ok` 7.07:1, `--warn` 6.98:1, `--bad` 7.12:1. Forcing
-  those ratios is what turns the colors into dark forest green, olive brown,
-  and wine red.
-- The amber accent (`#825900`, contrast 6.22:1) is a dark brown, and the
-  `--warn` token (`#765300`) is almost the same color: **ΔE76 4.8**. In the
-  attached screenshot the amber chrome (bars, slider, values) and the "okay"
-  points all read as the same muddy brown.
-- `--api` (`#7046a2`) and the four light accent variants (lime `#466d0b`,
-  teal `#086d61`, violet `#7045b9`, amber `#825900`) are all similarly
-  over-darkened.
-- Yellow is the one hue that cannot be both vivid and ≥ 4.5:1 on white: its
-  luminance is green-dominated, so an accessible "warning" color tops out
-  around 4.9:1. The warning token therefore stays a rich golden amber while
-  the amber *accent* moves to a vivid orange, which also separates the two
-  roles.
-- Body text (`--text` 15.6:1) and secondary text (`--muted` 6.13:1) already
-  read well; `--muted` only gets a small lift toward a clearer blue-gray.
+The starting point is a clean checkout on `main` at `fe85053`. The repository records the header-fix production release; those historical checks are not verification of the changes planned here. **Orca 50.3 is now installed**, and actual screen-reader testing remains to be performed.
 
-## Proposed light palette (`styles.css`)
+Preserve the static HTML/CSS/JavaScript architecture, dependency-free runtime, compact default interface, standalone edition, and existing economic/data safeguards. Development-only test dependencies are permitted.
 
-Base `:root[data-theme=light]`:
+The following decisions are final:
 
-| Token | Old | New | New contrast on #fff | Change |
-| --- | --- | --- | ---: | --- |
-| `--bg` | `#f3f6fa` | `#f5f8fc` | — | slightly brighter |
-| `--panel` | `#fff` | `#fff` | — | unchanged |
-| `--panel2` | `#eaf0f7` | `#e8eff9` | — | clearer blue tint |
-| `--line` | `#c8d2df` | `#cbd8e8` | — | clearer blue tint |
-| `--text` | `#172438` | `#172438` | 15.60 | unchanged |
-| `--muted` | `#52637a` | `#5b6b82` | 5.43 | lighter, bluer |
-| `--accent` | `#235eb1` | `#2563eb` | 5.17 | vivid blue-600 |
-| `--ok` | `#19653e` | `#15803d` | 5.02 | vivid green-700 |
-| `--warn` | `#765300` | `#a16207` | 4.92 | golden amber |
-| `--bad` | `#a22c35` | `#dc2626` | 4.83 | vivid red-600 |
-| `--api` | `#7046a2` | `#7c3aed` | 5.70 | vivid violet-600 |
-| `--accent-ink` | `#fff` | `#fff` | — | white ink still ≥ 4.8:1 on every accent |
+- Include all P4 product features, with secondary controls placed in compact menus and dialogs.
+- Create a **private `fs10102020/token-signal` GitHub repository**, preserving existing history.
+- Attempt a small GitHub Actions smoke run. If account restrictions prevent Actions from running, use the local verification and release pipeline without making CI a dependency.
+- Release automatically after verification succeeds, without another approval step.
+- **Do not create recurring monitoring, scheduled upstream checks, tracking-issue bots, or local scheduled automations.** Data and integrity checks run on demand and during releases.
+- Keep dark-theme palettes, Amber/Violet accents, and categorical identity colors stable.
+- Do not adopt newer pricing or benchmark data merely because upstream has changed. Adoption still requires a reviewed, pinned revision.
 
-Light accent variants (all are the brightest passing shade for their hue):
+Make the repository’s [PLAN.md](/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/PLAN.md) the canonical roadmap during implementation. Preserve its completed historical palette plan as a dated record, and replace the parent [CURRENT-PLAN.md](/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/CURRENT-PLAN.md) with a pointer to it.
 
-| Accent | Old | New | New contrast on #fff |
-| --- | --- | --- | ---: |
-| blue (base) | `#235eb1` | `#2563eb` | 5.17 |
-| lime | `#466d0b` | `#4d7c0f` | 4.99 |
-| teal | `#086d61` | `#0f766e` | 5.47 |
-| violet | `#7045b9` | `#7c3aed` | 5.70 |
-| amber | `#825900` | `#c2410c` | 5.18 |
+## 2. First milestone: the five concrete UI corrections
 
-Separation checks:
+**Ranking model names**
 
-- `--warn` vs amber accent: ΔE76 **30.1** (was 4.8) — the two roles no longer
-  read as the same brown.
-- Grade colors: ok/warn ΔE76 68.8, ok/bad 112.8, warn/bad 47.8 — the
-  green/gold/red scale stays clearly distinguishable.
-- Worst gate value for any accent: **4.83:1** (`--bad`), comfortably above the
-  4.5:1 assertion.
+Remove value-grade coloring from model names and use the selected accent’s readable text shade on desktop rows and mobile cards. Apply grade coloring to the effective-cost value instead, preserving accessible grade descriptions and the neutral, explicit treatment of unmetered offers.
 
-Initial review risk, resolved before publication: brilliant colors lowered
-contrast on secondary tinted surfaces (for example grade text on a selected
-row's original `--tint` background landed at ~4.2–4.5:1). The release review
-below adjusted the light-only tint and added a rendered contrast check.
+**Redundant filter headings**
 
-## Out of scope
+Visually remove exactly the three headings crossed out in the screenshot:
 
-- Dark theme tokens: unchanged (the user says dark mode looks good).
-- `meta.categoricalColors` split-identity colors: audited data, byte-stable,
-  and used identically in both themes. 56 of 149 are below 3:1 on white; a
-  theme-aware variant would require new data plus re-auditing ΔE76 and a
-  theme-change re-render. Noted as a possible follow-up.
-- Markup, JavaScript, tests, or data.
+- Monthly subscription · USD
+- Subscription provider
+- Allowance confidence
 
-## Implementation steps
+Preserve accessible names and grouping. Use **Min USD/mo** and **Max USD/mo** for the price fields so currency and billing period remain visible. Retain the other labels, validation feedback, tight spacing, and control targets.
 
-1. Update the `:root[data-theme=light]` token block in `styles.css`.
-2. Update the four `:root[data-theme=light][data-accent=…]` override rules.
-3. No other files change.
+**More vibrant light accents**
 
-## Verification
+Separate readable text/focus colors from decorative and control fills:
 
-1. `node --check` is unnecessary (CSS only); run `git diff --check`.
-2. `node --test tests/*.test.mjs` — confirms data/model behavior is untouched.
-3. Start the static server (`python3 -m http.server 3000 --bind 127.0.0.1`)
-   and run `env TEST_URL=http://127.0.0.1:3000 node scripts/check-browser.mjs`.
-   This executes the five-light-palette 4.5:1 assertion, appearance
-   persistence, and the responsive/interaction checks.
-4. Capture light-mode screenshots (default blue and amber accent) to
-   `/var/tmp` and inspect them against the prior light rendering for vibrancy
-   and legibility. Stop the server afterwards.
+| Accent | Text and focus | Vivid fill | Text on fill |
+|---|---|---|---|
+| Blue | `#2457e6` | `#1261ff` | `#ffffff` |
+| Teal | `#007568` | `#009e87` | `#172438` |
+| Lime | `#507800` | `#82bd12` | `#172438` |
 
-## Rollout
+Use vivid fills for the brand mark, allowance bars, and appropriate filled controls. Use the darker shade for model names, links, focus indicators, and necessary outlines. Add a contrasting boundary wherever a bright fill alone does not adequately distinguish a control or value.
 
-Local change only. If the user wants it published, rebuild the standalone and
-deploy with the pinned CLI per `AGENTS.md` / `DEPLOYMENT.md`:
+Retain subtle selection backgrounds. Require **4.5:1 text contrast** against actual rendered surfaces, including selected rows and secondary panels, and **3:1 for necessary graphical boundaries**.
 
-```sh
-python3 scripts/build-standalone.py
-npx --yes vercel@59.26.0 deploy --prod
-```
+**Intentional floating-card docking and smoother motion**
 
-## Execution result — 2026-09-28
+The current velocity rule reproduced docking **421px before reaching the edge**. Replace it with these rules:
 
-Executed exactly as planned; only `styles.css` (light tokens and four light
-accent overrides) and this plan file changed.
+- Dock on pointer release only when at least **24 CSS pixels of the displayed card extend beyond a horizontal viewport edge**, following movement toward that edge.
+- Dragging back inside before release cancels docking eligibility.
+- Momentum may settle or rebound, but cannot initiate docking after release.
+- Pointer cancellation and lost capture settle safely without docking.
+- Preserve scrollbar-safe bounds, comparison-tray clearance, device-local restoration, click-through statistics, and existing narrow/portrait behavior.
+- Preserve arrow-key movement and Home reset. Add **End** on the handle to dock to the nearest side; Enter/Space on the docked tab restores it. Update the accessible instructions.
 
-- `node --test tests/*.test.mjs`: 36/36 pass. `git diff --check`: clean.
-- `scripts/check-browser.mjs`: all checks pass, including "Five light palettes
-  meet 4.5:1 text contrast; appearance persists outside URL".
-- `scripts/check-chart.mjs` 17/17, `scripts/check-connections.mjs` 9/9, and
-  `scripts/check-polish.mjs` all pass with zero page/first-party errors.
-- Rendered light screenshots for all five accents, split-color mode, the
-  ranking table, and a 390px phone view were inspected at
-  `/var/tmp/token-signal-light-review/`. Pixel sampling confirmed exact
-  rendered accents (`#c2410c` amber, `#2563eb` blue) and no browser errors.
-- Dark-theme rendering was inspected and is unchanged.
-- `python3 scripts/build-standalone.py` rebuilt `../token-signal.html` with the
-  new light tokens embedded.
+For animation:
 
-The change is local only; no upload was performed.
+- Batch pointer updates into one write per animation frame.
+- Cache card dimensions and bounds, refreshing them on relevant resize/content/tray changes rather than reading layout every frame.
+- Translate the positioned shell directly instead of animating inherited CSS custom properties.
+- Replace the 420ms width/height morph with a **280ms transform/opacity transition**. Fade content separately to avoid stretching text.
+- Apply layer promotion only during motion. Stop work when settled, interrupted, hidden, or outside the floating-layout breakpoint.
+- Make inertia frame-rate independent and settle within **1.2 seconds**. Reduced-motion mode places and docks immediately.
 
-## Release review and publication — 2026-09-29
+**Panel-header alignment**
 
-The release review compared the current tree with the prior deployment's 29
-public-file hashes. Only `styles.css` differed. It also found an accessibility
-gap in the original execution: the five-color gate checked white panels, while
-the 10% accent-tinted selected ranking rows reduced grade-label contrast to
-4.16–4.41:1. The light theme now uses a 4% selection tint. The rendered
-selected-row gate in `scripts/check-browser.mjs` checks all five accents and
-passes at 4.55:1 or higher. The dark theme remains unchanged.
+Keep the top-bar groups’ existing outer-edge alignment: measurements found errors below **0.02px**. The 17px offset from panel-internal controls is their existing padding and border.
 
-All local release gates passed: 36 Node tests, 89 browser checks across seven
-serial suites, JavaScript syntax, and `git diff --check`. The standalone was
-rebuilt. The pinned Vercel CLI dry run included all 32 intended files and
-excluded internal files. Production deployment
-`dpl_8QY7PgqzDFn2ox7SxBpscQVBiecx` is Ready at
-`https://token-signal-bzjuph1lq-fspersonal.vercel.app`. All 29 public files
-matched local SHA-256 on the immutable URL and both aliases (87/87); all 27
-exclusion and nine security-header checks passed. The production browser
-suites passed 88 checks, including live Refresh and 72 responsive renders.
-`DEPLOYMENT.md` and `review/release-2026-09-29-light/verification.json` carry
-the full receipt and runtime evidence. The preceding local-only status is
-historical.
+Fix the actual inconsistency: the allowance toggle’s wrapper is 46px tall versus the graph controls’ 40px, placing the allowance title/control centerline **3px lower**.
+
+When the panels appear side by side with single-row headers, give their headers a shared minimum height of **`calc(var(--control) + 22px)`**, with vertically centered contents. Allow enlarged text and wrapped controls to increase height naturally. Do not shrink control targets or add unnecessary height to stacked layouts.
+
+## 3. P0–P3: verification, accessibility, performance, and data integrity
+
+**P0 — Reproducible local tooling and optional CI**
+
+Expose these command interfaces:
+
+| Command | Behavior |
+|---|---|
+| `npm run preflight` | Syntax checks, unit tests, manifest validation, whitespace checks |
+| `npm run verify` | Standalone rebuild and complete local functional/browser verification |
+| `npm run verify:production -- …` | Manifest-derived remote parity, exclusions, headers, and runtime verification |
+| `npm run release` | Verification, candidate upload, candidate checks, production promotion, final proof |
+| Data-diff/adoption commands | Dry-run report by default; explicit adoption of an exact reviewed commit |
+
+The verification runner must use a free local port, serialize browser workloads, hold an exclusive test lock, preserve failure artifacts, report durations, and clean up only processes it started. Ordinary test commands must never deploy.
+
+Pin Node **26.10.0**, Playwright **1.63.0**, Vercel **59.26.0**, and axe-core **4.13.0** as development tooling. Commit the lockfile and use `npm ci`. Keep dependency installation/build detection from turning the static Vercel site into a framework deployment.
+
+Add formatting conventions, repository hygiene, changelog, and a concise command table.
+
+Review tracked files/history for credentials before creating and pushing the private repository. Run one minimal Actions capability test. If Actions works, run verification for changes and automatically release verified runtime changes on `main`; documentation/receipt-only commits must not trigger deployment loops. Apply supported branch protections.
+
+If Actions is account-blocked, record the evidence and use the local release command. If CI verification works but deployment credentials are unavailable, keep CI verification and release through the existing authenticated local CLI. Do not copy credentials into source or require an account upgrade.
+
+**P1 — Accessibility and cross-engine verification**
+
+- Add axe coverage for filters, chart states, dialogs, comparison, mobile summary, themes, and accents. Fail on serious/critical findings and record lower-severity findings.
+- Add complete keyboard journeys and focused ARIA snapshots, including focus restoration, chart navigation, comparison removal, and docking.
+- Exercise Chromium, Firefox, and WebKit at 390, 820, and 1440px, in both themes and chart sizes. Use a supported isolated Linux environment when an engine cannot run on this host; missing coverage must be reported.
+- Test forced colors, increased contrast, reduced motion, 200% text, and actual 400% zoom/reflow.
+- Preserve categorical identity colors; add outlines and non-color cues where needed.
+- Use the installed Orca for real navigation and spoken-output review of filters, ranking, chart selection, dialogs, comparison, and the floating card. Record versions, findings, and fixes. Browser accessibility snapshots alone do not count as Orca proof.
+- Keep NVDA, VoiceOver, and physical-device coverage explicitly unverified unless exercised.
+
+**P2 — Performance and delivery**
+
+Use a pinned browser and documented profile: 4× CPU throttling, 1.6Mbps download, 750Kbps upload, and 150ms network latency for loading budgets. Record three cold-load samples and their median/range.
+
+Retain the roadmap’s targets:
+
+- Compressed application code ≤250KB; initial compressed data ≤1.2MB.
+- LCP ≤2.5s and CLS ≤0.05.
+- Chart render ≤100ms; ranking render ≤50ms.
+- ≤3,000 connected DOM nodes in the specified interaction workload.
+
+Initial catalogue loading is already deferred, and normalization already occurs per dataset. Preserve these behaviors and add regressions rather than rebuilding them.
+
+Run the existing chart diagnostic and a new card-motion diagnostic at normal and 4× CPU speed, three samples per scenario. Record frame timing, main-thread cost, layout/style work, interruptions, and idle activity. Flag median regressions above 20%; do not retry until green.
+
+Use revalidation for existing unversioned public URLs. Reserve immutable caching for genuinely versioned resources. Verify real production compression and transfer sizes; do not attach Brotli headers to responses without correct content negotiation.
+
+**P3 — Data review and integrity**
+
+- Add an on-demand report for additions/removals, economics, workloads, offer terms, benchmark transitions, and unmatched configurations.
+- Adopt only the reviewed full commit through the existing validation path. New benchmark matches and offers require evidence; preserve rollback and version separation.
+- Add a sidecar integrity manifest covering pricing, metadata, and catalogue JSON, excluding the manifest itself. Check it in preflight, packaged-data loading, offline-cache installation, and production verification.
+- Detect mismatched packaged data before replacement; preserve an existing usable snapshot and show a useful failure state.
+- Keep live upstream Refresh separate from the bundled manifest. Verify pinned source/schema/benchmark compatibility and reject unreviewed offer additions or material offer changes that cannot safely use the reviewed metadata.
+- Retain six verified adoption snapshots and archive older ones outside the public package. Never prune preserved benchmark-version catalogues.
+- Add saved-fixture AA parser tests for partial pages, missing fields, renamed configurations, and methodology/layout changes. Fail before modifying adopted files.
+- Extend Methodology with adopted revision, retrieval date, checksum, and preceding revision, and document the complete adoption runbook.
+
+No scheduled data checker or issue bot is included.
+
+## 4. P4–P6: compact product features and maintainability
+
+**P4 — Product capabilities and interfaces**
+
+Implement these in order:
+
+1. **Saved views and watchlist.** Named saved views, per-offer stars, Watching preset, versioned local records, JSON import/export, and confirmed clear-all. Validate imports before replacing storage. Keep removed offer IDs with an unavailable explanation.
+2. **Share versioning and provider multi-select.** Introduce `v=1`; preserve unversioned links and all existing benchmark/label migrations. Internally represent providers as a list, serialized as repeated `provider` parameters; an existing single-provider link remains valid. Providers combine with OR, independent filter groups with AND.
+3. **Ranking controls.** A compact View menu for column visibility and Comfortable/Compact density, retaining today’s compact default and target sizes. Add a sticky desktop table header and Copy row. Filtered CSV remains complete regardless of hidden columns.
+4. **Comparison export.** Preserve the already-present benchmark, evidence, allowance-period, workload, and annual-term fields. Add CSV export and explicit zero/one-item states. Retain the three-item limit and shared-pool/unmetered safeguards.
+5. **Filter conveniences.** Editable budget presets, section resets, and removable active-filter chips on mobile. Place provider checkboxes in a compact, accessible disclosure.
+6. **Glossary and formatting.** Keyboard/touch-accessible definitions using existing dialog patterns, plus centralized English number/date formatting with explicit currency and billing units.
+7. **Print and PWA.** Readable printed rankings/comparisons; install metadata; verified offline app/data snapshots; explicit update and clear-offline-data controls.
+
+Sharing must remain honest:
+
+- Appearance, watchlist membership, floating position, display preferences, and transient selections remain device-local.
+- While Watching is active, offer watchlist/view JSON export and an explicitly labeled **Share filters only** action; do not claim a normal link reproduces a private watchlist.
+- Links exceeding 8KB use a lossless view-file export fallback instead of silently omitting filters.
+- Unknown future share/export versions receive a clear unsupported-version message.
+
+For PWA behavior, derive the cache version from the release contents. Install an entire verified release before making it available, retain the previous usable cache on failure, and activate an update only after the user selects Update. Offline pages show their snapshot date and offline status; filtering and local preferences remain usable, while upstream refresh is unavailable. Cache only validated adopted data. Never mix cached app/data versions or register a service worker from the standalone file edition.
+
+**P5 — Regression coverage**
+
+Convert the existing responsive renders into reviewed screenshot baselines in a pinned environment, keeping geometry and accessibility assertions alongside them. Make snapshot updates explicit and review their diffs.
+
+Add meaningful coverage for annual terms, GLM boundaries, shared pools, unmetered comparisons, CSV escaping/formula safety, URL migration, provider lists, card bounds, malformed storage/imports, corrupted manifests, failed refreshes, and interrupted PWA updates.
+
+Record suite durations. Target roughly 20 minutes for the core local gate; longer release diagnostics may exceed that without silently dropping coverage. Integrity verification runs on demand and at release, with no recurring monitor.
+
+**P6 — Documentation and packaging**
+
+Maintain README, architecture/data-flow documentation, handoff guidance, contribution instructions, templates, changelog, and third-party license notices as milestones land. Preserve historical receipts while removing contradictory claims about current behavior.
+
+Add canonical, robots, sitemap, Open Graph, and PWA metadata. Keep the existing canonical production hostname unless its project configuration establishes a different target.
+
+Explicitly allowlist every new runtime file. Keep tests, scripts, credentials, Git metadata, dependencies, internal plans, review evidence, and archived snapshots out of the public package. Update the standalone builder whenever initialization, imports, asset paths, or exports change, and test the generated artifact.
+
+## 5. Execution order, acceptance, and automatic release
+
+Implement in reviewable milestones:
+
+1. Five UI corrections, focused regressions, and before/after motion evidence.
+2. Local verification/release tooling, private repository, and the Actions trial.
+3. Accessibility/Orca, performance, and data-integrity work.
+4. P4 features in the order above, adding their regression coverage as they land.
+5. Complete roadmap reconciliation, documentation, and final release proof.
+
+Each public milestone must pass the existing ten browser suites and applicable new coverage. Rebuild and verify the standalone edition. Inspect desktop, tablet, 320/390px, 1393/1440px boundary states, collapsed filters, expanded chart, selected rows, enlarged text, and both themes.
+
+Specific UI acceptance:
+
+- Model-name colors follow all five accents in both themes.
+- The three redundant headings disappear visually while controls remain correctly named.
+- Mid-screen throws never dock; deliberate 24px edge overlap does; cancellation and drag-back do not.
+- Motion ends without recurring frames or continuous layout animation.
+- Side-by-side panel title/control centerlines differ by no more than **0.5px** when single-row; outer header-to-panel alignment remains within **0.5px**.
+- Existing compactness, target sizes, chart stability, and mobile overlay clearance remain intact.
+
+Use this release sequence:
+
+1. Freeze the candidate contents and record their hashes; any subsequent runtime edit invalidates the verification.
+2. Run local gates and inspect the actual Vercel dry-run manifest.
+3. Recheck the linked project and upload with pinned CLI **59.26.0**, using **`--prod --skip-domain`**. The installed CLI’s help confirms support for this staged upload.
+4. Verify the immutable candidate: public hashes, root/index equality, exclusions, headers, compression, browser behavior, and relevant offline/update scenarios.
+5. Automatically promote that same verified deployment to production.
+6. Verify both production aliases against the candidate and run the production runtime checks. If promotion introduces a failure, restore the recorded previous verified deployment and verify the rollback.
+7. Record local results, candidate verification, promotion receipt, and production proof separately in the release evidence and deployment history.
+
+If Actions works, verified runtime changes on `main` run this sequence. If Actions is blocked, `npm run release` runs the same sequence locally without a second approval prompt. Ordinary tests remain non-deploying, and no watcher or scheduled job is introduced.
+
+Completion means every retained roadmap item is implemented and evidenced, or explicitly identified as an external capability limitation. Historical passes, an installed screen reader, or a Vercel Ready status alone do not satisfy acceptance.

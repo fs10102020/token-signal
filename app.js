@@ -287,7 +287,7 @@ function renderTable(){
   const rows=selection.rows,slice=rows.slice((page-1)*pageSize,page*pageSize);
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p);
-    return `<tr class="${chosen.has(p.id)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(p.id)}" ${chosen.has(p.id)?'checked':''} aria-label="Compare ${esc(p.display+' on '+p.plan)}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||'No verified score; open model details for explanation'):variantOf(p,state)+(estimated(p)?' · AA estimated score':''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}${estimated(p)?'<sup>*</sup>':''}</span></td><td><span class="money">${money(p.price_usd)}<small> / mo</small></span></td><td><span class="money effective-money">${p.unmetered?'Unmetered':precise(costOf(p,state))}</span><span class="sr-only">${p.unmetered?'No finite token rate':gradeNames[g]+' in this selection'}</span></td><td class="allowance-col"><span class="allowance-label">Tokens / month</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="Details for ${esc(p.display+' on '+p.plan)}">${icon('chevron')}</button></td></tr>`;
+    return `<tr class="${chosen.has(p.id)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(p.id)}" ${chosen.has(p.id)?'checked':''} aria-label="Compare ${esc(p.display+' on '+p.plan)}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||'No verified score; open model details for explanation'):variantOf(p,state)+(estimated(p)?' · AA estimated score':''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}${estimated(p)?'<sup>*</sup>':''}</span></td><td><span class="money">${money(p.price_usd)}<small> / mo</small></span></td><td><span class="money effective-money value-${p.unmetered?'unmetered':g}">${p.unmetered?'Unmetered':precise(costOf(p,state))}</span><span class="sr-only">${p.unmetered?'No finite token rate':gradeNames[g]+' in this selection'}</span></td><td class="allowance-col"><span class="allowance-label">Tokens / month</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="Details for ${esc(p.display+' on '+p.plan)}">${icon('chevron')}</button></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;
@@ -537,50 +537,65 @@ function showPricing(){
 }
 
 // Floating statistics card: a PiP-style overlay on 4:3-or-wider viewports.
-// Drags carry iOS-style momentum with elastic edges; releasing into a side edge
-// docks the card into a chevron tab. Position and dock state stay on the device
-// and out of share URLs.
+// Drags carry momentum with elastic edges; releasing with at least 24px of the
+// card past a side edge docks it into a chevron tab. Position and dock state
+// stay on the device and out of share URLs.
 function bindFloatingStats(){
   const shell=$('#stats-shell'),handle=$('#stats-handle'),cardEl=$('#stats-card'),dock=$('#stats-dock');
   if(!shell||!handle||!cardEl)return;
   const wide=matchMedia('(min-width: 761px) and (min-aspect-ratio: 4/3)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_ZONE=24,FLING=650,FRICTION=2,SPRING=200,DAMPING=26,MAX_SPEED=6000;
-  const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,docked:null,restore:null,morph:null,startX:0};
+  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=280,STEP=1/120;
+  const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
+  let bounds=null;
   const viewport=()=>({w:document.documentElement.clientWidth,h:document.documentElement.clientHeight});
-  const limits=()=>{
+  const measure=()=>{card.w=shell.offsetWidth;card.h=shell.offsetHeight;bounds=null;};
+  // Bounds are cached and refreshed on resize/content/tray changes, never per frame.
+  const refreshBounds=()=>{
     const view=viewport();
     let bottom=view.h;
     const tray=$('#compare-tray');
     if(tray&&!tray.hidden){const rect=tray.getBoundingClientRect();if(rect.height)bottom=Math.min(bottom,rect.top);}
-    return {minX:MARGIN,maxX:Math.max(MARGIN,view.w-card.w-MARGIN),minY:MARGIN,maxY:Math.max(MARGIN,bottom-card.h-GAP)};
+    bounds={w:view.w,h:view.h,minX:MARGIN,maxX:Math.max(MARGIN,view.w-card.w-MARGIN),minY:MARGIN,maxY:Math.max(MARGIN,bottom-card.h-GAP)};
+    return bounds;
   };
+  const limits=()=>bounds||refreshBounds();
   const clamp=pos=>{const b=limits();return {x:Math.min(b.maxX,Math.max(b.minX,pos.x)),y:Math.min(b.maxY,Math.max(b.minY,pos.y))};};
-  const place=(x,y)=>{card.x=x;card.y=y;shell.style.setProperty('--stats-x',x+'px');shell.style.setProperty('--stats-y',y+'px');};
-  const measure=()=>{card.w=shell.offsetWidth;card.h=shell.offsetHeight;};
+  // Direct transform writes replace inherited custom properties during motion.
+  const place=(x,y)=>{card.x=x;card.y=y;shell.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(card.x),y:Math.round(card.y),docked:card.docked,restore:card.restore?{x:Math.round(card.restore.x),y:Math.round(card.restore.y)}:null}));}catch{}};
-  const cancel=()=>{if(card.raf)cancelAnimationFrame(card.raf);card.raf=0;};
-  const stopMorph=()=>{if(card.morph){card.morph.cancel();card.morph=null;}};
+  const cancel=()=>{if(card.raf)cancelAnimationFrame(card.raf);card.raf=0;shell.style.willChange='';};
+  const cancelMove=()=>{if(card.moveRaf)cancelAnimationFrame(card.moveRaf);card.moveRaf=0;card.pending=null;};
+  const stopMorph=()=>{if(card.morph){card.morph.cancel();card.morph=null;}cardEl.style.willChange='';};
   const setDockedAttr=side=>{if(side)document.documentElement.dataset.statsDocked=side;else delete document.documentElement.dataset.statsDocked;};
   const setDockExpanded=expanded=>{if(dock)dock.setAttribute('aria-expanded',expanded?'true':'false');};
   const dockPos=(side,fromHeight)=>{const view=viewport();const offset=Number.isFinite(fromHeight)?(fromHeight-card.h)/2:0;const y=Math.min(limits().maxY,Math.max(MARGIN,card.y+offset));const x=side==='left'?0:Math.max(0,view.w-card.w-TAB_GUTTER);return {x,y};};
-  const settle=()=>{const c=clamp({x:card.x,y:card.y});place(c.x,c.y);card.vx=card.vy=0;save();};
+  const settle=()=>{const c=clamp({x:card.x,y:card.y});cancel();place(c.x,c.y);card.vx=card.vy=0;save();};
   const rubber=(distance,dimension)=>distance*dimension/(distance+dimension);
   const defaultPos=()=>{const b=limits();return {x:b.maxX,y:b.maxY};};
   const animate=now=>{
     card.raf=0;
-    const elapsed=(now-card.last)/1000;
-    if(!(elapsed>0)){card.raf=requestAnimationFrame(animate);return;}
+    let elapsed=(now-card.last)/1000;
     card.last=now;
-    const dt=Math.min(.032,elapsed);
+    if(!(elapsed>0)){card.raf=requestAnimationFrame(animate);return;}
+    if(elapsed>.1)elapsed=.1;
+    // Fixed sub-steps keep the spring frame-rate independent across displays.
+    let remaining=elapsed;
+    // In bounds the card glides on friction; out of bounds it springs back
+    // to the edge. Targets follow the boundaries, not the moving card.
     const b=limits(),tx=Math.min(b.maxX,Math.max(b.minX,card.x)),ty=Math.min(b.maxY,Math.max(b.minY,card.y));
-    if(card.x!==tx)card.vx+=(-SPRING*(card.x-tx)-DAMPING*card.vx)*dt;else card.vx*=Math.exp(-FRICTION*dt);
-    if(card.y!==ty)card.vy+=(-SPRING*(card.y-ty)-DAMPING*card.vy)*dt;else card.vy*=Math.exp(-FRICTION*dt);
-    card.x+=card.vx*dt;card.y+=card.vy*dt;place(card.x,card.y);
-    if(Math.abs(card.x-tx)<.05&&Math.abs(card.y-ty)<.05&&Math.abs(card.vx)<2&&Math.abs(card.vy)<2){settle();return;}
+    while(remaining>0){
+      const dt=Math.min(STEP,remaining);remaining-=dt;
+      if(card.x!==tx)card.vx+=(-SPRING*(card.x-tx)-DAMPING*card.vx)*dt;else card.vx*=Math.exp(-FRICTION*dt);
+      if(card.y!==ty)card.vy+=(-SPRING*(card.y-ty)-DAMPING*card.vy)*dt;else card.vy*=Math.exp(-FRICTION*dt);
+      card.x+=card.vx*dt;card.y+=card.vy*dt;
+    }
+    place(card.x,card.y);
+    const settled=Math.abs(card.x-tx)<.05&&Math.abs(card.y-ty)<.05&&Math.abs(card.vx)<2&&Math.abs(card.vy)<2;
+    if(settled||now-card.startedAt>SETTLE_MS){settle();return;}
     card.raf=requestAnimationFrame(animate);
   };
-  const launch=()=>{cancel();card.last=performance.now();card.raf=requestAnimationFrame(animate);};
+  const launch=()=>{cancel();card.last=performance.now();card.startedAt=card.last;shell.style.willChange='transform';card.raf=requestAnimationFrame(animate);};
   const fling=()=>{
     const last=card.samples[card.samples.length-1];
     if(!last||card.samples.length<2||performance.now()-last.t>100){card.vx=card.vy=0;return;}
@@ -590,20 +605,30 @@ function bindFloatingStats(){
     const speed=value=>Math.max(-MAX_SPEED,Math.min(MAX_SPEED,value));
     card.vx=speed((last.x-first.x)/dt);card.vy=speed((last.y-first.y)/dt);
   };
+  // Only a release with the card at least 24px past an edge docks, and only
+  // after the drag moved toward that edge. Momentum can settle or rebound but
+  // cannot initiate docking after release.
   const dockSideFor=()=>{
     const view=viewport();
-    const flingLeft=card.vx<=-FLING&&-card.vx>=Math.abs(card.vy);
-    const flingRight=card.vx>=FLING&&card.vx>=Math.abs(card.vy);
-    const left=(card.x<=MARGIN+DOCK_ZONE&&card.x<card.startX-2)||(flingLeft&&card.x<view.w/2);
-    const right=(card.x+card.w>=view.w-MARGIN-DOCK_ZONE&&card.x>card.startX+2)||(flingRight&&card.x+card.w>view.w/2);
+    const left=card.x<=-DOCK_OVERLAP&&card.x<card.startX;
+    const right=card.x+card.w>=view.w+DOCK_OVERLAP&&card.x>card.startX;
     if(left&&right)return card.x+card.w/2<view.w/2?'left':'right';
     return left?'left':right?'right':null;
+  };
+  // 280ms transform/opacity dock animation: scale the card box, fade content.
+  const runMorph=(first,last)=>{
+    if(reduced.matches||!first.width||!last.width)return;
+    cardEl.style.willChange='transform';
+    card.morph=cardEl.animate([
+      {transformOrigin:'0 0',transform:`translate(${first.left-last.left}px,${first.top-last.top}px) scaleX(${first.width/last.width})`},
+      {transformOrigin:'0 0',transform:'none'}
+    ],{duration:MORPH_MS,easing:'cubic-bezier(.3,1,.4,1)'});
+    card.morph.finished.finally(()=>{card.morph=null;cardEl.style.willChange='';});
   };
   const setDocked=(side,animateIt)=>{
     stopMorph();
     const first=cardEl.getBoundingClientRect();
-    const oldRadius=getComputedStyle(cardEl).borderRadius;
-    cancel();
+    cancel();cancelMove();
     card.vx=card.vy=0;
     if(side){
       if(card.docked!==side)card.restore=clamp({x:card.x,y:card.y});
@@ -618,39 +643,41 @@ function bindFloatingStats(){
     measure();
     setDockExpanded(!card.docked);
     save();
-    if(!animateIt||reduced.matches||!first.width||!cardEl.offsetWidth)return;
-    const last=cardEl.getBoundingClientRect();
-    if(!last.width)return;
-    const newRadius=getComputedStyle(cardEl).borderRadius;
-    card.morph=cardEl.animate([
-      {transformOrigin:'0 0',width:first.width+'px',height:first.height+'px',transform:'translate('+(first.left-last.left)+'px,'+(first.top-last.top)+'px)',borderRadius:oldRadius},
-      {transformOrigin:'0 0',width:last.width+'px',height:last.height+'px',transform:'none',borderRadius:newRadius}
-    ],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'});
-    card.morph.finished.then(()=>{card.morph=null;},()=>{card.morph=null;});
+    if(animateIt)runMorph(first,cardEl.getBoundingClientRect());
+  };
+  const applyPointer=()=>{
+    card.moveRaf=0;
+    const point=card.pending;card.pending=null;
+    if(!point||!card.drag||point.id!==card.pointer)return;
+    const b=limits(),view=viewport();
+    let x=point.x-card.offX,y=point.y-card.offY;
+    if(x<b.minX)x=b.minX-rubber(b.minX-x,view.w);else if(x>b.maxX)x=b.maxX+rubber(x-b.maxX,view.w);
+    if(y<b.minY)y=b.minY-rubber(b.minY-y,view.h);else if(y>b.maxY)y=b.maxY+rubber(y-b.maxY,view.h);
+    place(x,y);
   };
   const onDown=e=>{
     if(!wide.matches||card.docked||e.button!==0||!e.isPrimary)return;
     stopMorph();
-    e.preventDefault();cancel();
+    e.preventDefault();cancel();cancelMove();refreshBounds();
     card.drag=true;card.pointer=e.pointerId;card.offX=e.clientX-card.x;card.offY=e.clientY-card.y;card.startX=card.x;
     card.samples=[{t:performance.now(),x:e.clientX,y:e.clientY}];
     shell.classList.add('dragging');
+    shell.style.willChange='transform';
     handle.setPointerCapture(e.pointerId);
     handle.focus({preventScroll:true});
   };
   const onMove=e=>{
     if(!card.drag||e.pointerId!==card.pointer)return;
     e.preventDefault();
-    const b=limits(),view=viewport();
-    let x=e.clientX-card.offX,y=e.clientY-card.offY;
-    if(x<b.minX)x=b.minX-rubber(b.minX-x,view.w);else if(x>b.maxX)x=b.maxX+rubber(x-b.maxX,view.w);
-    if(y<b.minY)y=b.minY-rubber(b.minY-y,view.h);else if(y>b.maxY)y=b.maxY+rubber(y-b.maxY,view.h);
-    place(x,y);
     const now=performance.now();card.samples.push({t:now,x:e.clientX,y:e.clientY});
     while(card.samples.length>1&&card.samples[1].t<now-120)card.samples.shift();
+    card.pending={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(!card.moveRaf)card.moveRaf=requestAnimationFrame(applyPointer);
   };
   const onUp=e=>{
     if(!card.drag||e.pointerId!==card.pointer)return;
+    if(card.pending)applyPointer();
+    cancelMove();
     card.drag=false;card.pointer=null;
     shell.classList.remove('dragging');
     if(handle.hasPointerCapture?.(e.pointerId))handle.releasePointerCapture(e.pointerId);
@@ -662,6 +689,7 @@ function bindFloatingStats(){
   };
   const onLostCapture=e=>{
     if(!card.drag||e.pointerId!==card.pointer)return;
+    cancelMove();
     card.drag=false;card.pointer=null;
     shell.classList.remove('dragging');
     cancel();settle();
@@ -681,6 +709,7 @@ function bindFloatingStats(){
   handle.addEventListener('keydown',e=>{
     if(!wide.matches)return;
     if(e.key==='Home'){e.preventDefault();if(card.docked)setDocked(null,false);cancel();const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();return;}
+    if(e.key==='End'){e.preventDefault();if(card.docked)return;const view=viewport();setDocked(card.x+card.w/2<view.w/2?'left':'right',!reduced.matches);if(dock)dock.focus({preventScroll:true});return;}
     if(card.docked)return;
     const step=e.shiftKey?96:32;
     const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0;
@@ -696,13 +725,16 @@ function bindFloatingStats(){
     handle.focus({preventScroll:true});
   });
   if(dock)dock.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(card.docked)setDocked(null,!reduced.matches);handle.focus({preventScroll:true});return;}
     if(e.key!=='Home')return;
     e.preventDefault();
     if(card.docked)setDocked(null,false);
     const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();
   });
   const activate=()=>{
+    refreshBounds();
     measure();
+    refreshBounds();
     let stored=null;
     try{const value=JSON.parse(localStorage.getItem(KEY));if(value&&Number.isFinite(value.x)&&Number.isFinite(value.y))stored=value;}catch{}
     if(stored){card.x=stored.x;card.y=stored.y;}
@@ -721,9 +753,8 @@ function bindFloatingStats(){
     document.documentElement.dataset.statsReady='1';
   };
   const deactivate=()=>{
-    stopMorph();
-    if(card.drag||card.raf){
-      cancel();
+    stopMorph();cancelMove();cancel();
+    if(card.drag){
       const pointer=card.pointer;
       card.drag=false;card.pointer=null;shell.classList.remove('dragging');
       if(pointer!=null&&handle.hasPointerCapture?.(pointer))handle.releasePointerCapture(pointer);
@@ -734,14 +765,26 @@ function bindFloatingStats(){
   };
   wide.addEventListener('change',()=>{if(wide.matches)activate();else deactivate();});
   window.addEventListener('resize',()=>{
+    bounds=null;
     if(!wide.matches){deactivate();return;}
     if(card.drag)return;
     syncBounds();
   });
-  if('ResizeObserver'in window)new ResizeObserver(()=>{
-    if(!wide.matches||card.drag)return;
-    syncBounds();
-  }).observe(shell);
+  if('ResizeObserver'in window){
+    // Shell observation catches content-size changes; the document element
+    // catches layout-viewport changes such as a classic scrollbar appearing,
+    // which fires no resize event. Both snap in bounds directly, no spring.
+    const onBox=()=>{if(!wide.matches||card.drag||card.morph)return;measure();syncBounds();};
+    new ResizeObserver(onBox).observe(shell);
+    new ResizeObserver(onBox).observe(document.documentElement);
+  }
+  // One-shot post-load snap: covers engines that report the scrollbar late.
+  window.addEventListener('load',()=>{
+    if(!wide.matches||card.drag||card.morph||card.raf)return;
+    refreshBounds();
+    const pos=clamp({x:card.x,y:card.y});
+    if(pos.x!==card.x||pos.y!==card.y){place(pos.x,pos.y);save();}
+  },{once:true});
   const tray=$('#compare-tray');
   if(tray&&'MutationObserver'in window)new MutationObserver(()=>{
     if(!wide.matches||card.drag||card.raf||card.morph)return;
@@ -750,6 +793,12 @@ function bindFloatingStats(){
     const pos=clamp({x:card.x,y:card.y});
     if(pos.x!==card.x||pos.y!==card.y){card.vx=card.vy=0;launch();}
   }).observe(tray,{attributes:true,attributeFilter:['hidden']});
+  // Stop all motion when the page is hidden; settle in place without docking.
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)return;
+    cancelMove();
+    if(card.raf||card.morph){stopMorph();cancel();const c=clamp({x:card.x,y:card.y});place(c.x,c.y);card.vx=card.vy=0;}
+  });
   if(wide.matches)activate();
 }
 

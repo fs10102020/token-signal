@@ -26,6 +26,17 @@ assert.match(await p.locator('#ranking-body tr').first().locator('.effective-mon
 assert.ok(await p.locator('#ranking-body tr').first().locator('.value-unmetered').isVisible());
 await p.locator('#search').fill('');
 ok('Unmetered promotion remains visible but is unranked against finite token rates');
+// Value grades color the effective cost; model names keep the readable accent shade.
+{
+  const row=p.locator('#ranking-body tr').first();
+  const gradeClass=await row.locator('.effective-money').evaluate(el=>el.className);
+  assert.match(gradeClass,/value-(great|okay|poor)/,gradeClass);
+  assert.doesNotMatch(await row.locator('.model-name').evaluate(el=>el.className),/value-/);
+  assert.match(await row.locator('.sr-only').first().textContent(),/value in this selection/);
+  const nameColor=await p.evaluate(()=>{const probe=document.createElement('i');probe.style.color='var(--accent)';document.body.append(probe);const c=getComputedStyle(probe).color;probe.remove();return{c,name:getComputedStyle(document.querySelector('.model-name')).color};});
+  assert.equal(nameColor.name,nameColor.c,JSON.stringify(nameColor));
+  ok('Model names use the readable accent; value grades color the effective cost');
+}
 const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));
 assert.deepEqual(dims[0],dims[1]);assert.deepEqual(dims[1],dims[2]);assert.equal(dims[0][1],40);ok('Equal 40px desktop toolbar buttons');
 // Footer groups form centered rows; navigation and appearance stay reachable.
@@ -84,6 +95,25 @@ await p.locator('.checks .check-label',{hasText:'Include unscored models'}).clic
 assert.equal(await p.locator('#unscored').isChecked(),!unscoredBefore,'label text did not toggle exactly once');
 await p.locator('.checks .check-label',{hasText:'Include unscored models'}).click();
 ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned wrapped text, single toggle');
+// The three redundant field headings are visually removed but keep accessible names.
+{
+  const names=await p.evaluate(()=>{
+    const label=sel=>{const el=document.querySelector(sel);return el.labels[0]?el.labels[0].textContent.trim():null;};
+    const priceField=document.querySelector('#price-min').closest('.field');
+    return{
+      role:priceField.getAttribute('role'),aria:priceField.getAttribute('aria-label'),
+      priceMin:label('#price-min'),priceMax:label('#price-max'),provider:label('#provider'),confidence:label('#confidence'),
+      visible:[...document.querySelectorAll('#filter-form .field>label')].filter(l=>!l.classList.contains('sr-only')&&!l.classList.contains('check-label')).map(l=>l.textContent.trim()),
+      hiddenHeadings:[...document.querySelectorAll('#filter-form .field>label.sr-only')].every(l=>l.getBoundingClientRect().height<=1)
+    };
+  });
+  assert.equal(names.role,'group',JSON.stringify(names));assert.equal(names.aria,'Monthly subscription, USD',JSON.stringify(names));
+  assert.equal(names.priceMin,'Min USD/mo',JSON.stringify(names));assert.equal(names.priceMax,'Max USD/mo',JSON.stringify(names));
+  assert.equal(names.provider,'Subscription provider',JSON.stringify(names));assert.equal(names.confidence,'Allowance confidence',JSON.stringify(names));
+  assert.deepEqual(names.visible,['SEARCH','BENCHMARK','GLM SCENARIO'],JSON.stringify(names));
+  assert.ok(names.hiddenHeadings,JSON.stringify(names));
+  ok('Redundant headings removed visually; price, provider and confidence keep accessible names');
+}
 await p.screenshot({path:out+'/desktop-dark.png',fullPage:true});
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),15);
@@ -124,6 +154,16 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
 await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
 await p.locator('#scenario').selectOption('all');assert.match(p.url(),/scenario=all/);
 await p.goto(base+'?benchmark=current&scenario=all');await p.waitForSelector('.bar-row');assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.2');ok('Legacy URL version and scenario URL compatibility');
+// Dark theme keeps one accent shade: text, fills, inks and boundaries follow it.
+{
+  const dark=await p.evaluate(()=>{
+    const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
+    return{accent:probe('var(--accent)'),fill:probe('var(--accent-fill)'),ink:probe('var(--accent-ink)'),fillInk:probe('var(--accent-fill-ink)'),boundary:probe('var(--accent-boundary)'),name:getComputedStyle(document.querySelector('.model-name')).color};
+  });
+  assert.equal(dark.fill,dark.accent,JSON.stringify(dark));assert.equal(dark.fillInk,dark.ink,JSON.stringify(dark));
+  assert.equal(dark.boundary,dark.accent,JSON.stringify(dark));assert.equal(dark.name,dark.accent,JSON.stringify(dark));
+  ok('Dark theme keeps a single accent shade for names, fills and boundaries');
+}
 await p.locator('#theme-mode').selectOption('light');
 await p.locator('.compare-checkbox').first().check();
 for(const accent of ['blue','lime','teal','violet','amber']){
@@ -134,9 +174,41 @@ for(const accent of ['blue','lime','teal','violet','amber']){
   const panel=root.getPropertyValue('--panel').trim(),selected=getComputedStyle(document.querySelector('.ranking-table tr.selected')).backgroundColor;
   return Math.min(...['--text','--muted','--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),panel)),...['--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),selected)));
  });assert.ok(contrast>=4.5,`${accent}: contrast ${contrast}`);
+ // Vivid fills carry readable ink and, where they cannot reach 3:1 against a
+ // surface, a darker boundary does. Rendered fills must use the fill token.
+ const ui=await p.evaluate(()=>{
+   const root=getComputedStyle(document.documentElement);
+   const norm=v=>{v=String(v).trim();
+     if(v.startsWith('#')){const h=(v.length===4?[...v.slice(1)].map(c=>c+c).join(''):v.slice(1)).match(/[\da-f]{2}/gi);return h?h.map(x=>parseInt(x,16)/255):[0,0,0];}
+     if(v.startsWith('rgb')){const m=v.match(/[\d.]+/g);return m.slice(0,3).map(Number).map(x=>x/255);}
+     if(v.startsWith('color(srgb')){return v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x>1?x/255:x);}
+     return[0,0,0];};
+   const lum=c=>norm(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+   const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+   const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
+   const v=n=>root.getPropertyValue(n).trim();
+   const sel=document.querySelector('.ranking-table tr.selected')||document.querySelector('.ranking-table tr');
+   return{accentPanel:pair(v('--accent'),v('--panel')),accentTint:pair(v('--accent'),getComputedStyle(sel).backgroundColor),accentPanel2:pair(v('--accent'),v('--panel2')),
+     inkOnFill:pair(v('--accent-fill-ink'),v('--accent-fill')),
+     fillPanel:pair(v('--accent-fill'),v('--panel')),
+     fillTrack:pair(v('--accent-fill'),getComputedStyle(document.querySelector('.bar-track')).backgroundColor),
+     boundaryTrack:pair(v('--accent-boundary'),getComputedStyle(document.querySelector('.bar-track')).backgroundColor),
+     brand:probe('var(--accent-fill)'),brandBg:getComputedStyle(document.querySelector('.brand-mark')).backgroundColor,
+     bar:getComputedStyle(document.querySelector('.bar-fill')).backgroundColor,
+     primaryBg:getComputedStyle(document.querySelector('.button.primary')).backgroundColor,primary:probe('var(--accent-fill)'),
+     primaryBorder:getComputedStyle(document.querySelector('.button.primary')).borderTopColor,boundary:probe('var(--accent-boundary)'),
+     name:probe('var(--accent)'),nameActual:getComputedStyle(document.querySelector('.model-name')).color};
+ });
+ assert.ok(ui.accentPanel>=4.5&&ui.accentTint>=4.5&&ui.accentPanel2>=4.5,`${accent}: accent text contrast ${JSON.stringify(ui)}`);
+ assert.ok(ui.inkOnFill>=4.5,`${accent}: ink on vivid fill ${JSON.stringify(ui)}`);
+ assert.ok(ui.fillPanel>=3||ui.boundaryTrack>=3,`${accent}: fill boundary vs panel ${JSON.stringify(ui)}`);
+ assert.ok(ui.fillTrack>=3||ui.boundaryTrack>=3,`${accent}: fill boundary vs bar track ${JSON.stringify(ui)}`);
+ assert.equal(ui.brandBg,ui.brand,JSON.stringify(ui));assert.equal(ui.bar,ui.brand,JSON.stringify(ui));
+ assert.equal(ui.primaryBg,ui.primary,JSON.stringify(ui));assert.equal(ui.primaryBorder,ui.boundary,JSON.stringify(ui));
+ assert.equal(ui.nameActual,ui.name,JSON.stringify(ui));
 }
 await p.locator('.compare-checkbox').first().uncheck();
-await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes meet 4.5:1 text contrast on panels and selected rows; appearance persists outside URL');
+await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes keep 4.5:1 text contrast, vivid fills with readable ink and boundaries; appearance persists outside URL');
 for(const width of [320,390,760,768,1024,1250,1251,1440]){
  await p.setViewportSize({width,height:900});await p.waitForTimeout(250);
  assert.ok(await p.locator('#theme-mode').isVisible());

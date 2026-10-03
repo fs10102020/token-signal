@@ -269,6 +269,126 @@ try{
     assert.equal(await p.locator('#stats-shell').evaluate(el=>getComputedStyle(el).position),'static');
     assert.equal(await p.locator('#stats-handle').evaluate(el=>getComputedStyle(el).display),'none');
   });
+  await scenario('A mid-screen throw never docks and stops work when settled',{},async p=>{
+    // A fast leftward throw released mid-screen: velocity alone must not dock.
+    const from=await handleCenter(p);
+    await drag(p,from,{x:from.x-330,y:from.y-40},{steps:4,hold:0});
+    await p.waitForTimeout(1400);
+    const thrown=await dockState(p);
+    assert.equal(thrown.docked,null,JSON.stringify(thrown));
+    assert.ok(thrown.left>=12&&thrown.right<=thrown.clientW-11.5,JSON.stringify(thrown));
+    const idle=await p.evaluate(()=>({pending:audit.pending.size,calls:audit.calls}));
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>audit.calls),idle.calls,'animation keeps running after settling');
+    assert.equal(idle.pending,0);
+  });
+  await scenario('A throw released inside the edge may glide to it but cannot dock',{},async p=>{
+    // Place the card slowly at mid-screen so the release position is well inside.
+    const from=await handleCenter(p);
+    await drag(p,from,{x:from.x-400,y:from.y-380},{steps:12,delay:20,hold:250});
+    const placed=await pos(p);
+    assert.ok(placed.x>200&&placed.y>200,JSON.stringify(placed));
+    const from2=await handleCenter(p);
+    // Fast leftward throw released with the card still ~150px inside the edge.
+    await drag(p,from2,{x:from2.x-(placed.x-150),y:from2.y-20},{steps:4,hold:0});
+    const released=await pos(p);
+    assert.ok(released.x>36,JSON.stringify({released,placed}));
+    await p.waitForTimeout(1400);
+    const slid=await dockState(p);
+    assert.equal(slid.docked,null,JSON.stringify(slid));
+    assert.ok(slid.left>=12&&slid.right<=slid.clientW-11.5,JSON.stringify(slid));
+  });
+  await scenario('A release with 24px of the card past an edge docks; dragging back inside cancels',{},async p=>{
+    const b=await pos(p),from=await handleCenter(p);
+    const offX=from.x-b.x;
+    // Carry ~34px of the card past the left edge, hold so the frame applies, release.
+    await drag(p,from,{x:-34+offX,y:from.y-6},{steps:12,delay:10,hold:120});
+    await p.waitForTimeout(650);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left',JSON.stringify(d));
+    assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5,JSON.stringify(d));
+    await p.locator('#stats-dock').click();await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,null);
+    // Past the edge, then deliberately back inside before release: no docking.
+    const b2=await pos(p),from2=await handleCenter(p);
+    const offX2=from2.x-b2.x;
+    const out=-34+offX2,inside=180+offX2;
+    await p.mouse.move(from2.x,from2.y);await p.mouse.down();
+    for(let i=1;i<=10;i++){await p.mouse.move(from2.x+(out-from2.x)*i/10,from2.y-6*i/10);await p.waitForTimeout(12);}
+    await p.waitForTimeout(120);
+    for(let i=1;i<=10;i++){await p.mouse.move(out+(inside-out)*i/10,from2.y-6);await p.waitForTimeout(12);}
+    await p.waitForTimeout(120);await p.mouse.up();
+    await p.waitForTimeout(650);
+    const back=await dockState(p);
+    assert.equal(back.docked,null,JSON.stringify(back));
+    assert.ok(back.left>=12,JSON.stringify(back));
+  });
+  await scenario('Pointer cancellation past the edge settles safely without docking',{},async p=>{
+    const handle=p.locator('#stats-handle');
+    await handle.evaluate(el=>el.addEventListener('pointerdown',e=>window.auditPointerId=e.pointerId,{once:true}));
+    const b=await pos(p),from=await handleCenter(p);
+    const offX=from.x-b.x;
+    await p.mouse.move(from.x,from.y);await p.mouse.down();
+    for(let i=1;i<=10;i++){await p.mouse.move(from.x+(-34+offX-from.x)*i/10,from.y-8*i/10);await p.waitForTimeout(12);}
+    await p.waitForTimeout(100);
+    await handle.evaluate((el,id)=>el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:id,bubbles:true,cancelable:true})),await p.evaluate(()=>window.auditPointerId));
+    await p.waitForTimeout(80);
+    const cancelled=await dockState(p);
+    assert.equal(cancelled.docked,null,JSON.stringify(cancelled));
+    assert.equal(await p.locator('#stats-shell').evaluate(el=>el.classList.contains('dragging')),false);
+    assert.ok(cancelled.left>=12&&cancelled.right<=cancelled.clientW-11.5,JSON.stringify(cancelled));
+    await p.mouse.up();
+    const settled=await stable(p);
+    assert.ok(settled.x>=12&&settled.right<=cancelled.clientW-11.5,JSON.stringify({settled,cancelled}));
+  });
+  await scenario('End docks to the nearest side; Enter and Space restore the tab',{},async p=>{
+    const handle=p.getByRole('button',{name:'Move statistics card'});
+    await handle.focus();
+    const before=await pos(p),cw=await clientW(p);
+    await p.keyboard.press('End');
+    await p.waitForTimeout(60);
+    const mid=await dockState(p);
+    assert.ok(mid.docked==='left'||mid.docked==='right',JSON.stringify(mid));
+    assert.ok(mid.animations>=1,'End should animate the dock: '+JSON.stringify(mid));
+    await p.waitForTimeout(650);
+    const d=await dockState(p);
+    assert.equal(d.docked,before.x+before.width/2<cw/2?'left':'right',JSON.stringify({d,before,cw}));
+    assert.equal(d.aria,'false');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'stats-dock','focus should follow the docked tab');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(650);
+    const u=await dockState(p);
+    assert.equal(u.docked,null);assert.equal(u.aria,'true');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'stats-handle');
+    await p.keyboard.press('End');await p.waitForTimeout(650);
+    assert.notEqual((await dockState(p)).docked,null);
+    await p.locator('#stats-dock').focus();
+    await p.keyboard.press(' ');
+    await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,null);
+  });
+  await scenario('The dock morph is a short transform animation and the instructions describe the new rules',{},async p=>{
+    const hint=await p.locator('#stats-handle-hint').textContent();
+    assert.match(hint,/24 pixels/);
+    assert.match(hint,/End/);
+    assert.match(hint,/Enter or Space/);
+    const b=await pos(p),from=await handleCenter(p);
+    const offX=from.x-b.x;
+    await drag(p,from,{x:-40+offX,y:from.y-10},{steps:10,delay:10,hold:120});
+    const anims=await p.evaluate(()=>document.querySelector('#stats-card').getAnimations().map(a=>({type:a.constructor.name,duration:a.effect.getTiming().duration,props:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))]})));
+    assert.ok(anims.length>=1,JSON.stringify(anims));
+    for(const a of anims){
+      assert.equal(a.props.includes('width')||a.props.includes('height'),false,JSON.stringify(a));
+      assert.ok(a.duration<=300,JSON.stringify(a));
+      assert.ok(a.props.includes('transform')||a.props.includes('opacity'),JSON.stringify(a));
+    }
+    const transformAnim=anims.find(a=>a.props.includes('transform'));
+    assert.ok(transformAnim&&Math.abs(transformAnim.duration-280)<=20,JSON.stringify(anims));
+    await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,'left');
+    await p.locator('#stats-dock').click();await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked,null);
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

@@ -1,0 +1,235 @@
+// Accessibility verification: axe-core across the state matrix, keyboard
+// journeys, ARIA snapshots, token contrast, forced colors, increased contrast
+// and reflow. Serious/critical axe findings fail the suite; lesser findings are
+// recorded for review.
+//
+//   env TEST_URL=http://127.0.0.1:3000 node scripts/check-a11y.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const axeSource=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-a11y';fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],failures=[],errors=[],axeFindings=[];
+const AXE_TAGS=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
+const ok=name=>{checks.push(name);console.log('PASS',name)};
+async function check(name,run){
+  const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
+  const p=await context.newPage();
+  p.on('pageerror',e=>errors.push(`${name}: ${e.message}`));
+  p.on('console',m=>{if(m.type()==='error')errors.push(`${name}: console ${m.text()}`)});
+  try{await p.goto(base);await p.waitForSelector('.bar-row');await run(p);ok(name);}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
+  finally{await context.close();}
+}
+async function axeRun(p,label){
+  await p.addScriptTag({content:axeSource});
+  const result=await p.evaluate(async tags=>await axe.run(document,{runOnly:{type:'tag',values:tags},resultTypes:['violations']}),AXE_TAGS);
+  for(const violation of result.violations){
+    axeFindings.push({label,id:violation.id,impact:violation.impact,help:violation.help,nodes:violation.nodes.slice(0,6).map(n=>({target:n.target,summary:n.failureSummary}))});
+  }
+  const blocking=result.violations.filter(v=>v.impact==='serious'||v.impact==='critical');
+  assert.deepEqual(blocking.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})),[],`${label}: axe serious/critical findings`);
+}
+try{
+  // 1. Full state matrix in both themes and all five accents.
+  await check('axe: both themes and all five accents have no serious or critical findings',async p=>{
+    for(const theme of ['dark','light'])for(const accent of ['blue','lime','teal','violet','amber']){
+      await p.locator('#theme-mode').selectOption(theme);
+      await p.locator('#theme-accent').selectOption(accent);
+      await p.waitForTimeout(120);
+      await axeRun(p,`${theme}/${accent}`);
+    }
+  });
+
+  // 2. Dialogs.
+  await check('axe: detail, comparison, methodology, coverage and pricing dialogs',async p=>{
+    await p.locator('.row-arrow').first().click();
+    await p.waitForSelector('#modal-content .detail-grid');await axeRun(p,'detail');await p.keyboard.press('Escape');
+    await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();
+    await p.locator('#open-compare').click();await p.waitForSelector('.compare-table');await axeRun(p,'comparison');await p.keyboard.press('Escape');
+    await p.locator('[data-open-method]').first().click();await p.waitForSelector('.method-grid');await axeRun(p,'methodology');
+    await p.locator('[data-open-pricing]').click();await p.waitForSelector('#modal-content h2');await axeRun(p,'pricing');await p.keyboard.press('Escape');
+    await p.locator('[data-open-coverage]').click();await p.waitForSelector('.coverage-list');await axeRun(p,'coverage');await p.keyboard.press('Escape');
+    await p.locator('#clear-compare').click();
+  });
+
+  // 3. Responsive states: mobile filters, expanded chart, selected point.
+  await check('axe: mobile filters, expanded chart and selected point',async p=>{
+    await p.setViewportSize({width:390,height:844});
+    await p.locator('#mobile-filter').click();
+    await p.waitForTimeout(200);
+    await axeRun(p,'mobile filters');
+    await p.setViewportSize({width:1440,height:1000});
+    await p.locator('#expand-chart').click();await p.waitForTimeout(250);await axeRun(p,'expanded chart');
+    await p.locator('#expand-chart').click();await p.waitForTimeout(150);
+    await p.locator('.point').first().click();await p.waitForTimeout(150);await axeRun(p,'selected point');
+  });
+
+  // 4. High-contrast and forced-colors environments.
+  await check('axe: forced colors and increased contrast',async p=>{
+    await axeRun(p,'default');
+  });
+  for(const [name,options] of [['forced-colors',{forcedColors:'active'}],['increased-contrast',{contrast:'more'}]]){
+    const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark',...options});
+    const p=await context.newPage();
+    await p.goto(base);await p.waitForSelector('.bar-row');
+    await axeRun(p,name);
+    const blank=await p.evaluate(()=>{const body=document.body.getBoundingClientRect();return body.width<100||body.height<100;});
+    assert.equal(blank,false,`${name}: page rendered`);
+    await context.close();
+  }
+  ok('axe: forced colors and increased contrast render without serious findings');
+
+  // 5. Keyboard journey: names, visibility and focus indicators.
+  await check('keyboard: complete tab journey keeps named, visible focus with a ring',async p=>{
+    const seen=new Set(),problems=[];
+    for(let i=0;i<90;i++){
+      await p.keyboard.press('Tab');
+      const state=await p.evaluate(()=>{
+        const el=document.activeElement;
+        if(!el)return null;
+        const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+        const name=el.getAttribute('aria-label')||el.labels?.[0]?.textContent?.trim()||el.textContent?.trim().replace(/\s+/g,' ').slice(0,60)||el.getAttribute('title')||el.getAttribute('alt')||'';
+        let ring=style.outlineStyle!=='none'||style.boxShadow!=='none'||style.filter!=='none';
+        // The floating card documents whole-card focus: the handle itself has no
+        // outline; the card draws it on :has(.stats-handle:focus-visible).
+        if(el.id==='stats-handle'){const card=el.closest('.stats-card');if(card){const cs=getComputedStyle(card);ring=cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth||'0')>=1;}}
+        return{tag:el.tagName,id:el.id,cls:String(el.className||'').slice(0,40),name,ring,visible:rect.width>1&&rect.height>1,body:el===document.body,x:Math.round(rect.x),y:Math.round(rect.y)};
+      });
+      if(!state)break;
+      if(state.body)break;
+      const key=[state.tag,state.id,state.cls,state.name,state.x,state.y].join('|');
+      seen.add(key);
+      if(!state.name||state.name.length<2)problems.push({step:i,type:'name',...state});
+      if(!state.visible)problems.push({step:i,type:'visible',...state});
+      if(!state.ring)problems.push({step:i,type:'ring',...state});
+    }
+    assert.ok(seen.size>=25,`tab journey reached only ${seen.size} unique stops`);
+    assert.deepEqual(problems,[],JSON.stringify(problems.slice(0,8)));
+  });
+
+  // 6. Chart keyboard journey.
+  await check('keyboard: chart arrows select, Enter opens details, Escape restores focus',async p=>{
+    const first=p.locator('.point').first();
+    await first.focus();
+    const firstLabel=await first.getAttribute('aria-label');
+    await p.keyboard.press('ArrowRight');
+    const secondLabel=await p.evaluate(()=>document.activeElement.getAttribute('aria-label'));
+    assert.notEqual(secondLabel,firstLabel,'ArrowRight moves chart focus');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#modal-content .detail-grid');
+    await p.keyboard.press('Escape');
+    assert.match(await p.evaluate(()=>document.activeElement.getAttribute('aria-label')||''),/.+,.+,/,'focus returns to the chart point');
+    await p.keyboard.press(' ');
+    assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-pressed')),'true');
+    await p.keyboard.press('Escape');
+    assert.match(await p.locator('#chart-focus-status').textContent(),/selection cleared/i);
+  });
+
+  // 7. ARIA snapshots for the critical regions.
+  await check('ARIA snapshots expose the header, chart, ranking, tray and dialogs',async p=>{
+    const snapshots={
+      header:await p.locator('.section-heading').ariaSnapshot(),
+      chart:await p.locator('.scatter-panel').ariaSnapshot(),
+      ranking:await p.locator('.ranking-panel').ariaSnapshot(),
+    };
+    await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();
+    snapshots.tray=await p.locator('#compare-tray').ariaSnapshot();
+    await p.locator('#open-compare').click();
+    snapshots.compareDialog=await p.locator('#modal').ariaSnapshot();
+    await p.keyboard.press('Escape');
+    await p.locator('#clear-compare').click();
+    fs.writeFileSync(path.join(out,'aria-snapshots.json'),JSON.stringify(snapshots,null,2));
+    assert.match(snapshots.header,/- button "Filters"/);
+    assert.match(snapshots.header,/- group "Quick views"/);
+    assert.match(snapshots.chart,/Interactive scatter plot/);
+    assert.match(snapshots.chart,/Selected chart option/);
+    assert.match(snapshots.ranking,/- table/);
+    assert.match(snapshots.ranking,/button "Details for /);
+    assert.match(snapshots.tray,/button "Remove /);
+    assert.match(snapshots.compareDialog,/- heading "Compare options"/);
+  });
+
+  // 8. Focus restoration across dialogs, comparison removal and docking.
+  await check('focus: dialog close, comparison removal and card docking restore focus',async p=>{
+    const method=p.locator('[data-open-method]').first();
+    await method.focus();await p.keyboard.press('Enter');
+    await p.waitForSelector('.method-grid');await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(()=>document.activeElement?.hasAttribute('data-open-method')),true,'methodology returns focus');
+    await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();
+    await p.locator('.compare-chip button').first().focus();
+    await p.keyboard.press('Enter');
+    assert.equal(await p.evaluate(()=>document.activeElement?.matches('.compare-chip button,.compare-checkbox,#sort')),true,'removal moves focus to a sensible target');
+    await p.locator('#clear-compare').click();
+    await p.locator('#stats-handle').focus();await p.keyboard.press('End');await p.waitForTimeout(650);
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.statsDocked!==undefined),true);
+    assert.equal(await p.evaluate(()=>document.activeElement?.id),'stats-dock');
+    await p.keyboard.press('Enter');await p.waitForTimeout(650);
+    assert.equal(await p.evaluate(()=>document.activeElement?.id),'stats-handle');
+  });
+
+  // 9. Rendered token contrast for both themes and all accents, plus focus rings.
+  await check('contrast: text, fills and boundaries hold in both themes and all five accents',async p=>{
+    for(const theme of ['dark','light'])for(const accent of ['blue','lime','teal','violet','amber']){
+      await p.locator('#theme-mode').selectOption(theme);
+      await p.locator('#theme-accent').selectOption(accent);
+      await p.waitForTimeout(100);
+      const result=await p.evaluate(()=>{
+        const root=getComputedStyle(document.documentElement);
+        const norm=v=>{v=String(v).trim();
+          if(v.startsWith('#')){const h=(v.length===4?[...v.slice(1)].map(c=>c+c).join(''):v.slice(1)).match(/[\da-f]{2}/gi);return h?h.map(x=>parseInt(x,16)/255):[0,0,0];}
+          if(v.startsWith('rgb'))return v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255);
+          if(v.startsWith('color(srgb'))return v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x>1?x/255:x);
+          return[0,0,0];};
+        const lum=c=>norm(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+        const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+        const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
+        const v=n=>probe(`var(${n})`);
+        const surfaces={panel:v('--panel'),panel2:v('--panel2'),tint:v('--tint'),bg:v('--bg')};
+        const text={text:v('--text'),muted:v('--muted'),accent:v('--accent'),ok:v('--ok'),warn:v('--warn'),bad:v('--bad')};
+        const failures=[];
+        for(const [tn,tv] of Object.entries(text))for(const [sn,sv] of Object.entries(surfaces)){
+          if(tn==='text'||tn==='muted'){if(pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);}
+          else if(sn!=='bg'&&pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);
+        }
+        if(pair(v('--accent-fill-ink'),v('--accent-fill'))<4.5)failures.push('fill ink');
+        const ring=probe('var(--accent)');
+        for(const [sn,sv] of Object.entries(surfaces))if(pair(ring,sv)<3)failures.push(`focus ring on ${sn}`);
+        return{failures};
+      });
+      assert.deepEqual(result.failures,[],`${theme}/${accent}: ${JSON.stringify(result.failures)}`);
+    }
+  });
+
+  // 10. Reflow at 320px and 200% text.
+  await check('reflow: 320px and 200% text keep five landmarks without horizontal scrolling',async p=>{
+    for(const [width,zoom] of [[320,1],[720,1]]){
+      await p.setViewportSize({width,height:900});
+      if(zoom!==1)await p.evaluate(z=>document.documentElement.style.fontSize=z+'%',zoom*100);
+      await p.waitForTimeout(200);
+      const m=await p.evaluate(()=>{
+        const landmarks=['#explorer','.site-footer','#filters','.scatter-panel','.ranking-panel'];
+        return{overflow:document.documentElement.scrollWidth>innerWidth,
+          present:landmarks.filter(s=>document.querySelector(s)).length,
+          scrollContainers:[...document.querySelectorAll('.table-scroll,.quick-views,.color-key>div')].every(el=>getComputedStyle(el).overflowX!=='visible')};
+      });
+      assert.equal(m.overflow,false,`horizontal overflow at ${width}px`);
+      assert.equal(m.present,5);
+      assert.equal(m.scrollContainers,true);
+    }
+    await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await p.setViewportSize({width:720,height:900});await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no overflow at 200% text');
+  });
+
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({base,checks,failures,errors,axeFindings},null,2));
+  assert.deepEqual(failures,[]);
+  const serious=axeFindings.filter(f=>f.impact==='serious'||f.impact==='critical').length;
+  console.log(JSON.stringify({checks:checks.length,failures:failures.length,errors:errors.length,axeFindings:axeFindings.length,axeSerious:serious}));
+}finally{await browser.close()}

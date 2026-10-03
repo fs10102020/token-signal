@@ -74,7 +74,7 @@ No package installation or build is required to serve the site:
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-For code or data changes, run the relevant checks. Complete the browser suites before calling a UI/data pass fully verified. Run browser suites serially on this host to limit memory use.
+For code or data changes, run the relevant checks. Complete the browser suites before calling a UI/data pass fully verified. Run browser suites serially on this host to limit memory use. `npm run preflight` covers syntax, unit tests, data/metadata validation and whitespace; `npm run verify` runs the twelve suites (including `check-a11y.mjs` for axe/keyboard/ARIA/contrast/forced-colors/reflow and `check-engines.mjs` for Chromium/Firefox/WebKit coverage) under one lock. The light grade tokens (`--ok`/`--warn`/`--bad`) are dark enough to pass 4.5:1 on `--panel2` as well as the panel and tinted rows; keep them that way. WebKit cannot launch on the current host (missing system libraries, no package install); the suite records it as an unverified gap instead of claiming coverage. GitHub Actions is account-blocked, so CI verification is not available.
 
 ```sh
 node --check app.js

@@ -1,0 +1,6 @@
+03:55:51.863411 'Screen reader on.' {'established': False}
+03:55:56.784907 'Token Signal — Intelligence, priced clearly.' {'established': False, 'family': {'name': 'English (America)', 'gender': None, 'lang': 'en', 'dialect': '', 'variant': None}}
+03:55:56.785781 'document web' {'established': False}
+03:55:56.794863 'Browse mode' {'established': False}
+03:55:57.004559 'Finished loading Token Signal — Intelligence, priced clearly..' {'established': False}
+03:55:57.014365 'Page has 5 landmarks, 5 headings, 1 form, 1 table, 7 unvisited links.' {'established': False}

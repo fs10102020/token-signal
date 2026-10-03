@@ -76,6 +76,7 @@ function announceResults(delay=0){
   },delay);
 }
 function render(){
+  performance.mark('ts-render-start');
   selection=selectRows(all,state);
   const rows=selection.rows;
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
@@ -112,6 +113,7 @@ function render(){
     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
   });
   renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();
+  performance.mark('ts-render-end');performance.measure('ts-render','ts-render-start','ts-render-end');
 }
 function renderStats(){
   const rows=selection.rows;
@@ -128,6 +130,7 @@ function renderMobileSummary(){
 }
 function getApiRows(){return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
 function renderScatter(){
+  performance.mark('ts-chart-start');
   cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;ix.geometry=null;
   const previousSelection=ix.selected;plot=null;
   const scatter=$('#scatter');
@@ -199,7 +202,7 @@ function renderScatter(){
   if(focusedId)(plot.byId.get(focusedId)?.el||$('#chart-labels')).focus({preventScroll:true});
   if(panelFocus)(document.getElementById(panelFocus)||$('#chart-labels')).focus({preventScroll:true});
   ix.restoring=false;
-
+  performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
 
 function renderFrontierLabels(){
@@ -284,6 +287,7 @@ function renderBars(){
   $('.bars-footer').hidden=!(remaining>0||expanded);
 }
 function renderTable(){
+  performance.mark('ts-ranking-start');
   const rows=selection.rows,slice=rows.slice((page-1)*pageSize,page*pageSize);
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p);
@@ -302,6 +306,7 @@ function renderTable(){
   $('#page-label').textContent=rows.length?`${(page-1)*pageSize+1}–${Math.min(page*pageSize,rows.length)} of ${rows.length} options`:'0 matching options';
   $('#page-number').textContent=`${page} / ${Math.max(1,Math.ceil(rows.length/pageSize))}`;
   $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
+  performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');
 }
 function renderCompareTray(){const ps=all.filter(p=>chosen.has(p.id));$('#compare-tray').hidden=!ps.length;$('#compare-count').textContent=ps.length;$('#open-compare').disabled=ps.length<2;$('#compare-chips').innerHTML=ps.map(p=>`<span class="compare-chip">${esc(p.display)} · ${esc(shortPlan(p))}<button data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.display+' on '+p.plan)}">×</button></span>`).join('');}
 function syncComparison(){
@@ -522,6 +527,8 @@ async function verifyIntegrity(){
 async function init(){
   initTheme();
   bindFloatingStats();
+  // Reserve the chart box before data arrives so loading does not shift the page.
+  try{const scatter=$('#scatter');const width=Math.max(240,scatter.clientWidth-10);scatter.style.setProperty('--plot-height',Math.round(Math.max(310,Math.min(410,width*.6)))+'px');}catch{}
   try{
     const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);
     if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');
@@ -532,6 +539,7 @@ async function init(){
     populateProviders();
     if(state.provider!=='all'&&!all.some(p=>p.vendor===state.provider))state.provider='all';
     syncForm();bind();bindSummary();render();bindOverlayClearance();
+    delete document.documentElement.dataset.loading;
   }catch(e){
     $('#ranking-body').innerHTML='';$('#page-label').textContent='Data could not be loaded';
     $('#scatter').innerHTML='<div class="loading-error">The pricing snapshot could not be loaded. Please reload the page.</div>';

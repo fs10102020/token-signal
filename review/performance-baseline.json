@@ -1,0 +1,68 @@
+{
+  "recordedAt": "2026-10-03T08:13:48.995Z",
+  "profile": {
+    "cpuThrottling": 4,
+    "downloadBytesPerSecond": 200000,
+    "uploadBytesPerSecond": 93750,
+    "latencyMs": 150
+  },
+  "budgets": {
+    "codeGzipBytes": 250000,
+    "dataGzipBytes": 1200000,
+    "lcpMs": 2500,
+    "cls": 0.05,
+    "chartMs": 100,
+    "rankingMs": 50,
+    "domNodes": 3000
+  },
+  "sizes": {
+    "codeGzipBytes": 48062,
+    "dataGzipBytes": 193653
+  },
+  "samples": {
+    "coldLoads": [
+      {
+        "navMs": 4779,
+        "lcpMs": 656,
+        "cls": 0.2007
+      },
+      {
+        "navMs": 4729,
+        "lcpMs": 636,
+        "cls": 0.2007
+      },
+      {
+        "navMs": 4730,
+        "lcpMs": 632,
+        "cls": 0.2007
+      }
+    ]
+  },
+  "medians": {
+    "lcpMs": 636,
+    "cls": 0.2007,
+    "chartMs": 48.2,
+    "rankingMs": 10.1,
+    "domNodes": 1276
+  },
+  "ranges": {
+    "lcpMs": [
+      632,
+      656
+    ],
+    "cls": [
+      0.2007,
+      0.2007
+    ]
+  },
+  "longTasks": [
+    141,
+    69,
+    407,
+    73,
+    103,
+    122,
+    174,
+    167
+  ]
+}

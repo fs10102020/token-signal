@@ -18,6 +18,8 @@ export const SUITES = [
   'check-data-refresh',
   'check-compact',
   'check-topbar-presets',
+  'check-performance',
+  'check-motion-performance',
 ];
 
 export function repoRoot() {

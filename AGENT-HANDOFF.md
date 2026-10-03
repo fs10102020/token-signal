@@ -17,6 +17,39 @@ Authoritative checkout:
 
 The branch at handoff is `codex/chart-focus-data-refresh`. No commit was created for the latest release. This handoff is a documentation-only follow-up; it does not change the public application or require another upload.
 
+## Verification state — 2026-10-03
+
+Tooling: `npm run preflight`, `npm run verify` (14 serial suites under a lock,
+artifacts in `qa/`), `npm run verify:production` (public-file SHA-256 parity,
+root equality, exclusion probes, headers, compression, integrity manifest,
+optional runtime suites) and `npm run release` (staged upload, candidate proof,
+promotion, alias proof, receipts, rollback; dry unless `--execute`). Pinned
+tooling: Node 26.10.0, Playwright 1.63.0, Vercel 59.26.0, axe-core 4.13.0.
+
+New verification:
+
+- `check-a11y.mjs` — axe across themes/accents/dialogs/responsive states with
+  zero findings, keyboard journeys with focus rings, ARIA snapshots, focus
+  restoration, token contrast, forced colors/increased contrast, reflow.
+- `check-engines.mjs` — Chromium 153 and Firefox 155 across widths, themes and
+  chart sizes. WebKit needs system libraries this host cannot install; it is
+  reported as an unverified gap.
+- `check-performance.mjs` — 4× CPU / 1.6 Mbps / 150ms profile against a
+  gzip-negotiating server, three cold loads, render marks, DOM count and 20%
+  median-regression checks against `review/performance-baseline.json`.
+- `check-motion-performance.mjs` — dock frame/main-thread/layout/idle sampling
+  at normal and 4× CPU against `review/motion-baseline.json`.
+- `tests/catalogue.test.mjs` — saved-fixture AA parser regressions.
+
+Data integrity: `data/integrity.json` hashes points, metadata and the three
+catalogues. The app verifies it before the first render (a mismatch blocks with
+a specific message), preflight re-checks it, and production verification
+compares every listed file against the remote bytes. Adoption runbook:
+`docs/data-update.md`; snapshots live under `data/snapshots/` (six retained,
+older archived, never deployed). GitHub Actions is account-blocked; the local
+pipeline is the release path. Orca 50.3 evidence and its limits are in
+`review/a11y-2026-10-03/`.
+
 ## Product and Design Intent
 
 Token Signal is an English comparison tool for AI subscriptions. Users compare monthly fees, effective token costs, usable allowances, benchmark scores, eligibility and confidence. The working explorer is the first screen. Treat it as an analytical tool used for scanning and repeated filtering.

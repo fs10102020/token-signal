@@ -1,0 +1,190 @@
+{
+  "recordedAt": "2026-10-03T08:15:43.135Z",
+  "profile": {
+    "cpuThrottling": 4,
+    "morphBudgetMs": 300,
+    "settleBudgetMs": 600,
+    "frameBudgetMs": 50,
+    "longTaskBudgetMs": 200
+  },
+  "samples": {
+    "normal": [
+      {
+        "settleWallMs": 360,
+        "frameCount": 43,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 16.8,
+        "layoutCount": 4,
+        "recalcStyleCount": 23,
+        "layoutMs": 0.9,
+        "recalcStyleMs": 8.7,
+        "taskMs": 79,
+        "idleFrameCount": 17,
+        "longTaskCount": 1,
+        "maxLongTaskMs": 127,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      },
+      {
+        "settleWallMs": 328,
+        "frameCount": 43,
+        "p95FrameMs": 16.8,
+        "maxFrameMs": 16.8,
+        "layoutCount": 4,
+        "recalcStyleCount": 23,
+        "layoutMs": 1.3,
+        "recalcStyleMs": 12.6,
+        "taskMs": 65.6,
+        "idleFrameCount": 17,
+        "longTaskCount": 1,
+        "maxLongTaskMs": 107,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      },
+      {
+        "settleWallMs": 330,
+        "frameCount": 43,
+        "p95FrameMs": 16.8,
+        "maxFrameMs": 16.8,
+        "layoutCount": 4,
+        "recalcStyleCount": 23,
+        "layoutMs": 1.6,
+        "recalcStyleMs": 11.5,
+        "taskMs": 71.2,
+        "idleFrameCount": 17,
+        "longTaskCount": 1,
+        "maxLongTaskMs": 109,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "throttled": [
+      {
+        "settleWallMs": 334,
+        "frameCount": 43,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 16.8,
+        "layoutCount": 4,
+        "recalcStyleCount": 25,
+        "layoutMs": 2.8,
+        "recalcStyleMs": 31.2,
+        "taskMs": 113.5,
+        "idleFrameCount": 17,
+        "longTaskCount": 2,
+        "maxLongTaskMs": 427,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      },
+      {
+        "settleWallMs": 329,
+        "frameCount": 44,
+        "p95FrameMs": 16.7,
+        "maxFrameMs": 16.8,
+        "layoutCount": 4,
+        "recalcStyleCount": 25,
+        "layoutMs": 3.1,
+        "recalcStyleMs": 26.9,
+        "taskMs": 127.2,
+        "idleFrameCount": 17,
+        "longTaskCount": 2,
+        "maxLongTaskMs": 411,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      },
+      {
+        "settleWallMs": 345,
+        "frameCount": 42,
+        "p95FrameMs": 16.8,
+        "maxFrameMs": 33.4,
+        "layoutCount": 4,
+        "recalcStyleCount": 23,
+        "layoutMs": 3.6,
+        "recalcStyleMs": 32.5,
+        "taskMs": 119.9,
+        "idleFrameCount": 17,
+        "longTaskCount": 2,
+        "maxLongTaskMs": 414,
+        "morph": [
+          {
+            "duration": 280,
+            "props": [
+              "composite",
+              "transformOrigin",
+              "transform"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "medians": {
+    "normal": {
+      "settleWallMs": 330,
+      "maxLongTaskMs": 109,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "layoutMs": 1.3,
+      "recalcStyleMs": 11.5,
+      "taskMs": 71.2,
+      "layoutCount": 4,
+      "recalcStyleCount": 23
+    },
+    "throttled": {
+      "settleWallMs": 334,
+      "maxLongTaskMs": 414,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "layoutMs": 3.1,
+      "recalcStyleMs": 31.2,
+      "taskMs": 119.9,
+      "layoutCount": 4,
+      "recalcStyleCount": 25
+    }
+  }
+}

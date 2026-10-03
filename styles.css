@@ -190,6 +190,9 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .yellow-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: var(--warn); }
 .red-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: var(--bad); }
 .table-scroll { position: relative; overflow: auto; overscroll-behavior-x: contain; }
+/* Reserve the loaded layout while data is still loading so the first render does not shift the page. */
+html[data-loading] .bars { min-height: 360px; }
+@media (min-width:761px) { html[data-loading] .table-scroll { min-height: 760px; } }
 .compare-scroll { overflow: auto; overscroll-behavior-x: contain; }
 .ranking-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ranking-table th { padding: 12px 9px; text-align: left; white-space: nowrap; font: 9px var(--mono); color: var(--muted); background: var(--panel2); font-size: 10px; }

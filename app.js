@@ -1,9 +1,10 @@
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive} from './model.js';
+import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore} from './views.js';
 import {layoutLabels,directionalPoint} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
-let barsLimit=5, highlightedKey=null;
+let barsLimit=5, highlightedKey=null,views=loadStore(localStorage),watchingView=false;
 let resultsTimer;
 let plot=null;
 // Point selection is transient and never enters the share URL.
@@ -77,8 +78,11 @@ function announceResults(delay=0){
 }
 function render(){
   performance.mark('ts-render-start');
-  selection=selectRows(all,state);
+  selection=selectRows(watchingView?all.filter(p=>views.watching.includes(p.id)):all,state);
   const rows=selection.rows;
+  const staleWatch=watchingView?views.watching.filter(id=>!all.some(p=>p.id===id)).length:0;
+  const watchNote=$('#watch-note');
+  if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch===1?'1 watched offer is no longer in the pricing snapshot.':staleWatch>1?`${staleWatch} watched offers are no longer in the pricing snapshot.`:'';}
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
   $('#result-count').textContent=rows.length;
   $('#usage-output').textContent=state.usage+'%';
@@ -103,7 +107,7 @@ function render(){
     const n=b.dataset.preset;
     // The "Current offers" chip is active only while the view equals what
     // clicking it would produce: every filter it resets is still at default.
-    const isAll=n==='all'&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all';
+    const isAll=n==='all'&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all'&&!watchingView;
     b.classList.toggle('active',isAll
       ||(n==='budget20'&&String(state.priceMax)==='20'&&state.priceMin==='')
       ||(n==='premium'&&String(state.priceMin)==='100')
@@ -112,7 +116,7 @@ function render(){
       ||(n==='frontier'&&state.frontier));
     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
   });
-  renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();
+  renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();
   performance.mark('ts-render-end');performance.measure('ts-render','ts-render-start','ts-render-end');
 }
 function renderStats(){
@@ -128,7 +132,7 @@ function renderMobileSummary(){
   $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> options <span>· from ${cheapest?precise(costOf(cheapest,state)):'—'} / 1M</span>`;
   $('#mobile-summary-details').innerHTML=$('#stats').innerHTML;
 }
-function getApiRows(){return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
+function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
 function renderScatter(){
   performance.mark('ts-chart-start');
   cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;ix.geometry=null;
@@ -291,7 +295,7 @@ function renderTable(){
   const rows=selection.rows,slice=rows.slice((page-1)*pageSize,page*pageSize);
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p);
-    return `<tr class="${chosen.has(p.id)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(p.id)}" ${chosen.has(p.id)?'checked':''} aria-label="Compare ${esc(p.display+' on '+p.plan)}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||'No verified score; open model details for explanation'):variantOf(p,state)+(estimated(p)?' · AA estimated score':''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}${estimated(p)?'<sup>*</sup>':''}</span></td><td><span class="money">${money(p.price_usd)}<small> / mo</small></span></td><td><span class="money effective-money">${p.unmetered?'Unmetered':precise(costOf(p,state))}</span><span class="sr-only">${p.unmetered?'No finite token rate':gradeNames[g]+' in this selection'}</span></td><td class="allowance-col"><span class="allowance-label">Tokens / month</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="Details for ${esc(p.display+' on '+p.plan)}">${icon('chevron')}</button></td></tr>`;
+    return `<tr class="${chosen.has(p.id)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(p.id)}" ${chosen.has(p.id)?'checked':''} aria-label="Compare ${esc(p.display+' on '+p.plan)}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||'No verified score; open model details for explanation'):variantOf(p,state)+(estimated(p)?' · AA estimated score':''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}${estimated(p)?'<sup>*</sup>':''}</span></td><td><span class="money">${money(p.price_usd)}<small> / mo</small></span></td><td><span class="money effective-money">${p.unmetered?'Unmetered':precise(costOf(p,state))}</span><span class="sr-only">${p.unmetered?'No finite token rate':gradeNames[g]+' in this selection'}</span></td><td class="allowance-col"><span class="allowance-label">Tokens / month</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="watch-toggle${views.watching.includes(p.id)?' active':''}" data-watch="${esc(p.id)}" aria-pressed="${views.watching.includes(p.id)}" title="${views.watching.includes(p.id)?'Remove from watchlist':'Add to watchlist'}" aria-label="${views.watching.includes(p.id)?'Remove':'Add'} ${esc(p.display+' on '+p.plan)} ${views.watching.includes(p.id)?'from':'to'} the watchlist">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="Details for ${esc(p.display+' on '+p.plan)}">${icon('chevron')}</button></div></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;
@@ -365,7 +369,7 @@ function showDetail(id){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const same=[...selection.rows,...(state.api?getApiRows():[])].filter(q=>q.id!==p.id&&costOf(q,state).toPrecision(7)===costOf(p,state).toPrecision(7)&&scoreOf(q,state)===sc);
   const conds=conditionsFor(p);
-  modal(p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?` · ${esc(p.scenario)} scenario`:''}</p><div class="detail-badges"><span class="badge">${esc(p.confidence)} allowance confidence</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?'<span class="badge warning">AA estimated score *</span>':''}${selection.frontier.some(q=>q.id===p.id)?'<span class="badge">On this selection’s frontier</span>':''}</div><div class="detail-grid"><div class="detail-stat"><span>${p.offer?.billingCycle==='annual'?'MONTHLY EQUIVALENT':'MONTHLY FEE'}</span><strong>${money(p.price_usd)}</strong><small>${p.billing==='metered'?'Metered API reference':p.offer?.billingCycle==='annual'?'USD per month; annual prepayment':'USD per month'}</small></div><div class="detail-stat"><span>${p.unmetered?'TOKEN RATE':'EFFECTIVE COST'}</span><strong>${p.unmetered?'Unmetered':precise(costOf(p,state))}</strong><small>${p.unmetered?'No finite allowance measured':`USD / 1M tokens · ${p.billing==='metered'?'metered':state.usage+'% usage'}`}</small></div><div class="detail-stat"><span>${binfo.kind==='coding'?'CODING SCORE':'INTELLIGENCE'}</span><strong>${scoreText(p)}${estimated(p)?'*':''}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?' · inferred alias':''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${money(p.price_usd)} ÷ ${tokens(allowanceOf(p,state))} tokens × 1M = ${precise(costOf(p,state))}</div><p>Estimated allowance: <strong>${tokens(p.allowance)} tokens / ${esc(p.allowancePeriod)}</strong>. At ${state.usage}% use: <strong>${tokens(allowanceOf(p,state))} tokens</strong>, including input, output and cached tokens.</p>`:''}<h3>Benchmark match</h3><p>${sc==null?esc(noteOf(p,state)||'No verified score in this benchmark snapshot.'):`${esc(variant)}${estimated(p)?' — marked as estimated by Artificial Analysis':''}.`} ${sc==null?'':esc(noteOf(p,state))} Scores apply to the tested variant and benchmark version.</p><h3>Allowance basis</h3><div class="detail-note">${detailNotes(p).map(n=>`<p>${esc(n)}</p>`).join('')||'<p>Source allowance estimate.</p>'}</div>${same.length?`<h3>Also at this chart position</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(p.id)}">${chosen.has(p.id)?'Remove from comparison':'Add to comparison'}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">View source evidence ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">Benchmark source ${icon('arrow','mini')}</a></div>`);
+  modal(p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?` · ${esc(p.scenario)} scenario`:''}</p><div class="detail-badges"><span class="badge">${esc(p.confidence)} allowance confidence</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?'<span class="badge warning">AA estimated score *</span>':''}${selection.frontier.some(q=>q.id===p.id)?'<span class="badge">On this selection’s frontier</span>':''}</div><div class="detail-grid"><div class="detail-stat"><span>${p.offer?.billingCycle==='annual'?'MONTHLY EQUIVALENT':'MONTHLY FEE'}</span><strong>${money(p.price_usd)}</strong><small>${p.billing==='metered'?'Metered API reference':p.offer?.billingCycle==='annual'?'USD per month; annual prepayment':'USD per month'}</small></div><div class="detail-stat"><span>${p.unmetered?'TOKEN RATE':'EFFECTIVE COST'}</span><strong>${p.unmetered?'Unmetered':precise(costOf(p,state))}</strong><small>${p.unmetered?'No finite allowance measured':`USD / 1M tokens · ${p.billing==='metered'?'metered':state.usage+'% usage'}`}</small></div><div class="detail-stat"><span>${binfo.kind==='coding'?'CODING SCORE':'INTELLIGENCE'}</span><strong>${scoreText(p)}${estimated(p)?'*':''}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?' · inferred alias':''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${money(p.price_usd)} ÷ ${tokens(allowanceOf(p,state))} tokens × 1M = ${precise(costOf(p,state))}</div><p>Estimated allowance: <strong>${tokens(p.allowance)} tokens / ${esc(p.allowancePeriod)}</strong>. At ${state.usage}% use: <strong>${tokens(allowanceOf(p,state))} tokens</strong>, including input, output and cached tokens.</p>`:''}<h3>Benchmark match</h3><p>${sc==null?esc(noteOf(p,state)||'No verified score in this benchmark snapshot.'):`${esc(variant)}${estimated(p)?' — marked as estimated by Artificial Analysis':''}.`} ${sc==null?'':esc(noteOf(p,state))} Scores apply to the tested variant and benchmark version.</p><h3>Allowance basis</h3><div class="detail-note">${detailNotes(p).map(n=>`<p>${esc(n)}</p>`).join('')||'<p>Source allowance estimate.</p>'}</div>${same.length?`<h3>Also at this chart position</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(p.id)}">${chosen.has(p.id)?'Remove from comparison':'Add to comparison'}</button>`:''}<button class="button" data-watch="${esc(p.id)}" data-watch-text="1" aria-pressed="${views.watching.includes(p.id)}">${views.watching.includes(p.id)?'Remove from watchlist':'Add to watchlist'}</button><a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">View source evidence ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">Benchmark source ${icon('arrow','mini')}</a></div>`);
 }
 function showCompare(){
   const ps=all.filter(p=>chosen.has(p.id));if(ps.length<2)return;
@@ -409,6 +413,7 @@ function populateProviders(){
 async function share(){const url=location.href;try{await navigator.clipboard.writeText(url);toast('View link copied. Filters and usage are included. Appearance stays on your device.');}catch{modal('Share your view',`<h2>Share your view.</h2><p>This link includes your current filters, sorting, chart options and usage setting. Appearance stays on your device.</p><input class="share-input" id="share-url" readonly aria-label="Shareable view URL" value="${esc(url)}">`);$('#share-url').select();}}
 function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${selection.rows.length} matching options exported.`);}
 function preset(name){
+  watchingView=false;
   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded};
   if(name==='budget20'){patch.priceMin='';patch.priceMax='20';}
   if(name==='premium'){patch.priceMin='100';patch.priceMax='';}
@@ -416,6 +421,35 @@ function preset(name){
   if(name==='intelligence')patch.scoreMin=String(benchmarkInfo(meta,state.benchmark).threshold);
   if(name==='frontier')patch.frontier=true;
   barsLimit=5;apply(patch);announceResults();
+}
+function persistViews(){try{views=saveStore(localStorage,views);return true;}catch{toast('Saved views could not be stored on this device.');return false;}}
+function syncWatchUI(){
+  const chip=$('#watch-view');
+  if(chip){chip.hidden=!views.watching.length;$('#watch-count').textContent=views.watching.length;chip.classList.toggle('active',watchingView);chip.setAttribute('aria-pressed',String(watchingView));}
+  for(const b of $$('[data-watch]')){const on=views.watching.includes(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));if(b.dataset.watchText)b.textContent=on?'Remove from watchlist':'Add to watchlist';}
+}
+function setWatching(id){
+  views=toggleWatch(views,id);
+  if(!persistViews()){views=toggleWatch(views,id);return;}
+  if(watchingView&&!views.watching.length)watchingView=false;
+  render();
+  if(watchingView)announceResults(0);
+}
+function viewSummary(f){
+  const parts=[];
+  if(f.q)parts.push(`“${f.q}”`);if(f.priceMax!=='')parts.push(`≤$${f.priceMax}`);if(f.priceMin!=='')parts.push(`≥$${f.priceMin}`);
+  if(f.scoreMin!=='')parts.push(`score ≥${f.scoreMin}`);if(f.scoreMax!=='')parts.push(`score ≤${f.scoreMax}`);
+  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push('frontier');if(f.intro)parts.push('introductory');if(f.special)parts.push('restricted');if(f.unique)parts.push('best per model');if(!f.unscored)parts.push('scored only');if(f.confidence!=='all')parts.push(`${f.confidence} confidence`);if(f.scenario&&f.scenario!=='midpoint')parts.push(`${f.scenario} scenario`);if(Number(f.usage)!==100)parts.push(`${f.usage}% usage`);
+  return parts.join(' · ')||'Default filters';
+}
+function showViews(){
+  const list=views.views.map(v=>`<div class="view-row"><div><button class="text-button" data-apply-view="${esc(v.id)}">${esc(v.name)}</button><small class="view-summary">${esc(viewSummary(v.filters))}</small></div><button class="icon-button" data-delete-view="${esc(v.id)}" aria-label="Delete saved view ${esc(v.name)}">${icon('close')}</button></div>`).join('');
+  modal('Saved views',`<h2>Saved views</h2><p>Saved views and your watchlist stay on this device. Share links include filters only.</p>${views.views.length?`<div class="view-list">${list}</div>`:'<p class="muted-note">No saved views yet. Set filters, then save the current view.</p>'}<form id="save-view-form" class="view-save"><label for="view-name">Name this view</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="e.g. Under $20 coding"><button class="button primary" type="submit">Save current</button></span></form><div class="view-actions"><button class="button" id="export-views">Export JSON</button><label class="button" for="import-views">Import JSON<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">Clear all</button></div><p class="view-status" id="view-status" role="status"></p>`);
+}
+function exportViews(){
+  const blob=new Blob([exportStore(views)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='token-signal-views.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Exported ${views.views.length} views and ${views.watching.length} watched offers.`);
 }
 function bind(){
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
@@ -441,6 +475,25 @@ function bind(){
   $('#bars-collapse').onclick=e=>resizeBars(5,e.currentTarget);
   $('#prev').onclick=()=>{page--;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
   $('#next').onclick=()=>{page++;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
+  $('#views')?.addEventListener('click',showViews);
+  $('#watch-view')?.addEventListener('click',()=>{watchingView=!watchingView;render();announceResults(0);});
+  $('#modal-content').addEventListener('submit',e=>{
+    if(e.target.id!=='save-view-form')return;
+    e.preventDefault();
+    const name=$('#view-name').value;
+    try{const next=addView(views,name,{...state});saveStore(localStorage,next);views=next;showViews();toast(`Saved “${String(name).trim()}”.`);}
+    catch(err){const st=$('#view-status');if(st)st.textContent=err.message;else toast(err.message);}
+  });
+  $('#modal-content').addEventListener('change',e=>{
+    if(e.target.id!=='import-views')return;
+    const file=e.target.files?.[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{const {store,dropped}=parseImport(String(reader.result));views=saveStore(localStorage,store);watchingView=false;render();showViews();toast(`Imported ${views.views.length} views and ${views.watching.length} watched offers${dropped?`; ${dropped} unreadable ${dropped===1?'entry was':'entries were'} skipped`:''}.`);}
+      catch(err){const st=$('#view-status');if(st)st.textContent=err.message;else toast(err.message);}
+    };
+    reader.readAsText(file);
+  });
   $('#close-modal').onclick=closeModal;
   $('#modal').addEventListener('click',e=>{if(e.target===$('#modal')){const r=$('#modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
   $('#modal').addEventListener('cancel',e=>{e.preventDefault();closeModal();});
@@ -456,6 +509,14 @@ function bind(){
     if(b.dataset.detail)showDetail(b.dataset.detail);
     if(b.dataset.remove)toggleCompare(b.dataset.remove);
     if(b.dataset.toggleDetail){toggleCompare(b.dataset.toggleDetail);b.textContent=chosen.has(b.dataset.toggleDetail)?'Remove from comparison':'Add to comparison';}
+    if(b.dataset.watch)setWatching(b.dataset.watch);
+    if(b.dataset.applyView){const v=views.views.find(x=>x.id===b.dataset.applyView);if(v){watchingView=false;apply({...v.filters});closeModal();toast(`Applied “${v.name}”.`);}}
+    if(b.dataset.deleteView){views=removeView(views,b.dataset.deleteView);persistViews();render();showViews();}
+    if(b.id==='export-views')exportViews();
+    if(b.id==='clear-views'){
+      if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Click again to confirm';return;}
+      views=emptyStore();persistViews();watchingView=false;render();showViews();
+    }
   });
   document.addEventListener('change',e=>{if(e.target.dataset.compare)toggleCompare(e.target.dataset.compare);});
   const scatter=$('#scatter');

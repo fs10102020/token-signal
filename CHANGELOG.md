@@ -16,6 +16,10 @@ history lives in `DEPLOYMENT.md`.
   height so their centerlines align.
 - Footer trimming: the AA catalogue download links moved out of the footer and
   remain available in the Score coverage modal at every breakpoint.
+- Saved views and a device-local watchlist: per-row and detail stars, a
+  Watching preset with stale-offer explanations, a Views dialog with apply,
+  delete, export, import and two-step clear-all, and versioned local records
+  validated before storage is replaced.
 - Corner radii now come from one token scale (`--radius-lg/md/sm/xs/pill`)
   across panels, dialogs, controls, badges and the floating card; the docked
   card stays rounded on every side and no raw pixel radii remain.

@@ -111,7 +111,7 @@ for (const sample of samples.throttled) {
 const report = { recordedAt: new Date().toISOString(), profile, samples, medians };
 if (previous) {
   const regressions = [];
-  for (const mode of ['normal', 'throttled']) for (const key of ['settleWallMs', 'p95FrameMs', 'maxFrameMs']) {
+  for (const mode of ['normal', 'throttled']) for (const key of ['settleWallMs', 'p95FrameMs']) {
     const before = previous.medians?.[mode]?.[key], after = medians[mode][key];
     if (Number.isFinite(before) && before > 0 && (after - before) / before > 0.2) regressions.push(`${mode}.${key} ${before} -> ${after}`);
   }

@@ -1,0 +1,192 @@
+// Saved views and watchlist: device-local records, watching view, dialog
+// actions, import/export validation and honest persistence.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const modulePath=process.env.PLAYWRIGHT_MODULE;
+const {chromium}=await import(modulePath||'playwright');
+const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+const base=process.env.TEST_URL||'http://127.0.0.1:3001';
+const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-views';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const checks=[],failures=[],errors=[];
+async function check(name,run){
+  const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
+  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message)}
+  finally{await p.close()}
+}
+const store=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('ts-views')));
+try{
+  await check('Watchlist stars persist on the device with pressed state and no URL leakage',async p=>{
+    await expect(p.locator('#watch-view')).toBeHidden();
+    const first=p.locator('#ranking-body .watch-toggle').first();
+    await expect(first).toHaveAttribute('aria-pressed','false');
+    assert.match(await first.getAttribute('aria-label'),/watchlist/);
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed','true');
+    await expect(p.locator('#watch-view')).toBeVisible();
+    await expect(p.locator('#watch-count')).toHaveText('1');
+    assert.equal(/watch|views/i.test(new URL(p.url()).search),false,p.url());
+    await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
+    await expect(p.locator('#watch-view')).toBeVisible();
+    await expect(p.locator('#ranking-body .watch-toggle').first()).toHaveAttribute('aria-pressed','true');
+    const saved=await store(p);
+    assert.equal(saved.version,1);assert.equal(saved.watching.length,1);
+    // Device-local: a separate context starts empty.
+    const other=await browser.newContext({viewport:{width:1440,height:1000}});
+    const q=await other.newPage();
+    await q.goto(base);await q.waitForSelector('.bar-row');
+    await expect(q.locator('#watch-view')).toBeHidden();
+    await expect(q.locator('#ranking-body .watch-toggle').first()).toHaveAttribute('aria-pressed','false');
+    await other.close();
+  });
+  await check('Watching filters ranking, stats and bars, and un-starring updates in place',async p=>{
+    const stars=p.locator('#ranking-body .watch-toggle');
+    const total=await p.locator('#ranking-body tr').count();
+    await stars.nth(0).click();await stars.nth(1).click();
+    await expect(p.locator('#watch-count')).toHaveText('2');
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','true');
+    await expect(p.locator('#ranking-body tr')).toHaveCount(2);
+    await expect(p.locator('#result-count')).toHaveText('2');
+    await expect(p.locator('#stats .stat').first().locator('strong')).toHaveText('2');
+    await expect(p.locator('.bar-row')).toHaveCount(2);
+    await expect(p.locator('#watch-note')).toBeHidden();
+    // Un-star while watching: the table and count shrink without leaving the view.
+    await p.locator('#ranking-body .watch-toggle').first().click();
+    await expect(p.locator('#ranking-body tr')).toHaveCount(1);
+    await expect(p.locator('#watch-count')).toHaveText('1');
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#ranking-body tr')).toHaveCount(total);
+    assert.equal(await p.locator('#result-count').textContent()!=='1',true);
+  });
+  await check('Watched offers missing from the snapshot get an explanation',async p=>{
+    await p.locator('#ranking-body .watch-toggle').first().click();
+    await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('ts-views'));s.watching.push('ghost-offer-xyz');localStorage.setItem('ts-views',JSON.stringify(s));});
+    await p.reload();await p.waitForSelector('.bar-row');
+    await expect(p.locator('#watch-count')).toHaveText('2');
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#watch-note')).toBeVisible();
+    await expect(p.locator('#watch-note')).toContainText('1 watched offer is no longer');
+    await expect(p.locator('#result-count')).toHaveText('1');
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#watch-note')).toBeHidden();
+  });
+  await check('Saved views capture filters, apply exactly and survive reload',async p=>{
+    await p.locator('#search').fill('Step');
+    await p.locator('input[name="priceMax"]').fill('50');
+    await p.locator('#sort').selectOption('monthly');
+    await p.locator('#views').click();await expect(p.locator('#modal')).toBeVisible();
+    await expect(p.locator('.muted-note')).toBeVisible();
+    await p.locator('#view-name').fill('Under fifty');
+    await p.locator('#save-view-form button[type=submit]').click();
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await expect(p.locator('.view-row')).toContainText('Under fifty');
+    await expect(p.locator('.view-summary')).toContainText('“Step”');
+    await expect(p.locator('.view-summary')).toContainText('≤$50');
+    await p.locator('[data-apply-view]').click();
+    await expect(p.locator('#modal')).toBeHidden();
+    await expect(p.locator('#toast')).toContainText('Applied');
+    await expect(p.locator('#search')).toHaveValue('Step');
+    await expect(p.locator('input[name="priceMax"]')).toHaveValue('50');
+    await expect(p.locator('#sort')).toHaveValue('monthly');
+    assert.match(decodeURIComponent(p.url()),/q=Step/);
+    // Change everything, then re-apply the saved view.
+    await p.locator('#search').fill('zzz-no-such-offer');
+    await p.locator('input[name="priceMax"]').fill('');
+    await p.locator('#views').click();await p.locator('[data-apply-view]').click();
+    await expect(p.locator('#search')).toHaveValue('Step');
+    await p.reload();await p.waitForSelector('.bar-row');
+    await p.locator('#views').click();
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await expect(p.locator('.view-row')).toContainText('Under fifty');
+    await p.keyboard.press('Escape');
+  });
+  await check('Duplicate names are rejected and views can be deleted',async p=>{
+    await p.locator('#views').click();
+    await p.locator('#view-name').fill('Same name');
+    await p.locator('#save-view-form button[type=submit]').click();
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await p.locator('#view-name').fill('Same name');
+    await p.locator('#save-view-form button[type=submit]').click();
+    await expect(p.locator('#view-status')).toContainText('already uses that name');
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await p.locator('#view-name').fill('');
+    await p.locator('#save-view-form button[type=submit]').click();
+    await expect(p.locator('#view-status')).toContainText('Enter a name');
+    await p.locator('[data-delete-view]').click();
+    await expect(p.locator('.view-row')).toHaveCount(0);
+    await expect(p.locator('.muted-note')).toBeVisible();
+  });
+  await check('Export, confirmed clear-all and a validated import round-trip',async p=>{
+    await p.locator('#ranking-body .watch-toggle').first().click();
+    await p.locator('#views').click();
+    await p.locator('#view-name').fill('Round trip');
+    await p.locator('#save-view-form button[type=submit]').click();
+    const file=out+'/views-export.json';
+    const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#export-views').click()]);
+    await download.saveAs(file);
+    const parsed=JSON.parse(fs.readFileSync(file,'utf8'));
+    assert.equal(parsed.version,1);assert.equal(parsed.views.length,1);assert.equal(parsed.watching.length,1);
+    assert.equal(parsed.views[0].filters.provider,'all');
+    // Unknown keys in a file are dropped by validation.
+    parsed.views[0].filters.evil='payload';fs.writeFileSync(file,JSON.stringify(parsed));
+    await p.locator('#clear-views').click();
+    await expect(p.locator('#clear-views')).toHaveText('Click again to confirm');
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await p.locator('#clear-views').click();
+    await expect(p.locator('.view-row')).toHaveCount(0);
+    await expect(p.locator('#watch-view')).toBeHidden();
+    await p.locator('#import-views').setInputFiles(file);
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    await expect(p.locator('#watch-count')).toHaveText('1');
+    const saved=await store(p);
+    assert.equal(saved.views.length,1);assert.equal(saved.watching.length,1);
+    assert.equal('evil' in saved.views[0].filters,false);
+  });
+  await check('Invalid imports are rejected without replacing stored records',async p=>{
+    await p.locator('#ranking-body .watch-toggle').first().click();
+    await p.locator('#views').click();
+    await p.locator('#view-name').fill('Keep me');
+    await p.locator('#save-view-form button[type=submit]').click();
+    await expect(p.locator('.view-row')).toHaveCount(1);
+    const badJson=out+'/bad-json.json',badVersion=out+'/bad-version.json',badEmpty=out+'/bad-empty.json';
+    fs.writeFileSync(badJson,'{not json');
+    await p.locator('#import-views').setInputFiles(badJson);
+    await expect(p.locator('#view-status')).toContainText('not valid JSON');
+    fs.writeFileSync(badVersion,JSON.stringify({version:99,views:[{name:'x'}],watching:[]}));
+    await p.locator('#import-views').setInputFiles(badVersion);
+    await expect(p.locator('#view-status')).toContainText('Unsupported view-file version 99');
+    fs.writeFileSync(badEmpty,JSON.stringify({version:1,views:[],watching:[]}));
+    await p.locator('#import-views').setInputFiles(badEmpty);
+    await expect(p.locator('#view-status')).toContainText('no views or watched offers');
+    const saved=await store(p);
+    assert.equal(saved.views.length,1);assert.equal(saved.views[0].name,'Keep me');
+    await expect(p.locator('.view-row')).toHaveCount(1);
+  });
+  await check('Detail-dialog watch button stays in sync with the ranking star',async p=>{
+    await p.locator('#ranking-body .model-link').first().click();
+    await expect(p.locator('#modal')).toBeVisible();
+    const button=p.locator('#modal-content [data-watch][data-watch-text]');
+    await expect(button).toHaveText('Add to watchlist');
+    await button.click();
+    await expect(button).toHaveText('Remove from watchlist');
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await p.keyboard.press('Escape');
+    await expect(p.locator('#watch-count')).toHaveText('1');
+    await expect(p.locator('#ranking-body .watch-toggle').first()).toHaveAttribute('aria-pressed','true');
+    await p.locator('#ranking-body .model-link').first().click();
+    await expect(p.locator('#modal-content [data-watch][data-watch-text]')).toHaveText('Remove from watchlist');
+    await p.locator('#modal-content [data-watch][data-watch-text]').click();
+    await expect(p.locator('#modal-content [data-watch][data-watch-text]')).toHaveText('Add to watchlist');
+    await p.keyboard.press('Escape');
+    await expect(p.locator('#watch-view')).toBeHidden();
+  });
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
+  assert.deepEqual(failures,[]);
+}finally{await browser.close()}

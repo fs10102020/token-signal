@@ -95,7 +95,7 @@ try{
    const center=el=>{const r=el.getBoundingClientRect();return(r.left+r.right)/2};
    const bars=document.querySelector('.efficiency-panel'),acts=document.querySelector('.bars-actions');
    const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
-   const chips=[...qv.querySelectorAll('button')],sc=document.querySelector('.scatter-panel');
+   const chips=[...qv.querySelectorAll('button[data-preset]')],sc=document.querySelector('.scatter-panel');
    const legend=document.querySelector('.value-legend'),heading=document.querySelector('.ranking-heading');
    return{barsDelta:Math.abs(center(acts)-center(bars)),presetDelta:Math.abs(chips[chips.length-1].getBoundingClientRect().right-sc.getBoundingClientRect().right),legendInHeader:!!legend.closest('.ranking-heading')&&legend.getBoundingClientRect().right<=heading.getBoundingClientRect().right+1};
   });

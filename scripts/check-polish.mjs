@@ -27,7 +27,7 @@ try{
           const R=s=>document.querySelector(s).getBoundingClientRect();
           const h=R('.section-heading'),t=R('.section-heading h1'),a=R('.toolbar'),sc=R('.scatter-panel');
           const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
-          const chips=[...qv.querySelectorAll('button')];
+          const chips=[...qv.querySelectorAll('button[data-preset]')];
           return{titleInset:t.left-h.left,actionInset:h.right-a.right,presetDelta:chips[chips.length-1].getBoundingClientRect().right-sc.right};
         });
         assert.ok(Math.abs(m.titleInset)<=17,JSON.stringify({width,m}));

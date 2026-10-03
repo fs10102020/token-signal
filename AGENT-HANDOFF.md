@@ -130,6 +130,10 @@ Value-grade colors (`--ok`/`--warn`/`--bad`, neutral `--text` when unmetered) be
 
 When the two chart panels sit side by side, their headers share `min-height: calc(var(--control) + 22px)` and vertically centered contents so the title and control centerlines match within 0.5px; stacked layouts and the expanded chart keep natural header heights, and enlarged or wrapped content may exceed the minimum. The outer header-to-panel edge alignment (below 0.02px) must not regress.
 
+### Saved views and watchlist (2026-10-03)
+
+Saved views and the watchlist live under `ts-views` (version 1) and never enter share URLs. `views.js` holds the pure helpers: `sanitizeFilters` keeps only known typed keys and coerces primitives for string defaults, `sanitizeStore` repairs records and caps counts, `parseImport` rejects wrong versions or empty files before storage is replaced, and `exportStore` writes a versioned file with an `exportedAt` stamp. The ranking exposes one star per row plus one in the detail dialog, both with `aria-pressed` and accessible names; the dynamic Watching chip shows a count badge and filters ranking, stats, bars and chart, with a note when watched offers are no longer in the snapshot. The toolbar Views dialog lists, applies, deletes, exports, imports and two-step-clears saved filters. `npm run verify` includes `scripts/check-views.mjs` (8 checks) and `tests/views.test.mjs` (7 tests); `scripts/build-standalone.py` embeds `views.js` after `model.js` and before `app.js` with its import stripped.
+
 ## Typography, Color and Accessibility
 
 Typography uses the existing Inter/system sans stack for body/headings and a system monospace stack for numeric and technical labels. Main title size is 20px; compact panel titles are generally 16px. Use tabular numerals for changing statistics, ranking metrics and pagination. Detailed reading paragraphs have a 60ch cap without narrowing comparison grids and tables.

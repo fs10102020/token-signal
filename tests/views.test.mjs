@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {emptyStore,sanitizeFilters,sanitizeStore,loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,VIEWS_KEY,VIEWS_VERSION} from '../views.js';
+
+const fakeStorage=()=>{const map=new Map();return{getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
+
+test('sanitizeFilters keeps known typed keys and drops everything else',()=>{
+  const clean=sanitizeFilters({q:'Step',priceMax:'50',usage:'40',frontier:1,unscored:'0',evil:'x',provider:{},scoreMin:12});
+  assert.deepEqual(clean,{q:'Step',priceMax:'50',usage:40,frontier:true,unscored:false,scoreMin:'12'});
+  assert.equal('evil' in clean,false);
+  assert.deepEqual(sanitizeFilters(null),{});
+  assert.deepEqual(sanitizeFilters([1,2]),{});
+});
+
+test('sanitizeStore rejects unknown versions and repairs records',()=>{
+  const rejected=sanitizeStore({version:2,views:[{name:'x'}],watching:['a']});
+  assert.equal(rejected.version,VIEWS_VERSION);assert.deepEqual(rejected.views,[]);assert.deepEqual(rejected.watching,[]);
+  assert.deepEqual(sanitizeStore(null).views,[]);
+  const repaired=sanitizeStore({version:1,views:[{id:'BAD ID!',name:'  Keep  ',filters:{q:'a'}},{name:'  '},'nope'],watching:['a','a','b',42]});
+  assert.equal(repaired.views.length,1);
+  assert.equal(repaired.views[0].name,'Keep');
+  assert.match(repaired.views[0].id,/^[a-z0-9]+$/i);
+  assert.deepEqual(repaired.watching,['a','b']);
+});
+
+test('addView rejects empty and duplicate names and removeView deletes by id',()=>{
+  let store=emptyStore();
+  store=addView(store,'Alpha',{q:'a'});
+  assert.equal(store.views.length,1);
+  assert.equal(store.views[0].filters.q,'a');
+  assert.throws(()=>addView(store,'   ',{}),/Enter a name/);
+  assert.throws(()=>addView(store,'alpha',{}),/already uses that name/);
+  const id=store.views[0].id;
+  assert.equal(removeView(store,id).views.length,0);
+});
+
+test('toggleWatch adds, removes and never duplicates ids',()=>{
+  let store=emptyStore();
+  store=toggleWatch(store,'a');store=toggleWatch(store,'b');store=toggleWatch(store,'a');
+  assert.deepEqual(store.watching,['b']);
+});
+
+test('saveStore and loadStore round-trip through storage and ignore corruption',()=>{
+  const storage=fakeStorage();
+  assert.deepEqual(loadStore(storage),emptyStore());
+  const saved=saveStore(storage,addView(emptyStore(),'One',{q:'x'}));
+  assert.equal(saved.views.length,1);
+  assert.equal(JSON.parse(storage.getItem(VIEWS_KEY)).views[0].name,'One');
+  storage.setItem(VIEWS_KEY,'{oops');
+  assert.deepEqual(loadStore(storage),emptyStore());
+});
+
+test('parseImport validates version, shape and content before replacing',()=>{
+  assert.throws(()=>parseImport('{oops'),/not valid JSON/);
+  assert.throws(()=>parseImport('[]'),/not a Token Signal view file/);
+  assert.throws(()=>parseImport(JSON.stringify({version:9,views:[],watching:[]})),/Unsupported view-file version 9/);
+  assert.throws(()=>parseImport(JSON.stringify({version:1,views:[],watching:[]})),/no views or watched offers/);
+  const {store,dropped}=parseImport(JSON.stringify({version:1,views:[{name:'Kept',filters:{q:'a',evil:1}},{filters:{}}],watching:['a']}));
+  assert.equal(store.views.length,1);
+  assert.equal(dropped,1);
+  assert.equal('evil' in store.views[0].filters,false);
+  assert.deepEqual(store.watching,['a']);
+});
+
+test('exportStore output round-trips through parseImport',()=>{
+  let store=emptyStore();
+  store=addView(store,'Round',{q:'Step',usage:40});
+  store=toggleWatch(store,'model::plan');
+  const {store:imported,dropped}=parseImport(exportStore(store));
+  assert.equal(imported.version,VIEWS_VERSION);
+  assert.equal(imported.views.length,1);
+  assert.equal(imported.views[0].name,'Round');
+  assert.equal(imported.views[0].filters.usage,40);
+  assert.deepEqual(imported.watching,['model::plan']);
+  assert.equal(dropped,0);
+});

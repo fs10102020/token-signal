@@ -22,7 +22,7 @@ try{
     if((await p.locator('#filters').isHidden())!==hidden)await p.locator('#mobile-filter').click();
     const row=await p.evaluate(()=>{
       const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,mid:r.top+r.height/2}};
-      const chips=[...document.querySelectorAll('.quick-views button')];
+      const chips=[...document.querySelectorAll('.quick-views button[data-preset]')];
       const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
       return{title:rect(document.querySelector('.section-heading h1')),presets:rect(document.querySelector('.quick-views')),lastChip:rect(chips[chips.length-1]),scatter:rect(document.querySelector('.scatter-panel')),actions:rect(document.querySelector('.toolbar')),header:rect(document.querySelector('.section-heading'))};
     });
@@ -61,7 +61,7 @@ try{
       const info=e=>({text:e.textContent.trim(),...r(e),scroll:e.scrollWidth,client:e.clientWidth});
       const header=r(el);
       const actions=[...el.querySelectorAll('.toolbar button')].map(info);
-      const qv=document.querySelector('.quick-views'),chipEls=[...qv.querySelectorAll('button')];
+      const qv=document.querySelector('.quick-views'),chipEls=[...qv.querySelectorAll('button[data-preset]')];
       const chips=chipEls.map(info),firstChip=r(chipEls[0]);
       qv.scrollLeft=qv.scrollWidth;
       const lastChip=r(chipEls[chipEls.length-1]),scatter=r(document.querySelector('.scatter-panel'));

@@ -20,6 +20,7 @@ export const SUITES = [
   'check-topbar-presets',
   'check-performance',
   'check-motion-performance',
+  'check-views',
 ];
 
 export function repoRoot() {

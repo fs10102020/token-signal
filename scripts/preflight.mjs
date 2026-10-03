@@ -21,7 +21,7 @@ const run = (label, command, args, options = {}) => {
 };
 
 // 1. Syntax of every runtime and script file.
-const syntaxFiles = ['app.js', 'model.js', 'chart.js'];
+const syntaxFiles = ['app.js', 'model.js', 'chart.js', 'views.js'];
 const walkScripts = dir => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);

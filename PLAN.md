@@ -28,7 +28,7 @@ Make the repository’s [PLAN.md](/home/frontstreet/Desktop/token-signal/token-i
 
 **Ranking model names**
 
-Remove value-grade coloring from model names and use the selected accent’s readable text shade on desktop rows and mobile cards. Apply grade coloring to the effective-cost value instead, preserving accessible grade descriptions and the neutral, explicit treatment of unmetered offers.
+Keep the original value-grade coloring on model names in desktop rows and mobile cards (review correction 2026-10-03). The effective-cost value stays plain text; the accessible grade description on the cost cell and the neutral, explicit treatment of unmetered offers remain unchanged.
 
 **Redundant filter headings**
 
@@ -50,7 +50,7 @@ Separate readable text/focus colors from decorative and control fills:
 | Teal | `#007568` | `#009e87` | `#172438` |
 | Lime | `#507800` | `#82bd12` | `#172438` |
 
-Use vivid fills for the brand mark, allowance bars, and appropriate filled controls. Use the darker shade for model names, links, focus indicators, and necessary outlines. Add a contrasting boundary wherever a bright fill alone does not adequately distinguish a control or value.
+Use vivid fills for the brand mark, allowance bars, and appropriate filled controls. Use the darker shade for links, focus indicators, and necessary outlines. Add a contrasting boundary wherever a bright fill alone does not adequately distinguish a control or value.
 
 Retain subtle selection backgrounds. Require **4.5:1 text contrast** against actual rendered surfaces, including selected rows and secondary panels, and **3:1 for necessary graphical boundaries**.
 
@@ -199,7 +199,8 @@ Each public milestone must pass the existing ten browser suites and applicable n
 
 Specific UI acceptance:
 
-- Model-name colors follow all five accents in both themes.
+- Model names keep their value-grade colors in both themes; the accent drives links, focus indicators and fills.
+- Corner radii use the shared scale (`--radius-lg` surfaces, `--radius-md` controls, `--radius-sm` pills/tabs, `--radius-xs` small markers, `--radius-pill` bars); no raw pixel radii remain, and the docked card keeps rounded corners on every side.
 - The three redundant headings disappear visually while controls remain correctly named.
 - Mid-screen throws never dock; deliberate 24px edge overlap does; cancellation and drag-back do not.
 - Motion ends without recurring frames or continuous layout animation.

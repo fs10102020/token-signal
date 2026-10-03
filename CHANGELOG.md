@@ -5,14 +5,20 @@ history lives in `DEPLOYMENT.md`.
 
 ## Unreleased
 
-- Five corrected UI behaviors: model names take the readable accent shade while
-  value grades color the effective cost; the monthly-subscription, provider and
-  confidence headings are visually removed but keep accessible names and the
-  price fields read “Min USD/mo”/“Max USD/mo”; light accents split readable
-  text/focus shades from vivid fills with boundaries; the floating card docks
-  only on a release with 24px past an edge, never from momentum, animates with
-  a 280ms transform/opacity transition and settles inside 1.2s; side-by-side
-  panel headers share a height so their centerlines align.
+- Five corrected UI behaviors: model names keep the original value-grade
+  colors while the effective-cost value stays plain (review correction); the
+  monthly-subscription, provider and confidence headings are visually removed
+  but keep accessible names and the price fields read “Min USD/mo”/“Max
+  USD/mo”; light accents split readable text/focus shades from vivid fills
+  with boundaries; the floating card docks only on a release with 24px past an
+  edge, never from momentum, animates with a 280ms transform/opacity
+  transition and settles inside 1.2s; side-by-side panel headers share a
+  height so their centerlines align.
+- Footer trimming: the AA catalogue download links moved out of the footer and
+  remain available in the Score coverage modal at every breakpoint.
+- Corner radii now come from one token scale (`--radius-lg/md/sm/xs/pill`)
+  across panels, dialogs, controls, badges and the floating card; the docked
+  card stays rounded on every side and no raw pixel radii remain.
 - P0 tooling: `preflight`, `verify`, `verify:production` and staged `release`
   commands, pinned dev tooling with a committed lockfile, command table,
   changelog and repository hygiene.

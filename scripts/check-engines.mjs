@@ -75,8 +75,8 @@ async function verifyEngine(name,launch){
     const after=await p.evaluate(()=>document.activeElement.getAttribute('aria-label'));
     assert.notEqual(after,before,`${name}: ArrowRight does not move chart focus`);
   }
-  const accent=await p.evaluate(()=>{const probe=document.createElement('i');probe.style.color='var(--accent)';document.body.append(probe);const c=getComputedStyle(probe).color;probe.remove();return{accent:c,name:getComputedStyle(document.querySelector('.model-name')).color};});
-  assert.equal(accent.name,accent.accent,`${name}: model name does not use the accent`);
+  const grade=await p.evaluate(()=>{const name=document.querySelector('.model-name');const cls=[...name.classList].find(c=>c.startsWith('value-'))||'value-okay';const token=cls==='value-great'?'--ok':cls==='value-poor'?'--bad':cls==='value-unmetered'?'--text':'--warn';const probe=document.createElement('i');probe.style.color=`var(${token})`;document.body.append(probe);const expected=getComputedStyle(probe).color;probe.remove();return{cls,expected,actual:getComputedStyle(name).color};});
+  assert.equal(grade.actual,grade.expected,`${name}: model name does not use ${grade.cls} (${JSON.stringify(grade)})`);
   await browser.close();
   results.push({engine:name,version,verified:true});
   console.log('PASS',`engines: ${name} ${version} across 390/820/1440, both themes and chart sizes`);

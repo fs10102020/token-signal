@@ -23,13 +23,13 @@ try{
  });
  await p.goto(base);await expect(p.locator('.point').first()).toBeVisible();
  await expect(p.locator('footer')).toHaveCount(1);
- for(const selector of ['#theme-mode','#theme-accent','.site-nav','a[download]','[data-open-coverage]']){
+ for(const selector of ['#theme-mode','#theme-accent','.site-nav','[data-open-coverage]']){
   assert.equal(await p.locator(selector).count(),await p.locator('footer '+selector).count());
  }
  const footer=await p.locator('footer').evaluate(el=>({position:getComputedStyle(el).position,groups:[el.querySelector('.brand'),el.querySelector('nav'),el.querySelector('.appearance'),...el.querySelector('.footer-grid').children].map(e=>{const r=e.getBoundingClientRect();return r.y+r.height/2})}));
- assert.equal(footer.position,'static');assert.equal(footer.groups.length,5);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
+ assert.equal(footer.position,'static');assert.equal(footer.groups.length,4);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
  await expect(p.locator('footer a[href="https://github.com/FeiZhuLulu/real-api-pricing"]')).toHaveCount(1);
- ok('One compact document footer with five inline groups, unique controls and one pricing-source link');
+ ok('One compact document footer with four inline groups, unique controls and one pricing-source link');
  await p.locator('.point').first().click();
  const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');
  const box=await point.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);
@@ -116,7 +116,7 @@ try{
  }
  ok(`${renders} labeled renders: all nine widths, both themes, both chart sizes and both selection states`);
  await p.setViewportSize({width:390,height:844});await p.goto(base);await p.locator('.compare-checkbox').first().check();await p.locator('#mobile-summary-toggle').click();
- for(const selector of ['#theme-mode','#theme-accent','.site-footer a[download]']){
+ for(const selector of ['#theme-mode','#theme-accent','.site-footer [data-open-coverage]']){
   await p.locator(selector).first().focus();await p.waitForTimeout(100);
   const bounds=await p.locator(selector).first().boundingBox(),overlay=await p.locator('#compare-tray').boundingBox();
   assert.ok(bounds.y>=0&&bounds.y+bounds.height<=overlay.y,JSON.stringify({selector,bounds,overlay}));

@@ -32,16 +32,26 @@ assert.match(await p.locator('#ranking-body tr').first().locator('.effective-mon
 assert.ok(await p.locator('#ranking-body tr').first().locator('.value-unmetered').isVisible());
 await p.locator('#search').fill('');
 ok('Unmetered promotion remains visible but is unranked against finite token rates');
-// Value grades color the effective cost; model names keep the readable accent shade.
+// Model names keep the original value-grade colors; the effective cost stays plain text.
 {
   const row=p.locator('#ranking-body tr').first();
-  const gradeClass=await row.locator('.effective-money').evaluate(el=>el.className);
-  assert.match(gradeClass,/value-(great|okay|poor)/,gradeClass);
-  assert.doesNotMatch(await row.locator('.model-name').evaluate(el=>el.className),/value-/);
+  const nameClass=await row.locator('.model-name').evaluate(el=>el.className);
+  assert.match(nameClass,/value-(great|okay|poor)/,nameClass);
+  assert.equal(await row.locator('.effective-money').evaluate(el=>el.className),'money effective-money');
   assert.match(await row.locator('.sr-only').first().textContent(),/value in this selection/);
-  const nameColor=await p.evaluate(()=>{const probe=document.createElement('i');probe.style.color='var(--accent)';document.body.append(probe);const c=getComputedStyle(probe).color;probe.remove();return{c,name:getComputedStyle(document.querySelector('.model-name')).color};});
-  assert.equal(nameColor.name,nameColor.c,JSON.stringify(nameColor));
-  ok('Model names use the readable accent; value grades color the effective cost');
+  const grade=await p.evaluate(()=>{
+    const name=document.querySelector('.model-name');
+    const cls=[...name.classList].find(c=>c.startsWith('value-'))||'value-okay';
+    const token=cls==='value-great'?'--ok':cls==='value-poor'?'--bad':'--warn';
+    const probe=document.createElement('i');probe.style.color=`var(${token})`;document.body.append(probe);
+    const expected=getComputedStyle(probe).color;probe.remove();
+    const accent=document.createElement('i');accent.style.color='var(--accent)';document.body.append(accent);
+    const accentColor=getComputedStyle(accent).color;accent.remove();
+    return{cls,expected,accentColor,actual:getComputedStyle(name).color};
+  });
+  assert.equal(grade.actual,grade.expected,`model name does not use ${grade.cls}: ${JSON.stringify(grade)}`);
+  assert.notEqual(grade.actual,grade.accentColor,`model name must not use the accent: ${JSON.stringify(grade)}`);
+  ok('Model names keep the value-grade colors; the effective cost stays plain');
 }
 const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));
 assert.deepEqual(dims[0],dims[1]);assert.deepEqual(dims[1],dims[2]);assert.equal(dims[0][1],40);ok('Equal 40px desktop toolbar buttons');
@@ -54,7 +64,7 @@ for(const width of [320,390,760,820,950,1100,1250,1440,1920]){
     return{mid:(Math.min(...groups.map(r=>r.left))+Math.max(...groups.map(r=>r.right)))/2,footerMid:(footer.left+footer.right)/2,visible:groups.every(r=>r.width>0)};
   });
   assert.ok(m.visible&&Math.abs(m.mid-m.footerMid)<=2,`footer content centered at ${width}px`);
-  assert.ok(await p.locator('.site-footer a[download]').first().isVisible());
+  assert.ok(await p.locator('.site-footer [data-open-coverage]').first().isVisible());
 }
 await p.setViewportSize({width:1440,height:1000});
 await p.goto(base+'#landscape');await p.waitForSelector('.bar-row');
@@ -65,7 +75,7 @@ await p.goBack();assert.match(p.url(),/#landscape$/);
 await p.locator('#usage').fill('40');assert.match(p.url(),/#landscape$/);
 await p.locator('.site-nav [data-open-method]').click();await p.keyboard.press('Escape');
 assert.match(p.url(),/#landscape$/);
-ok('Compact footer, preserved section anchors, hash state and downloads across widths');
+ok('Compact footer, preserved section anchors and hash state across widths');
 for(const selector of ['.section-heading h1','.scatter-panel .panel-header h2','.efficiency-panel .panel-header h2']){
   const m=await p.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect(),header=el.closest('.panel-header,.section-heading'),b=header.getBoundingClientRect();return{inset:r.left-b.left}});
   assert.ok(m.inset>=0&&m.inset<=17,`${selector} is not left-aligned: ${JSON.stringify(m)}`);
@@ -164,11 +174,11 @@ await p.goto(base+'?benchmark=current&scenario=all');await p.waitForSelector('.b
 {
   const dark=await p.evaluate(()=>{
     const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
-    return{accent:probe('var(--accent)'),fill:probe('var(--accent-fill)'),ink:probe('var(--accent-ink)'),fillInk:probe('var(--accent-fill-ink)'),boundary:probe('var(--accent-boundary)'),name:getComputedStyle(document.querySelector('.model-name')).color};
+    return{accent:probe('var(--accent)'),fill:probe('var(--accent-fill)'),ink:probe('var(--accent-ink)'),fillInk:probe('var(--accent-fill-ink)'),boundary:probe('var(--accent-boundary)')};
   });
   assert.equal(dark.fill,dark.accent,JSON.stringify(dark));assert.equal(dark.fillInk,dark.ink,JSON.stringify(dark));
-  assert.equal(dark.boundary,dark.accent,JSON.stringify(dark));assert.equal(dark.name,dark.accent,JSON.stringify(dark));
-  ok('Dark theme keeps a single accent shade for names, fills and boundaries');
+  assert.equal(dark.boundary,dark.accent,JSON.stringify(dark));
+  ok('Dark theme keeps a single accent shade for fills and boundaries');
 }
 await p.locator('#theme-mode').selectOption('light');
 await p.locator('.compare-checkbox').first().check();
@@ -202,8 +212,7 @@ for(const accent of ['blue','lime','teal','violet','amber']){
      brand:probe('var(--accent-fill)'),brandBg:getComputedStyle(document.querySelector('.brand-mark')).backgroundColor,
      bar:getComputedStyle(document.querySelector('.bar-fill')).backgroundColor,
      primaryBg:getComputedStyle(document.querySelector('.button.primary')).backgroundColor,primary:probe('var(--accent-fill)'),
-     primaryBorder:getComputedStyle(document.querySelector('.button.primary')).borderTopColor,boundary:probe('var(--accent-boundary)'),
-     name:probe('var(--accent)'),nameActual:getComputedStyle(document.querySelector('.model-name')).color};
+     primaryBorder:getComputedStyle(document.querySelector('.button.primary')).borderTopColor,boundary:probe('var(--accent-boundary)')};
  });
  assert.ok(ui.accentPanel>=4.5&&ui.accentTint>=4.5&&ui.accentPanel2>=4.5,`${accent}: accent text contrast ${JSON.stringify(ui)}`);
  assert.ok(ui.inkOnFill>=4.5,`${accent}: ink on vivid fill ${JSON.stringify(ui)}`);
@@ -211,7 +220,6 @@ for(const accent of ['blue','lime','teal','violet','amber']){
  assert.ok(ui.fillTrack>=3||ui.boundaryTrack>=3,`${accent}: fill boundary vs bar track ${JSON.stringify(ui)}`);
  assert.equal(ui.brandBg,ui.brand,JSON.stringify(ui));assert.equal(ui.bar,ui.brand,JSON.stringify(ui));
  assert.equal(ui.primaryBg,ui.primary,JSON.stringify(ui));assert.equal(ui.primaryBorder,ui.boundary,JSON.stringify(ui));
- assert.equal(ui.nameActual,ui.name,JSON.stringify(ui));
 }
 await p.locator('.compare-checkbox').first().uncheck();
 await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes keep 4.5:1 text contrast, vivid fills with readable ink and boundaries; appearance persists outside URL');
@@ -228,12 +236,16 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
  }
 }ok('320–1440px: no page overflow, visible appearance, equal controls, nav breakpoint, filter disclosure');
 await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:out+'/zoom-text.png',fullPage:true});await p.evaluate(()=>document.documentElement.style.fontSize='');ok('200% text setting and zoom-equivalent narrow viewport');
-// Catalogue downloads must stay reachable at every breakpoint, not just desktop.
+// Catalogue downloads moved into Score coverage and must stay reachable at every breakpoint.
 for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
-  assert.ok(await p.locator('.site-footer a[download]').first().isVisible(),'catalogue downloads hidden at '+width+'px');
+  await p.locator('.site-footer [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
+  const links=p.locator('#modal a[download]');
+  assert.equal(await links.count(),3,'catalogue downloads missing at '+width+'px');
+  for(let i=0;i<3;i++)assert.ok(await links.nth(i).isVisible(),`catalogue download ${i} hidden at ${width}px`);
+  await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
-ok('Catalogue downloads reachable at 390–1440px');
+ok('Catalogue downloads reachable from Score coverage at 390–1440px');
 await p.setViewportSize({width:1440,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
 await p.locator('#bars-more').click();const snapshot=await p.locator('#ranking-body').textContent(),url=p.url();
 await p.route('https://api.github.com/**',route=>route.abort());await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);assert.equal(await p.locator('#ranking-body').textContent(),snapshot);assert.equal(p.url(),url);assert.equal(await p.locator('.bar-row').count(),10);assert.match(await p.locator('#toast').textContent(),/Could not refresh/);await p.unroute('https://api.github.com/**');ok('Network refresh failure preserves data, URL and allowance depth');

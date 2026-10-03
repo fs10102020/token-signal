@@ -103,7 +103,7 @@ try{
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
     await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
     await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');
-    for(const selector of ['#theme-mode','#theme-accent','footer a[download]','footer [data-open-coverage]'])await expect(p.locator(selector).first()).toBeVisible();
+    for(const selector of ['#theme-mode','#theme-accent','footer [data-open-coverage]'])await expect(p.locator(selector).first()).toBeVisible();
   });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));

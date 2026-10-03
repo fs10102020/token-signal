@@ -67,6 +67,30 @@ try{
     assert.equal(expanded.min,0,JSON.stringify(expanded));
     await p.locator('#expand-chart').click();
   });
+  await check('Corner radius tokens apply consistently across surfaces and controls',async p=>{
+    const radius=await p.evaluate(()=>{
+      const root=getComputedStyle(document.documentElement);
+      const token=n=>root.getPropertyValue(n).trim();
+      const probe=(tag,cls)=>{const el=document.createElement(tag);el.className=cls||'';el.style.cssText='position:absolute;left:-9999px;top:0';document.body.append(el);const r=getComputedStyle(el).borderRadius;el.remove();return r;};
+      const present=sel=>{const el=document.querySelector(sel);return el?getComputedStyle(el).borderRadius:null;};
+      return{
+        lg:token('--radius-lg'),md:token('--radius-md'),sm:token('--radius-sm'),xs:token('--radius-xs'),pill:token('--radius-pill'),
+        panel:present('.panel'),filters:present('.filters'),dialog:probe('dialog'),
+        button:probe('button','button'),input:probe('input'),select:probe('select'),chip:probe('span','chip'),brand:present('.brand-mark'),provider:present('.provider-mark'),
+        tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
+        scorePill:present('.score-pill'),badge:probe('span','badge'),tabs:present('.chart-tabs'),tabButton:present('.chart-tabs button'),keyItem:probe('span','key-item'),
+        micro:probe('span','micro-badge'),flag:probe('span','row-flag'),barTrack:present('.bar-track'),barFill:present('.bar-fill'),
+      };
+    });
+    for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.lg,key);
+    for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection'])assert.equal(radius[key],radius.md,key);
+    for(const key of ['scorePill','badge','tabs','keyItem'])assert.equal(radius[key],radius.sm,key);
+    for(const key of ['tabButton','micro','flag'])assert.equal(radius[key],radius.xs,key);
+    for(const key of ['barTrack','barFill'])assert.equal(radius[key],radius.pill,key);
+    const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+    const raw=[...css.matchAll(/border-radius:[^;}]*/g)].map(m=>m[0]).filter(r=>/[0-9]+px/.test(r));
+    assert.deepEqual(raw,[],'raw pixel radii remain: '+raw.join(', '));
+  });
   await check('Desktop footer has one line; every link and selector remains usable on phones',async p=>{
     for(const width of [1920,1440,1250,820,390,320]){
       await p.setViewportSize({width,height:1000});

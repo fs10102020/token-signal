@@ -127,10 +127,14 @@ async function checkHeadersAndCompression(host) {
   for (const file of ['styles.css', 'app.js', 'data/points.json']) {
     const response = await fetch(`${host}/${file}`, { headers: { 'accept-encoding': 'br, gzip' }, redirect: 'follow' });
     const body = Buffer.from(await response.arrayBuffer());
-    const record = { status: response.status, encoding: response.headers.get('content-encoding'), contentLength: response.headers.get('content-length'), decodedBytes: body.length };
+    const cacheControl = response.headers.get('cache-control') || '';
+    const record = { status: response.status, encoding: response.headers.get('content-encoding'), contentLength: response.headers.get('content-length'), decodedBytes: body.length, cacheControl };
     evidence.compression[`${host}/${file}`] = record;
     if (response.status !== 200) failures.push(`${host}/${file}: ${response.status}`);
     if (!record.encoding) failures.push(`${host}/${file}: no content-encoding under br/gzip negotiation`);
+    // Every public URL is unversioned: revalidation is expected, immutable caching is not.
+    if (!/must-revalidate|no-cache|max-age=0/.test(cacheControl)) failures.push(`${host}/${file}: cache-control does not revalidate (${cacheControl || 'missing'})`);
+    if (/immutable/.test(cacheControl)) failures.push(`${host}/${file}: immutable caching on an unversioned URL`);
   }
 }
 

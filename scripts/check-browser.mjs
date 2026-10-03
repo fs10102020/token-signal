@@ -15,7 +15,13 @@ try{
 const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
 const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
 p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
-await p.goto(base);await p.waitForSelector('.bar-row');
+const initialRequests=[];
+p.on('request',r=>initialRequests.push(r.url()));
+await p.goto(base);await p.waitForSelector('.bar-row');await p.waitForTimeout(400);
+// Catalogue downloads are deferred: the first view must not fetch them.
+assert.equal(initialRequests.some(url=>/aa-catalogue/.test(url)),false,JSON.stringify(initialRequests.filter(u=>/aa-catalogue/.test(u))));
+assert.ok(initialRequests.some(url=>/data\/points\.json/.test(url))&&initialRequests.some(url=>/data\/meta\.json/.test(url)),'initial data is fetched');
+ok('Initial load defers benchmark catalogue downloads');
 assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('.bar-row').count(),5);
 assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.3.2');
 assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v4.3.2, five allowance entries, device theme');

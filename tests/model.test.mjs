@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey} from '../model.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
 const all=normalize(data,meta);
@@ -387,4 +387,17 @@ test('MiMo daytime and Beijing night estimates stay distinct and retain a shared
   assert.ok(selectRows(all,{...defaults,special:true}).rows.some(p=>p.id===night.id));
   assert.equal(all.find(p=>p.model==='grok-4.7').v43Score,46);
   assert.equal(all.find(p=>p.model==='claude-opus-5.5').v43Score,null);
+});
+
+test('normalization runs per dataset without mutating the payload or drifting between calls',async()=>{
+  const payload=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url),'utf8'));
+  const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url),'utf8'));
+  const snapshot=JSON.stringify(payload);
+  const first=normalize(payload,meta);
+  assert.equal(JSON.stringify(payload),snapshot,'normalize must not mutate the source payload');
+  const second=normalize(payload,meta);
+  assert.deepEqual(
+    first.map(p=>({id:p.id,plan:planKey(p),cost:costOf(p,defaults),score:scoreOf(p,defaults)})),
+    second.map(p=>({id:p.id,plan:planKey(p),cost:costOf(p,defaults),score:scoreOf(p,defaults)})),
+  );
 });

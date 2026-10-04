@@ -4,6 +4,7 @@
 !/app.js
 !/model.js
 !/chart.js
+!/views.js
 !/styles.css
 !/favicon.svg
 !/manifest.webmanifest
@@ -11,8 +12,6 @@
 !/robots.txt
 !/sitemap.xml
 !/vercel.json
-!/package.json
-!/.vercelignore
 !/assets
 !/data
 /data/snapshots

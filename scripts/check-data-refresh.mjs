@@ -31,7 +31,8 @@ try{
   ok('Factory filter and details distinguish the shared seller pool from model developers');
   await goto('?provider=Factory&q=Mistral');
   const img=p.locator('.provider-mark img');await img.waitFor();
-  assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));
+  const decoded=await img.evaluate(i=>new Promise(resolve=>{const done=()=>resolve(i.isConnected&&i.complete&&i.naturalWidth>0);if(i.complete){done();return;}i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});}));
+  assert.ok(decoded,'provider mark image should decode over the network');
   assert.match(await detail('droid_max::mistral-medium-3.5'),/Mistral Medium 3.5/);
   await p.keyboard.press('Escape');
   ok('New Mistral artwork decodes and its exact AA configuration is reachable');

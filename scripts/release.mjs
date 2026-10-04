@@ -72,8 +72,10 @@ if (!execute) {
 }
 
 // 4. Staged upload: production target without moving the aliases yet.
-const upload = JSON.parse(run('vercel upload', vercelBin, ['deploy', '--prod', '--skip-domain', '--yes', '--format=json']));
-const candidateUrl = `https://${upload.url}`;
+const uploadJson = JSON.parse(run('vercel upload', vercelBin, ['deploy', '--prod', '--skip-domain', '--yes', '--format=json']));
+// `--format=json` wraps the result: {status, deployment:{id,url}, message, next}.
+const upload = uploadJson.deployment || uploadJson;
+const candidateUrl = upload.url.startsWith('http') ? upload.url : `https://${upload.url}`;
 const candidateId = upload.id;
 console.log(`staged candidate: ${candidateId} at ${candidateUrl}`);
 

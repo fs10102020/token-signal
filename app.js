@@ -471,6 +471,58 @@ function activeFilterChips(){
 function showBudgets(){
   modal('Budget presets',`<h2>Budget presets</h2><p>Set the three quick monthly-fee limits. They stay on this device and apply to Max USD/mo.</p><form id="budget-form" class="budget-form" novalidate><span>${views.budgets.map((v,i)=>`<label>Preset ${i+1}<input type="number" name="budget${i}" min="1" step="1" value="${v}" aria-label="Preset ${i+1} monthly limit in USD"></label>`).join('')}</span><div class="view-actions"><button class="button primary" type="submit">Save presets</button><button type="button" class="button" id="reset-budgets">Use defaults</button></div><p class="view-status" id="budget-status" role="status"></p></form>`);
 }
+let swRegistration=null;
+function offlineStatusText(){
+  if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http'))return 'Offline downloads are not available in this edition.';
+  const snapshot=meta?.pricingDate?`Snapshot ${meta.pricingDate}`:'Snapshot';
+  const downloaded=integrity?.generatedAt?` · downloaded ${integrity.generatedAt.slice(0,10)}`:'';
+  const waiting=swRegistration?.waiting?' · update ready':'';
+  return `${snapshot}${downloaded}${waiting}`;
+}
+function updateOfflineUI(){
+  const status=$('#offline-status');if(status)status.textContent=offlineStatusText();
+  const update=$('#sw-update');if(update)update.textContent=swRegistration?.waiting?'Install update':'Check for update';
+}
+async function registerOffline(){
+  if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http'))return;
+  try{
+    swRegistration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+    swRegistration.addEventListener('updatefound',()=>{const sw=swRegistration.installing;if(!sw)return;sw.addEventListener('statechange',()=>{if(sw.state==='installed'&&navigator.serviceWorker.controller)toast('An offline update is ready. Open Offline data to install it.');});});
+  }catch{}
+  updateOfflineUI();
+}
+async function installOfflineUpdate(){
+  const reg=swRegistration||await navigator.serviceWorker.getRegistration();
+  const note=$('#offline-note');
+  if(!reg){if(note)note.textContent='Offline downloads are not available in this browser.';return;}
+  await reg.update().catch(()=>{});
+  const waiting=reg.waiting||reg.installing;
+  if(!waiting){if(note)note.textContent='Everything downloaded is current.';updateOfflineUI();return;}
+  if(note)note.textContent='Downloading the verified release…';
+  const activate=()=>{if(reg.waiting){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting.postMessage('skip-waiting');}};
+  if(waiting.state==='installed')activate();else waiting.addEventListener('statechange',()=>{if(waiting.state==='installed')activate();});
+  updateOfflineUI();
+}
+async function clearOfflineData(){
+  const note=$('#offline-note');
+  try{
+    for(const key of await caches.keys())if(key.startsWith('token-signal-'))await caches.delete(key);
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg)await reg.unregister();
+    swRegistration=null;
+    if(note)note.textContent='Downloaded offline data cleared. The next visit downloads it again.';
+  }catch{if(note)note.textContent='Offline data could not be cleared.';}
+  updateOfflineUI();
+}
+function showOffline(){
+  modal('Offline data',`<h2>Offline data</h2><p id="offline-status">${esc(offlineStatusText())}</p><p>A complete verified release is downloaded before it activates; the previous copy stays if a download fails. Upstream pricing refresh needs a connection.</p><div class="view-actions"><button class="button primary" id="sw-update">Check for update</button><button class="button danger" id="sw-clear">Clear offline data</button></div><p class="view-status" id="offline-note" role="status"></p>`);
+  if(!navigator.onLine){const note=$('#offline-note');if(note)note.textContent='You are offline; the downloaded snapshot is being used.';}
+  updateOfflineUI();
+}
+function syncOnlineState(){
+  const off=!navigator.onLine,refresh=$('#refresh');
+  if(refresh){refresh.disabled=off;refresh.title=off?'Pricing refresh needs a connection':'';}
+}
 const RESET_SECTIONS={search:{q:''},benchmark:{benchmark:defaults.benchmark,scoreMin:'',scoreMax:''},budget:{priceMin:'',priceMax:''},scenario:{scenario:'midpoint'},confidence:{confidence:'all'},provider:{provider:'all'}};
 function syncSectionResets(){
   for(const b of $$('[data-reset-section]')){
@@ -479,7 +531,16 @@ function syncSectionResets(){
     b.hidden=Object.entries(patch).every(([key,val])=>String(state[key])===String(val));
   }
 }
-async function share(){const url=location.href;try{await navigator.clipboard.writeText(url);toast('View link copied. Filters and usage are included. Appearance stays on your device.');}catch{modal('Share your view',`<h2>Share your view.</h2><p>This link includes your current filters, sorting, chart options and usage setting. Appearance stays on your device.</p><input class="share-input" id="share-url" readonly aria-label="Shareable view URL" value="${esc(url)}">`);$('#share-url').select();}}
+async function copyShareUrl(url,statusEl){
+  try{await navigator.clipboard.writeText(url);if(statusEl)statusEl.textContent='Link copied. Filters and usage are included; appearance and watchlist stay on this device.';else toast('View link copied. Filters and usage are included. Appearance stays on your device.');return true;}
+  catch{if(statusEl)statusEl.innerHTML=`<input class="share-input" id="share-url" readonly aria-label="Shareable view URL" value="${esc(url)}">`;else modal('Share your view',`<h2>Share your view.</h2><p>This link includes your current filters, sorting, chart options and usage setting. Appearance stays on your device.</p><input class="share-input" id="share-url" readonly aria-label="Shareable view URL" value="${esc(url)}">`);$('#share-url')?.select();return false;}
+}
+function share(){
+  const url=location.href;
+  if(url.length>8000){modal('Share your view',`<h2>This view is too large for a link</h2><p>The active filters produce a ${url.length}-character URL, beyond the 8,000-character link limit. Export a view file instead; it keeps the same filters and imports from Views.</p><div class="view-actions"><button class="button primary" id="share-export">Export view file</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
+  if(views.watching.length||watchingView){modal('Share your view',`<h2>Share filters or export the watchlist</h2><p>Your watchlist and saved views stay on this device, so a link cannot include them. The copied link carries your filters, sorting, chart options and usage only.</p><div class="view-actions"><button class="button primary" id="share-filters">Copy filters-only link</button><button class="button" id="share-watchlist">Export watchlist JSON</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
+  copyShareUrl(url,null);
+}
 function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${selection.rows.length} matching options exported.`);}
 function preset(name){
   watchingView=false;
@@ -582,6 +643,9 @@ function bind(){
     if(b.hasAttribute('data-open-pricing'))showPricing();
     if(b.hasAttribute('data-open-coverage'))showCoverage();
     if(b.hasAttribute('data-open-glossary'))showGlossary();
+    if(b.hasAttribute('data-open-offline'))showOffline();
+    if(b.id==='sw-update')installOfflineUpdate();
+    if(b.id==='sw-clear')clearOfflineData();
     if(b.dataset.term)showTerm(b.dataset.term);
     if(b.dataset.preset)preset(b.dataset.preset);
     if(b.dataset.budget){apply({priceMin:'',priceMax:b.dataset.budget});announceResults();}
@@ -596,6 +660,9 @@ function bind(){
     if(b.dataset.copyRow){copyRow(b.dataset.copyRow);}
     if(b.dataset.clearFilter){const key=b.dataset.clearFilter;apply(key==='provider'?{provider:'all'}:{[key]:defaults[key]});announceResults();}
     if(b.id==='compare-export')exportCompare();
+    if(b.id==='share-filters')copyShareUrl(location.href,$('#share-status'));
+    if(b.id==='share-watchlist')exportViews();
+    if(b.id==='share-export')exportViews();
     if(b.id==='edit-budgets')showBudgets();
     if(b.id==='reset-budgets'){
       try{const next=setBudgets(views,BUDGET_DEFAULTS);saveStore(localStorage,next);views=next;}catch{const st=$('#budget-status');if(st)st.textContent='Budget presets could not be saved.';return;}
@@ -698,6 +765,7 @@ async function init(){
     populateProviders();
     pruneProviders();
     syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();
+    syncOnlineState();window.addEventListener('online',syncOnlineState);window.addEventListener('offline',syncOnlineState);registerOffline();
     if(state.unsupportedVersion)setTimeout(()=>toast(`This link uses view version ${state.unsupportedVersion}; this build reads version 1, so filters were reset.`),600);
     delete document.documentElement.dataset.loading;
   }catch(e){

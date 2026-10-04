@@ -196,6 +196,17 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   await expect(p.locator('#modal-content h2')).toHaveText('Glossary');
   await p.keyboard.press('Escape');
   ok('Comparison states export CSV and glossary terms open definitions');
+{
+  // Print output keeps the ranking and drops interactive chrome.
+  await p.emulateMedia({media:'print'});
+  assert.equal(await p.locator('.toolbar').first().isVisible(),false);
+  assert.equal(await p.locator('.quick-views').isVisible(),false);
+  assert.equal(await p.locator('.stats-shell').isVisible(),false);
+  assert.equal(await p.locator('.site-footer').isVisible(),false);
+  assert.ok(await p.locator('.ranking-table').isVisible());
+  await p.emulateMedia({media:'screen'});
+  ok('Print styles hide interactive chrome and keep the ranking table');
+}
 }
 await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
 await p.locator('#scenario').selectOption('all');assert.match(p.url(),/scenario=all/);

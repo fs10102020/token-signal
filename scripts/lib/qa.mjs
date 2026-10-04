@@ -21,6 +21,7 @@ export const SUITES = [
   'check-performance',
   'check-motion-performance',
   'check-views',
+  'check-offline',
 ];
 
 export function repoRoot() {

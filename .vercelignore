@@ -6,6 +6,8 @@
 !/chart.js
 !/styles.css
 !/favicon.svg
+!/manifest.webmanifest
+!/sw.js
 !/vercel.json
 !/package.json
 !/.vercelignore

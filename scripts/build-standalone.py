@@ -40,6 +40,8 @@ for name in ['points', 'meta']:
     payload = json.dumps(json.loads((root / f'data/{name}.json').read_text()), ensure_ascii=True).replace('<', '\\u003c')
     embedded += f'<script type="application/json" id="embedded-{name}">{payload}</script>'
 favicon = 'data:image/svg+xml,' + __import__('urllib.parse', fromlist=['quote']).quote((root / 'favicon.svg').read_text())
+html = re.sub(r'<link rel="manifest"[^>]*>', '', html)
+html = re.sub(r'<link rel="apple-touch-icon"[^>]*>', '', html)
 html = html.replace('/favicon.svg', favicon)
 html = html.replace('<link rel="stylesheet" href="/styles.css">', '<style>' + css + '</style>')
 html = html.replace('<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + core + '\n' + chart + '\n' + views + '\n' + app + '</script>')

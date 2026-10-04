@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "Page header keeps title left and actions right; presets align to the graph edge",
+    "Side-by-side panel headers share one height with aligned title and control centerlines",
+    "Corner radius tokens apply consistently across surfaces and controls",
+    "Desktop footer has one line; every link and selector remains usable on phones",
+    "Empty and unscored-only selections report a missing best score explicitly",
+    "Rejected fourth comparison does not claim the option was added",
+    "Unmetered-only allowance panel explains why its matching offer has no bar",
+    "Pressed state is exposed for allowance modes and quick-view presets",
+    "Keyboard focus in ranking stays above both mobile overlays",
+    "Every benchmark label fits the desktop sidebar and mobile filter panel",
+    "Theme changes paint controls in the new palette without an intermediate transition",
+    "Comparison limit feedback is visible inside the open detail dialog",
+    "Comparison checkbox padding is clickable and removal targets are large enough",
+    "Long mobile dialogs keep Close visible without covering status feedback",
+    "Scrolled dialog header covers content at desktop and phone widths",
+    "Text-spacing and RTL stress preserve ranking values, controls and local scrolling",
+    "Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable"
+  ],
+  "failures": [],
+  "errors": []
+}

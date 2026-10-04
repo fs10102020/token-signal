@@ -1,0 +1,716 @@
+[
+  {
+    "width": 320,
+    "theme": "dark",
+    "kind": "method",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 246
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "kind": "eligibility",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "kind": "detail",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 246
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "kind": "comparison",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 620
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "kind": "method",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 246
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "kind": "eligibility",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "kind": "detail",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 246
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "kind": "comparison",
+    "layout": {
+      "width": 286,
+      "content": 286,
+      "paragraphs": [
+        {
+          "width": 246,
+          "cap": "420px"
+        },
+        {
+          "width": 246,
+          "cap": "420px"
+        }
+      ],
+      "grid": 620
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "kind": "method",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 316
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "kind": "eligibility",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "kind": "detail",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 316
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "kind": "comparison",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 620
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "kind": "method",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 316
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "kind": "eligibility",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "kind": "detail",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 316
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "kind": "comparison",
+    "layout": {
+      "width": 356,
+      "content": 356,
+      "paragraphs": [
+        {
+          "width": 316,
+          "cap": "420px"
+        },
+        {
+          "width": 316,
+          "cap": "420px"
+        }
+      ],
+      "grid": 620
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "kind": "method",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "kind": "eligibility",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "kind": "detail",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "kind": "comparison",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "kind": "method",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "kind": "eligibility",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "kind": "detail",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "kind": "comparison",
+    "layout": {
+      "width": 858,
+      "content": 858,
+      "paragraphs": [
+        {
+          "width": 420,
+          "cap": "420px"
+        },
+        {
+          "width": 420,
+          "cap": "420px"
+        }
+      ],
+      "grid": 798
+    }
+  }
+]

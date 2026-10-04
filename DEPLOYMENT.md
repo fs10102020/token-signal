@@ -2,6 +2,9 @@
 
 Production: https://token-signal-fspersonal.vercel.app
 
+## Current production release - pwa-and-sharing (2026-10-04)
+
+Deployment `dpl_J3CY58vDiN2EQEJ3b5jyG6RRpRvq`, immutable URL https://token-signal-9aeo0k2af-fspersonal.vercel.app, promoted over `dpl_gVtQbE7kfEDMiZDQPyZvEcH4eBEK`. Source `be30ae0` (working tree frozen into the candidate); 40 frozen files, 4645496 bytes. Candidate proof 39/39 file matches and 163 suite checks; production proof 78/78 file matches and 326 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-04-pwa-and-sharing/release-report.md) and [the receipt](review/release-2026-10-04-pwa-and-sharing/release.json).
 ## Current production release - single-row wide header fix (2026-10-02)
 
 The wide explorer header is now always one row, including at 1440px with the filter sidebar collapsed, which previously pushed the preset strip onto its own line. The content-fit title no longer shrinks and the preset scroller absorbs the remaining width and scrolls when the graph-edge inset leaves it less than its natural width. With the chart expanded the toolbar returns to the header row and keeps at least a 2px gap (16px by default) from the presets, so the two never touch. `AGENTS.md`, `AGENT-HANDOFF.md` and the top-bar regression suite were updated with the new behavior.

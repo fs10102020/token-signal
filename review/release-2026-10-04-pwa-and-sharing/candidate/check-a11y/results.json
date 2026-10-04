@@ -1,0 +1,19 @@
+{
+  "base": "https://token-signal-9aeo0k2af-fspersonal.vercel.app",
+  "checks": [
+    "axe: both themes and all five accents have no serious or critical findings",
+    "axe: detail, comparison, methodology, coverage and pricing dialogs",
+    "axe: mobile filters, expanded chart and selected point",
+    "axe: forced colors and increased contrast",
+    "axe: forced colors and increased contrast render without serious findings",
+    "keyboard: complete tab journey keeps named, visible focus with a ring",
+    "keyboard: chart arrows select, Enter opens details, Escape restores focus",
+    "ARIA snapshots expose the header, chart, ranking, tray and dialogs",
+    "focus: dialog close, comparison removal and card docking restore focus",
+    "contrast: text, fills and boundaries hold in both themes and all five accents",
+    "reflow: 320px and 200% text keep five landmarks without horizontal scrolling"
+  ],
+  "failures": [],
+  "errors": [],
+  "axeFindings": []
+}

@@ -1,0 +1,312 @@
+{
+  "checkedAt": "2026-10-04T09:01:22.068Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "candidate": null,
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 39,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "ok": 39,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains; preload"
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 54540,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 99108,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 2984293,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [
+    {
+      "suite": "check-browser",
+      "host": "https://token-signal.vercel.app",
+      "pass": 31,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 17947
+    },
+    {
+      "suite": "check-a11y",
+      "host": "https://token-signal.vercel.app",
+      "pass": 11,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 40784
+    },
+    {
+      "suite": "check-engines",
+      "host": "https://token-signal.vercel.app",
+      "pass": 2,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 15296
+    },
+    {
+      "suite": "check-chart",
+      "host": "https://token-signal.vercel.app",
+      "pass": 17,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 7146
+    },
+    {
+      "suite": "check-connections",
+      "host": "https://token-signal.vercel.app",
+      "pass": 10,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 9974
+    },
+    {
+      "suite": "check-final-review",
+      "host": "https://token-signal.vercel.app",
+      "pass": 9,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 10102
+    },
+    {
+      "suite": "check-float-card",
+      "host": "https://token-signal.vercel.app",
+      "pass": 18,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 60085
+    },
+    {
+      "suite": "check-redesign",
+      "host": "https://token-signal.vercel.app",
+      "pass": 12,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 97995
+    },
+    {
+      "suite": "check-polish",
+      "host": "https://token-signal.vercel.app",
+      "pass": 17,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 42411
+    },
+    {
+      "suite": "check-data-refresh",
+      "host": "https://token-signal.vercel.app",
+      "pass": 11,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 24324
+    },
+    {
+      "suite": "check-compact",
+      "host": "https://token-signal.vercel.app",
+      "pass": 6,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 16643
+    },
+    {
+      "suite": "check-topbar-presets",
+      "host": "https://token-signal.vercel.app",
+      "pass": 4,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 10192
+    },
+    {
+      "suite": "check-views",
+      "host": "https://token-signal.vercel.app",
+      "pass": 12,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 29462
+    },
+    {
+      "suite": "check-offline",
+      "host": "https://token-signal.vercel.app",
+      "pass": 3,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 5964
+    },
+    {
+      "suite": "check-browser",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 31,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 18775
+    },
+    {
+      "suite": "check-a11y",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 11,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 45883
+    },
+    {
+      "suite": "check-engines",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 2,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 15517
+    },
+    {
+      "suite": "check-chart",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 17,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 8381
+    },
+    {
+      "suite": "check-connections",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 10,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 10245
+    },
+    {
+      "suite": "check-final-review",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 9,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 10075
+    },
+    {
+      "suite": "check-float-card",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 18,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 55831
+    },
+    {
+      "suite": "check-redesign",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 12,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 98726
+    },
+    {
+      "suite": "check-polish",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 17,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 47679
+    },
+    {
+      "suite": "check-data-refresh",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 11,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 23841
+    },
+    {
+      "suite": "check-compact",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 6,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 20901
+    },
+    {
+      "suite": "check-topbar-presets",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 4,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 11102
+    },
+    {
+      "suite": "check-views",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 12,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 28796
+    },
+    {
+      "suite": "check-offline",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 3,
+      "fail": 0,
+      "code": 0,
+      "durationMs": 6497
+    }
+  ],
+  "integrity": {
+    "base": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-03T08:10:55.095Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-03T08:10:55.095Z"
+    }
+  },
+  "totals": {
+    "deployFiles": 40,
+    "publicFiles": 39,
+    "fileMatches": 78,
+    "fileChecks": 78,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 326,
+    "suiteFail": 0
+  },
+  "failures": [],
+  "ok": true
+}

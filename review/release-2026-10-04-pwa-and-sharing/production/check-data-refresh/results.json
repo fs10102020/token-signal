@@ -1,0 +1,19 @@
+{
+  "base": "https://token-signal-fspersonal.vercel.app",
+  "checks": [
+    "Published snapshot has 318 entries and 64/74 reviewed model-family coverage",
+    "Factory filter and details distinguish the shared seller pool from model developers",
+    "New Mistral artwork decodes and its exact AA configuration is reachable",
+    "GPT-6.1 Sol details carry reviewed score, normalized allowance and source caveat",
+    "Annual billing, raw estimates and evidence survive ranking, details, comparison and CSV",
+    "All 56 added offer details retain evidence dates and valid values",
+    "Annual details fit phone, tablet and desktop in both themes with reachable Close",
+    "API evidence dates describe the pricing source rather than a measured allowance",
+    "Methodology reports the SHA-256-verified bundled revision",
+    "Tampered bundled data fails integrity verification with a useful message and no ranking",
+    "No page errors or failed first-party assets"
+  ],
+  "errors": [],
+  "detailCases": 56,
+  "responsiveCases": 8
+}

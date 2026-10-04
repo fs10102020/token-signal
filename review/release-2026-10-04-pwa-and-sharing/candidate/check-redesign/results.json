@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "One compact document footer with four inline groups, unique controls and one pricing-source link",
+    "Same-hit pointer jitter produces zero DOM mutations; approaching actions keeps selection",
+    "Toggle-free selection, empty-space clear, stable plot bounds and Home/End/Space/Tab support",
+    "Dialog focus has a visible fallback when filtering removes its invoking option",
+    "Panel and chooser share the exact 14 CSS-pixel group including visible API references",
+    "Legacy label migration preserves other parameters and hash",
+    "20 resize/expand/select/clear cycles retain no accumulated DOM nodes, handlers or recurring frames",
+    "72 labeled renders: all nine widths, both themes, both chart sizes and both selection states",
+    "Focused footer controls stay visible with expanded summary and comparison tray",
+    "72 ranking width/text/sort combinations have nonintersecting title/count and contained 40px CSV controls",
+    "Normal/200% HTML text and reduced motion keep the fixed panel and page usable at all nine widths",
+    "Mobile/tablet allowances match active-use model values for finite, shared-pool, restricted and unmetered offers"
+  ],
+  "errors": [],
+  "renders": 72
+}

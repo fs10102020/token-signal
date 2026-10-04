@@ -167,6 +167,36 @@ const pt=p.locator('.point[data-overlap]:not([data-overlap="1"])').first();await
 assert.match(await p.locator('#modal-content h2').textContent(),/overlapping/);assert.ok(await p.locator('.overlap-list button').count()>1);
 await p.locator('.overlap-list button').first().click();assert.ok(await p.locator('.detail-grid').isVisible());await p.keyboard.press('Escape');ok('Keyboard overlap list and detail selection');
 await p.locator('#search').fill('contributor');await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();await p.locator('#open-compare').click();assert.match(await p.locator('.compare-table').textContent(),/Data sharing required/);await p.keyboard.press('Escape');await p.locator('#clear-compare').click();ok('Comparison retains data-sharing conditions');
+{
+  // Comparison zero/one states plus CSV export; glossary terms open definitions.
+  await p.locator('#search').fill('');
+  assert.equal(await p.locator('#open-compare').isDisabled(),true);
+  await p.locator('.compare-checkbox').first().check();
+  assert.equal(await p.locator('#open-compare').isDisabled(),false);
+  await p.locator('#open-compare').click();
+  await expect(p.locator('#modal-content')).toContainText('One option selected');
+  const [one]=await Promise.all([p.waitForEvent('download'),p.locator('#compare-export').click()]);
+  const oneCsv=fs.readFileSync(await one.path(),'utf8');
+  assert.equal(oneCsv.trim().split('\r\n').length,2,oneCsv);
+  assert.match(oneCsv,/Monthly USD/);
+  await p.keyboard.press('Escape');
+  await p.locator('.compare-checkbox').nth(1).check();
+  await p.locator('#open-compare').click();
+  await expect(p.locator('.compare-table')).toBeVisible();
+  const [two]=await Promise.all([p.waitForEvent('download'),p.locator('#compare-export').click()]);
+  assert.equal(fs.readFileSync(await two.path(),'utf8').trim().split('\r\n').length,3);
+  await p.keyboard.press('Escape');await p.locator('#clear-compare').click();
+  await p.locator('footer [data-open-glossary]').click();
+  await expect(p.locator('#modal-content')).toContainText('Effective cost');
+  await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
+  await p.keyboard.press('Escape');
+  await p.locator('.ranking-table .term[data-term="effective"]').click();
+  await expect(p.locator('#modal-content h2')).toHaveText('Effective cost');
+  await p.locator('#modal-content [data-open-glossary]').click();
+  await expect(p.locator('#modal-content h2')).toHaveText('Glossary');
+  await p.keyboard.press('Escape');
+  ok('Comparison states export CSV and glossary terms open definitions');
+}
 await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
 await p.locator('#scenario').selectOption('all');assert.match(p.url(),/scenario=all/);
 await p.goto(base+'?benchmark=current&scenario=all');await p.waitForSelector('.bar-row');assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.2');ok('Legacy URL version and scenario URL compatibility');

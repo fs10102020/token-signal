@@ -13,6 +13,8 @@ export function benchmarkInfo(meta, id){
   id=normalizeBenchmark(id);
   return {id,...BENCHMARKS[id],...meta?.benchmarks?.[id]};
 }
+// Centralized English formatting for USD labels outside the compact money() helper.
+export const usdLabel = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
 export const money = (n, digits=2) => n == null ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
 export const precise = n => '$'+Number(n).toFixed(5);
 export const tokens = n => {if(n==null)return '—';if(n===Infinity)return 'Unmetered';if(n>=1e9)return (n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(n>=1e6)return(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M';if(n>=1e3)return(n/1e3).toLocaleString('en-US',{maximumFractionDigits:0})+'K';return Math.round(n).toLocaleString('en-US');};

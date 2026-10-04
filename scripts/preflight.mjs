@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { repoRoot } from './lib/qa.mjs';
+import { deriveDeployFiles } from './lib/deploy-files.mjs';
 import { validateMeta, validatePayload } from '../model.js';
 
 const root = repoRoot();
@@ -68,13 +69,28 @@ try {
 // 5. Whitespace: git's own check plus a scan of shipped text files.
 run('git diff --check', 'git', ['diff', '--check']);
 run('git diff --cached --check', 'git', ['diff', '--cached', '--check']);
-const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'AGENT-HANDOFF.md'];
+const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'AGENT-HANDOFF.md'];
 for (const file of textFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
   const text = fs.readFileSync(path.join(root, file), 'utf8');
   if (/\r/.test(text)) failures.push(`CRLF line endings: ${file}`);
   if (/[ \t]+\n/.test(text)) failures.push(`trailing whitespace: ${file}`);
   if (text.length && !text.endsWith('\n')) failures.push(`missing final newline: ${file}`);
+}
+
+// 6. The deployment allowlist must carry every public file and nothing internal.
+try {
+  const deployed = deriveDeployFiles(root);
+  const present = new Set(deployed);
+  const required = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json'];
+  const missing = required.filter(file => !present.has(file));
+  if (missing.length) failures.push(`deploy allowlist is missing: ${missing.join(', ')}`);
+  const forbidden = ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'AGENT-HANDOFF.md'];
+  const leaked = deployed.filter(file => forbidden.includes(file) || /^(qa|review|scripts|tests)\//.test(file));
+  if (leaked.length) failures.push(`deploy allowlist leaks: ${leaked.join(', ')}`);
+  notes.push(`deploy allowlist (${deployed.length} files)`);
+} catch (error) {
+  failures.push(`deploy allowlist check failed: ${error.message}`);
 }
 
 if (failures.length) {

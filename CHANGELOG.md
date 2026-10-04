@@ -27,6 +27,18 @@ history lives in `DEPLOYMENT.md`.
   commands, pinned dev tooling with a committed lockfile, command table,
   changelog and repository hygiene.
 - Private `fs10102020/token-signal` repository with the full history.
+- Provider unions with repeated `provider=` parameters and `v=1` share links;
+  provider checkboxes, editable budget presets, per-section resets and mobile
+  active-filter chips.
+- Ranking view controls (column visibility, density), sticky desktop headers,
+  per-row copy, and comparison zero/one-item states with CSV export.
+- Glossary terms and centralized Intl formatting; print stylesheet; PWA
+  manifest, generated icons, offline release cache with opt-in updates and a
+  clear-data control; honest sharing for watchlists and oversized links.
+- Screenshot baselines with a tolerant pixel diff, coverage reporting and
+  per-suite duration budgets.
+- SEO metadata, canonical/OG/Twitter tags, robots/sitemap, feature, privacy,
+  keyboard and accessibility documentation.
 
 ## 2026-10-02 — single-row wide header fix
 

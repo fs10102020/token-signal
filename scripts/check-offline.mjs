@@ -57,6 +57,9 @@ try{
     assert.equal(await file.evaluate(()=>!!navigator.serviceWorker?.controller),false);
     assert.equal(await file.locator('link[rel="manifest"]').count(),0);
     assert.equal(await file.locator('[data-open-offline]').count(),1);
+    await file.locator('#views').click();await expect(file.locator('#modal')).toBeVisible();
+    await expect(file.locator('#modal-content')).toContainText('Saved views');
+    await file.keyboard.press('Escape');
     await file.close();
     ok('Standalone edition never registers a service worker or manifest link');
   }

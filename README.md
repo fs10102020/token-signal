@@ -2,7 +2,7 @@
 
 An English AI subscription value explorer. Public site: https://token-signal-fspersonal.vercel.app
 
-For future-agent context, read [AGENT-HANDOFF.md](AGENT-HANDOFF.md) for design intent, architecture, data safeguards and verification/release workflow, alongside [AGENTS.md](AGENTS.md). Dated release status remains in [DEPLOYMENT.md](DEPLOYMENT.md).
+Feature, privacy, keyboard and accessibility documentation lives in [docs/](docs/features.md). For future-agent context, read [AGENT-HANDOFF.md](AGENT-HANDOFF.md) for design intent, architecture, data safeguards and verification/release workflow, alongside [AGENTS.md](AGENTS.md). Dated release status remains in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Run
 
@@ -20,6 +20,9 @@ install with `npm ci` once.
 | `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites]` | Remote parity, root/index equality, exclusion probes, headers and compression. Adds runtime suites with `--suites`. Never uploads. |
 | `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed. |
+| `npm run test:coverage` | Unit tests with a Node coverage report (model/views/parser). |
+| `npm run screenshots` | Refresh the committed screenshot baselines. |
+| `npm run icons` | Regenerate the PWA icons and OG image. |
 | `npm run data:diff` | Dry-run report for the upstream pricing snapshot. |
 | `npm run data:adopt -- --commit <40-hex> --write` | Adopt exactly one reviewed revision through validation (new offers still need reviewed terms). |
 

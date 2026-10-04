@@ -47,6 +47,12 @@ try {
   release();
 }
 
+fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({
+  startedAt: new Date(started).toISOString(),
+  durationMs: Date.now() - started,
+  results,
+}, null, 2));
+
 // Soft duration budgets: flag suites over 150s, fail hard over 300s or a
 // 12-minute total so creeping runtimes are noticed without flaky failures.
 const slow = results.filter(r => r.durationMs > 150000);
@@ -54,11 +60,6 @@ for (const result of slow) console.log(`slow suite: ${result.suite} took ${(resu
 const totalMs = Date.now() - started;
 if (totalMs > 720000) { console.error(`verify exceeded the 12-minute budget (${(totalMs / 1000).toFixed(1)}s)`); process.exitCode = 1; }
 if (results.some(r => r.durationMs > 300000)) { console.error('a suite exceeded the 300s hard budget'); process.exitCode = 1; }
-
-  startedAt: new Date(started).toISOString(),
-  durationMs: Date.now() - started,
-  results,
-}, null, 2));
 
 const ok = printResults(results);
 console.log(`artifacts: ${outDir}`);

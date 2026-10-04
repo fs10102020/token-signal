@@ -220,3 +220,22 @@ Use this release sequence:
 If Actions works, verified runtime changes on `main` run this sequence. If Actions is blocked, `npm run release` runs the same sequence locally without a second approval prompt. Ordinary tests remain non-deploying, and no watcher or scheduled job is introduced.
 
 Completion means every retained roadmap item is implemented and evidenced, or explicitly identified as an external capability limitation. Historical passes, an installed screen reader, or a Vercel Ready status alone do not satisfy acceptance.
+
+
+## Delivery status (2026-10-04)
+
+All planned implementation milestones are complete and verified locally:
+
+- M1/M2 UI corrections (value-grade model names, trimmed footer, one radius scale).
+- P0 tooling, private repository, local release pipeline (Actions blocked by the account).
+- P1 accessibility, cross-engine (Chromium/Firefox; WebKit unavailable), Orca evidence.
+- P2 performance budgets (CLS 0.0168, LCP 644ms, chart 47.8ms, 1276 DOM nodes) and the motion diagnostic.
+- P3 data integrity, snapshots and fixture-tested adoption.
+- P4.1-P4.9 saved views/watchlist, `v=1` share links with provider unions, ranking view
+  controls, comparison CSV, filter conveniences, glossary and Intl formatting, print,
+  PWA offline release, and honest sharing.
+- P5 screenshot baselines, unit coverage (55 tests, 99.6% lines) and duration budgets.
+- P6 docs, SEO/OG metadata, packaging allowlist and the standalone regression.
+
+`npm run verify` currently runs 17 suites (167 checks) plus the standalone build;
+the staged release in section 5 remains the final step.

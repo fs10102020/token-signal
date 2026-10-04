@@ -765,7 +765,10 @@ async function init(){
     populateProviders();
     pruneProviders();
     syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();
-    syncOnlineState();window.addEventListener('online',syncOnlineState);window.addEventListener('offline',syncOnlineState);registerOffline();
+    syncOnlineState();window.addEventListener('online',syncOnlineState);window.addEventListener('offline',syncOnlineState);
+    // Register offline support after load/idle so it never competes with first paint.
+    const startOffline=()=>{if(window.requestIdleCallback)requestIdleCallback(()=>registerOffline(),{timeout:4000});else setTimeout(registerOffline,2500);};
+    if(document.readyState==='complete')startOffline();else window.addEventListener('load',startOffline,{once:true});
     if(state.unsupportedVersion)setTimeout(()=>toast(`This link uses view version ${state.unsupportedVersion}; this build reads version 1, so filters were reset.`),600);
     delete document.documentElement.dataset.loading;
   }catch(e){

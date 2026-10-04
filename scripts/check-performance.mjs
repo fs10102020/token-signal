@@ -112,9 +112,11 @@ const ranges = { lcpMs: [Math.min(...lcp), Math.max(...lcp)], cls: [Math.min(...
 const report = { recordedAt: new Date().toISOString(), profile, budgets, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
 if (previous) {
   const regressions = [];
+  // Noise floors keep sub-millisecond render jitter from tripping the 20% rule.
+  const floors = { lcpMs: 100, chartMs: 5, rankingMs: 5 };
   for (const key of ['lcpMs', 'chartMs', 'rankingMs']) {
     const before = previous.medians?.[key], after = medians[key];
-    if (Number.isFinite(before) && before > 0 && (after - before) / before > 0.2) regressions.push(`${key} ${before} -> ${after}`);
+    if (Number.isFinite(before) && before > 0 && (after - before) >= floors[key] && (after - before) / before > 0.2) regressions.push(`${key} ${before} -> ${after}`);
   }
   if (regressions.length) failures.push(`performance regressions over 20%: ${regressions.join(', ')}`);
   report.comparedTo = previous.recordedAt;

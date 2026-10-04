@@ -8,6 +8,8 @@
 !/favicon.svg
 !/manifest.webmanifest
 !/sw.js
+!/robots.txt
+!/sitemap.xml
 !/vercel.json
 !/package.json
 !/.vercelignore

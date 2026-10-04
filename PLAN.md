@@ -237,5 +237,7 @@ All planned implementation milestones are complete and verified locally:
 - P5 screenshot baselines, unit coverage (55 tests, 99.6% lines) and duration budgets.
 - P6 docs, SEO/OG metadata, packaging allowlist and the standalone regression.
 
-`npm run verify` currently runs 17 suites (167 checks) plus the standalone build;
-the staged release in section 5 remains the final step.
+`npm run verify` runs 17 suites (173 checks) plus the standalone build. The
+staged release completed on 2026-10-04: `dpl_J3CY58vDiN2EQEJ3b5jyG6RRpRvq` is
+live on both production aliases, with 39/39 candidate file matches, 163
+candidate suite checks and 326 production suite checks across the aliases.

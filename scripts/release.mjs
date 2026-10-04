@@ -44,8 +44,8 @@ const hashDeploySet = () => Object.fromEntries(deriveDeployFiles(root).map(file 
 // 1. Freeze the candidate contents before any verification starts.
 const workDir = path.join(root, 'qa', `release-${stamp()}`);
 fs.mkdirSync(workDir, { recursive: true });
-const head = run('git rev-parse', 'git', ['rev-parse', 'HEAD']).stdout.trim();
-const dirty = run('git status', 'git', ['status', '--porcelain']).stdout.trim().length > 0;
+const head = run('git rev-parse', 'git', ['rev-parse', 'HEAD']).trim();
+const dirty = run('git status', 'git', ['status', '--porcelain']).trim().length > 0;
 const frozen = hashDeploySet();
 fs.writeFileSync(path.join(workDir, 'candidate.json'), JSON.stringify({ createdAt: new Date().toISOString(), head, dirty, files: frozen }, null, 2));
 if (dirty) console.warn('warning: the working tree has uncommitted changes; the candidate is the working tree as frozen now.');

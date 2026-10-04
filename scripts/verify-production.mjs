@@ -161,7 +161,7 @@ if (runSuites) {
   try {
     const hosts = candidate ? [candidate, ...(base ? [base] : []), ...extraHosts] : [base, ...extraHosts];
     for (const host of [...new Set(hosts)]) {
-      for (const suite of ['check-browser', 'check-a11y', 'check-engines', 'check-chart', 'check-connections', 'check-final-review', 'check-float-card', 'check-redesign', 'check-polish', 'check-data-refresh', 'check-compact', 'check-topbar-presets']) {
+      for (const suite of ['check-browser', 'check-a11y', 'check-engines', 'check-chart', 'check-connections', 'check-final-review', 'check-float-card', 'check-redesign', 'check-polish', 'check-data-refresh', 'check-compact', 'check-topbar-presets', 'check-views', 'check-offline']) {
         const slug = `${host.replace(/[^a-z0-9]+/gi, '-')}-${suite}`;
         const result = await runSuite(suite, { root, url: host, outDir, extraEnv: {} });
         suiteResults.push({ host, ...result, slug });

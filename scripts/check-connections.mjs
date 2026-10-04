@@ -18,18 +18,25 @@ try{
   const data=await (await context.request.get(base+'/data/points.json')).json();
   const meta=await (await context.request.get(base+'/data/meta.json')).json();
   const all=normalize(data,meta);
-  const providers=await p.locator('#provider option').evaluateAll(els=>els.map(e=>e.value).filter(v=>v!=='all'));
+  const providers=await p.locator('#provider-options [data-provider]').evaluateAll(els=>els.map(e=>e.getAttribute('data-provider')));
+  const pickProvider=async name=>{await p.locator('#provider-picker').evaluate(el=>el.open=true);const boxes=p.locator('#provider-options [data-provider]');const n=await boxes.count();for(let i=0;i<n;i++){const b=boxes.nth(i);if((await b.getAttribute('data-provider'))===name){if(!(await b.isChecked()))await b.check({force:true});}else if(await b.isChecked())await b.uncheck({force:true});}};
   for(const provider of providers){
-    await p.locator('#provider').selectOption(provider);
+    await pickProvider(provider);
     await expect(p.locator('#result-count')).toHaveText(String(selectRows(all,{...defaults,provider}).rows.length));
   }
   ok(`All ${providers.length} provider filters match the normalized data`);
+  // Repeated provider parameters are OR-ed; a legacy single value stays valid.
+  const [first,second]=providers.slice(0,2);
+  await p.goto(base+`?provider=${encodeURIComponent(first)}&provider=${encodeURIComponent(second)}`);
+  await expect(p.locator('#result-count')).toHaveText(String(selectRows(all,{...defaults,provider:`${first},${second}`}).rows.length));
+  assert.deepEqual(await p.evaluate(()=>[...new URL(location.href).searchParams.getAll('provider')]),[first,second]);
+  ok('Repeated provider parameters select the union and a single value stays compatible');
   for(const logo of new Set(all.map(p=>p.logo).filter(Boolean))){
     assert.equal((await context.request.get(base+'/assets/'+logo)).status(),200,logo);
   }
   for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
   ok('Every referenced logo, runtime module and catalogue is reachable');
-  await p.locator('#provider').selectOption('OpenAI');await p.locator('#search').fill('astra');
+  await pickProvider('OpenAI');await p.locator('#search').fill('astra');
   await p.locator('#benchmark').selectOption('aa-coding-1.5');
   await p.locator('.model-link[data-detail="chatgpt_pro_20x::gpt-6-astra"]').click();
   await expect(p.locator('#modal-content')).toContainText('Codex - GPT-6 Astra');
@@ -60,7 +67,7 @@ try{
   await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
   ok('Step Plan displays the updated workload and monthly allowance period');
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
-  await p.locator('#provider').selectOption('Xiaomi');
+  await pickProvider('Xiaomi');
   const daytime=selectRows(all,{...defaults,provider:'Xiaomi'}).rows.length;
   await expect(p.locator('#result-count')).toHaveText(String(daytime));
   await p.locator('#special').check();

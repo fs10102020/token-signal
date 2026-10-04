@@ -3,6 +3,7 @@
 import {defaults} from './model.js';
 
 export const VIEWS_KEY = 'ts-views';
+export const BUDGET_DEFAULTS = [20, 50, 100];
 export const VIEWS_VERSION = 1;
 const MAX_VIEWS = 50;
 const MAX_NAME = 60;
@@ -10,7 +11,7 @@ const MAX_WATCH = 200;
 const KEYS = Object.keys(defaults);
 
 export function emptyStore() {
-  return { version: VIEWS_VERSION, views: [], watching: [], updatedAt: new Date().toISOString() };
+  return { version: VIEWS_VERSION, views: [], watching: [], budgets: [...BUDGET_DEFAULTS], updatedAt: new Date().toISOString() };
 }
 
 export function makeId() {
@@ -56,7 +57,10 @@ export function sanitizeStore(raw) {
   const watching = Array.isArray(raw.watching)
     ? [...new Set(raw.watching.filter(id => typeof id === 'string' && id.length <= 120))].slice(0, MAX_WATCH)
     : [];
-  return { version: VIEWS_VERSION, views, watching, updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : new Date().toISOString() };
+  const budgets = Array.isArray(raw.budgets) && raw.budgets.length === 3 && raw.budgets.every(v => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) <= 1000000)
+    ? raw.budgets.map(Number)
+    : [...BUDGET_DEFAULTS];
+  return { version: VIEWS_VERSION, views, watching, budgets, updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : new Date().toISOString() };
 }
 
 export function loadStore(storage) {
@@ -79,6 +83,10 @@ export function addView(store, name, filters) {
   if (store.views.length >= MAX_VIEWS) throw new Error(`Up to ${MAX_VIEWS} saved views are kept. Delete one to add another.`);
   if (store.views.some(v => v.name.toLowerCase() === clean.toLowerCase())) throw new Error('A saved view already uses that name.');
   return { ...store, views: [...store.views, { id: makeId(), name: clean, filters: sanitizeFilters(filters), createdAt: new Date().toISOString() }] };
+}
+
+export function setBudgets(store, budgets) {
+  return { ...store, budgets: sanitizeStore({ ...store, budgets }).budgets };
 }
 
 export function removeView(store, id) {

@@ -306,6 +306,23 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .view-actions .button { cursor: pointer; }
 .button.danger { color: var(--bad); border-color: color-mix(in srgb,var(--bad) 40%,var(--line)); }
 .view-status { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: var(--warn); }
+.provider-picker { position: relative; }
+.provider-picker>summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--control); border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius-md); padding: 9px 10px; font-size: 14px; }
+.provider-picker>summary::-webkit-details-marker { display: none; }
+.provider-picker>summary::after { content: "▾"; margin-inline-start: auto; color: var(--muted); font-size: 10px; }
+.provider-picker[open]>summary { border-color: var(--accent); }
+.provider-options { display: grid; gap: 2px; max-height: 260px; overflow: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); }
+.provider-check { font-size: 12px; }
+.section-reset { font-size: 10px; color: var(--muted); min-height: 28px; display: inline-flex; align-items: center; padding: 0 4px; }
+.section-reset:hover { color: var(--accent); }
+.section-reset[hidden] { display: none; }
+.budget-tools { display: flex; gap: 10px; margin-top: 4px; }
+.budget-form>span { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.budget-form label { display: grid; gap: 6px; font-size: 11px; color: var(--muted); }
+.active-filters { display: none; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }
+.active-filters:empty { display: none; }
+.filter-chip { font-size: 10px; min-height: 32px; padding: 5px 10px; }
+@media (max-width: 760px) { .active-filters { display: flex; } }
 .muted-note { color: var(--muted); font-size: 12px; }
 .compare-table { border-collapse: collapse; min-width: 620px; width: 100%; font-size: 12px; }
 .compare-table td { padding: 13px; border: 1px solid var(--line); text-align: left; vertical-align: top; }

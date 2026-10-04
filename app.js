@@ -1,5 +1,5 @@
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive} from './model.js';
-import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore} from './views.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList} from './model.js';
+import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {layoutLabels,directionalPoint} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -56,7 +56,8 @@ function toast(text){
 }
 function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
-function syncForm(){for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
+function syncForm(){for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...patch};if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
 function barsSignature(){return JSON.stringify([state.q,state.benchmark,state.scoreMin,state.scoreMax,state.priceMin,state.priceMax,state.provider,state.usage,state.confidence,state.unscored,state.special,state.unique,state.frontier,state.intro,state.scenario,state.bars]);}
@@ -116,7 +117,9 @@ function render(){
       ||(n==='frontier'&&state.frontier));
     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
   });
-  renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();
+  renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();syncBudgetPresets();
+  $('#active-filters').innerHTML=activeFilterChips().join('');
+  syncSectionResets();
   performance.mark('ts-render-end');performance.measure('ts-render','ts-render-start','ts-render-end');
 }
 function renderStats(){
@@ -400,7 +403,7 @@ async function refreshPricing(){
     data=next;meta=nextMeta;all=nextAll;integrity=null;
     chosen=new Set([...chosen].filter(id=>all.some(p=>p.id===id)));
     populateProviders();
-    if(state.provider!=='all'&&!all.some(p=>p.vendor===state.provider))state.provider='all';
+    pruneProviders();
     barsLimit=5;apply();
     toast(`Pricing checked: ${all.length} entries · ${meta.pricingDate}. AA scores remain v4.3.2 ${meta.aaDateV432||''} / archived v4.3 and v4.2.`);
   }catch(e){if(prev){({data,meta,all,state,chosen,page,barsLimit}=prev);populateProviders();syncForm();updateURL();render();}toast('Could not refresh GitHub pricing. Your loaded snapshot is still available.');}
@@ -408,7 +411,49 @@ async function refreshPricing(){
 }
 function populateProviders(){
   const vendors=[...new Set(all.filter(p=>p.billing==='subscription').map(p=>p.vendor))].sort();
-  $('#provider').innerHTML='<option value="all">All providers</option>'+vendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  $('#provider-options').innerHTML=vendors.map(v=>`<label class="check-label provider-check"><input type="checkbox" data-provider="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
+  syncProviderPicker();
+}
+function pruneProviders(){if(state.provider==='all')return;const known=providerList(state).filter(v=>all.some(p=>p.vendor===v));state.provider=known.length?known.join(','):'all';}
+function syncProviderPicker(){
+  const list=providerList(state);
+  for(const b of $$('[data-provider]'))b.checked=list.includes(b.dataset.provider);
+  const summary=$('#provider');
+  if(summary)summary.textContent=!list.length?'All providers':list.length===1?list[0]:`${list.length} providers`;
+}
+function syncBudgetPresets(){
+  const values=views.budgets&&views.budgets.length===3?views.budgets:BUDGET_DEFAULTS;
+  $$('[data-budget]').forEach((b,i)=>{const v=values[i];b.dataset.budget=String(v);b.textContent=`≤ $${v}`;});
+}
+function activeFilterChips(){
+  const chips=[],add=(key,label)=>chips.push(`<button class="chip filter-chip" data-clear-filter="${key}">${esc(label)} <span aria-hidden="true">×</span></button>`);
+  if(state.q)add('q',`“${state.q.slice(0,24)}”`);
+  if(state.benchmark!==defaults.benchmark)add('benchmark',benchmarkLabel(state,meta));
+  if(state.scoreMin!=='')add('scoreMin',`score ≥ ${state.scoreMin}`);
+  if(state.scoreMax!=='')add('scoreMax',`score ≤ ${state.scoreMax}`);
+  if(state.priceMin!=='')add('priceMin',`≥ $${state.priceMin} / mo`);
+  if(state.priceMax!=='')add('priceMax',`≤ $${state.priceMax} / mo`);
+  const providers=providerList(state);
+  if(providers.length)add('provider',providers.length===1?providers[0]:`${providers.length} providers`);
+  if(state.scenario!=='midpoint')add('scenario',state.scenario==='all'?'All scenarios':state.scenario);
+  if(state.confidence!=='all')add('confidence',state.confidence==='high'?'High confidence':'High + medium');
+  if(!state.unscored)add('unscored','Scored only');
+  if(state.special)add('special','Restricted offers');
+  if(state.intro)add('intro','Introductory only');
+  if(state.unique)add('unique','Best per model');
+  if(state.frontier)add('frontier','Frontier');
+  return chips;
+}
+function showBudgets(){
+  modal('Budget presets',`<h2>Budget presets</h2><p>Set the three quick monthly-fee limits. They stay on this device and apply to Max USD/mo.</p><form id="budget-form" class="budget-form" novalidate><span>${views.budgets.map((v,i)=>`<label>Preset ${i+1}<input type="number" name="budget${i}" min="1" step="1" value="${v}" aria-label="Preset ${i+1} monthly limit in USD"></label>`).join('')}</span><div class="view-actions"><button class="button primary" type="submit">Save presets</button><button type="button" class="button" id="reset-budgets">Use defaults</button></div><p class="view-status" id="budget-status" role="status"></p></form>`);
+}
+const RESET_SECTIONS={search:{q:''},benchmark:{benchmark:defaults.benchmark,scoreMin:'',scoreMax:''},budget:{priceMin:'',priceMax:''},scenario:{scenario:'midpoint'},confidence:{confidence:'all'},provider:{provider:'all'}};
+function syncSectionResets(){
+  for(const b of $$('[data-reset-section]')){
+    const patch=RESET_SECTIONS[b.dataset.resetSection];
+    if(!patch){b.hidden=false;continue;}
+    b.hidden=Object.entries(patch).every(([key,val])=>String(state[key])===String(val));
+  }
 }
 async function share(){const url=location.href;try{await navigator.clipboard.writeText(url);toast('View link copied. Filters and usage are included. Appearance stays on your device.');}catch{modal('Share your view',`<h2>Share your view.</h2><p>This link includes your current filters, sorting, chart options and usage setting. Appearance stays on your device.</p><input class="share-input" id="share-url" readonly aria-label="Shareable view URL" value="${esc(url)}">`);$('#share-url').select();}}
 function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${selection.rows.length} matching options exported.`);}
@@ -478,6 +523,14 @@ function bind(){
   $('#views')?.addEventListener('click',showViews);
   $('#watch-view')?.addEventListener('click',()=>{watchingView=!watchingView;render();announceResults(0);});
   $('#modal-content').addEventListener('submit',e=>{
+    if(e.target.id==='budget-form'){
+      e.preventDefault();
+      const values=[0,1,2].map(i=>Number(e.target.elements['budget'+i].value));
+      if(values.some(v=>!Number.isFinite(v)||v<=0||v>1000000)){const st=$('#budget-status');if(st)st.textContent='Enter three positive numbers under 1,000,000.';return;}
+      try{const next=setBudgets(views,values);saveStore(localStorage,next);views=next;}catch{const st=$('#budget-status');if(st)st.textContent='Budget presets could not be saved.';return;}
+      syncBudgetPresets();showBudgets();toast('Budget presets saved.');
+      return;
+    }
     if(e.target.id!=='save-view-form')return;
     e.preventDefault();
     const name=$('#view-name').value;
@@ -512,13 +565,27 @@ function bind(){
     if(b.dataset.watch)setWatching(b.dataset.watch);
     if(b.dataset.applyView){const v=views.views.find(x=>x.id===b.dataset.applyView);if(v){watchingView=false;apply({...v.filters});closeModal();toast(`Applied “${v.name}”.`);}}
     if(b.dataset.deleteView){views=removeView(views,b.dataset.deleteView);persistViews();render();showViews();}
+    if(b.dataset.resetSection){const patch=RESET_SECTIONS[b.dataset.resetSection];if(patch){apply({...patch});announceResults();}}
+    if(b.dataset.clearFilter){const key=b.dataset.clearFilter;apply(key==='provider'?{provider:'all'}:{[key]:defaults[key]});announceResults();}
+    if(b.id==='edit-budgets')showBudgets();
+    if(b.id==='reset-budgets'){
+      try{const next=setBudgets(views,BUDGET_DEFAULTS);saveStore(localStorage,next);views=next;}catch{const st=$('#budget-status');if(st)st.textContent='Budget presets could not be saved.';return;}
+      syncBudgetPresets();showBudgets();toast('Budget presets reset to defaults.');
+    }
     if(b.id==='export-views')exportViews();
     if(b.id==='clear-views'){
       if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Click again to confirm';return;}
       views=emptyStore();persistViews();watchingView=false;render();showViews();
     }
   });
-  document.addEventListener('change',e=>{if(e.target.dataset.compare)toggleCompare(e.target.dataset.compare);});
+  document.addEventListener('change',e=>{
+    if(e.target.dataset.compare)toggleCompare(e.target.dataset.compare);
+    if(e.target.dataset.provider!==undefined){
+      const set=new Set(providerList(state));
+      if(e.target.checked)set.add(e.target.dataset.provider);else set.delete(e.target.dataset.provider);
+      apply({provider:set.size?[...set].join(','):'all'});
+    }
+  });
   const scatter=$('#scatter');
   scatter.addEventListener('pointermove',e=>{
     if(!plot||e.pointerType==='touch')return;
@@ -598,8 +665,9 @@ async function init(){
     validateMeta(meta);validatePayload(data);
     all=normalize(data,meta);
     populateProviders();
-    if(state.provider!=='all'&&!all.some(p=>p.vendor===state.provider))state.provider='all';
+    pruneProviders();
     syncForm();bind();bindSummary();render();bindOverlayClearance();
+    if(state.unsupportedVersion)setTimeout(()=>toast(`This link uses view version ${state.unsupportedVersion}; this build reads version 1, so filters were reset.`),600);
     delete document.documentElement.dataset.loading;
   }catch(e){
     $('#ranking-body').innerHTML='';$('#page-label').textContent='Data could not be loaded';

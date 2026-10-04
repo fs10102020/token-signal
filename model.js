@@ -206,7 +206,7 @@ export function selectRows(all,s,asOf=new Date()){
     if(p.billing!=='subscription')return false;
     const score=scoreOf(p,{benchmark:bench});
     if(s.q&&!`${p.display} ${p.plan} ${p.vendor} ${p.company}`.toLowerCase().includes(String(s.q).toLowerCase()))return false;
-    if(s.provider!=='all'&&p.vendor!==s.provider)return false;
+    if(s.provider!=='all'&&!String(s.provider).split(',').includes(p.vendor))return false;
     if(s.priceMin!==''&&p.price_usd<Number(s.priceMin))return false;
     if(s.priceMax!==''&&p.price_usd>Number(s.priceMax))return false;
     if(score==null&&(!s.unscored||hasScoreRange))return false;
@@ -229,7 +229,17 @@ export function selectRows(all,s,asOf=new Date()){
 }
 export function stateFromURL(search){
   const params=new URLSearchParams(search),s={...defaults};
-  for(const key of Object.keys(defaults)){if(!params.has(key))continue;const val=params.get(key);s[key]=typeof defaults[key]==='boolean'?val==='1':typeof defaults[key]==='number'?Number(val):val;}
+  const version=params.get('v');
+  if(version!==null&&!['0','1'].includes(String(version)))return{...defaults,unsupportedVersion:String(version)};
+  for(const key of Object.keys(defaults)){
+    if(key==='provider'){
+      // Repeated provider= parameters are OR-ed; legacy single values stay valid.
+      const list=[...new Set(params.getAll('provider').flatMap(v=>String(v).split(',')).map(v=>v.trim()).filter(v=>v&&v!=='all'))];
+      s.provider=list.length?list.join(','):'all';
+      continue;
+    }
+    if(!params.has(key))continue;
+    const val=params.get(key);s[key]=typeof defaults[key]==='boolean'?val==='1':typeof defaults[key]==='number'?Number(val):val;}
   s.usage=Math.max(1,Math.min(100,Math.round(Number(s.usage)||100)));
   // Legacy migration: current -> v42 (preserves old shared views on v4.2 scale).
   if(params.has('benchmark')&&params.get('benchmark')==='current')s.benchmark='aa-intelligence-4.2';
@@ -241,7 +251,16 @@ export function stateFromURL(search){
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
   return s;
 }
-export function queryFor(s){const params=new URLSearchParams();for(const[key,val]of Object.entries(s))if(key in defaults&&val!==defaults[key])params.set(key,typeof val==='boolean'?(val?'1':'0'):String(val));return params.toString();}
+export function queryFor(s){
+  const params=new URLSearchParams();params.set('v','1');
+  for(const[key,val]of Object.entries(s)){
+    if(!(key in defaults))continue;
+    if(key==='provider'){if(val!=='all')for(const name of String(val).split(',').filter(Boolean))params.append('provider',name);continue;}
+    if(val!==defaults[key])params.set(key,typeof val==='boolean'?(val?'1':'0'):String(val));
+  }
+  return params.toString();
+}
+export function providerList(s){return s.provider==='all'?[]:String(s.provider).split(',').filter(Boolean);}
 export function benchmarkLabel(s,meta){
   const b=normalizeBenchmark(s.benchmark);
   if(meta?.benchmarks?.[b]?.label)return meta.benchmarks[b].label;

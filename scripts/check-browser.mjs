@@ -118,14 +118,14 @@ ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned
     const priceField=document.querySelector('#price-min').closest('.field');
     return{
       role:priceField.getAttribute('role'),aria:priceField.getAttribute('aria-label'),
-      priceMin:label('#price-min'),priceMax:label('#price-max'),provider:label('#provider'),confidence:label('#confidence'),
+      priceMin:label('#price-min'),priceMax:label('#price-max'),provider:document.querySelector('#provider-options')?.getAttribute('aria-label'),confidence:label('#confidence'),
       visible:[...document.querySelectorAll('#filter-form .field>label')].filter(l=>!l.classList.contains('sr-only')&&!l.classList.contains('check-label')).map(l=>l.textContent.trim()),
       hiddenHeadings:[...document.querySelectorAll('#filter-form .field>label.sr-only')].every(l=>l.getBoundingClientRect().height<=1)
     };
   });
   assert.equal(names.role,'group',JSON.stringify(names));assert.equal(names.aria,'Monthly subscription, USD',JSON.stringify(names));
   assert.equal(names.priceMin,'Min USD/mo',JSON.stringify(names));assert.equal(names.priceMax,'Max USD/mo',JSON.stringify(names));
-  assert.equal(names.provider,'Subscription provider',JSON.stringify(names));assert.equal(names.confidence,'Allowance confidence',JSON.stringify(names));
+  assert.equal(names.provider,'Subscription providers',JSON.stringify(names));assert.equal(names.confidence,'Allowance confidence',JSON.stringify(names));
   assert.deepEqual(names.visible,['SEARCH','BENCHMARK','GLM SCENARIO'],JSON.stringify(names));
   assert.ok(names.hiddenHeadings,JSON.stringify(names));
   ok('Redundant headings removed visually; price, provider and confidence keep accessible names');

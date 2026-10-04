@@ -401,3 +401,28 @@ test('normalization runs per dataset without mutating the payload or drifting be
     second.map(p=>({id:p.id,plan:planKey(p),cost:costOf(p,defaults),score:scoreOf(p,defaults)})),
   );
 });
+
+test('provider lists round-trip through repeated parameters and v=1 is written',()=>{
+  const q=queryFor({...defaults,provider:'OpenAI,StepFun'});
+  assert.equal(new URLSearchParams(q).get('v'),'1');
+  assert.deepEqual(new URLSearchParams(q).getAll('provider'),['OpenAI','StepFun']);
+  assert.equal(stateFromURL(q).provider,'OpenAI,StepFun');
+  assert.equal(stateFromURL('?provider=OpenAI').provider,'OpenAI');
+  assert.equal(stateFromURL('?provider=OpenAI,StepFun').provider,'OpenAI,StepFun');
+  assert.equal(stateFromURL('?provider=all').provider,'all');
+  assert.equal(stateFromURL('?v=0&q=Step').q,'Step');
+  const unsupported=stateFromURL('?v=9&q=Step&priceMax=50');
+  assert.equal(unsupported.unsupportedVersion,'9');
+  assert.equal(unsupported.q,'');assert.equal(unsupported.priceMax,'');
+});
+
+test('provider unions filter with OR semantics and stay deduplicated',()=>{
+  const payload=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url),'utf8'));
+  const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url),'utf8'));
+  const all=normalize(payload,meta);
+  const a=selectRows(all,{...defaults,provider:'OpenAI'}).rows.length;
+  const b=selectRows(all,{...defaults,provider:'StepFun'}).rows.length;
+  const both=selectRows(all,{...defaults,provider:'OpenAI,StepFun'}).rows.length;
+  assert.equal(both,a+b);
+  assert.equal(stateFromURL('?provider=OpenAI&provider=OpenAI').provider,'OpenAI');
+});

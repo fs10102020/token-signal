@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Service worker controls the page; manifest, icons and release cache are present",
+    "Offline reload renders the cached release and disables upstream refresh",
+    "Update check and confirmed clear-offline-data controls work"
+  ],
+  "errors": []
+}

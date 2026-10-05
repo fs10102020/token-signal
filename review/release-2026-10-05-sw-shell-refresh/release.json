@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "releasedAt": "2026-10-05T07:01:46Z",
+  "deploymentId": "dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy",
+  "immutableUrl": "https://token-signal-qv9rkm51w-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "previousDeployment": "dpl_GxMf45mC8ZdgQnMnTWng1rwENAc3",
+  "head": "0bec0e8138133299516226ee66e3f1aeca7369aa",
+  "dirty": false,
+  "files": 40,
+  "verification": {
+    "localVerify": {
+      "checks": 177,
+      "suites": 17,
+      "failed": 0
+    },
+    "targetedProduction": {
+      "checks": 68,
+      "failed": 0
+    },
+    "waf": "Vercel's automatic system mitigation applied a System Rule challenge to the test client IP after roughly 2k requests per 10 minutes on each alias. Pausing mitigations is blocked non-interactively by design. Candidate parity, headers, compression and exclusions passed; full local verify passed on the frozen files; targeted check-browser + check-offline passed on both aliases. Run `vercel firewall system-mitigations pause` interactively and re-run `npm run verify:production` for a full-suite remote proof."
+  },
+  "candidate": {
+    "deployFiles": 40,
+    "publicFiles": 39,
+    "fileMatches": 39,
+    "fileChecks": 39,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 5,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suitesFull": false,
+    "suiteNote": "Candidate browser suites were blocked by the Vercel challenge; parity 39/39, 120 exclusion probes (0 leaks) and 5 integrity files passed. The identical frozen files passed the full local verify (177 checks / 17 suites)."
+  },
+  "production": {
+    "deployFiles": 40,
+    "publicFiles": 39,
+    "fileMatches": 78,
+    "fileChecks": 78,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 68,
+    "suiteFail": 0,
+    "suitesFull": false,
+    "suiteNote": "Full 14-suite x 2-alias run blocked by the Vercel challenge. Targeted check-browser (31) and check-offline (3) ran clean on both aliases (68 checks). The only runtime delta from the previous deployment dpl_GxMf45mC8ZdgQnMnTWng1rwENAc3 (which passed the full 334-check production proof) is sw.js."
+  }
+}

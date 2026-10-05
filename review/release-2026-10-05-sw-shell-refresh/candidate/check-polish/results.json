@@ -1,0 +1,82 @@
+{
+  "checks": [],
+  "failures": [
+    {
+      "name": "Page header keeps title left and actions right; presets align to the graph edge",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Side-by-side panel headers share one height with aligned title and control centerlines",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Corner radius tokens apply consistently across surfaces and controls",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Ranking header keeps the count with the title and the value legend right-aligned",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Interactive controls share the documented families and size floors",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Desktop footer has one line; every link and selector remains usable on phones",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Empty and unscored-only selections report a missing best score explicitly",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Rejected fourth comparison does not claim the option was added",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Unmetered-only allowance panel explains why its matching offer has no bar",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Pressed state is exposed for allowance modes and quick-view presets",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Keyboard focus in ranking stays above both mobile overlays",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Every benchmark label fits the desktop sidebar and mobile filter panel",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Theme changes paint controls in the new palette without an intermediate transition",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Comparison limit feedback is visible inside the open detail dialog",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Comparison checkbox padding is clickable and removal targets are large enough",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Long mobile dialogs keep Close visible without covering status feedback",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Scrolled dialog header covers content at desktop and phone widths",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Text-spacing and RTL stress preserve ranking values, controls and local scrolling",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    },
+    {
+      "name": "Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable",
+      "error": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.bar-row')\nExpected: 5\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" locator('.bar-row') with timeout 5000ms\n  - waiting for locator('.bar-row')\n    14 × locator resolved to 0 elements\n       - unexpected value \"0\"\n"
+    }
+  ],
+  "errors": []
+}

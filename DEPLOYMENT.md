@@ -2,6 +2,9 @@
 
 Production: https://token-signal-fspersonal.vercel.app
 
+## Current production release - chart-header-compact (2026-10-05)
+
+Deployment `dpl_Du7VowTYkLXgm5LoeTkdTXNna1kK`, immutable URL https://token-signal-dmru2u6cp-fspersonal.vercel.app, promoted over `dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy`. Source `c56c8ce`; 40 frozen files, 4650850 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-05-chart-header-compact/release-report.md) and [the receipt](review/release-2026-10-05-chart-header-compact/release.json).
 ## Current production release - sw-shell-refresh (2026-10-05)
 
 Deployment `dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy`, immutable URL https://token-signal-qv9rkm51w-fspersonal.vercel.app, promoted over `dpl_GxMf45mC8ZdgQnMnTWng1rwENAc3`. Source `0bec0e8`; 40 frozen files. Production parity 78/78 file matches across both aliases, 120 exclusion probes (0 leaks), 10 integrity files, and 68 targeted suite checks (check-browser + check-offline on both aliases, 0 failed). The full remote suite matrix was blocked by Vercel's automatic mitigation (System Rule challenge on the test client after ~2k requests/10 min per alias; agent pause refused by design); candidate parity passed 39/39 and the frozen files passed the full local verify (177 checks / 17 suites). See [the release report](review/release-2026-10-05-sw-shell-refresh/release-report.md) and [the receipt](review/release-2026-10-05-sw-shell-refresh/release.json).

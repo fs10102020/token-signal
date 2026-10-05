@@ -22,10 +22,15 @@ history lives in `DEPLOYMENT.md`.
   on the title line, and the ranking header keeps the result count beside the
   title with a simplified right-aligned `Value: ● Great ● Okay ● Bad` legend and
   centred view/sort/CSV controls.
+- Chart header follow-up: the phone option boxes and the expand button share one
+  32px-tall line top-aligned with the title (14px select type, 4.6em wide),
+  down from 44px tall with 16px type, taking the header from 71px to 58.6px at
+  390px while the footer keeps its 40/44px tap floor.
 - One documented control system: budget presets use the same segmented
   treatment as the allowance tabs, text buttons and section resets sit on a
   32px dense floor with larger hit areas, terms and chips share the type scale,
-  and the chart and footer selects share compact padding.
+  and the chart and footer selects share padding and radius, with the phone
+  chart-header row as the documented compact exception.
 - The floating-card dock tab is hidden outside the wide 4:3 viewport, so narrow
   layouts no longer render a stray unstyled button below the ranking.
 - Five corrected UI behaviors: model names keep the original value-grade

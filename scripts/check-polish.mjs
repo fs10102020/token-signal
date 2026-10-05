@@ -125,8 +125,17 @@ try{
       assert.deepEqual(audit.filter(r=>!r.okFont&&!r.drag).map(r=>({width,where:r.where,font:r.font})),[],`stray font size at ${width}px`);
       assert.deepEqual(audit.filter(r=>r.h<32&&!r.help&&!r.inline&&!r.drag).map(r=>({width,where:r.where,h:r.h})),[],`target below the dense floor at ${width}px`);
     }
-    const shared=await p.evaluate(()=>{const style=sel=>{const s=getComputedStyle(document.querySelector(sel));return {padding:s.padding,minHeight:s.minHeight,radius:s.borderRadius,font:s.fontSize}};return {chart:style('#chart-colors'),footer:style('#theme-mode')}});
-    assert.deepEqual(shared.chart,shared.footer,JSON.stringify(shared));
+    const shared={};
+    for(const width of [1440,390]){
+      await p.setViewportSize({width,height:1000});
+      shared[width]=await p.evaluate(()=>{const style=sel=>{const s=getComputedStyle(document.querySelector(sel));return {padding:s.padding,minHeight:s.minHeight,radius:s.borderRadius,font:s.fontSize}};return {chart:style('#chart-colors'),footer:style('#theme-mode')}});
+    }
+    assert.deepEqual(shared[1440].chart,shared[1440].footer,`desktop selects share one style ${JSON.stringify(shared[1440])}`);
+    // On phones the chart-header selects are the compact variant of the same family:
+    // same shape (padding and radius), smaller than the footer controls' tap floor.
+    assert.deepEqual({padding:shared[390].chart.padding,radius:shared[390].chart.radius},{padding:shared[390].footer.padding,radius:shared[390].footer.radius},`mobile selects share one shape ${JSON.stringify(shared[390])}`);
+    assert.ok(parseFloat(shared[390].chart.minHeight)<=parseFloat(shared[390].footer.minHeight),`chart selects stay compact ${JSON.stringify(shared[390])}`);
+    assert.ok(parseFloat(shared[390].chart.font)<=parseFloat(shared[390].footer.font),`chart select type stays at or below the footer size ${JSON.stringify(shared[390])}`);
   });
   await check('Desktop footer has one line; every link and selector remains usable on phones',async p=>{
     for(const width of [1920,1440,1250,820,390,320]){

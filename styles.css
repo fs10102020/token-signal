@@ -542,12 +542,13 @@ input:not([type=checkbox],[type=range]) { min-height: var(--control); }
   .detail-actions { align-items: stretch; flex-direction: column; }
   .compare-table { font-size: 11px; }
   .overlap-list .button { min-height: 54px; }
-  .scatter-panel .panel-header { flex-wrap: wrap; column-gap: 4px; row-gap: 4px; }
-  .scatter-panel .panel-header h2 { flex: 0 1 auto; font-size: 13px; }
-  .chart-controls { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; gap: 4px; justify-content: flex-end; }
+  .scatter-panel .panel-header { flex-wrap: wrap; column-gap: 4px; row-gap: 4px; align-items: flex-start; }
+  .scatter-panel .panel-header h2 { flex: 0 1 auto; font-size: 13px; min-height: 32px; }
+  .chart-controls { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; gap: 4px; justify-content: flex-end; align-items: flex-start; }
   .chart-controls label { flex-direction: column-reverse; align-items: flex-start; gap: 1px; font-size: 8px; line-height: 1.2; }
-  .chart-controls select { width: 4.25em; max-width: 4.25em; padding: 2px 3px; }
-  #expand-chart { flex: 0 0 var(--control); width: var(--control); }
+  .chart-controls select { width: 4.6em; max-width: 4.6em; padding: 2px 3px; min-height: 32px; font-size: 14px !important; }
+  #expand-chart { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 6px; }
+  #expand-chart .icon { width: 15px; height: 15px; }
   .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "CODING SCORE"; }
   .efficiency-panel { align-self: auto; }
   .chart-selection { justify-content: center; text-align: center; grid-template-columns: minmax(0,1fr); min-height: 152px; margin-inline: 16px; }

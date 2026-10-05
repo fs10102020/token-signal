@@ -253,8 +253,11 @@ Six measured issues drove this batch:
    drag to horizontal scrolling, toggles `can-left`/`can-right` fades, and
    passes the page through at the ends.
 2. The phone chart panel header was 143px tall across three rows; labels now sit
-   under compact 4.25em boxes that share the title line (71px at 390px), while
-   the 44px tap floor and 200%-text wrapping stay intact.
+   under compact select boxes that share the title line, and a follow-up review
+   tightened it further: the option boxes (4.6em at 14px) and the expand button
+   are one 32px-tall row top-aligned with the title (58.6px header at 390px),
+   while the footer keeps its 40/44px tap floor and 200%-text wrapping stays
+   intact.
 3. The ranking count sat on its own centred row; it now rides the title with a
    simplified right-aligned legend, and the controls centre below at phone
    widths.

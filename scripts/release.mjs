@@ -139,7 +139,7 @@ fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
   `- Candidate: ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches, ${candidateEvidence.totals.exclusionProbes} exclusion probes (${candidateEvidence.totals.exclusionLeaks} leaks), ${candidateEvidence.totals.suitePass} suite checks.`,
   `- Production: ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches, ${productionEvidence.totals.exclusionProbes} exclusion probes (${productionEvidence.totals.exclusionLeaks} leaks), ${productionEvidence.totals.suitePass} suite checks.`,
   '',
-  'Evidence: `candidate/verification.json`, `production/verification.json`. Rollback command: `vercel rollback ${previous.id} --yes`.',
+  `Evidence: \`candidate/verification.json\`, \`production/verification.json\`. Rollback command: \`vercel rollback ${previous.id} --yes\`.`,
   '',
 ].join('\n'));
 
@@ -147,6 +147,7 @@ const historyEntry = [
   `## Current production release - ${topic} (${new Date().toISOString().slice(0, 10)})`,
   '',
   `Deployment \`${candidateId}\`, immutable URL ${candidateUrl}, promoted over \`${previous.id}\`. Source \`${head.slice(0, 7)}\`${dirty ? ' (working tree frozen into the candidate)' : ''}; ${Object.keys(frozen).length} frozen files, ${dry.totalSize} bytes. Candidate proof ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches and ${candidateEvidence.totals.suitePass} suite checks; production proof ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches and ${productionEvidence.totals.suitePass} suite checks across both aliases, with ${productionEvidence.totals.exclusionLeaks} exclusion leaks. See [the release report](review/${path.basename(receiptDir)}/release-report.md) and [the receipt](review/${path.basename(receiptDir)}/release.json).`,
+  '',
   '',
 ].join('\n');
 const deploymentPath = path.join(root, 'DEPLOYMENT.md');

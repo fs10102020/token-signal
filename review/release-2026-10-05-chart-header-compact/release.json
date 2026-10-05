@@ -20,7 +20,9 @@
     "exclusionLeaks": 0,
     "integrityChecked": 5,
     "suitePass": 0,
-    "suiteFail": 0
+    "suiteFail": 0,
+    "suitesFull": false,
+    "suiteNote": "Remote suites skipped (mitigation); candidate parity 39/39 and 120 exclusion probes passed; the frozen files passed the full local verify (177 checks / 17 suites)."
   },
   "production": {
     "deployFiles": 40,
@@ -30,7 +32,32 @@
     "exclusionProbes": 120,
     "exclusionLeaks": 0,
     "integrityChecked": 10,
-    "suitePass": 0,
-    "suiteFail": 0
+    "suitePass": 64,
+    "suiteFail": 0,
+    "suitesFull": false,
+    "suiteNote": "Targeted suites only: check-compact (7) and check-polish (19) on the primary alias; check-browser (31) and check-compact (7) on the secondary; all passed. Full matrix blocked by the automatic mitigation."
+  },
+  "suitesFull": false,
+  "verification": {
+    "localVerify": {
+      "checks": 177,
+      "suites": 17,
+      "failed": 0
+    },
+    "targetedProduction": {
+      "checks": 64,
+      "failed": 0,
+      "suites": {
+        "primary": {
+          "check-compact": 7,
+          "check-polish": 19
+        },
+        "secondary": {
+          "check-browser": 31,
+          "check-compact": 7
+        }
+      }
+    },
+    "waf": "Vercel's automatic system mitigation challenges this client after roughly 2k requests per 10 minutes per alias; the full remote matrix was skipped with --no-suites and replaced by targeted suites."
   }
 }

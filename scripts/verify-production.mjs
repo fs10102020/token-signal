@@ -155,9 +155,12 @@ if (candidate && candidate !== primary) {
 }
 
 // 3. Optional runtime suites, serialized under the repo lock.
+// SUITE_DELAY_MS paces the remote runs; Vercel's managed challenge can trip on
+// bursty automated traffic against deployment URLs.
 let suiteResults = [];
 if (runSuites) {
   const release = await acquireLock(root, 'production');
+  const suiteDelayMs = Math.max(0, Number(process.env.SUITE_DELAY_MS) || 0);
   try {
     const hosts = candidate ? [candidate, ...(base ? [base] : []), ...extraHosts] : [base, ...extraHosts];
     for (const host of [...new Set(hosts)]) {
@@ -165,6 +168,7 @@ if (runSuites) {
         const slug = `${host.replace(/[^a-z0-9]+/gi, '-')}-${suite}`;
         const result = await runSuite(suite, { root, url: host, outDir, extraEnv: {} });
         suiteResults.push({ host, ...result, slug });
+        if (suiteDelayMs) await new Promise(resolve => setTimeout(resolve, suiteDelayMs));
       }
     }
   } finally {

@@ -1,0 +1,384 @@
+{
+  "checks": [
+    "Desktop row",
+    "Expanded row",
+    "Responsive row",
+    "Mouse panning",
+    "Preset behavior"
+  ],
+  "errors": [],
+  "geometry": [
+    {
+      "width": 1393,
+      "hidden": false,
+      "title": {
+        "left": 55.71875,
+        "right": 271.71875,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 322.46875,
+        "right": 905.46875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 779.46875,
+        "right": 905.46875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 281.71875,
+        "right": 905.453125,
+        "top": 68,
+        "bottom": 652,
+        "mid": 360
+      },
+      "actions": {
+        "left": 941.28125,
+        "right": 1337.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 55.71875,
+        "right": 1337.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1393,
+      "hidden": true,
+      "title": {
+        "left": 55.71875,
+        "right": 271.71875,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 287.71875,
+        "right": 815.0625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 688.71875,
+        "right": 814.71875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 55.71875,
+        "right": 815.046875,
+        "top": 68,
+        "bottom": 652,
+        "mid": 360
+      },
+      "actions": {
+        "left": 941.28125,
+        "right": 1337.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 55.71875,
+        "right": 1337.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1440,
+      "hidden": false,
+      "title": {
+        "left": 57.59375,
+        "right": 273.59375,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 350.28125,
+        "right": 933.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 807.28125,
+        "right": 933.28125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 283.59375,
+        "right": 933.28125,
+        "top": 68,
+        "bottom": 668,
+        "mid": 368
+      },
+      "actions": {
+        "left": 986.40625,
+        "right": 1382.40625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 57.59375,
+        "right": 1382.40625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1440,
+      "hidden": true,
+      "title": {
+        "left": 57.59375,
+        "right": 273.59375,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 289.59375,
+        "right": 842.890625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 716.59375,
+        "right": 842.59375,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 57.59375,
+        "right": 842.875,
+        "top": 68,
+        "bottom": 668,
+        "mid": 368
+      },
+      "actions": {
+        "left": 986.40625,
+        "right": 1382.40625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 57.59375,
+        "right": 1382.40625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1524,
+      "hidden": false,
+      "title": {
+        "left": 60.953125,
+        "right": 276.953125,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 400.015625,
+        "right": 983.015625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 857.015625,
+        "right": 983.015625,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 286.953125,
+        "right": 983,
+        "top": 68,
+        "bottom": 695,
+        "mid": 381.5
+      },
+      "actions": {
+        "left": 1067.046875,
+        "right": 1463.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 60.953125,
+        "right": 1463.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1524,
+      "hidden": true,
+      "title": {
+        "left": 60.953125,
+        "right": 276.953125,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 309.609375,
+        "right": 892.609375,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 766.609375,
+        "right": 892.609375,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 60.953125,
+        "right": 892.609375,
+        "top": 68,
+        "bottom": 695,
+        "mid": 381.5
+      },
+      "actions": {
+        "left": 1067.046875,
+        "right": 1463.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 60.953125,
+        "right": 1463.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1920,
+      "hidden": false,
+      "title": {
+        "left": 216.796875,
+        "right": 432.796875,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 606.453125,
+        "right": 1189.453125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 1063.453125,
+        "right": 1189.453125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 442.796875,
+        "right": 1189.4375,
+        "top": 68,
+        "bottom": 695,
+        "mid": 381.5
+      },
+      "actions": {
+        "left": 1307.203125,
+        "right": 1703.203125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 216.796875,
+        "right": 1703.203125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1920,
+      "hidden": true,
+      "title": {
+        "left": 216.796875,
+        "right": 432.796875,
+        "top": 23,
+        "bottom": 49,
+        "mid": 36
+      },
+      "presets": {
+        "left": 516.046875,
+        "right": 1099.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "lastChip": {
+        "left": 973.046875,
+        "right": 1099.046875,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "scatter": {
+        "left": 216.796875,
+        "right": 1099.03125,
+        "top": 68,
+        "bottom": 695,
+        "mid": 381.5
+      },
+      "actions": {
+        "left": 1307.203125,
+        "right": 1703.203125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      },
+      "header": {
+        "left": 216.796875,
+        "right": 1703.203125,
+        "top": 16,
+        "bottom": 56,
+        "mid": 36
+      }
+    },
+    {
+      "width": 1440,
+      "expandedGap": 16
+    }
+  ]
+}

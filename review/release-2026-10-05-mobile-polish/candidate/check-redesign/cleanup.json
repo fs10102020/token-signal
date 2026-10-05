@@ -1,0 +1,18 @@
+{
+  "initial": {
+    "documents": 7,
+    "nodes": 2578,
+    "jsEventListeners": 97
+  },
+  "final": {
+    "documents": 7,
+    "nodes": 2578,
+    "jsEventListeners": 97
+  },
+  "connectedBefore": 1450,
+  "connectedAfter": 1450,
+  "idle": {
+    "pending": 0,
+    "calls": 110
+  }
+}

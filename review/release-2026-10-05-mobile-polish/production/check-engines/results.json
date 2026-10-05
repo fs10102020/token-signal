@@ -1,0 +1,21 @@
+{
+  "base": "https://token-signal-fspersonal.vercel.app",
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.52",
+      "verified": true
+    },
+    {
+      "engine": "firefox",
+      "version": "155.0",
+      "verified": true
+    },
+    {
+      "engine": "webkit",
+      "verified": false,
+      "gap": "browserType.launch: "
+    }
+  ],
+  "errors": []
+}

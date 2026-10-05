@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Range errors mark each affected field, preserve descriptions and recover without moving focus",
+    "Disabled unscored control explains range, frontier and combined exclusions without losing its choice",
+    "Results status is initially silent and debounces rapid input to the latest result only",
+    "Results status covers sort, pages, budgets, presets, empty and single results, and cancels invalid edits",
+    "Comparison selection retains keyboard focus and can be toggled twice",
+    "Dialogs have accessible names, including nested content changes",
+    "Closing chart details returns focus to the fixed panel action",
+    "Filter disclosure tracks visibility across desktop and mobile breakpoints",
+    "Rejected delayed refresh preserves edits, comparison and allowance expansion made while waiting"
+  ],
+  "errors": [],
+  "failures": []
+}

@@ -272,7 +272,7 @@ npx --yes vercel@59.26.0 project inspect token-signal --scope fspersonal
 npx --yes vercel@59.26.0 deploy --dry --format=json --scope fspersonal
 ```
 
-Inspect the manifest before any upload. Preserve `.vercelignore` directory negations `!/assets` and `!/data` without trailing slashes: slash forms previously omitted their contents despite a Ready deployment. Keep credentials, `.vercel/`, `node_modules/`, scripts, tests, agent guidance, handoffs, reviews and internal source notes excluded.
+Inspect the manifest before any upload. Preserve `.vercelignore` directory negations `!/assets` and `!/data` without trailing slashes: slash forms previously omitted their contents despite a Ready deployment. Keep credentials, `.vercel/`, `node_modules/`, scripts, tests, agent guidance, handoffs, reviews and internal source notes excluded. Vercel's automatic system mitigation challenges this test client after roughly 2,000 requests per 10 minutes per alias (observed 2026-10-05 on both the deployment URL and the primary alias), which blocks the full remote suite matrix. `SUITE_DELAY_MS=<ms>` paces `verify-production.mjs` but does not prevent it; agents must not pause mitigations (`vercel firewall system-mitigations pause` is refused non-interactively by design), so a project owner can run that command interactively, re-run `npm run verify:production`, then `vercel firewall system-mitigations resume`.
 
 Only after authorization, local gates and manifest review:
 

@@ -9,6 +9,7 @@ Deployment `dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy`, immutable URL https://token-signa
 ## Current production release - mobile-polish (2026-10-05)
 
 Deployment `dpl_GxMf45mC8ZdgQnMnTWng1rwENAc3`, immutable URL https://token-signal-g2x7fcfnv-fspersonal.vercel.app, promoted over `dpl_J3CY58vDiN2EQEJ3b5jyG6RRpRvq`. Source `88b3f6d`; 40 frozen files, 4649794 bytes. Candidate proof 39/39 file matches and 167 suite checks; production proof 78/78 file matches and 334 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-05-mobile-polish/release-report.md) and [the receipt](review/release-2026-10-05-mobile-polish/release.json).
+
 ## Current production release - pwa-and-sharing (2026-10-04)
 
 Deployment `dpl_J3CY58vDiN2EQEJ3b5jyG6RRpRvq`, immutable URL https://token-signal-9aeo0k2af-fspersonal.vercel.app, promoted over `dpl_gVtQbE7kfEDMiZDQPyZvEcH4eBEK`. Source `be30ae0` (working tree frozen into the candidate); 40 frozen files, 4645496 bytes. Candidate proof 39/39 file matches and 163 suite checks; production proof 78/78 file matches and 326 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-04-pwa-and-sharing/release-report.md) and [the receipt](review/release-2026-10-04-pwa-and-sharing/release.json).

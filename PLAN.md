@@ -273,3 +273,15 @@ control family audit + budget-segment radii), `check-compact.mjs` (phone header
 compression + dock regression) and `check-topbar-presets.mjs` (wheel/drag
 panning with page pass-through). Screenshot baselines are refreshed with
 `npm run screenshots`.
+
+Follow-up found during review (2026-10-05): the M3 release changed only runtime
+files, but the service-worker cache name derives from the data hashes, which did
+not change, and `sw.js` itself was byte-identical — so returning installed
+clients kept serving the pre-M3 shell from the offline cache even though the
+production files were new. `sw.js` now serves shell files cache-first but
+revalidates them in the background with `cache:'reload'` (data files stay
+cache-first), so a runtime-only release reaches clients on the next load and the
+shipping change itself re-runs install for existing clients. `tests/sw.test.mjs`
+drives the install/activate/fetch handlers in a VM harness (7 tests) and
+`check-offline.mjs` keeps covering the browser lifecycle; the follow-up release
+re-verifies production before it is recorded as delivered.

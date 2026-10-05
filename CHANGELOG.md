@@ -5,6 +5,14 @@ history lives in `DEPLOYMENT.md`.
 
 ## Unreleased
 
+- Service-worker shell revalidation: HTML/CSS/JS/icon/manifest files are served
+  cache-first but refreshed in the background with `cache:'reload'`. A release
+  that changes runtime code while leaving the data hashes (and therefore the
+  cache name) unchanged now reaches returning installed clients on the next
+  load instead of serving the old shell forever; data files stay cache-first.
+- Seven VM-harness tests (`tests/sw.test.mjs`) lock the install/activate/fetch
+  contract, including the no-revalidation-for-data and offline-failure paths.
+
 - Desktop mouse panning for hidden-scrollbar strips: the quick-view presets (and
   the active-filter and value-legend rows) translate vertical wheel movement
   into horizontal panning while they overflow, support fine-pointer drag-to-pan,

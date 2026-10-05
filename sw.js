@@ -1,6 +1,8 @@
 // Offline release cache. The cache name is derived from the released data
 // hashes, the whole release is downloaded before install succeeds, and the
 // previous cache is only removed after the new service worker activates.
+// Shell files (HTML/CSS/JS/icons) revalidate in the background so a release
+// that only changes runtime code still reaches returning clients.
 const PREFIX = 'token-signal-';
 const RELEASE_FILES = [
   '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js',
@@ -9,6 +11,9 @@ const RELEASE_FILES = [
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
 ];
 const CACHEABLE = new Set(RELEASE_FILES);
+// Data files only change alongside the hash-derived cache name; the rest of the
+// release can change with identical data, so those are revalidated on load.
+const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/')));
 let release = null;
 
 async function releaseId() {
@@ -52,9 +57,20 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(PREFIX + await releaseId());
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
     const cached = await cache.match(path);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok && CACHEABLE.has(path)) await cache.put(path, response.clone());
-    return response;
+    if (!cached) {
+      const response = await fetch(request);
+      if (response.ok && CACHEABLE.has(path)) await cache.put(path, response.clone());
+      return response;
+    }
+    // Cached response first: shell files refresh in the background so a
+    // runtime-only release (same data hashes, same cache) reaches returning
+    // clients on the next load; data files only change with a new cache id.
+    if (SHELL.has(path)) {
+      const refresh = fetch(request, { cache: 'reload' })
+        .then(response => response.ok ? cache.put(path, response.clone()) : undefined)
+        .catch(() => {});
+      event.waitUntil(refresh);
+    }
+    return cached;
   })());
 });

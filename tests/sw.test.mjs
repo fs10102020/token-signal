@@ -1,0 +1,150 @@
+// Service-worker release cache: install/activate lifecycle plus the
+// stale-while-revalidate path that lets runtime-only releases reach clients
+// whose data hashes (and therefore cache name) have not changed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const SW_SOURCE = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const INTEGRITY = { files: { 'data/points.json': '95ea2c08f073aaaa', 'data/meta.json': 'd6ff3f4419a7bbbb' } };
+const RELEASE_ID = '95ea2c08f073-d6ff3f4419a7';
+const CACHE = 'token-signal-' + RELEASE_ID;
+const RELEASE_FILES = [
+  '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js',
+  '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
+  '/data/points.json', '/data/meta.json', '/data/integrity.json',
+  '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
+];
+
+function response(body, ok = true) {
+  return { ok, body, clone() { return response(body, ok); }, json: async () => INTEGRITY };
+}
+
+function harness({ seed = {}, network } = {}) {
+  const handlers = {};
+  const stores = new Map();
+  const events = { addAll: [], puts: [], deletes: [], claimed: 0, skipped: 0 };
+  const fetches = [];
+  for (const [name, files] of Object.entries(seed)) stores.set(name, new Map(Object.entries(files)));
+  const open = async name => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name);
+    return {
+      async addAll(paths) { events.addAll.push({ name, paths }); for (const path of paths) store.set(path, response('cached:' + path)); },
+      async match(path) { return store.get(path); },
+      async put(path, value) { events.puts.push({ name, path, body: value.body }); store.set(path, value); },
+    };
+  };
+  const caches = {
+    open,
+    async keys() { return [...stores.keys()]; },
+    async delete(name) { events.deletes.push(name); return stores.delete(name); },
+  };
+  const calls = network || (() => response('net'));
+  const sandboxFetch = async (request, init) => {
+    const url = typeof request === 'string' ? request : request.url;
+    fetches.push({ url, cache: init && init.cache });
+    if (url.endsWith('/data/integrity.json')) return response('integrity');
+    return calls(url, init);
+  };
+  const self = {
+    location: { origin: 'https://token-signal.test' },
+    clients: { claim: async () => { events.claimed += 1; } },
+    skipWaiting: () => { events.skipped += 1; },
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+  };
+  vm.runInContext(SW_SOURCE, vm.createContext({ self, caches, fetch: sandboxFetch, URL, console }));
+  return { handlers, stores, events, fetches, self };
+}
+
+function fetchEvent(url) {
+  const waits = [];
+  const event = {
+    request: { method: 'GET', url },
+    responded: null,
+    waitUntil(promise) { waits.push(promise); },
+    respondWith(promise) { this.responded = promise; },
+  };
+  return { event, waits };
+}
+
+test('install downloads the whole release into the data-hash cache', async () => {
+  const h = harness();
+  const waits = [];
+  h.handlers.install({ waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  assert.equal(h.events.addAll.length, 1);
+  assert.equal(h.events.addAll[0].name, CACHE);
+  assert.deepEqual(Array.from(h.events.addAll[0].paths), RELEASE_FILES);
+  const store = h.stores.get(CACHE);
+  assert.equal(store.size, RELEASE_FILES.length);
+  assert.ok(store.has('/index.html') && store.has('/data/points.json'));
+});
+
+test('activate keeps the release cache, deletes stale caches and claims clients', async () => {
+  const h = harness({ seed: { [CACHE]: { '/index.html': response('keep') }, 'token-signal-old': { '/index.html': response('old') }, 'other-app': { '/x': response('x') } } });
+  const waits = [];
+  h.handlers.activate({ waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  assert.deepEqual(h.events.deletes, ['token-signal-old']);
+  assert.equal(h.stores.has('other-app'), true);
+  assert.equal(h.events.claimed, 1);
+});
+
+test('cached shell files are served immediately and revalidated in the background', async () => {
+  const h = harness({
+    seed: { [CACHE]: { '/styles.css': response('cached-css') } },
+    network: (url) => response('fresh:' + url.split('/').pop()),
+  });
+  const { event, waits } = fetchEvent('https://token-signal.test/styles.css');
+  h.handlers.fetch(event);
+  const served = await event.responded;
+  assert.equal(served.body, 'cached-css', 'the cached response is served first');
+  assert.equal(waits.length, 1, 'a background refresh is kept alive');
+  await Promise.all(waits);
+  assert.deepEqual(h.fetches.filter(f => f.url.endsWith('/styles.css')), [{ url: 'https://token-signal.test/styles.css', cache: 'reload' }]);
+  assert.equal(h.stores.get(CACHE).get('/styles.css').body, 'fresh:styles.css', 'the cache is updated for the next load');
+});
+
+test('navigation roots revalidate /index.html', async () => {
+  const h = harness({
+    seed: { [CACHE]: { '/index.html': response('cached-html') } },
+    network: () => response('fresh-html'),
+  });
+  const { event, waits } = fetchEvent('https://token-signal.test/');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'cached-html');
+  await Promise.all(waits);
+  assert.equal(h.stores.get(CACHE).get('/index.html').body, 'fresh-html');
+});
+
+test('data files stay cache-first without background revalidation', async () => {
+  const h = harness({ seed: { [CACHE]: { '/data/points.json': response('cached-points') } } });
+  const { event, waits } = fetchEvent('https://token-signal.test/data/points.json');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'cached-points');
+  assert.equal(waits.length, 0);
+  assert.equal(h.fetches.filter(f => f.url.endsWith('/data/points.json')).length, 0);
+});
+
+test('uncached release files fall through to the network and are stored', async () => {
+  const h = harness({ network: url => response('net:' + url.split('/').pop()) });
+  const { event, waits } = fetchEvent('https://token-signal.test/app.js');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'net:app.js');
+  assert.equal(waits.length, 0);
+  assert.equal(h.stores.get(CACHE).get('/app.js').body, 'net:app.js');
+});
+
+test('a failed background refresh keeps the cached response', async () => {
+  const h = harness({
+    seed: { [CACHE]: { '/app.js': response('cached-app') } },
+    network: () => { throw new Error('offline'); },
+  });
+  const { event, waits } = fetchEvent('https://token-signal.test/app.js');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'cached-app');
+  await Promise.all(waits);
+  assert.equal(h.stores.get(CACHE).get('/app.js').body, 'cached-app');
+});

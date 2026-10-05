@@ -42,12 +42,14 @@ test('toggleWatch adds, removes and never duplicates ids',()=>{
 
 test('saveStore and loadStore round-trip through storage and ignore corruption',()=>{
   const storage=fakeStorage();
-  assert.deepEqual(loadStore(storage),emptyStore());
+  // Timestamps are millisecond-dependent; compare stored content, not the stamp.
+  const content=store=>{const {updatedAt,...rest}=store;return rest};
+  assert.deepEqual(content(loadStore(storage)),content(emptyStore()));
   const saved=saveStore(storage,addView(emptyStore(),'One',{q:'x'}));
   assert.equal(saved.views.length,1);
   assert.equal(JSON.parse(storage.getItem(VIEWS_KEY)).views[0].name,'One');
   storage.setItem(VIEWS_KEY,'{oops');
-  assert.deepEqual(loadStore(storage),emptyStore());
+  assert.deepEqual(content(loadStore(storage)),content(emptyStore()));
 });
 
 test('parseImport validates version, shape and content before replacing',()=>{

@@ -81,6 +81,39 @@ try{
     }
   }
   console.log('PASS All six presets and three actions fit 20 width/text cases without clipping or overlap');checks.push('Responsive row');
+  // Desktop mouse users: the hidden-scrollbar strip must pan with wheel and drag, then hand the page back.
+  for(const width of [1024,1100]){
+    await p.goto(base);await p.setViewportSize({width,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
+    const qv=p.locator('.quick-views');
+    assert.equal(await qv.evaluate(el=>el.scrollWidth>el.clientWidth+1),true,`presets should overflow at ${width}`);
+    await p.waitForFunction(()=>document.querySelector('.quick-views').classList.contains('can-right'));
+    assert.equal(await qv.evaluate(el=>el.classList.contains('can-right')),true,`overflow affordance missing at ${width}`);
+    const box=await qv.boundingBox();
+    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await p.mouse.wheel(0,120);await p.waitForTimeout(80);
+    const wheeled=await qv.evaluate(el=>({scrollLeft:el.scrollLeft,pageY:scrollY}));
+    assert.ok(wheeled.scrollLeft>0,`wheel does not pan the presets at ${width}: ${JSON.stringify(wheeled)}`);
+    assert.equal(wheeled.pageY,0,`wheel also scrolled the page at ${width}: ${JSON.stringify(wheeled)}`);
+    await qv.evaluate(el=>{el.scrollLeft=0});
+    const start=await qv.boundingBox();
+    await p.mouse.move(start.x+start.width-30,start.y+start.height/2);
+    await p.mouse.down();
+    for(let i=1;i<=8;i++)await p.mouse.move(start.x+start.width-30-i*10,start.y+start.height/2);
+    await p.mouse.up();await p.waitForTimeout(60);
+    const dragged=await qv.evaluate(el=>({scrollLeft:el.scrollLeft,pageY:scrollY,dragging:el.classList.contains('dragging')}));
+    assert.ok(dragged.scrollLeft>0,`drag does not pan the presets at ${width}: ${JSON.stringify(dragged)}`);
+    assert.equal(dragged.pageY,0,`drag also scrolled the page at ${width}: ${JSON.stringify(dragged)}`);
+    assert.equal(dragged.dragging,false,`drag state sticks at ${width}: ${JSON.stringify(dragged)}`);
+  }
+  // When the presets fit, the wheel stays with the page.
+  await p.goto(base);await p.setViewportSize({width:1440,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
+  const fit=p.locator('.quick-views');
+  assert.equal(await fit.evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'presets should fit at 1440');
+  const fitBox=await fit.boundingBox();
+  await p.mouse.move(fitBox.x+fitBox.width/2,fitBox.y+fitBox.height/2);
+  await p.mouse.wheel(0,240);await p.waitForTimeout(120);
+  assert.ok(await p.evaluate(()=>scrollY)>0,'wheel over a fitting strip must still scroll the page');
+  console.log('PASS Wheel and drag pan overflowing presets without hijacking the page, and pass through when they fit');checks.push('Mouse panning');
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
   for(const preset of ['budget20','premium','intro','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');

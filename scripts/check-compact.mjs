@@ -100,6 +100,30 @@ try{
       if([320,820,1440,1920].includes(width)&&!enlarged)await p.screenshot({path:`${out}/${width}-${theme}.png`,fullPage:true});
     }
   });
+  await check('Phone charts and ranking compress onto the title line',async p=>{
+    for(const width of [390,320]){
+      await p.setViewportSize({width,height:844});
+      const m=await p.evaluate(()=>{
+        const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,mid:r.top+r.height/2}};
+        const h=document.querySelector('.scatter-panel .panel-header'),h2=h.querySelector('h2'),controls=h.querySelector('.chart-controls');
+        const labels=[...controls.querySelectorAll('label')].map(l=>{const sel=l.querySelector('select');return{select:rect(sel),label:rect(l),direction:getComputedStyle(l).flexDirection};});
+        const rank=document.querySelector('.ranking-heading'),rh2=rank.querySelector('h2'),count=document.querySelector('#result-count'),legend=rank.querySelector('.value-legend');
+        return {header:rect(h),title:rect(h2),controls:rect(controls),labels,rank:{header:rect(rank),title:rect(rh2),count:rect(count),legend:rect(legend),controls:rect(rank.querySelector('.table-controls'))},overflow:document.documentElement.scrollWidth>innerWidth};
+      });
+      assert.equal(m.overflow,false,JSON.stringify({width,m}));
+      assert.ok(m.labels.every(l=>l.select.width<=70&&l.select.height<=46&&l.label.height>=l.select.height+6&&l.direction==='column-reverse'),JSON.stringify({width,m}));
+      assert.ok(m.labels.every(l=>l.label.left>=m.header.left-1&&l.label.right<=m.header.right+1),JSON.stringify({width,m}));
+      assert.ok(m.rank.count.left>=m.rank.title.right-1,JSON.stringify({width,m}));
+      assert.ok(m.rank.legend.right<=m.rank.header.right+1,JSON.stringify({width,m}));
+      await expect(p.locator('#stats-dock')).toBeHidden();
+      if(width===390){
+        assert.ok(m.header.height<=90,JSON.stringify({width,m}));
+        assert.ok(m.labels.every(l=>Math.abs(l.select.top-m.title.mid)<40),'option boxes share the title line: '+JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.rank.legend.mid-m.rank.title.mid)<=10,JSON.stringify({width,m}));
+        assert.ok(Math.abs((m.rank.controls.left+m.rank.controls.right)/2-(m.rank.header.left+m.rank.header.right)/2)<=6,JSON.stringify({width,m}));
+      }
+    }
+  });
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
     await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
     await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');

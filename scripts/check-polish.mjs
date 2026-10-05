@@ -80,16 +80,53 @@ try{
         tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
         scorePill:present('.score-pill'),badge:probe('span','badge'),tabs:present('.chart-tabs'),tabButton:present('.chart-tabs button'),keyItem:probe('span','key-item'),
         micro:probe('span','micro-badge'),flag:probe('span','row-flag'),barTrack:present('.bar-track'),barFill:present('.bar-fill'),
+        budgetTabs:present('.budget-presets'),budgetButton:present('.budget-presets button'),
       };
     });
     for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.lg,key);
     for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection'])assert.equal(radius[key],radius.md,key);
-    for(const key of ['scorePill','badge','tabs','keyItem'])assert.equal(radius[key],radius.sm,key);
-    for(const key of ['tabButton','micro','flag'])assert.equal(radius[key],radius.xs,key);
+    for(const key of ['scorePill','badge','tabs','keyItem','budgetTabs'])assert.equal(radius[key],radius.sm,key);
+    for(const key of ['tabButton','micro','flag','budgetButton'])assert.equal(radius[key],radius.xs,key);
     for(const key of ['barTrack','barFill'])assert.equal(radius[key],radius.pill,key);
     const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
     const raw=[...css.matchAll(/border-radius:[^;}]*/g)].map(m=>m[0]).filter(r=>/[0-9]+px/.test(r));
     assert.deepEqual(raw,[],'raw pixel radii remain: '+raw.join(', '));
+  });
+  await check('Ranking header keeps the count with the title and the value legend right-aligned',async p=>{
+    for(const width of [320,390,820,1440]){
+      await p.setViewportSize({width,height:1000});
+      const m=await p.locator('.ranking-heading').evaluate(el=>{
+        const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),controls=box(el.querySelector('.table-controls')),panel=box(el);
+        const mid=r=>(r.left+r.right)/2;
+        return {countBeside:count.left>=heading.right-1,legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,legendBeforeControls:legend.right<=controls.left+1,controlsInset:panel.right-controls.right,controlsCentered:Math.abs(mid(controls)-mid(panel))<=6,legendOnTitle:Math.abs(legend.top+legend.height/2-(heading.top+heading.height/2))<=10,overflow:document.documentElement.scrollWidth>innerWidth};
+      });
+      assert.ok(m.countBeside,JSON.stringify({width,m}));
+      assert.equal(m.legendText,'Value:GreatOkayBad',JSON.stringify({width,m}));
+      assert.equal(m.overflow,false,JSON.stringify({width,m}));
+      if(width<600){
+        assert.ok(m.legendFlush<=22,JSON.stringify({width,m}));
+        assert.ok(m.controlsCentered&&m.controlsInset<=22,JSON.stringify({width,m}));
+      }else{
+        assert.ok(m.legendBeforeControls&&m.legendFlush>100,JSON.stringify({width,m}));
+        assert.ok(m.controlsInset<=22,JSON.stringify({width,m}));
+      }
+      if(width===390)assert.ok(m.legendOnTitle,JSON.stringify({width,m}));
+    }
+  });
+  await check('Interactive controls share the documented families and size floors',async p=>{
+    for(const width of [1920,390]){
+      await p.setViewportSize({width,height:1000});
+      const audit=await p.evaluate(()=>{
+        const radius=new Set(['0px','4px','6px','10px','16px','999px','50%']);
+        const fonts=new Set(['10px','11px','12px','13px','14px','16px']);
+        return [...document.querySelectorAll('main button,main summary,main select,footer button,footer summary,footer select')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility==='visible'}).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {where:(el.id||String(el.className)||el.tagName).slice(0,48),h:Math.round(r.height),font:s.fontSize,radius:s.borderRadius,help:!!el.closest('.term'),inline:el.classList.contains('model-link'),drag:el.classList.contains('stats-handle'),okRadius:radius.has(s.borderRadius),okFont:fonts.has(s.fontSize)};});
+      });
+      assert.deepEqual(audit.filter(r=>!r.okRadius&&!r.drag).map(r=>({width,where:r.where,radius:r.radius})),[],`non-token radius at ${width}px`);
+      assert.deepEqual(audit.filter(r=>!r.okFont&&!r.drag).map(r=>({width,where:r.where,font:r.font})),[],`stray font size at ${width}px`);
+      assert.deepEqual(audit.filter(r=>r.h<32&&!r.help&&!r.inline&&!r.drag).map(r=>({width,where:r.where,h:r.h})),[],`target below the dense floor at ${width}px`);
+    }
+    const shared=await p.evaluate(()=>{const style=sel=>{const s=getComputedStyle(document.querySelector(sel));return {padding:s.padding,minHeight:s.minHeight,radius:s.borderRadius,font:s.fontSize}};return {chart:style('#chart-colors'),footer:style('#theme-mode')}});
+    assert.deepEqual(shared.chart,shared.footer,JSON.stringify(shared));
   });
   await check('Desktop footer has one line; every link and selector remains usable on phones',async p=>{
     for(const width of [1920,1440,1250,820,390,320]){

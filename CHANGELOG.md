@@ -5,6 +5,21 @@ history lives in `DEPLOYMENT.md`.
 
 ## Unreleased
 
+- Desktop mouse panning for hidden-scrollbar strips: the quick-view presets (and
+  the active-filter and value-legend rows) translate vertical wheel movement
+  into horizontal panning while they overflow, support fine-pointer drag-to-pan,
+  show edge fades, and hand scrolling back to the page at the ends or when the
+  strip fits.
+- Phone header compression: chart option labels sit under compact select boxes
+  on the title line, and the ranking header keeps the result count beside the
+  title with a simplified right-aligned `Value: ● Great ● Okay ● Bad` legend and
+  centred view/sort/CSV controls.
+- One documented control system: budget presets use the same segmented
+  treatment as the allowance tabs, text buttons and section resets sit on a
+  32px dense floor with larger hit areas, terms and chips share the type scale,
+  and the chart and footer selects share compact padding.
+- The floating-card dock tab is hidden outside the wide 4:3 viewport, so narrow
+  layouts no longer render a stray unstyled button below the ranking.
 - Five corrected UI behaviors: model names keep the original value-grade
   colors while the effective-cost value stays plain (review correction); the
   monthly-subscription, provider and confidence headings are visually removed

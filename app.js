@@ -581,7 +581,52 @@ function exportViews(){
   a.href=url;a.download='token-signal-views.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast(`Exported ${views.views.length} views and ${views.watching.length} watched offers.`);
 }
+// Hidden-scrollbar strips stay mouse-operable on desktop: a vertical wheel pans
+// horizontally while the strip can move (then the page scrolls on), and a
+// fine-pointer drag pans directly. Touch and pen keep their native scrolling.
+function bindHorizontalPanners(){
+  for(const el of $$('.quick-views,.active-filters,.value-legend')){
+    const overflows=()=>el.scrollWidth>el.clientWidth+1;
+    const syncEdges=()=>{el.classList.toggle('can-left',el.scrollLeft>1);el.classList.toggle('can-right',el.scrollLeft+el.clientWidth<el.scrollWidth-1);};
+    el.addEventListener('scroll',syncEdges,{passive:true});
+    if('ResizeObserver' in window)new ResizeObserver(syncEdges).observe(el);
+    new MutationObserver(()=>requestAnimationFrame(syncEdges)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+    requestAnimationFrame(syncEdges);
+    el.addEventListener('wheel',e=>{
+      if(!overflows()||e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+      const max=el.scrollWidth-el.clientWidth;
+      const next=Math.max(0,Math.min(max,el.scrollLeft+e.deltaY));
+      if(next===el.scrollLeft)return;
+      el.scrollLeft=next;
+      e.preventDefault();
+    },{passive:false});
+    let drag=null;
+    const endDrag=e=>{
+      if(!drag)return;
+      const moved=drag.moved;
+      if(moved&&Number.isFinite(drag.pointerId)&&el.hasPointerCapture?.(drag.pointerId))el.releasePointerCapture(drag.pointerId);
+      drag=null;
+      el.classList.remove('dragging');
+      if(moved)el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();},{capture:true,once:true});
+    };
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='mouse'||e.button!==0||!overflows())return;
+      drag={x:e.clientX,left:el.scrollLeft,moved:false,pointerId:e.pointerId};
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!drag)return;
+      const dx=e.clientX-drag.x;
+      if(!drag.moved&&Math.abs(dx)<4)return;
+      if(!drag.moved){drag.moved=true;el.setPointerCapture(drag.pointerId);el.classList.add('dragging');}
+      el.scrollLeft=drag.left-dx;
+      e.preventDefault();
+    });
+    el.addEventListener('pointerup',endDrag);
+    el.addEventListener('pointercancel',endDrag);
+  }
+}
 function bind(){
+  bindHorizontalPanners();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
   $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,[el.name]:value};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
   $('#chart-colors').addEventListener('change',e=>apply({chartColors:e.target.value},false));

@@ -107,10 +107,10 @@ try{
   assert.ok(headers.every(h=>h.inset>=-1&&h.inset<=17&&h.rightInset>=-1&&h.rightInset<=17&&!h.overlap),JSON.stringify({width,headers}));
   const ranking=await p.locator('.ranking-heading').evaluate(el=>{
    const rect=x=>x.getBoundingClientRect(),box=rect(el),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),controls=rect(el.querySelector('.table-controls'));
-   return{titleInset:title.left-box.left,countCenter:(count.left+count.right)/2,boxCenter:(box.left+box.right)/2,controlsInset:box.right-controls.right,sameRow:Math.abs(title.top-count.top)<12&&Math.abs(count.top-controls.top)<12};
+   return{titleInset:title.left-box.left,countBeside:count.left>=title.right-1,controlsInset:box.right-controls.right,sameRow:Math.abs(title.top-count.top)<12&&Math.abs(count.top-controls.top)<12};
   });
   assert.ok(ranking.titleInset>=15&&ranking.titleInset<=22&&ranking.controlsInset>=15&&ranking.controlsInset<=22,JSON.stringify({width,ranking}));
-  assert.ok(Math.abs(ranking.countCenter-ranking.boxCenter)<=2,JSON.stringify({width,ranking}));
+  assert.ok(ranking.countBeside,JSON.stringify({width,ranking}));
   if(width>760)assert.ok(ranking.sameRow,JSON.stringify({width,ranking}));
   await p.screenshot({path:`${out}/${width}-${theme}-${expanded?'expanded':'compact'}-${selected?'selected':'empty'}.png`,fullPage:true});renders++;
  }
@@ -144,11 +144,11 @@ try{
       const rect=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
       const panel=rect(el.closest('.ranking-panel')),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),sort=rect(el.querySelector('#sort')),csv=rect(el.querySelector('#export'));
       const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
-      return{panel,title,count,sort,csv,titleOverlap:intersects(title,count),controlsOverlap:intersects(sort,csv),countDelta:Math.abs((count.x+count.right-panel.x-panel.right)/2)};
+      return{panel,title,count,sort,csv,titleOverlap:intersects(title,count),controlsOverlap:intersects(sort,csv),countGap:count.x-title.right};
     });
     const row={width,factor,option,fit,...bounds};geometry.push(row);
     if(bounds.titleOverlap)geometryFailures.push('M1 title/count intersect: '+JSON.stringify(row));
-    if(bounds.countDelta>2)geometryFailures.push('count off center: '+JSON.stringify(row));
+    if(bounds.countGap<0||bounds.countGap>20)geometryFailures.push('count not beside the title: '+JSON.stringify(row));
     if(bounds.controlsOverlap||[bounds.sort,bounds.csv].some(r=>r.x<bounds.panel.x||r.right>bounds.panel.right)||bounds.csv.width<40||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
     if(fit.width>fit.available)geometryFailures.push('sort text clipped: '+JSON.stringify(row));
   if(width<=760){
@@ -161,7 +161,7 @@ try{
  }
  fs.writeFileSync(out+'/ranking-geometry.json',JSON.stringify({geometry,failures:geometryFailures},null,2));
  assert.deepEqual(geometryFailures,[]);
- ok('72 ranking width/text/sort combinations have nonintersecting title/count and contained 40px CSV controls');
+ ok('72 ranking width/text/sort combinations keep the count beside the title with nonintersecting text and contained 40px CSV controls');
  ok('Normal/200% HTML text and reduced motion keep the fixed panel and page usable at all nine widths');
  const all=normalize(JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url))),JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url))));
  const allowanceEvidence=[];

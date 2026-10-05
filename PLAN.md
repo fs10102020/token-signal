@@ -241,3 +241,35 @@ All planned implementation milestones are complete and verified locally:
 staged release completed on 2026-10-04: `dpl_J3CY58vDiN2EQEJ3b5jyG6RRpRvq` is
 live on both production aliases, with 39/39 candidate file matches, 163
 candidate suite checks and 326 production suite checks across the aliases.
+
+## M3 — phone header compression, control consistency and desktop strip panning (2026-10-04)
+
+Status: implemented and locally verified; release tracked in the parent `TODO.md`.
+
+Six measured issues drove this batch:
+
+1. `.quick-views` overflowed by 60px at 1024px and 20px at 1100px with no wheel
+   or drag panning; `bindHorizontalPanners()` now maps wheel and fine-pointer
+   drag to horizontal scrolling, toggles `can-left`/`can-right` fades, and
+   passes the page through at the ends.
+2. The phone chart panel header was 143px tall across three rows; labels now sit
+   under compact 4.25em boxes that share the title line (71px at 390px), while
+   the 44px tap floor and 200%-text wrapping stay intact.
+3. The ranking count sat on its own centred row; it now rides the title with a
+   simplified right-aligned legend, and the controls centre below at phone
+   widths.
+4. The floating-card `#stats-dock` rendered as a raw 34×28 button on phones;
+   the base rule is now `display:none` and only the wide-aspect media query
+   shows it.
+5. Footer appearance selects were full-width and used different padding; they
+   now share the chart selects' compact treatment.
+6. Control styles were inventoried into four documented families with a tested
+   32px dense floor; `check-polish.mjs` now audits visible controls for token
+   radii, the type scale and target sizes.
+
+Guardrail suites were updated in the same change: `check-browser.mjs`
+(count-beside-title/legend placement), `check-polish.mjs` (ranking header +
+control family audit + budget-segment radii), `check-compact.mjs` (phone header
+compression + dock regression) and `check-topbar-presets.mjs` (wheel/drag
+panning with page pass-through). Screenshot baselines are refreshed with
+`npm run screenshots`.

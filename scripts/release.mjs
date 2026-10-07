@@ -153,7 +153,11 @@ const historyEntry = [
 const deploymentPath = path.join(root, 'DEPLOYMENT.md');
 const deploymentText = fs.readFileSync(deploymentPath, 'utf8');
 const firstSection = deploymentText.indexOf('\n## ');
-fs.writeFileSync(deploymentPath, firstSection >= 0 ? deploymentText.slice(0, firstSection + 1) + historyEntry + deploymentText.slice(firstSection + 1) : deploymentText + '\n' + historyEntry);
+const prefix = firstSection >= 0 ? deploymentText.slice(0, firstSection + 1) : deploymentText + '\n';
+let rest = firstSection >= 0 ? deploymentText.slice(firstSection + 1) : '';
+// Demote the previous current-release heading so only one section claims to be current.
+if (rest.startsWith('## Current production release')) rest = rest.replace('## Current production release', '## Previous production release');
+fs.writeFileSync(deploymentPath, prefix + historyEntry + rest);
 
 if (commitReceipts) {
   run('git add', 'git', ['add', path.relative(root, receiptDir), 'DEPLOYMENT.md']);

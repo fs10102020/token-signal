@@ -69,7 +69,7 @@ try {
 // 5. Whitespace: git's own check plus a scan of shipped text files.
 run('git diff --check', 'git', ['diff', '--check']);
 run('git diff --cached --check', 'git', ['diff', '--cached', '--check']);
-const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'AGENT-HANDOFF.md'];
+const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
 for (const file of textFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
   const text = fs.readFileSync(path.join(root, file), 'utf8');
@@ -85,7 +85,7 @@ try {
   const required = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json'];
   const missing = required.filter(file => !present.has(file));
   if (missing.length) failures.push(`deploy allowlist is missing: ${missing.join(', ')}`);
-  const forbidden = ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'AGENT-HANDOFF.md'];
+  const forbidden = ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
   const leaked = deployed.filter(file => forbidden.includes(file) || /^(qa|review|scripts|tests)\//.test(file));
   if (leaked.length) failures.push(`deploy allowlist leaks: ${leaked.join(', ')}`);
   notes.push(`deploy allowlist (${deployed.length} files)`);

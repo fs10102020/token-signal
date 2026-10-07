@@ -1,9 +1,17 @@
 # Changelog
 
-Release receipts and full evidence live under `review/`; the deployment
-history lives in `DEPLOYMENT.md`.
+Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
-## Unreleased
+## 2026-10-07 — documentation consolidation
+
+- Consolidated the documentation suite: `README.md`, `AGENTS.md`, `DEPLOYMENT.md` and this changelog rewritten to current state; dated release and plan sections removed.
+- Removed `AGENT-HANDOFF.md` and `PLAN.md` (their content is folded into the current docs; git history retains both). `scripts/preflight.mjs` updated accordingly.
+- `scripts/release.mjs` now demotes the previous "Current production release" heading when it inserts a new receipt, so only one section ever claims to be current.
+- Historical reviews moved into `review/`: `STYLE-REVIEW-2026-09-28.md` -> `review/style-2026-09-28/`, `REDESIGN-REVIEW.md` -> `review/redesign-2026-09-25/`, `AUDIT.md` -> `review/audit-2026-09-28/`.
+- Local-only leftovers (old plans, Orca debug logs, backups, saved pages, the original ChatGPT conversation export and build screenshots) moved out of the checkout to `/home/frontstreet/Desktop/token-signal/archive/`.
+- Pending work recorded in `README.md`: the explorer top toolbar (Filters / Views / Share / Refresh) still needs the compact control treatment (user-confirmed 2026-10-07).
+
+## 2026-10-03 – 2026-10-05 — product features, PWA and mobile polish (shipped)
 
 - Service-worker shell revalidation: HTML/CSS/JS/icon/manifest files are served
   cache-first but refreshed in the background with `cache:'reload'`. A release
@@ -93,5 +101,5 @@ pointer-capture fix. Receipt: `review/release-2026-09-28-pip/`.
 
 ## Earlier
 
-See `review/` and the dated sections in `README.md`/`AGENT-HANDOFF.md` for the
+See `review/` and the receipts index in `DEPLOYMENT.md` for the
 compact-header, redesign, style-review, light-theme and data-refresh passes.

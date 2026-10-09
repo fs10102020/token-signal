@@ -291,6 +291,25 @@ try{
     assert.equal(JSON.parse(fs.readFileSync(await dl2.path(),'utf8')).version,1);
     await p.keyboard.press('Escape');
   });
+  await check('Ranking view menu opens fully inside the card on phones',async p=>{
+    for(const width of [390,320]){
+      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.locator('#view-menu>summary').scrollIntoViewIfNeeded();
+      if(!(await p.locator('#view-menu').evaluate(el=>el.open)))await p.locator('#view-menu>summary').click();
+      await expect(p.locator('.view-menu-panel')).toBeVisible();
+      const m=await p.evaluate(()=>{
+        const card=document.querySelector('.ranking-panel').getBoundingClientRect();
+        const panel=document.querySelector('.view-menu-panel').getBoundingClientRect();
+        const trigger=document.querySelector('#view-menu>summary').getBoundingClientRect();
+        const labels=[...document.querySelectorAll('.view-menu-panel .check-label span')].map(el=>el.getBoundingClientRect());
+        return {card,panel,trigger,labelLefts:labels.map(r=>r.left),labelRights:labels.map(r=>r.right),opaque:getComputedStyle(document.querySelector('.view-menu-panel')).backgroundColor};
+      });
+      assert.ok(m.panel.left>=m.card.left-1&&m.panel.right<=m.card.right+1,JSON.stringify({width,panel:m.panel,card:m.card}));
+      assert.ok(m.labelLefts.every(x=>x>=m.panel.left+8),JSON.stringify({width,labelLefts:m.labelLefts,panel:m.panel}));
+      assert.ok(m.panel.bottom<=m.trigger.top+1,'menu opens upward from its trigger: '+JSON.stringify({width,panel:m.panel,trigger:m.trigger}));
+      await p.keyboard.press('Escape');
+    }
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

@@ -106,7 +106,7 @@ try{
   }));
   assert.ok(headers.every(h=>h.inset>=-1&&h.inset<=17&&h.rightInset>=-1&&h.rightInset<=17&&!h.overlap),JSON.stringify({width,headers}));
   const ranking=await p.locator('.ranking-heading').evaluate(el=>{
-   const rect=x=>x.getBoundingClientRect(),box=rect(el),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),controls=rect(el.querySelector('.table-controls'));
+   const rect=x=>x.getBoundingClientRect(),box=rect(el),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),controls=rect(el.querySelector('#sort'));
    return{titleInset:title.left-box.left,countBeside:count.left>=title.right-1,controlsInset:box.right-controls.right,sameRow:Math.abs(title.top-count.top)<12&&Math.abs(count.top-controls.top)<12};
   });
   assert.ok(ranking.titleInset>=15&&ranking.titleInset<=22&&ranking.controlsInset>=15&&ranking.controlsInset<=22,JSON.stringify({width,ranking}));
@@ -142,14 +142,14 @@ try{
     });
     const bounds=await p.locator('.ranking-heading').evaluate(el=>{
       const rect=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
-      const panel=rect(el.closest('.ranking-panel')),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),sort=rect(el.querySelector('#sort')),csv=rect(el.querySelector('#export'));
+      const panel=rect(el.closest('.ranking-panel')),foot=rect(document.querySelector('.site-footer')),title=rect(el.querySelector('h2')),count=rect(el.querySelector('#result-count')),sort=rect(el.querySelector('#sort')),csv=rect(document.querySelector('#export'));
       const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
-      return{panel,title,count,sort,csv,titleOverlap:intersects(title,count),controlsOverlap:intersects(sort,csv),countGap:count.x-title.right};
+      return{panel,foot,title,count,sort,csv,titleOverlap:intersects(title,count),controlsOverlap:intersects(sort,csv),countGap:count.x-title.right};
     });
     const row={width,factor,option,fit,...bounds};geometry.push(row);
     if(bounds.titleOverlap)geometryFailures.push('M1 title/count intersect: '+JSON.stringify(row));
     if(bounds.countGap<0||bounds.countGap>20)geometryFailures.push('count not beside the title: '+JSON.stringify(row));
-    if(bounds.controlsOverlap||[bounds.sort,bounds.csv].some(r=>r.x<bounds.panel.x||r.right>bounds.panel.right)||bounds.csv.width<40||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
+    if(bounds.controlsOverlap||bounds.sort.x<bounds.panel.x||bounds.sort.right>bounds.panel.right||bounds.csv.x<bounds.foot.x||bounds.csv.right>bounds.foot.right||bounds.csv.width<40||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
     if(fit.width>fit.available)geometryFailures.push('sort text clipped: '+JSON.stringify(row));
   if(width<=760){
    const clipped=await p.locator('.ranking-table td').evaluateAll(cells=>cells.filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>({text:e.textContent,width:e.clientWidth,content:e.scrollWidth})));

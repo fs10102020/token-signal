@@ -96,21 +96,25 @@ try{
     for(const width of [320,390,820,1440]){
       await p.setViewportSize({width,height:1000});
       const m=await p.locator('.ranking-heading').evaluate(el=>{
-        const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),controls=box(el.querySelector('.table-controls')),panel=box(el);
-        const mid=r=>(r.left+r.right)/2;
-        return {countBeside:count.left>=heading.right-1,legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,legendBeforeControls:legend.right<=controls.left+1,controlsInset:panel.right-controls.right,controlsCentered:Math.abs(mid(controls)-mid(panel))<=6,legendOnTitle:Math.abs(legend.top+legend.height/2-(heading.top+heading.height/2))<=10,overflow:document.documentElement.scrollWidth>innerWidth};
+        const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
+        const mid=r=>(r.top+r.bottom)/2;
+        return {countBeside:count.left>=heading.right-1,legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,sortOnTitle:Math.abs(mid(sort)-mid(heading))<=6,sortAfterTitle:sort.left>=heading.right-1,sortContained:sort.left>=panel.left-1&&sort.right<=panel.right+1,sortBelowTitle:sort.top>=heading.bottom-2,legendBelowSort:legend.top>=sort.bottom-2,overflow:document.documentElement.scrollWidth>innerWidth};
       });
       assert.ok(m.countBeside,JSON.stringify({width,m}));
       assert.equal(m.legendText,'Value:GreatOkayBad',JSON.stringify({width,m}));
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
+      assert.ok(m.sortContained,JSON.stringify({width,m}));
+      if(width<=360){
+        assert.ok(m.sortBelowTitle,JSON.stringify({width,m}));
+        assert.ok(m.legendBelowSort,JSON.stringify({width,m}));
+      }else{
+        assert.ok(m.sortOnTitle&&m.sortAfterTitle,JSON.stringify({width,m}));
+      }
       if(width<600){
         assert.ok(m.legendFlush<=22,JSON.stringify({width,m}));
-        assert.ok(m.controlsCentered&&m.controlsInset<=22,JSON.stringify({width,m}));
       }else{
-        assert.ok(m.legendBeforeControls&&m.legendFlush>100,JSON.stringify({width,m}));
-        assert.ok(m.controlsInset<=22,JSON.stringify({width,m}));
+        assert.ok(m.legendFlush>100,JSON.stringify({width,m}));
       }
-      if(width===390)assert.ok(m.legendOnTitle,JSON.stringify({width,m}));
     }
   });
   await check('Interactive controls share the documented families and size floors',async p=>{
@@ -277,9 +281,9 @@ try{
       for(const option of ['value','intelligence','monthly','allowance']){
         await p.locator('#sort').selectOption(option);
         const layout=await p.locator('.ranking-panel').evaluate(el=>{
-          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),csv=el.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect(),count=el.querySelector('#result-count').getBoundingClientRect();
+          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),foot=document.querySelector('.site-footer').getBoundingClientRect(),csv=document.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect(),count=el.querySelector('#result-count').getBoundingClientRect();
           const clipped=[...el.querySelectorAll('td')].filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
-          return {overflow:document.documentElement.scrollWidth>innerWidth,contained:[sort,csv].every(r=>r.left>=box.left&&r.right<=box.right),titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<count.right&&title.right>count.left&&title.top<count.bottom&&title.bottom>count.top,clipped};
+          return {overflow:document.documentElement.scrollWidth>innerWidth,contained:sort.left>=box.left&&sort.right<=box.right&&csv.left>=foot.left&&csv.right<=foot.right,titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<count.right&&title.right>count.left&&title.top<count.bottom&&title.bottom>count.top,clipped};
         });
         assert.equal(layout.overflow,false,JSON.stringify({width,theme,option,layout}));assert.ok(layout.contained);assert.equal(layout.titleAlign,'start');assert.equal(layout.titleOverlap,false,JSON.stringify({width,theme,option,layout}));assert.deepEqual(layout.clipped,[]);evidence.push({width,theme,option,layout});
       }

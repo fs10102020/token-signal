@@ -20,7 +20,7 @@ async function check(name,run){
 try{
   await check('Wide headers share a row, title left and controls right',async p=>{
     await p.screenshot({path:out+'/desktop.png',fullPage:true});
-    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','.table-controls'],['.filter-heading','h2','#reset']]){
+    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#sort'],['.filter-heading','h2','#reset']]){
       const geometry=await p.locator(header).evaluate((el,{title,controls})=>{
         const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,mid:b.top+b.height/2}};
         return{header:r(el),title:r(el.querySelector(title)),controls:r(el.querySelector(controls))};
@@ -84,16 +84,16 @@ try{
       await p.setViewportSize({width,height:1000});await p.locator('#theme-mode').selectOption(theme);
       await p.evaluate(on=>{document.querySelector('#compact-text')?.remove();if(on){const s=document.createElement('style');s.id='compact-text';s.textContent='body *:not(svg):not(svg *) { font-size:200% !important; }';document.head.append(s)}},false);
       // Double each rendered font independently, avoiding compounded inherited percentages.
-      if(enlarged)await p.evaluate(()=>{const s=document.createElement('style');s.id='compact-text';s.textContent=[...document.querySelectorAll('h1,h2,.toolbar button,.quick-views button,.chart-controls label,.chart-controls select,.chart-controls button,.chart-tabs button,.table-controls select,.table-controls button')].map((el,i)=>{el.dataset.compactText=i;return`[data-compact-text="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(s)});
+      if(enlarged)await p.evaluate(()=>{const s=document.createElement('style');s.id='compact-text';s.textContent=[...document.querySelectorAll('h1,h2,.toolbar button,.quick-views button,.chart-controls label,.chart-controls select,.chart-controls button,.chart-tabs button,.ranking-heading #sort,.pagination .view-menu>summary')].map((el,i)=>{el.dataset.compactText=i;return`[data-compact-text="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(s)});
       const layout=await p.evaluate(()=>{
         const rect=el=>{const b=el.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
         const bad=[];
-        for(const el of document.querySelectorAll('.section-heading h1,.toolbar button,.quick-views button,.panel-header h2,.chart-controls label,.chart-controls button,.chart-tabs button,.table-controls select,.table-controls button')){
+        for(const el of document.querySelectorAll('.section-heading h1,.toolbar button,.quick-views button,.panel-header h2,.chart-controls label,.chart-controls button,.chart-tabs button,.ranking-heading #sort')){
           const r=rect(el),parent=rect(el.closest('.section-heading,.panel-header'));
           const inScroller=!!el.closest('.quick-views,.value-legend');
           if((!inScroller&&(r.left<parent.left-1||r.right>parent.right+1))||el.scrollWidth>el.clientWidth+2)bad.push({text:el.textContent.trim(),r,parent,scroll:el.scrollWidth,client:el.clientWidth});
         }
-        const headerOverlaps=[...document.querySelectorAll('.section-heading,.panel-header')].filter(el=>{const title=el.querySelector('h1,h2'),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs,.table-controls');if(!title||!controls)return false;const a=rect(title),b=rect(controls);return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}).map(el=>el.className);
+        const headerOverlaps=[...document.querySelectorAll('.section-heading,.panel-header')].filter(el=>{const title=el.querySelector('h1,h2'),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs,.table-controls,#sort');if(!title||!controls)return false;const a=rect(title),b=rect(controls);return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}).map(el=>el.className);
         return{overflow:document.documentElement.scrollWidth>innerWidth,bad,headerOverlaps};
       });
       assert.equal(layout.overflow,false,JSON.stringify({width,theme,enlarged,layout}));assert.deepEqual(layout.bad,[],JSON.stringify({width,theme,enlarged,layout}));assert.deepEqual(layout.headerOverlaps,[],JSON.stringify({width,theme,enlarged,layout}));
@@ -106,23 +106,47 @@ try{
       const m=await p.evaluate(()=>{
         const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,mid:r.top+r.height/2}};
         const h=document.querySelector('.scatter-panel .panel-header'),h2=h.querySelector('h2'),controls=h.querySelector('.chart-controls');
-        const labels=[...controls.querySelectorAll('label')].map(l=>{const sel=l.querySelector('select');return{select:rect(sel),label:rect(l),direction:getComputedStyle(l).flexDirection};});
+        const labels=[...controls.querySelectorAll('label')].map(l=>{const sel=l.querySelector('select');const text=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());const range=document.createRange();range.selectNodeContents(text);const cap=range.getBoundingClientRect();const cx=r=>r.left+r.width/2;return{select:rect(sel),label:rect(l),direction:getComputedStyle(l).flexDirection,captionCx:cx(cap),selectCx:cx(sel.getBoundingClientRect())};});
         const rank=document.querySelector('.ranking-heading'),rh2=rank.querySelector('h2'),count=document.querySelector('#result-count'),legend=rank.querySelector('.value-legend');
-        return {header:rect(h),title:rect(h2),controls:rect(controls),expand:rect(controls.querySelector('#expand-chart')),labels,rank:{header:rect(rank),title:rect(rh2),count:rect(count),legend:rect(legend),controls:rect(rank.querySelector('.table-controls'))},overflow:document.documentElement.scrollWidth>innerWidth};
+        const sort=rank.querySelector('#sort'),pager=document.querySelector('.pagination'),menu=document.querySelector('#view-menu>summary');
+        return {header:rect(h),title:rect(h2),controls:rect(controls),expand:rect(controls.querySelector('#expand-chart')),labels,rank:{header:rect(rank),title:rect(rh2),count:rect(count),legend:rect(legend),sort:rect(sort),pager:rect(pager),menu:rect(menu)},overflow:document.documentElement.scrollWidth>innerWidth};
       });
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>l.select.width<=66&&l.select.height<=34&&l.label.height>=l.select.height+6&&l.direction==='column-reverse'),JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>l.label.left>=m.header.left-1&&l.label.right<=m.header.right+1),JSON.stringify({width,m}));
+      assert.ok(m.labels.every(l=>Math.abs(l.captionCx-l.selectCx)<=2),'captions centered under selects: '+JSON.stringify({width,captions:m.labels.map(l=>({captionCx:+l.captionCx.toFixed(1),selectCx:+l.selectCx.toFixed(1)}))}));
       assert.ok(m.rank.count.left>=m.rank.title.right-1,JSON.stringify({width,m}));
       assert.ok(m.rank.legend.right<=m.rank.header.right+1,JSON.stringify({width,m}));
       await expect(p.locator('#stats-dock')).toBeHidden();
-      if(width===390){
+      if(width>=360){
         assert.ok(m.header.height<=72,JSON.stringify({width,m}));
         assert.ok(m.labels.every(l=>Math.abs(l.select.top-m.title.mid)<40),'option boxes share the title line: '+JSON.stringify({width,m}));
         assert.ok(Math.abs(m.expand.top-m.labels[0].select.top)<=1&&Math.abs(m.expand.height-m.labels[0].select.height)<=1,'option boxes and expand button share one line: '+JSON.stringify({width,m}));
-        assert.ok(Math.abs(m.rank.legend.mid-m.rank.title.mid)<=10,JSON.stringify({width,m}));
-        assert.ok(Math.abs((m.rank.controls.left+m.rank.controls.right)/2-(m.rank.header.left+m.rank.header.right)/2)<=6,JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.rank.sort.mid-m.rank.title.mid)<=6,'sort shares the title line: '+JSON.stringify({width,sort:m.rank.sort,title:m.rank.title}));
+        assert.ok(m.rank.sort.left>=m.rank.title.right-1,JSON.stringify({width,m}));
+        assert.ok(m.rank.legend.top>=m.rank.title.bottom-2,'legend sits on its own flush row: '+JSON.stringify({width,legend:m.rank.legend,title:m.rank.title}));
+      }else{
+        assert.ok(m.rank.sort.top>=m.rank.title.bottom-2,'sort stacks below the title: '+JSON.stringify({width,sort:m.rank.sort,title:m.rank.title}));
+        assert.ok(m.rank.sort.right>=m.rank.header.right-17,'stacked sort spans the row: '+JSON.stringify({width,sort:m.rank.sort,header:m.rank.header}));
+        assert.ok(m.rank.legend.top>=m.rank.sort.bottom-2,'legend sits below the stacked sort: '+JSON.stringify({width,legend:m.rank.legend,sort:m.rank.sort}));
       }
+        assert.ok(m.rank.menu.top>=m.rank.pager.top-1&&m.rank.menu.bottom<=m.rank.pager.bottom+1,'view trigger lives in the pager: '+JSON.stringify({width,menu:m.rank.menu,pager:m.rank.pager}));
+    }
+  });
+  await check('Phone filter search and presets stay inside the panel gutters at dense size',async p=>{
+    for(const width of [390,320]){
+      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const m=await p.evaluate(()=>{
+        const f=document.querySelector('.filters').getBoundingClientRect();
+        const r=s=>document.querySelector(s).getBoundingClientRect();
+        const controls=[...document.querySelectorAll('#filter-form select,#filter-form input:not([type=checkbox]):not([type=range]),.budget-presets button,.provider-picker>summary')].map(el=>({h:el.getBoundingClientRect().height,what:el.id||el.className||el.tagName}));
+        return {f,s:r('.search-field'),b:r('.budget-presets'),controls,overflow:document.documentElement.scrollWidth>innerWidth};
+      });
+      assert.equal(m.overflow,false,JSON.stringify({width,overflow:m.overflow}));
+      assert.ok(m.s.left>=m.f.left+8&&m.s.right<=m.f.right-8,JSON.stringify({width,s:m.s,f:m.f}));
+      assert.ok(m.b.left>=m.f.left+8&&m.b.right<=m.f.right-8,JSON.stringify({width,b:m.b,f:m.f}));
+      assert.ok(m.controls.every(c=>c.h>=32&&c.h<=36),JSON.stringify({width,controls:m.controls}));
     }
   });
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{

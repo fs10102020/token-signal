@@ -84,29 +84,34 @@ ok('Section and panel titles follow the compact left-aligned header pattern');
 for(const width of [761,950,1440]){
   await p.setViewportSize({width,height:1000});
   const m=await p.locator('.ranking-heading').evaluate(el=>{
-    const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),controls=box(el.querySelector('.table-controls')),panel=box(el);
-    return {countDelta:count.left-heading.right,sameRow:Math.abs(heading.top-count.top)<12&&Math.abs(count.top-controls.top)<12,legendBeforeControls:legend.right<=controls.left+1,legendAfterTitle:legend.left>heading.right,controlsInset:panel.right-controls.right,overflow:document.documentElement.scrollWidth>innerWidth};
+   const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
+   return {countDelta:count.left-heading.right,sameRow:Math.abs(heading.top-count.top)<12&&Math.abs(count.top-sort.top)<12,legendBeforeSort:legend.right<=sort.left+1,legendAfterTitle:legend.left>heading.right,sortInset:panel.right-sort.right,overflow:document.documentElement.scrollWidth>innerWidth};
   });
   assert.ok(m.sameRow,`Ranking header wraps at ${width}px`);
   assert.ok(m.countDelta>=0&&m.countDelta<=20,`Ranking count is not beside the title at ${width}px: ${JSON.stringify(m)}`);
-  assert.ok(m.legendBeforeControls&&m.legendAfterTitle,`Ranking legend is not in the right group at ${width}px: ${JSON.stringify(m)}`);
-  assert.ok(m.controlsInset<=22,`Ranking controls are not right-aligned at ${width}px: ${JSON.stringify(m)}`);
+  assert.ok(m.legendBeforeSort&&m.legendAfterTitle,`Ranking legend is not in the right group at ${width}px: ${JSON.stringify(m)}`);
+  assert.ok(m.sortInset<=22,`Ranking sort is not right-aligned at ${width}px: ${JSON.stringify(m)}`);
   assert.equal(m.overflow,false,`Horizontal overflow at ${width}px`);
 }
-// Phone widths: the count rides the title, the legend shares that line and the controls centre below it.
+// Phone widths: the count and sort ride the title line, the legend takes its own flush row, the view trigger sits in the pager.
 await p.setViewportSize({width:390,height:844});
 const phone=await p.locator('.ranking-heading').evaluate(el=>{
-  const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),controls=box(el.querySelector('.table-controls')),panel=box(el);
-  const mid=r=>(r.left+r.right)/2,cross=r=>(r.top+r.bottom)/2;
-  return {countBeside:count.left>=heading.right-1&&Math.abs(cross(count)-cross(heading))<=8,legendOnTitle:Math.abs(legend.top+legend.height/2-(heading.top+heading.height/2))<=10,legendInset:panel.right-legend.right,controlsCentered:Math.abs(mid(controls)-mid(panel))<=6&&controls.top>=heading.bottom,overflow:document.documentElement.scrollWidth>innerWidth};
+  const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
+  const cross=r=>(r.top+r.bottom)/2;
+  return {countBeside:count.left>=heading.right-1&&Math.abs(cross(count)-cross(heading))<=8,sortOnTitle:sort.left>=heading.right-1&&Math.abs(cross(sort)-cross(heading))<=6,legendOwnRow:legend.top>=heading.bottom-2,legendInset:panel.right-legend.right,overflow:document.documentElement.scrollWidth>innerWidth};
+});
+const pager=await p.locator('.pagination').evaluate(el=>{
+  const menu=el.querySelector('#view-menu>summary').getBoundingClientRect(),bar=el.getBoundingClientRect();
+  return {menuInPager:menu.top>=bar.top-1&&menu.bottom<=bar.bottom+1};
 });
 assert.ok(phone.countBeside,`Ranking count is not beside the title at 390px: ${JSON.stringify(phone)}`);
-assert.ok(phone.legendOnTitle,`Ranking legend is not on the title line at 390px: ${JSON.stringify(phone)}`);
+assert.ok(phone.sortOnTitle,`Ranking sort is not on the title line at 390px: ${JSON.stringify(phone)}`);
+assert.ok(phone.legendOwnRow,`Ranking legend is not on its own row at 390px: ${JSON.stringify(phone)}`);
 assert.ok(phone.legendInset<=22,`Ranking legend is not right-aligned at 390px: ${JSON.stringify(phone)}`);
-assert.ok(phone.controlsCentered,`Ranking controls are not centred at 390px: ${JSON.stringify(phone)}`);
+assert.ok(pager.menuInPager,`Ranking view trigger is not in the pager at 390px: ${JSON.stringify(pager)}`);
 assert.equal(phone.overflow,false,'Horizontal overflow at 390px');
 await p.setViewportSize({width:1440,height:1000});
-ok('Ranking count rides the title, legend right-aligned, controls centred on phones');
+ok('Ranking count and sort ride the title, legend on its own row, view trigger in the pager on phones');
 // Filter checkboxes: explicit columns, real gap, 44px rows and single-toggle labels.
 await p.goto(base);await p.waitForSelector('.bar-row');
 const boxes=await p.locator('.checks .check-label').evaluateAll(els=>els.map(l=>{

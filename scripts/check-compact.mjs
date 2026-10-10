@@ -19,7 +19,9 @@ async function check(name,run){
 }
 try{
   await check('Wide headers share a row, title left and controls right',async p=>{
-    await p.screenshot({path:out+'/desktop.png',fullPage:true});
+    // Chromium occasionally fails the very first capture right after launch;
+    // retry briefly instead of failing the suite on a harness transient.
+    for(let s=0;;s++){try{await p.screenshot({path:out+'/desktop.png',fullPage:true});break;}catch(e){if(s>=2)throw e;await p.waitForTimeout(500);}}
     for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#view-menu>summary'],['.filter-heading','h2','#reset']]){
       const geometry=await p.locator(header).evaluate((el,{title,controls})=>{
         const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,mid:b.top+b.height/2}};

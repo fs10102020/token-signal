@@ -123,7 +123,16 @@ try{
   assert.ok(tc>0&&tc<=3,'narrow charts label at most three models: '+tc);
   const dotBefore=await tp.locator('.label-dot').evaluate(el=>el.style.transform);
   await expect(tp.locator('#label-lock')).toBeVisible();
-  await tp.locator('#label-lock').tap();assert.equal(await tp.locator('#label-lock').getAttribute('aria-pressed'),'true');
+  // Chromium can merge a synthetic tap fired within ~300ms of a touch drag into
+  // the previous gesture window (pointer events, no click). Pace it like a real
+  // user: wait out the window and re-tap if the first tap was swallowed.
+  let lockEngaged=false;
+  for(let attempt=0;attempt<3&&!lockEngaged;attempt++){
+    await tp.waitForTimeout(attempt?350:420);
+    await tp.locator('#label-lock').tap();
+    try{await expect(tp.locator('#label-lock')).toHaveAttribute('aria-pressed','true',{timeout:900});lockEngaged=true;}catch{}
+  }
+  assert.ok(lockEngaged,'the lock tap must toggle aria-pressed');
   const sx2=sx+80;
   await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx2,y:sy}]});
   for(let i=1;i<=6;i++)await touchSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx2+i*12,y:sy}]});

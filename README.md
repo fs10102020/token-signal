@@ -37,7 +37,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating statistics card |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
-| `chart.js` | Static frontier-label placement and directional keyboard navigation |
+| `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
 | `views.js` | Saved views and watchlist logic (pure helpers) |
 | `sw.js` | Offline release cache (hosted edition only) |
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
@@ -65,7 +65,7 @@ Value tiers use distinct effective token-price thirds within the current selecti
 
 ## UI
 
-A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card. Themes: system/light/dark with five accents, device-local. Details: [docs/features.md](docs/features.md).
+A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Details: [docs/features.md](docs/features.md).
 
 ## Verification
 

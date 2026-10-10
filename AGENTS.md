@@ -18,7 +18,7 @@ Working guide for the repository rooted here. The user's current instructions ov
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating card |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
-| `chart.js` | Static frontier-label placement and directional keyboard navigation |
+| `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
 | `views.js` | Saved views and watchlist (pure helpers) |
 | `sw.js` | Offline release cache (hosted edition only) |
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
@@ -50,9 +50,9 @@ The `scripts/check-*.mjs` suites encode the approved layout and behavior; keep t
 
 - Keep the default view concise; do not restore repeated explanatory subheadings or footnotes (details belong in Methodology or offer details).
 - Explorer header: title left, quick-view presets right-aligned to the graph panel's right edge, actions right. Presets never wrap (they scroll); the expanded chart keeps the toolbar on the same row with a visible gap.
-- Chart: fixed data points; hover highlights, click/tap or keyboard selects into a stationary panel below the plot. No moving callouts, pointer corridors, distance fading or animation loops. Label modes are None (default) and static Frontier; legacy `labels=nearby`/`labels=all` links migrate to None.
-- Floating statistics card (only at >=761px and >=4:3): PiP drag with momentum, release-only docking (>=24px past a horizontal edge after moving toward it), device-local position under `ts-stats-card`, keyboard-operable tab. Keep the base `.stats-dock { display:none }` so narrow layouts never render it.
-- Ranking header: count beside the title, simplified `Value: ● Great ● Okay ● Bad` legend right-aligned, controls centered on phones. Model names keep the value-grade colors (`--ok`/`--warn`/`--bad`, neutral when unmetered); the effective-cost value stays plain.
+- Chart: fixed data points; hover highlights, click/tap or keyboard selects into a stationary panel below the plot. Label modes: None (default), static Frontier chips with dashed connectors, and All — floating chips that trail the mouse or an 8px touch drag with spring/repulsion physics (the only sanctioned per-frame loop; it clamps inside the plot, stops itself when settled, and shows a persistent touch dot plus a lock/unlock button at the chart's bottom-right). Legacy `labels=nearby`/`labels=all` links migrate to None.
+- Floating statistics card (only at >=761px and >=4:3): PiP drag with momentum, release-only docking (>=24px past a horizontal edge after moving toward it), device-local position under `ts-stats-card`, keyboard-operable tab. Docking/undocking never scales or reflows content — slide + clip-path window + content blur/fade, chevron pops in late, and the whole choreography runs both ways. Keep the base `.stats-dock { display:none }` so narrow layouts never render it.
+- Ranking header: title with sort and the view trigger beside it, simplified `Value: ● Great ● Okay ● Bad` legend right-aligned, controls centered on phones. Model names keep the value-grade colors (`--ok`/`--warn`/`--bad`, neutral when unmetered); the effective-cost value stays plain.
 - Controls belong to four documented families (buttons / inline-ghost / chips-segments / selects-inputs) with token radii (`--radius-*`) and the `--control` floor (40px fine pointer, 44px coarse/<=760px), plus the documented phone chart-header 32px exception.
 - Hidden-scrollbar strips (`.quick-views`, `.active-filters`, `.value-legend`) stay mouse-operable: wheel/drag pan while they overflow, edge fades mark overflow, touch/pen keep native panning.
 - Footer: one compact desktop row in document flow (brand, navigation, appearance, sources); catalogue downloads live in the Score coverage modal.

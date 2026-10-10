@@ -42,7 +42,10 @@ async function runSample(throttle) {
   const started = Date.now();
   await p.keyboard.press('End');
   await p.waitForFunction(() => document.querySelector('#stats-card').getAnimations().length > 0, null, { timeout: 1000 }).catch(() => {});
-  const morph = await p.evaluate(() => document.querySelector('#stats-card').getAnimations().map(a => ({ duration: a.effect.getTiming().duration, props: Object.keys(a.effect.getKeyframes()[0] || {}).filter(k => k !== 'offset' && k !== 'computedOffset' && k !== 'easing') })));
+  const morph = await p.evaluate(() => {
+    const shell = document.querySelector('#stats-shell');
+    return document.getAnimations().filter(a => { const t = a.effect && a.effect.target; return t && shell.contains(t); }).map(a => ({ duration: a.effect.getTiming().duration, props: Object.keys(a.effect.getKeyframes()[0] || {}).filter(k => k !== 'offset' && k !== 'computedOffset' && k !== 'easing') }));
+  });
   await p.waitForFunction(() => document.documentElement.dataset.statsDocked !== undefined && document.querySelector('#stats-card').getAnimations().length === 0, null, { timeout: 3000 });
   const settleWall = Date.now() - started;
   const deltas = await frameSample;
@@ -100,7 +103,10 @@ for (const sample of [...samples.normal, ...samples.throttled]) {
   if (sample.p95FrameMs > profile.frameBudgetMs) failures.push(`p95 frame ${sample.p95FrameMs}ms exceeds ${profile.frameBudgetMs}ms`);
   const transform = (sample.morph || []).find(a => a.props.includes('transform'));
   assert.ok(transform, 'the dock morph animates transform');
+  assert.ok(sample.morph.some(a => a.props.some(k => /clip/i.test(k))), 'the dock morph collapses the window with clip-path');
+  assert.ok(sample.morph.some(a => a.props.includes('filter') && a.props.includes('opacity')), 'the dock morph blurs and fades the content');
   assert.equal(sample.morph.some(a => a.props.includes('width') || a.props.includes('height')), false, 'no width/height morph');
+  for (const a of sample.morph) assert.ok(a.duration <= 360, `morph animation too slow: ${JSON.stringify(a)}`);
   if (sample.errors.length) failures.push(`page errors: ${sample.errors.join('; ')}`);
 }
 for (const sample of samples.throttled) {

@@ -143,6 +143,16 @@ ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned
   assert.ok(names.hiddenHeadings,JSON.stringify(names));
   ok('Redundant headings removed visually; price, provider and confidence keep accessible names');
 }
+{
+  // Fields group like with like: providers, confidence, GLM scenario, allowance, then the checks.
+  const order=await p.evaluate(()=>{
+    const fields=[...document.querySelectorAll('#filter-form .field')];
+    const at=el=>fields.indexOf(el.closest('.field'));
+    return{search:at(document.getElementById('search')),benchmark:at(document.getElementById('benchmark')),price:at(document.getElementById('price-min')),provider:at(document.getElementById('provider-picker')),confidence:at(document.getElementById('confidence')),scenario:at(document.getElementById('scenario')),usage:at(document.getElementById('usage')),checks:at(document.querySelector('.checks'))};
+  });
+  assert.ok(order.search<order.benchmark&&order.benchmark<order.price&&order.price<order.provider&&order.provider<order.confidence&&order.confidence<order.scenario&&order.scenario<order.usage&&order.usage<order.checks,JSON.stringify(order));
+  ok('Filter fields group like with like: providers, confidence, GLM scenario, then allowance above the checkboxes');
+}
 await p.screenshot({path:out+'/desktop-dark.png',fullPage:true});
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),15);

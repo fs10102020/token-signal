@@ -101,7 +101,7 @@ function render(){
   const watchNote=$('#watch-note');
   if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch===1?'1 watched offer is no longer in the pricing snapshot.':staleWatch>1?`${staleWatch} watched offers are no longer in the pricing snapshot.`:'';}
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
-  $('#result-count').textContent=rows.length;
+  const rc=$('#result-count');if(rc)rc.textContent=rows.length;
   $('#usage-output').textContent=state.usage+'%';
   const issues=rangeIssues(state),invalid=new Set(issues.flatMap(issue=>issue.fields));
   $('#filter-validation').textContent=issues.map(issue=>issue.message).join(' ');
@@ -820,7 +820,7 @@ async function init(){
     $('#ranking-body').innerHTML='';$('#page-label').textContent='Data could not be loaded';
     $('#scatter').innerHTML='<div class="loading-error">The pricing snapshot could not be loaded. Please reload the page.</div>';
     const detail=String(e?.message||'');$('#load-status').textContent=detail.startsWith('The bundled')?detail:'Pricing data could not be loaded. Reload the page to try again.';$('#load-status').hidden=false;
-    $('#result-count').textContent='0';console.error(e);
+    const rc=$('#result-count');if(rc)rc.textContent='0';console.error(e);
   }
 }
 init();

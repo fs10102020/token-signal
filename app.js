@@ -859,7 +859,7 @@ function bindFloatingStats(){
   if(!shell||!handle||!cardEl)return;
   const wide=matchMedia('(min-width: 761px) and (min-aspect-ratio: 4/3)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=280,STEP=1/120;
+  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=300,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.22,1,.36,1)',STEP=1/120;
   const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
   let bounds=null;
   const viewport=()=>({w:document.documentElement.clientWidth,h:document.documentElement.clientHeight});
@@ -880,7 +880,27 @@ function bindFloatingStats(){
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(card.x),y:Math.round(card.y),docked:card.docked,restore:card.restore?{x:Math.round(card.restore.x),y:Math.round(card.restore.y)}:null}));}catch{}};
   const cancel=()=>{if(card.raf)cancelAnimationFrame(card.raf);card.raf=0;shell.style.willChange='';};
   const cancelMove=()=>{if(card.moveRaf)cancelAnimationFrame(card.moveRaf);card.moveRaf=0;card.pending=null;};
-  const stopMorph=()=>{if(card.morph){card.morph.cancel();card.morph=null;}cardEl.style.willChange='';};
+  // The dock morph slides the card as a unit, clips its window down to the
+  // pill slice, ramps the content into a heavy blur and pops the chevron in
+  // late. It never scales or reflows content, in either direction.
+  const morphCleanup=()=>{
+    shell.classList.remove('morphing','morph-right');
+    cardEl.style.clipPath='';
+    if(dock){dock.style.opacity='';dock.style.transform='';dock.style.visibility='';}
+  };
+  const finishMorph=()=>{
+    const m=card.morph;if(!m||m.done)return;
+    m.done=true;
+    for(const a of m.anims)a.cancel();
+    card.morph=null;
+    morphCleanup();
+    place(m.target.x,m.target.y);
+    measure();
+    if(!m.side)card.restore=null;
+    setDockExpanded(!card.docked);
+    save();
+  };
+  const stopMorph=()=>{finishMorph();};
   const setDockedAttr=side=>{if(side)document.documentElement.dataset.statsDocked=side;else delete document.documentElement.dataset.statsDocked;};
   const setDockExpanded=expanded=>{if(dock)dock.setAttribute('aria-expanded',expanded?'true':'false');};
   const dockPos=(side,fromHeight)=>{const view=viewport();const offset=Number.isFinite(fromHeight)?(fromHeight-card.h)/2:0;const y=Math.min(limits().maxY,Math.max(MARGIN,card.y+offset));const x=side==='left'?0:Math.max(0,view.w-card.w-TAB_GUTTER);return {x,y};};
@@ -929,35 +949,79 @@ function bindFloatingStats(){
     if(left&&right)return card.x+card.w/2<view.w/2?'left':'right';
     return left?'left':right?'right':null;
   };
-  // 280ms transform/opacity dock animation: scale the card box, fade content.
-  const runMorph=(first,last)=>{
-    if(reduced.matches||!first.width||!last.width)return;
-    cardEl.style.willChange='transform';
-    card.morph=cardEl.animate([
-      {transformOrigin:'0 0',transform:`translate(${first.left-last.left}px,${first.top-last.top}px) scaleX(${first.width/last.width})`},
-      {transformOrigin:'0 0',transform:'none'}
-    ],{duration:MORPH_MS,easing:'cubic-bezier(.3,1,.4,1)'});
-    card.morph.finished.finally(()=>{card.morph=null;cardEl.style.willChange='';});
-  };
+  // Slide the card into the edge as a unit (transform) while its visible
+  // window clips down to the pill slice (clip-path), the content ramps into a
+  // heavy blur and fades, and the chevron pops in late. Reverses cleanly when
+  // undocking, with the tab pinned to the screen while the card grows out.
+  const cardRadius=()=>parseFloat(getComputedStyle(cardEl).borderTopLeftRadius)||14;
+  const clipSlice=(side,fullW,pad,sliceW,r)=>side==='left'
+    ?`inset(${pad}px 0px ${pad}px ${Math.max(0,fullW-sliceW)}px round ${r}px)`
+    :`inset(${pad}px ${Math.max(0,fullW-sliceW)}px ${pad}px 0px round ${r}px)`;
+  const clipOpen=r=>`inset(-24px -24px -24px -24px round ${Math.round(r+18)}px)`;
   const setDocked=(side,animateIt)=>{
     stopMorph();
     const first=cardEl.getBoundingClientRect();
     cancel();cancelMove();
     card.vx=card.vy=0;
-    if(side){
-      if(card.docked!==side)card.restore=clamp({x:card.x,y:card.y});
-      card.docked=side;
-    }else{
-      card.docked=null;
-    }
+    const fromSide=card.docked;
+    if(side){if(card.docked!==side)card.restore=clamp({x:card.x,y:card.y});card.docked=side;}
+    else card.docked=null;
     setDockedAttr(card.docked);
     measure();
-    if(side){const pos=dockPos(side,first.height);place(pos.x,pos.y);}
-    else{const target=clamp(card.restore||defaultPos());place(target.x,target.y);card.restore=null;}
-    measure();
-    setDockExpanded(!card.docked);
-    save();
-    if(animateIt)runMorph(first,cardEl.getBoundingClientRect());
+    const target=side?dockPos(side,first.height):clamp(card.restore||defaultPos());
+    const dest={w:card.w,h:card.h};
+    const animate=!!animateIt&&!reduced.matches&&first.width>0;
+    if(animate&&side){
+      shell.classList.add('morphing');
+      if(side==='right')shell.classList.add('morph-right');
+      measure();
+      const fullW=card.w,fullH=card.h,pad=Math.max(0,(fullH-dest.h)/2),r=cardRadius();
+      const slice=clipSlice(side,fullW,pad,dest.w,r),open=clipOpen(r);
+      const slideX=side==='left'?target.x+dest.w-fullW:target.x;
+      const slideY=target.y-pad;
+      const chevDx=side==='left'?fullW/2-dest.w/2:dest.w/2-fullW/2;
+      shell.style.transform=`translate3d(${slideX}px,${slideY}px,0)`;
+      const anims=[
+        shell.animate([{transform:`translate3d(${card.x}px,${card.y}px,0)`},{transform:`translate3d(${slideX}px,${slideY}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
+        cardEl.animate([{clipPath:open},{clipPath:slice}],{duration:MORPH_MS,easing:EASE_MORPH})
+      ];
+      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS-40,easing:'ease-in',fill:'forwards'}));
+      if(dock){
+        anims.push(dock.animate([{transform:'translate(0px, 0px)'},{transform:`translate(${chevDx}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
+        anims.push(dock.animate([{opacity:0},{opacity:1}],{duration:Math.round(MORPH_MS*.45),delay:Math.round(MORPH_MS*.55),easing:'ease-out',fill:'backwards'}));
+      }
+      card.morph={anims,side,target,done:false};
+      Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
+      return;
+    }
+    if(animate&&!side&&fromSide){
+      shell.classList.add('morphing');
+      if(fromSide==='right')shell.classList.add('morph-right');
+      const fullW=dest.w,fullH=dest.h;
+      const pillW=first.width,pillH=first.height,pad=Math.max(0,(fullH-pillH)/2),r=cardRadius();
+      const slice=clipSlice(fromSide,fullW,pad,pillW,r),open=clipOpen(r);
+      const slideX=fromSide==='left'?first.x+pillW-fullW:first.x;
+      const slideY=first.y-pad;
+      const chevDx=fromSide==='left'?fullW/2-pillW/2:pillW/2-fullW/2;
+      shell.style.transform=`translate3d(${target.x}px,${target.y}px,0)`;
+      cardEl.style.clipPath=slice;
+      if(dock){dock.style.opacity='1';dock.style.visibility='visible';dock.style.transform=`translate(${chevDx}px, 0px)`;}
+      const anims=[
+        shell.animate([{transform:`translate3d(${slideX}px,${slideY}px,0)`},{transform:`translate3d(${target.x}px,${target.y}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
+        cardEl.animate([{clipPath:slice},{clipPath:open}],{duration:MORPH_MS,easing:EASE_MORPH})
+      ];
+      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:1,filter:'blur(0px)'}],{duration:MORPH_MS-80,easing:'ease-out',delay:80,fill:'backwards'}));
+      if(dock){
+        anims.push(dock.animate([{transform:`translate(${chevDx}px, 0px)`},{transform:`translate(${chevDx-(target.x-slideX)}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
+        anims.push(dock.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out'}));
+      }
+      card.morph={anims,side:null,target,done:false};
+      Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
+      return;
+    }
+    place(target.x,target.y);
+    if(!side)card.restore=null;
+    measure();setDockExpanded(!card.docked);save();
   };
   const applyPointer=()=>{
     card.moveRaf=0;

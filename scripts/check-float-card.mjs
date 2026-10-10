@@ -371,27 +371,42 @@ try{
     await p.waitForTimeout(650);
     assert.equal((await dockState(p)).docked,null);
   });
-  await scenario('The dock morph is a short transform animation and the instructions describe the new rules',{},async p=>{
+  await scenario('The dock tuck slides and blurs without resizing content, and the tab pops in late',{},async p=>{
     const hint=await p.locator('#stats-handle-hint').textContent();
     assert.match(hint,/24 pixels/);
     assert.match(hint,/End/);
     assert.match(hint,/Enter or Space/);
+    const before=await p.evaluate(()=>{const s=document.querySelector('#stats .stat strong');return{fs:getComputedStyle(s).fontSize,statW:document.querySelector('#stats').getBoundingClientRect().width};});
     const b=await pos(p),from=await handleCenter(p);
     const offX=from.x-b.x;
     await drag(p,from,{x:-40+offX,y:from.y-10},{steps:10,delay:10,hold:120});
-    const anims=await p.evaluate(()=>document.querySelector('#stats-card').getAnimations().map(a=>({type:a.constructor.name,duration:a.effect.getTiming().duration,props:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))]})));
-    assert.ok(anims.length>=1,JSON.stringify(anims));
-    for(const a of anims){
+    await p.waitForTimeout(200);
+    const mid=await p.evaluate(()=>{
+      const shell=document.querySelector('#stats-shell');
+      const anims=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&shell.contains(t);}).map(a=>({dur:a.effect.getTiming().duration,props:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))],transforms:a.effect.getKeyframes().map(k=>String(k.transform||''))}));
+      const st=document.querySelector('#stats');
+      return{anims,fs:getComputedStyle(document.querySelector('#stats .stat strong')).fontSize,statW:st.getBoundingClientRect().width,filter:getComputedStyle(st).filter};
+    });
+    assert.ok(mid.anims.length>=2,JSON.stringify(mid));
+    for(const a of mid.anims){
       assert.equal(a.props.includes('width')||a.props.includes('height'),false,JSON.stringify(a));
-      assert.ok(a.duration<=300,JSON.stringify(a));
-      assert.ok(a.props.includes('transform')||a.props.includes('opacity'),JSON.stringify(a));
+      assert.ok(a.dur<=340,JSON.stringify(a));
+      assert.ok(!a.transforms.some(t=>/scale\(|scaleX\(|scaleY\(|scale3d\(/.test(t)),'the tuck must never scale content: '+JSON.stringify(a));
     }
-    const transformAnim=anims.find(a=>a.props.includes('transform'));
-    assert.ok(transformAnim&&Math.abs(transformAnim.duration-280)<=20,JSON.stringify(anims));
+    assert.ok(mid.anims.some(a=>a.props.some(pr=>/clip/i.test(pr))),'a clip animation drives the tuck: '+JSON.stringify(mid.anims));
+    assert.equal(mid.fs,before.fs,'font size must not change during the tuck');
+    assert.ok(Math.abs(mid.statW-before.statW)<=1,JSON.stringify({before,mid}));
+    assert.match(mid.filter,/blur\(([1-9](\.\d+)?|10)px\)/,JSON.stringify(mid));
     await p.waitForTimeout(650);
-    assert.equal((await dockState(p)).docked,'left');
-    await p.locator('#stats-dock').click();await p.waitForTimeout(650);
-    assert.equal((await dockState(p)).docked,null);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left');assert.equal(d.animations,0);
+    assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5&&Math.abs(d.height-112)<=.5,JSON.stringify(d));
+    await p.locator('#stats-dock').click();await p.waitForTimeout(200);
+    const uanim=await p.evaluate(()=>document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&document.querySelector('#stats-shell').contains(t);}).length);
+    assert.ok(uanim>=1,'the untuck must animate too: '+uanim);
+    await p.waitForTimeout(650);
+    const u=await dockState(p);
+    assert.equal(u.docked,null);assert.equal(u.animations,0);assert.ok(Math.abs(u.width-640)<=1,JSON.stringify(u));
   });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));

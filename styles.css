@@ -626,6 +626,12 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   html[data-stats-docked] .stats-handle, html[data-stats-docked] .stats { opacity: 0; visibility: hidden; transition: opacity .1s ease, visibility 0s linear .1s; }
   html[data-stats-docked] .stats-dock { opacity: 1; visibility: visible; transition: opacity .14s ease .12s, visibility 0s linear 0s; }
   html[data-stats-docked=right] .stats-dock .icon { transform: scaleX(-1); }
+  /* While morphing, the docked attribute is already set but the card renders at
+     full size again: the slide/clip/blur choreography supplies the transition. */
+  html[data-stats-docked] .stats-shell.morphing .stats-card { width: min(640px,calc(100vw - 24px)); height: auto; padding: 0 0 10px; }
+  html[data-stats-docked] .stats-shell.morphing .stats-handle, html[data-stats-docked] .stats-shell.morphing .stats { opacity: 1; visibility: visible; }
+  .stats-shell.morphing .stats-card, .stats-shell.morphing .stats-handle, .stats-shell.morphing .stats, .stats-shell.morphing .stats-dock { transition: none !important; }
+  .stats-shell.morph-right .stats-dock .icon { transform: scaleX(-1); }
 }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior: auto; }

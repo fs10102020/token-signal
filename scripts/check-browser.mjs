@@ -168,8 +168,10 @@ await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.
 await p.locator('[data-preset=budget20]').click();assert.equal(await p.locator('#price-max').inputValue(),'20');
 assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);
 await p.locator('[data-preset=premium]').click();assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
-await p.locator('[data-preset=intro]').click();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
-await p.locator('[data-preset=all]').click();ok('Inclusive budget/premium presets and useful introductory empty state');
+assert.equal(await p.locator('[data-preset=intro]').count(),0,'the introductory quick chip stays removed');
+await p.locator('[data-preset=all]').click();
+await p.locator('#intro').check();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
+await p.locator('#intro').uncheck();ok('Inclusive budget/premium presets and the sidebar introductory empty state');
 // The quick-view chip must deactivate whenever a filter it would reset is off-default.
 await p.locator('#special').check();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
 await p.locator('#special').uncheck();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),true);

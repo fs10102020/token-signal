@@ -80,11 +80,15 @@ try{
       await p.locator('.section-heading').screenshot({path:`${out}/header-${width}.png`});
     }
   }
-  console.log('PASS All six presets and three actions fit 20 width/text cases without clipping or overlap');checks.push('Responsive row');
-  // Desktop mouse users: the hidden-scrollbar strip must pan with wheel and drag, then hand the page back.
-  for(const width of [1024,1100]){
+  console.log('PASS All five presets and three actions fit 20 width/text cases without clipping or overlap');checks.push('Responsive row');
+  // Desktop mouse users: with more presets than fit, the hidden-scrollbar strip
+  // must pan with wheel and drag, then hand the page back. The five stock
+  // presets now fit everywhere, so a spare chip recreates the crowded case.
+  for(const width of [1420,1500]){
     await p.goto(base);await p.setViewportSize({width,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
+    await p.locator('.quick-views').evaluate(el=>{for(let i=0;i<6;i++)el.append(el.querySelector('button[data-preset]').cloneNode(true));});
     const qv=p.locator('.quick-views');
+    await p.waitForFunction(()=>document.querySelector('.quick-views').scrollWidth>document.querySelector('.quick-views').clientWidth+1);
     assert.equal(await qv.evaluate(el=>el.scrollWidth>el.clientWidth+1),true,`presets should overflow at ${width}`);
     await p.waitForFunction(()=>document.querySelector('.quick-views').classList.contains('can-right'));
     assert.equal(await qv.evaluate(el=>el.classList.contains('can-right')),true,`overflow affordance missing at ${width}`);
@@ -115,12 +119,12 @@ try{
   assert.ok(await p.evaluate(()=>scrollY)>0,'wheel over a fitting strip must still scroll the page');
   console.log('PASS Wheel and drag pan overflowing presets without hijacking the page, and pass through when they fit');checks.push('Mouse panning');
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
-  for(const preset of ['budget20','premium','intro','intelligence','frontier','all']){
+  for(const preset of ['budget20','premium','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
-    if(preset==='intro')await expect(p.locator('#page-label')).toContainText('0 matching options');
     if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 252 options');
   }
+  assert.equal(await p.locator('.section-heading [data-preset=intro]').count(),0,'the introductory quick chip stays removed');
   await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();
   console.log('PASS Moved presets retain keyboard activation, pressed states and result filtering; actions remain usable');checks.push('Preset behavior');
   await p.keyboard.press('Escape');

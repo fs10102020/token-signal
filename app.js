@@ -547,7 +547,6 @@ function preset(name){
   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded};
   if(name==='budget20'){patch.priceMin='';patch.priceMax='20';}
   if(name==='premium'){patch.priceMin='100';patch.priceMax='';}
-  if(name==='intro'){patch.special=true;patch.intro=true;patch.scenario='all';}
   if(name==='intelligence')patch.scoreMin=String(benchmarkInfo(meta,state.benchmark).threshold);
   if(name==='frontier')patch.frontier=true;
   barsLimit=5;apply(patch);announceResults();

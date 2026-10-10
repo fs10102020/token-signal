@@ -358,7 +358,7 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .section-reset { font-size: 11px; color: var(--muted); min-height: 32px; display: inline-flex; align-items: center; padding: 0 4px; }
 .section-reset:hover { color: var(--accent); }
 .section-reset[hidden] { display: none; }
-.budget-tools { display: flex; gap: 10px; margin-top: 4px; }
+.budget-tools { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
 .budget-form>span { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .budget-form label { display: grid; gap: 6px; font-size: 11px; color: var(--muted); }
 .active-filters { display: none; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }

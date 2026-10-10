@@ -149,6 +149,22 @@ try{
       assert.ok(m.controls.every(c=>c.h>=32&&c.h<=36),JSON.stringify({width,controls:m.controls}));
     }
   });
+  await check('Edit presets is centered under the price presets at every width',async p=>{
+    for(const width of [390,760,1440]){
+      await p.setViewportSize({width,height:1000});
+      await p.goto(base);
+      await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label')?.textContent||''));
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const m=await p.evaluate(()=>{
+        const tools=document.querySelector('.budget-tools'),field=tools.closest('.field');
+        const f=field.getBoundingClientRect();
+        const kids=[...tools.children].filter(el=>el.offsetParent!==null);
+        const first=kids[0].getBoundingClientRect(),last=kids[kids.length-1].getBoundingClientRect();
+        return{kids:kids.length,groupCx:(first.left+last.right)/2,fieldCx:(f.left+f.right)/2};
+      });
+      assert.ok(Math.abs(m.groupCx-m.fieldCx)<=1.5,JSON.stringify({width,m}));
+    }
+  });
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
     await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
     await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');

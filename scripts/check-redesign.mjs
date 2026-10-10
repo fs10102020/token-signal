@@ -39,7 +39,7 @@ try{
  await p.locator('#chart-selection-detail').hover();await expect(p.locator('.point-selected')).toHaveAttribute('data-point',id);
  ok('Same-hit pointer jitter produces zero DOM mutations; approaching actions keeps selection');
  const before=await p.locator('#scatter').boundingBox();await p.locator('.point-selected').click();await expect(p.locator('.point-selected')).toHaveAttribute('data-point',id);
- await p.locator('#scatter svg').click({position:{x:8,y:8}});await expect(p.locator('.point-selected')).toHaveCount(0);
+ await p.locator('#scatter>svg:first-of-type').click({position:{x:8,y:8}});await expect(p.locator('.point-selected')).toHaveCount(0);
  const after=await p.locator('#scatter').boundingBox();assert.deepEqual(after,before);
  await p.locator('.point').first().focus();await p.keyboard.press('End');await expect(p.locator('.point').last()).toBeFocused();
  await p.keyboard.press('Home');await expect(p.locator('.point').first()).toBeFocused();await p.keyboard.press('Escape');

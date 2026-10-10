@@ -248,7 +248,7 @@ export function stateFromURL(search){
   s.benchmark=normalizeBenchmark(s.benchmark);
   if(!['value','company'].includes(s.chartColors))s.chartColors='value';
   if(s.labels==='all'||s.labels==='nearby')s.labels='off';
-  if(!['off','frontier'].includes(s.labels))s.labels=defaults.labels;
+  if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;
   if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
   return s;

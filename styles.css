@@ -406,7 +406,16 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .site-footer .footer-grid p { overflow-wrap: anywhere; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 10px; }
 .scatter .point-hovered { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
 .scatter .point-selected { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
-.scatter .frontier-label { fill: var(--text); font: 10px var(--body); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; pointer-events: none; }
+.label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
+.label-layer.on { opacity: 1; }
+.label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.label-line { stroke: var(--muted); stroke-width: 1; opacity: .75; fill: none; }
+.label-line.frontier-link { stroke-dasharray: 3 3; opacity: .55; }
+.model-chip { position: absolute; left: 0; top: 0; max-width: 190px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--shadow); color: var(--text); font: 550 11px/1.3 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.model-chip.frontier-label { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.label-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--accent-fill); background: color-mix(in srgb, var(--accent-fill) 25%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill) 18%, transparent); pointer-events: none; }
+#label-lock { position: absolute; right: 10px; bottom: 46px; z-index: 4; display: none; }
+#scatter.floating-labels #label-lock { display: inline-flex; }
 .chart-selection { min-height: 96px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 12px; gap: 12px; margin: 0 16px 8px; }
 .chart-selection-empty { width: 100%; text-align: center; color: var(--muted); font-size: 12px; grid-column: 1 / -1; }
 .chart-selection-content { min-width: 0; max-width: 100%; }

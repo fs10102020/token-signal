@@ -77,7 +77,12 @@ export function stepLabelPhysics(cards,dt,{bounds,spring=140,damping=16,repel=90
     const s=Math.hypot(c.vx,c.vy);
     if(s>maxSpeed){c.vx*=maxSpeed/s;c.vy*=maxSpeed/s;}
     c.x+=c.vx*dt;c.y+=c.vy*dt;
-    if(bounds){c.x=Math.min(bounds.maxX-c.w,Math.max(bounds.minX,c.x));c.y=Math.min(bounds.maxY-c.h,Math.max(bounds.minY,c.y));}
+    if(bounds){
+      const nx=Math.min(bounds.maxX-c.w,Math.max(bounds.minX,c.x)),ny=Math.min(bounds.maxY-c.h,Math.max(bounds.minY,c.y));
+      if(nx!==c.x)c.vx=0;
+      if(ny!==c.y)c.vy=0;
+      c.x=nx;c.y=ny;
+    }
     maxV=Math.max(maxV,Math.hypot(c.vx,c.vy));
   }
   return maxV;

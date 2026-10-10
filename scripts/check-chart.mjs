@@ -37,8 +37,44 @@ try{
   assert.equal(await p.locator('.point:focus').getAttribute('data-point'),nextId);ok('Keyboard navigation, Enter and dialog focus restoration');
   await p.locator('#chart-labels').selectOption('frontier');assert.ok(await p.locator('.frontier-label').count()>0);
   await p.locator('#chart-labels').selectOption('off');assert.equal(await p.locator('.frontier-label').count(),0);ok('Static frontier labels and None mode');
+  {
+    await p.locator('#chart-labels').selectOption('floating');
+    await expect(p.locator('#chart-labels')).toHaveValue('floating');
+    const cv=await p.locator('#scatter').boundingBox();
+    await p.mouse.move(cv.x+cv.width*.5,cv.y+cv.height*.5);
+    await expect(p.locator('#plot-labels .model-chip')).toHaveCount(5);
+    assert.equal(await p.locator('#plot-labels .label-line').count(),5);
+    const pass=await p.evaluate(()=>{const chip=document.querySelector('#plot-labels .model-chip'),r=chip.getBoundingClientRect();const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!el?.closest?.('#plot-labels');});
+    assert.equal(pass,false,'chips must never intercept pointer input');
+    const fs1=await p.locator('#plot-labels .model-chip').first().evaluate(el=>getComputedStyle(el).fontSize);
+    await p.mouse.move(cv.x+cv.width*.62,cv.y+cv.height*.52);await p.waitForTimeout(120);
+    const fs2=await p.locator('#plot-labels .model-chip').first().evaluate(el=>getComputedStyle(el).fontSize);
+    assert.equal(fs1,fs2,'chip text must not resize while floating');
+    const pt=await p.locator('.point').first().boundingBox();
+    await p.mouse.move(pt.x+pt.width/2+4,pt.y+pt.height/2);await p.waitForTimeout(500);
+    const nearHit=await p.evaluate(()=>{
+      const r=document.querySelector('#scatter').getBoundingClientRect();
+      const q=document.querySelector('.point').getBoundingClientRect();
+      const x=q.x+q.width/2-r.x,y=q.y+q.height/2-r.y;
+      return[...document.querySelectorAll('#plot-labels .model-chip')].some(c=>{const[a,b]=c.dataset.anchor.split(',').map(Number);return Math.hypot(a-x,b-y)<=6;});
+    });
+    assert.ok(nearHit,'a chip must anchor to the point under the cursor');
+    await p.waitForTimeout(1400);
+    const idleFx=await p.evaluate(async()=>{
+      const root=document.querySelector('#plot-labels');let n=0;
+      const observer=new MutationObserver(rs=>{n+=rs.length});
+      observer.observe(root,{attributes:true,childList:true,subtree:true,characterData:true});
+      await new Promise(res=>setTimeout(res,300));observer.disconnect();return n;
+    });
+    assert.equal(idleFx,0,'floating labels must stop mutating once settled');
+    await p.mouse.move(10,10);await p.waitForTimeout(500);
+    assert.equal(await p.locator('#plot-labels .model-chip').count(),0,'leaving the chart clears the cluster');
+    await p.locator('#chart-labels').selectOption('off');
+    ok('Floating labels: nearest five, anchored, never resize or intercept, settle quietly and clear on leave');
+  }
   await p.goto(base+'?labels=nearby');await expect(p.locator('#chart-labels')).toHaveValue('off');
-  await p.goto(base+'?labels=all');await expect(p.locator('#chart-labels')).toHaveValue('off');ok('Legacy shared links migrate to None');
+  await p.goto(base+'?labels=all');await expect(p.locator('#chart-labels')).toHaveValue('off');
+  await p.goto(base+'?labels=floating');await expect(p.locator('#chart-labels')).toHaveValue('floating');await p.goto(base);ok('Legacy shared links migrate to None; the floating mode round-trips through URLs');
   await p.goto(base);const overlapping=p.locator('.point[data-overlap]:not([data-overlap="1"])').first();
   await overlapping.click();await expect(p.locator('#chart-selection-detail')).toHaveText('Choose option');
   await p.locator('#chart-selection-detail').click();await expect(p.locator('.overlap-list button').first()).toBeVisible();
@@ -66,7 +102,7 @@ try{
   const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   const tp=await touch.newPage();tp.on('pageerror',e=>errors.push(e.message));
   await tp.goto(base);await expect(tp.locator('.point').first()).toBeVisible();
-  const chartBox=await tp.locator('#scatter svg').boundingBox(),touchSession=await touch.newCDPSession(tp);
+  const chartBox=await tp.locator('#scatter>svg:first-of-type').boundingBox(),touchSession=await touch.newCDPSession(tp);
   const x=Math.round(chartBox.x+chartBox.width*.5),start=Math.round(chartBox.y+chartBox.height*.6),scrollBefore=await tp.evaluate(()=>scrollY);
   await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
   for(let dy=20;dy<=100;dy+=20)await touchSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start-dy}]});
@@ -74,6 +110,26 @@ try{
   await expect.poll(()=>tp.evaluate(()=>scrollY)).toBeGreaterThan(scrollBefore);
   await expect(tp.locator('#chart-selection')).toContainText('Select a point to inspect');
   await tp.locator('.point').first().tap();await expect(tp.locator('#chart-selection-detail')).toBeVisible();
+  await tp.locator('#chart-labels').selectOption('floating');
+  await tp.locator('#scatter').scrollIntoViewIfNeeded();await tp.waitForTimeout(120);
+  const cb=await tp.locator('#scatter>svg:first-of-type').boundingBox();
+  const sx=Math.round(cb.x+cb.width*.5),sy=Math.round(cb.y+cb.height*.4);
+  assert.ok(sy>8&&sy<800,'the drag must stay inside the viewport: '+JSON.stringify({cb,sx,sy}));
+  await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy}]});
+  for(let i=1;i<=6;i++)await touchSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+i*12,y:sy}]});
+  await touchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(tp.locator('.label-dot')).toBeVisible();
+  const tc=await tp.locator('#plot-labels .model-chip').count();
+  assert.ok(tc>0&&tc<=3,'narrow charts label at most three models: '+tc);
+  const dotBefore=await tp.locator('.label-dot').evaluate(el=>el.style.transform);
+  await expect(tp.locator('#label-lock')).toBeVisible();
+  await tp.locator('#label-lock').tap();assert.equal(await tp.locator('#label-lock').getAttribute('aria-pressed'),'true');
+  const sx2=sx+80;
+  await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx2,y:sy}]});
+  for(let i=1;i<=6;i++)await touchSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx2+i*12,y:sy}]});
+  await touchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tp.waitForTimeout(150);
+  assert.equal(await tp.locator('.label-dot').evaluate(el=>el.style.transform),dotBefore,'a locked dot must not move');
   await tp.close();await touch.close();ok('Touch selects a point without a moving callout');
   assert.deepEqual(errors,[]);ok('No chart page errors or failed first-party assets');
   if(process.env.STANDALONE_PATH){const f=await context.newPage();f.on('pageerror',e=>errors.push(e.message));await f.goto('file://'+process.env.STANDALONE_PATH);await expect(f.locator('.point').first()).toBeVisible();await f.locator('.point').first().click();await expect(f.locator('#chart-selection-detail')).toBeVisible();await f.close();ok('Standalone chart selection works');}

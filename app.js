@@ -1,6 +1,6 @@
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
-import {layoutLabels,directionalPoint} from './chart.js';
+import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
@@ -180,7 +180,7 @@ function renderScatter(){
     itemsEl.innerHTML='<b>Company · left half</b>'+companies.map(p=>`<button class="key-item" data-key-company="${esc(p.company)}" aria-pressed="false"><i style="background:${esc(companyColor(p))}"></i>${esc(p.company)}</button>`).join('')
       +'<b>Subscription · right half</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${planColor(p)}"></i>${esc(shortPlan(p))}</button>`).join('');
   } else itemsEl.innerHTML='';
-  if(!points.length){scatter.innerHTML='<div class="chart-empty">No benchmarked options to plot.<small>Widen the range or choose another benchmark.</small></div>';ix.selected=null;ix.focused=null;renderChartSelection();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
+  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML='<div class="chart-empty">No benchmarked options to plot.<small>Widen the range or choose another benchmark.</small></div>';ix.selected=null;ix.focused=null;renderChartSelection();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
   const W=Math.max(240,scatter.clientWidth-10),H=Math.round(Math.max(310,Math.min(state.expanded?500:410,W*.6))),L=W<400?38:48,R=18,T=32,B=46,iw=W-L-R,ih=H-T-B;
   scatter.style.aspectRatio=`${W+10} / ${H}`;
   scatter.style.setProperty('--plot-height',H+'px');
@@ -211,12 +211,12 @@ function renderScatter(){
     svg+='</g>';
     chartPoints.push({id:p.id,x:xx,y:yy,p,group,label,frontier:frontier.some(q=>group.some(g=>g.id===q.id))});
   }
-  svg+='<g id="plot-frontier-labels" aria-hidden="true"></g></svg>';
-  scatter.innerHTML=svg;
+  svg+='</svg>';
+  scatter.innerHTML=svg+'<div class="label-layer" id="plot-labels" aria-hidden="true"></div><button class="icon-button" id="label-lock" type="button" aria-pressed="false" title="Lock labels in place" aria-label="Lock labels in place"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button>';
   plot={W,H,bounds:{x:L,y:T,w:iw,h:ih},points:chartPoints,byId:new Map(chartPoints.map(p=>[p.id,p]))};
   for(const p of plot.points){p.el=scatter.querySelector(`[data-point="${CSS.escape(p.id)}"]`);p.mark=p.el.parentElement;}
   restoreChartHighlight();
-  renderFrontierLabels();
+  renderChartLabels();
   ix.selected=plot.points.find(p=>p.group.some(row=>row.id===previousSelection))?.id||null;
   ix.focused=plot.byId.has(ix.focused)?ix.focused:plot.points[0].id;
   for(const p of plot.points)p.el.tabIndex=p.id===ix.focused?0:-1;
@@ -228,17 +228,185 @@ function renderScatter(){
   performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
 
-function renderFrontierLabels(){
-  const layer=$('#plot-frontier-labels');if(!layer)return;
-  if(state.labels!=='frontier'){layer.replaceChildren();return;}
+// ---- Chart label layer: static frontier chips and floating hover labels ----
+let fx=null,labelsLocked=false;
+function syncLabelLockUI(){
+  const btn=$('#label-lock');if(!btn)return;
+  btn.setAttribute('aria-pressed',String(labelsLocked));
+  const use=btn.querySelector('use');
+  if(use)use.setAttribute('href',labelsLocked?'#i-lock':'#i-unlock');
+  btn.title=labelsLocked?'Unlock labels':'Lock labels in place';
+  btn.setAttribute('aria-label',btn.title);
+}
+function renderChartLabels(){
+  const scatterEl=$('#scatter'),layer=$('#plot-labels');
+  if(fx){fx.stop();fx=null;}
+  if(!scatterEl||!layer)return;
+  scatterEl.classList.toggle('floating-labels',state.labels==='floating');
+  syncLabelLockUI();
+  layer.innerHTML='<svg class="label-lines"></svg>';
+  layer.classList.toggle('on',state.labels==='frontier');
+  if(!plot||!plot.points.length)return;
+  if(state.labels==='frontier')renderFrontierChips(scatterEl,layer);
+  else if(state.labels==='floating')fx=startFloatingLabels(scatterEl,layer);
+}
+function renderFrontierChips(scatterEl,layer){
+  const svg=scatterEl.querySelector('svg');if(!svg)return;
   const points=plot.points.filter(p=>p.frontier&&!p.el.classList.contains('point-dimmed')).slice(0,plot.W<400?2:3);
+  const src=new Map(points.map(q=>[q.id,{x:q.x,y:q.y}]));
   const placed=layoutLabels(points,plot.bounds,{width:118,height:26,gap:6});
-  layer.innerHTML=placed.map(b=>{const name=b.p.display,label=name.length>18?name.slice(0,17)+'…':name;return `<text class="frontier-label" x="${b.x+4}" y="${b.y+17}"><title>${esc(name)}</title>${esc(label)}</text>`}).join('');
+  const base=scatterEl.getBoundingClientRect(),m=svg.getScreenCTM();
+  const to=(x,y)=>({x:m.a*x+m.c*y+m.e-base.left,y:m.b*x+m.d*y+m.f-base.top});
+  const lines=[];
+  for(const b of placed){
+    const name=b.p.display,label=name.length>24?name.slice(0,23)+'…':name;
+    const p0=to(b.x,b.y);
+    const chip=document.createElement('div');
+    chip.className='model-chip frontier-label';chip.textContent=label;chip.title=name;
+    chip.style.transform=`translate(${p0.x.toFixed(1)}px,${p0.y.toFixed(1)}px)`;
+    chip.style.maxWidth='118px';
+    layer.append(chip);
+    const cr=chip.getBoundingClientRect(),cl={x:cr.left-base.left,y:cr.top-base.top,w:cr.width,h:cr.height};
+    const pt=src.get(b.id),pp=to(pt.x,pt.y);
+    const ax=Math.min(Math.max(pp.x,cl.x),cl.x+cl.w),ay=Math.min(Math.max(pp.y,cl.y),cl.y+cl.h);
+    if(Math.hypot(ax-pp.x,ay-pp.y)>10)lines.push(`<path class="label-line frontier-link" d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${pp.x.toFixed(1)} ${pp.y.toFixed(1)}"/>`);
+  }
+  const lineSvg=layer.querySelector('.label-lines');
+  lineSvg.setAttribute('viewBox',`0 0 ${base.width} ${base.height}`);
+  lineSvg.innerHTML=lines.join('');
+}
+function startFloatingLabels(scatterEl,layer){
+  const N=()=>scatterEl.clientWidth<480?3:5;
+  const reducedFx=matchMedia('(prefers-reduced-motion: reduce)');
+  const dot=document.createElement('i');
+  dot.className='label-dot';dot.hidden=true;dot.setAttribute('aria-hidden','true');
+  layer.append(dot);
+  const lineSvg=layer.querySelector('.label-lines');
+  let cards=[],cursor=null,cursorT=0,vel={x:0,y:0},raf=0,lastT=0,lastMove=0,visible=false,locked=labelsLocked,touch=null,clearTimer=0;
+  const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')):[];
+  const localPoint=(cx,cy)=>{const r=scatterEl.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top};};
+  const boundsBox=()=>({minX:4,maxX:scatterEl.clientWidth-4,minY:4,maxY:scatterEl.clientHeight-6});
+  const placeDot=()=>{if(!dot.hidden&&cursor)dot.style.transform=`translate(${cursor.x.toFixed(1)}px,${cursor.y.toFixed(1)}px)`;};
+  const drawCards=()=>{
+    for(const c of cards){
+      c.el.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
+      c.el.dataset.anchor=`${Math.round(c.px)},${Math.round(c.py)}`;
+      const ax=Math.min(Math.max(c.px,c.x),c.x+c.w),ay=Math.min(Math.max(c.py,c.y),c.y+c.h);
+      c.path.setAttribute('d',`M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax+c.px)/2+(c.py-ay)*.12).toFixed(1)} ${((ay+c.py)/2+(ax-c.px)*.12).toFixed(1)} ${c.px.toFixed(1)} ${c.py.toFixed(1)}`);
+    }
+    placeDot();
+  };
+  const loop=()=>{
+    raf=0;
+    const now=performance.now(),dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
+    if(!(dt>0)){raf=requestAnimationFrame(loop);return;}
+    vel.x*=Math.exp(-8*dt);vel.y*=Math.exp(-8*dt);
+    const lx=cursor.x+vel.x*.09,ly=cursor.y+vel.y*.09,bnd=boundsBox();
+    for(const c of cards){c.tx=Math.min(bnd.maxX-c.w,Math.max(bnd.minX,c.slotX+lx));c.ty=Math.min(bnd.maxY-c.h,Math.max(bnd.minY,c.slotY+ly));}
+    let mx=0;
+    if(reducedFx.matches){for(const c of cards){c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
+    else{let remaining=dt;while(remaining>0){const step=Math.min(1/120,remaining);remaining-=step;mx=stepLabelPhysics(cards,step,{bounds:bnd});}}
+    drawCards();
+    if(mx>2||performance.now()-lastMove<260)raf=requestAnimationFrame(loop);
+  };
+  const ensureLoop=()=>{if(!raf&&cards.length&&!reducedFx.matches)raf=requestAnimationFrame(loop);};
+  const retarget=()=>{
+    if(!cursor||!plot)return;
+    const base=scatterEl.getBoundingClientRect();
+    const geo=chartGeometry();
+    const cands=[];for(const tp of pool()){const g=geo.get(tp.id);if(g)cands.push({id:tp.id,name:tp.p.display,x:g.x-base.left,y:g.y-base.top});}
+    const seen=new Set(),near=[];
+    for(const p of pickNearest(cands,cursor.x,cursor.y,cands.length)){
+      if(seen.has(p.name))continue;seen.add(p.name);near.push(p);
+      if(near.length>=N())break;
+    }
+    const offs=slotOffsets(N(),132,26);
+    const busy=new Set(),keep=new Map(cards.map(c=>[c.id,c])),next=[];
+    for(const p of near){
+      const ang=Math.atan2(p.y-cursor.y,p.x-cursor.x);
+      let best=-1,bestD=1e9;
+      offs.forEach((o,i)=>{if(busy.has(i))return;const sa=Math.atan2(o[1]+13,o[0]+66);let d=Math.abs(sa-ang);d=Math.min(d,Math.PI*2-d);if(d<bestD){bestD=d;best=i;}});
+      if(best<0)best=0;
+      busy.add(best);
+      let c=keep.get(p.id);
+      if(!c){
+        const el=document.createElement('div');
+        el.className='model-chip';el.textContent=p.name;el.title=p.name;
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('class','label-line');
+        layer.append(el);lineSvg.append(path);
+        c={id:p.id,name:p.name,el,path,x:cursor.x,y:cursor.y,vx:0,vy:0,w:0,h:0,tx:cursor.x,ty:cursor.y,slotX:0,slotY:0,px:0,py:0};
+        c.w=el.offsetWidth||120;c.h=el.offsetHeight||26;
+      }
+      c.x=Math.max(4,Math.min(base.width-c.w-4,c.x));
+      c.y=Math.max(4,Math.min(base.height-c.h-6,c.y));
+      c.slotX=offs[best][0];c.slotY=offs[best][1];
+      c.px=p.x;c.py=p.y;
+      next.push(c);
+    }
+    for(const c of cards)if(!next.includes(c)){c.el.remove();c.path.remove();}
+    cards=next;
+    if(reducedFx.matches){const lx=cursor.x,ly=cursor.y;for(const c of cards){c.tx=c.slotX+lx;c.ty=c.slotY+ly;c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
+    drawCards();
+  };
+  const clearCards=()=>{for(const c of cards){c.el.remove();c.path.remove();}cards=[];if(raf)cancelAnimationFrame(raf);raf=0;};
+  const showLayer=()=>{clearTimeout(clearTimer);if(!visible){visible=true;layer.classList.add('on');}};
+  const moveCursor=(cx,cy,now)=>{
+    const pos=localPoint(cx,cy);
+    if(cursor){const dt=Math.max(8,now-cursorT)/1000;vel={x:Math.max(-4000,Math.min(4000,(pos.x-cursor.x)/dt)),y:Math.max(-4000,Math.min(4000,(pos.y-cursor.y)/dt))};}
+    cursor=pos;cursorT=now;lastMove=now;
+  };
+  const onMove=e=>{
+    if(!plot||state.labels!=='floating')return;
+    if(e.pointerType==='touch'){
+      if(!touch||e.pointerId!==touch.id)return;
+      if(!touch.moved&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<8)return;
+      touch.moved=true;
+      if(locked)return;
+      showLayer();moveCursor(e.clientX,e.clientY,performance.now());
+      dot.hidden=false;placeDot();
+      retarget();ensureLoop();
+      return;
+    }
+    if(locked)return;
+    showLayer();moveCursor(e.clientX,e.clientY,performance.now());retarget();ensureLoop();
+  };
+  const onDown=e=>{
+    if(!plot||state.labels!=='floating')return;
+    if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  };
+  const onUp=e=>{if(e.pointerType==='touch')touch=null;if(visible)lastMove=performance.now();};
+  const onLeave=()=>{
+    if(!plot||locked||!dot.hidden)return;
+    visible=false;layer.classList.remove('on');
+    clearTimeout(clearTimer);
+    clearTimer=setTimeout(()=>{if(!visible){clearCards();}},220);
+  };
+  const onScroll=()=>{if(visible&&plot&&cursor){retarget();drawCards();}};
+  const stop=()=>{
+    if(raf)cancelAnimationFrame(raf);raf=0;
+    clearTimeout(clearTimer);
+    scatterEl.removeEventListener('pointermove',onMove);
+    scatterEl.removeEventListener('pointerdown',onDown);
+    scatterEl.removeEventListener('pointerup',onUp);
+    scatterEl.removeEventListener('pointercancel',onUp);
+    scatterEl.removeEventListener('pointerleave',onLeave);
+    window.removeEventListener('scroll',onScroll);
+    for(const c of cards){c.el.remove();c.path.remove();}
+    cards=[];
+  };
+  scatterEl.addEventListener('pointermove',onMove);
+  scatterEl.addEventListener('pointerdown',onDown);
+  scatterEl.addEventListener('pointerup',onUp);
+  scatterEl.addEventListener('pointercancel',onUp);
+  scatterEl.addEventListener('pointerleave',onLeave);
+  window.addEventListener('scroll',onScroll,{passive:true});
+  return {stop,setLocked:v=>{locked=v;}};
 }
 // SVG view-box coordinates and CSS hit radii must use the same transform.
 function chartGeometry(){
   if(!ix.geometry){
-    const m=$('#scatter svg').getScreenCTM();
+    const m=$('#scatter>svg').getScreenCTM();
     ix.geometry=new Map(plot.points.map(p=>[p.id,{x:m.a*p.x+m.c*p.y+m.e,y:m.b*p.x+m.d*p.y+m.f}]));
   }
   return ix.geometry;
@@ -736,7 +904,10 @@ function bind(){
     ix.raf=requestAnimationFrame(()=>{ix.raf=0;if(!plot||!ix.pointer)return;setHover(pointerPoint(ix.pointer)?.id||null);ix.pointer=null;});
   });
   scatter.addEventListener('pointerleave',()=>{cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;setHover(null);});
-  scatter.addEventListener('click',e=>{if(!plot)return;selectChart(pointerPoint(e)?.id||null);});
+  scatter.addEventListener('click',e=>{
+    if(e.target.closest('#label-lock')){labelsLocked=!labelsLocked;if(fx)fx.setLocked(labelsLocked);syncLabelLockUI();return;}
+    if(!plot)return;selectChart(pointerPoint(e)?.id||null);
+  });
   scatter.addEventListener('focusin',e=>{
     if(!e.target.matches('.point')||!plot)return;
     for(const p of plot.points)p.el.tabIndex=p.id===e.target.dataset.point?0:-1;

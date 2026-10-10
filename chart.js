@@ -42,3 +42,43 @@ export function directionalPoint(points,currentId,key){
   // At an edge, wrap to the opposite side, favoring the same row/column.
   return choices.sort((a,b)=>a.forward-b.forward||a.lateral-b.lateral)[0]?.point||origin;
 }
+
+// ---- Floating hover labels: nearest-N selection and a tiny spring/repulsion solver ----
+export function pickNearest(points,x,y,n){
+  return points.map(p=>({p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d).slice(0,n).map(e=>e.p);
+}
+export function slotOffsets(count,w,h){
+  const five=[[-w-26,-h-30],[26,-h-30],[-w-44,4],[44,4],[-w/2,h+22]];
+  const three=[[-w-26,-h-30],[26,-h-30],[-w/2,h+26]];
+  return (count<=3?three:five).slice(0,count);
+}
+// One fixed substep of the label solver. Cards are {x,y,vx,vy,w,h,tx,ty}.
+// Targets spring, overlapping cards repel like same-pole magnets, and the
+// return value is the largest remaining speed so the caller can stop its loop.
+export function stepLabelPhysics(cards,dt,{bounds,spring=140,damping=16,repel=900,gap=6,maxSpeed=2400}={}){
+  for(const c of cards){
+    c.vx+=(spring*(c.tx-c.x)-damping*c.vx)*dt;
+    c.vy+=(spring*(c.ty-c.y)-damping*c.vy)*dt;
+  }
+  for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+    const a=cards[i],b=cards[j];
+    const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
+    const ox=(a.w+b.w)/2+gap-Math.abs(ax-bx);
+    const oy=(a.h+b.h)/2+gap-Math.abs(ay-by);
+    if(ox>0&&oy>0){
+      const dx=(ax-bx)||0.01,dy=(ay-by)||0.01,d=Math.hypot(dx,dy)||1;
+      const push=repel*Math.min(ox,oy)*dt;
+      a.vx+=dx/d*push;a.vy+=dy/d*push;
+      b.vx-=dx/d*push;b.vy-=dy/d*push;
+    }
+  }
+  let maxV=0;
+  for(const c of cards){
+    const s=Math.hypot(c.vx,c.vy);
+    if(s>maxSpeed){c.vx*=maxSpeed/s;c.vy*=maxSpeed/s;}
+    c.x+=c.vx*dt;c.y+=c.vy*dt;
+    if(bounds){c.x=Math.min(bounds.maxX-c.w,Math.max(bounds.minX,c.x));c.y=Math.min(bounds.maxY-c.h,Math.max(bounds.minY,c.y));}
+    maxV=Math.max(maxV,Math.hypot(c.vx,c.vy));
+  }
+  return maxV;
+}

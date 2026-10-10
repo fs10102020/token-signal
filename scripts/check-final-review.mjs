@@ -77,7 +77,7 @@ try{
     await p.evaluate(()=>{window.summaries=[];new MutationObserver(()=>summaries.push(document.querySelector('#results-status').textContent)).observe(document.querySelector('#results-status'),{childList:true,subtree:true,characterData:true})});
     await p.locator('#search').fill('kimi');await p.clock.runFor(200);await expect(status).toBeEmpty();
     await p.locator('#search').fill('claude');await p.clock.runFor(299);await expect(status).toBeEmpty();await p.clock.runFor(1);
-    const count=Number(await p.locator('#result-count').textContent());
+    const count=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);
     const message=`${count} matching options. Showing 1 to ${Math.min(12,count)}. Sorted by Best value.`;
     await expect(status).toHaveText(message);assert.deepEqual(await p.evaluate(()=>summaries),[message]);
     await p.locator('#search').dispatchEvent('input');await p.clock.runFor(300);assert.deepEqual(await p.evaluate(()=>summaries),[message]);
@@ -87,13 +87,13 @@ try{
     await p.locator('#sort').selectOption('monthly');await p.clock.runFor(1);await expect(status).toContainText('Sorted by Lowest fee.');
     await p.locator('#next').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 13 to 24.');
     await p.locator('#prev').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 1 to 12.');
-    await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText(await p.locator('#result-count').textContent()+' matching options.');
+    await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
     await p.locator('[data-preset="all"]').click();await p.clock.runFor(1);await expect(status).toContainText('Sorted by Best value.');
     await p.locator('#search').fill('no-matching-model');await p.clock.runFor(300);await expect(status).toHaveText('No matching options.');
-    await p.locator('#search').fill('SWE-2');await p.clock.runFor(300);await expect(p.locator('#result-count')).toHaveText('1');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Best value.');
+    await p.locator('#search').fill('SWE-2');await p.clock.runFor(300);await expect(p.locator('#page-label')).toContainText('of 1 options');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Best value.');
     await p.locator('#search').fill('claude');await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('20');
     const before=await status.textContent();await p.clock.runFor(500);await expect(status).toHaveText(before);
-    await p.locator('#reset').click();await p.clock.runFor(1);await expect(status).toContainText(await p.locator('#result-count').textContent()+' matching options.');
+    await p.locator('#reset').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
     const reset=await status.textContent();await p.locator('#theme-mode').selectOption('light');await p.locator('#chart-labels').selectOption('frontier');await p.locator('.compare-checkbox').first().check();await p.setViewportSize({width:1250,height:1000});await p.clock.runFor(500);await expect(status).toHaveText(reset);
   },true);
   await check('Comparison selection retains keyboard focus and can be toggled twice',async p=>{

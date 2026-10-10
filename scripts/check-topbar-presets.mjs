@@ -118,11 +118,18 @@ try{
   for(const preset of ['budget20','premium','intro','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
-    if(preset==='intro')await expect(p.locator('#result-count')).toHaveText('0');
-    if(preset==='all')await expect(p.locator('#result-count')).toHaveText('252');
+    if(preset==='intro')await expect(p.locator('#page-label')).toContainText('0 matching options');
+    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 252 options');
   }
   await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();
   console.log('PASS Moved presets retain keyboard activation, pressed states and result filtering; actions remain usable');checks.push('Preset behavior');
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({width:390,height:844});
+  const toolbarH=await p.locator('.toolbar').evaluate(el=>el.getBoundingClientRect().height);
+  await p.locator('#refresh').evaluate(el=>{el.disabled=true;el.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refreshing…</span>';});
+  assert.equal(await p.locator('.toolbar').evaluate(el=>el.getBoundingClientRect().height),toolbarH,'refreshing label must not grow the toolbar');
+  assert.ok(await p.locator('.toolbar').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),'toolbar stays inside the viewport while refreshing');
+  console.log('PASS Refreshing state keeps the toolbar on one row at the same height');checks.push('Refreshing toolbar');
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors,geometry},null,2));
 }finally{await browser.close()}

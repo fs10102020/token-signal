@@ -20,7 +20,7 @@ async function check(name,run){
 try{
   await check('Wide headers share a row, title left and controls right',async p=>{
     await p.screenshot({path:out+'/desktop.png',fullPage:true});
-    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#sort'],['.filter-heading','h2','#reset']]){
+    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#view-menu>summary'],['.filter-heading','h2','#reset']]){
       const geometry=await p.locator(header).evaluate((el,{title,controls})=>{
         const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,mid:b.top+b.height/2}};
         return{header:r(el),title:r(el.querySelector(title)),controls:r(el.querySelector(controls))};
@@ -107,16 +107,16 @@ try{
         const rect=el=>{const r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,mid:r.top+r.height/2}};
         const h=document.querySelector('.scatter-panel .panel-header'),h2=h.querySelector('h2'),controls=h.querySelector('.chart-controls');
         const labels=[...controls.querySelectorAll('label')].map(l=>{const sel=l.querySelector('select');const text=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());const range=document.createRange();range.selectNodeContents(text);const cap=range.getBoundingClientRect();const cx=r=>r.left+r.width/2;return{select:rect(sel),label:rect(l),direction:getComputedStyle(l).flexDirection,captionCx:cx(cap),selectCx:cx(sel.getBoundingClientRect())};});
-        const rank=document.querySelector('.ranking-heading'),rh2=rank.querySelector('h2'),count=document.querySelector('#result-count'),legend=rank.querySelector('.value-legend');
-        const sort=rank.querySelector('#sort'),pager=document.querySelector('.pagination'),menu=document.querySelector('#view-menu>summary');
-        return {header:rect(h),title:rect(h2),controls:rect(controls),expand:rect(controls.querySelector('#expand-chart')),labels,rank:{header:rect(rank),title:rect(rh2),count:rect(count),legend:rect(legend),sort:rect(sort),pager:rect(pager),menu:rect(menu)},overflow:document.documentElement.scrollWidth>innerWidth};
+        const rank=document.querySelector('.ranking-heading'),rh2=rank.querySelector('h2'),legend=rank.querySelector('.value-legend');
+        const sort=rank.querySelector('#sort'),menu=document.querySelector('#view-menu>summary');
+        return {header:rect(h),title:rect(h2),controls:rect(controls),expand:rect(controls.querySelector('#expand-chart')),labels,rank:{header:rect(rank),title:rect(rh2),legend:rect(legend),sort:rect(sort),menu:rect(menu)},overflow:document.documentElement.scrollWidth>innerWidth};
       });
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>l.select.width<=66&&l.select.height<=34&&l.label.height>=l.select.height+6&&l.direction==='column-reverse'),JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>l.label.left>=m.header.left-1&&l.label.right<=m.header.right+1),JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>Math.abs(l.captionCx-l.selectCx)<=2),'captions centered under selects: '+JSON.stringify({width,captions:m.labels.map(l=>({captionCx:+l.captionCx.toFixed(1),selectCx:+l.selectCx.toFixed(1)}))}));
-      assert.ok(m.rank.count.left>=m.rank.title.right-1,JSON.stringify({width,m}));
       assert.ok(m.rank.legend.right<=m.rank.header.right+1,JSON.stringify({width,m}));
+      assert.ok(m.rank.menu.top>=m.rank.header.top-1&&m.rank.menu.bottom<=m.rank.header.bottom+1,'view trigger lives in the header: '+JSON.stringify({width,menu:m.rank.menu,header:m.rank.header}));
       await expect(p.locator('#stats-dock')).toBeHidden();
       if(width>=360){
         assert.ok(m.header.height<=72,JSON.stringify({width,m}));
@@ -124,13 +124,13 @@ try{
         assert.ok(Math.abs(m.expand.top-m.labels[0].select.top)<=1&&Math.abs(m.expand.height-m.labels[0].select.height)<=1,'option boxes and expand button share one line: '+JSON.stringify({width,m}));
         assert.ok(Math.abs(m.rank.sort.mid-m.rank.title.mid)<=6,'sort shares the title line: '+JSON.stringify({width,sort:m.rank.sort,title:m.rank.title}));
         assert.ok(m.rank.sort.left>=m.rank.title.right-1,JSON.stringify({width,m}));
+        assert.ok(m.rank.menu.left>=m.rank.sort.right-1&&m.rank.menu.left-m.rank.sort.right<=12,'view trigger sits next to the sort: '+JSON.stringify({width,menu:m.rank.menu,sort:m.rank.sort}));
         assert.ok(m.rank.legend.top>=m.rank.title.bottom-2,'legend sits on its own flush row: '+JSON.stringify({width,legend:m.rank.legend,title:m.rank.title}));
       }else{
         assert.ok(m.rank.sort.top>=m.rank.title.bottom-2,'sort stacks below the title: '+JSON.stringify({width,sort:m.rank.sort,title:m.rank.title}));
         assert.ok(m.rank.sort.right>=m.rank.header.right-17,'stacked sort spans the row: '+JSON.stringify({width,sort:m.rank.sort,header:m.rank.header}));
         assert.ok(m.rank.legend.top>=m.rank.sort.bottom-2,'legend sits below the stacked sort: '+JSON.stringify({width,legend:m.rank.legend,sort:m.rank.sort}));
       }
-        assert.ok(m.rank.menu.top>=m.rank.pager.top-1&&m.rank.menu.bottom<=m.rank.pager.bottom+1,'view trigger lives in the pager: '+JSON.stringify({width,menu:m.rank.menu,pager:m.rank.pager}));
     }
   });
   await check('Phone filter search and presets stay inside the panel gutters at dense size',async p=>{

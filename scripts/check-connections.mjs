@@ -22,13 +22,13 @@ try{
   const pickProvider=async name=>{await p.locator('#provider-picker').evaluate(el=>el.open=true);const boxes=p.locator('#provider-options [data-provider]');const n=await boxes.count();for(let i=0;i<n;i++){const b=boxes.nth(i);if((await b.getAttribute('data-provider'))===name){if(!(await b.isChecked()))await b.check({force:true});}else if(await b.isChecked())await b.uncheck({force:true});}};
   for(const provider of providers){
     await pickProvider(provider);
-    await expect(p.locator('#result-count')).toHaveText(String(selectRows(all,{...defaults,provider}).rows.length));
+    await expect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,provider}).rows.length} options`);
   }
   ok(`All ${providers.length} provider filters match the normalized data`);
   // Repeated provider parameters are OR-ed; a legacy single value stays valid.
   const [first,second]=providers.slice(0,2);
   await p.goto(base+`?provider=${encodeURIComponent(first)}&provider=${encodeURIComponent(second)}`);
-  await expect(p.locator('#result-count')).toHaveText(String(selectRows(all,{...defaults,provider:`${first},${second}`}).rows.length));
+  await expect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,provider:`${first},${second}`}).rows.length} options`);
   assert.deepEqual(await p.evaluate(()=>[...new URL(location.href).searchParams.getAll('provider')]),[first,second]);
   ok('Repeated provider parameters select the union and a single value stays compatible');
   for(const logo of new Set(all.map(p=>p.logo).filter(Boolean))){
@@ -69,11 +69,11 @@ try{
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
   await pickProvider('Xiaomi');
   const daytime=selectRows(all,{...defaults,provider:'Xiaomi'}).rows.length;
-  await expect(p.locator('#result-count')).toHaveText(String(daytime));
+  await expect(p.locator('#page-label')).toContainText(`of ${daytime} options`);
   await p.locator('#special').check();
   const allWindows=selectRows(all,{...defaults,provider:'Xiaomi',special:true}).rows.length;
   assert.equal(allWindows-daytime,16);
-  await expect(p.locator('#result-count')).toHaveText(String(allWindows));
+  await expect(p.locator('#page-label')).toContainText(`of ${allWindows} options`);
   await p.locator('#search').fill('MiMo V2.6 Pro');
   await p.locator('.model-link[data-detail="mimo_token_lite_night::mimo-v2.6-pro"]').click();
   await expect(p.locator('#modal-content')).toContainText('00:00 to 08:00 Beijing');

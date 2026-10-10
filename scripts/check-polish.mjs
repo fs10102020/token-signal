@@ -92,15 +92,14 @@ try{
     const raw=[...css.matchAll(/border-radius:[^;}]*/g)].map(m=>m[0]).filter(r=>/[0-9]+px/.test(r));
     assert.deepEqual(raw,[],'raw pixel radii remain: '+raw.join(', '));
   });
-  await check('Ranking header keeps the count with the title and the value legend right-aligned',async p=>{
+  await check('Ranking header keeps the sort beside the title and the value legend right-aligned',async p=>{
     for(const width of [320,390,820,1440]){
       await p.setViewportSize({width,height:1000});
       const m=await p.locator('.ranking-heading').evaluate(el=>{
-        const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
+        const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
         const mid=r=>(r.top+r.bottom)/2;
-        return {countBeside:count.left>=heading.right-1,legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,sortOnTitle:Math.abs(mid(sort)-mid(heading))<=6,sortAfterTitle:sort.left>=heading.right-1,sortContained:sort.left>=panel.left-1&&sort.right<=panel.right+1,sortBelowTitle:sort.top>=heading.bottom-2,legendBelowSort:legend.top>=sort.bottom-2,overflow:document.documentElement.scrollWidth>innerWidth};
+        return {legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,sortOnTitle:Math.abs(mid(sort)-mid(heading))<=6,sortAfterTitle:sort.left>=heading.right-1,sortContained:sort.left>=panel.left-1&&sort.right<=panel.right+1,sortBelowTitle:sort.top>=heading.bottom-2,legendBelowSort:legend.top>=sort.bottom-2,overflow:document.documentElement.scrollWidth>innerWidth};
       });
-      assert.ok(m.countBeside,JSON.stringify({width,m}));
       assert.equal(m.legendText,'Value:GreatOkayBad',JSON.stringify({width,m}));
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
       assert.ok(m.sortContained,JSON.stringify({width,m}));
@@ -156,11 +155,11 @@ try{
   });
   await check('Empty and unscored-only selections report a missing best score explicitly',async p=>{
     await p.locator('#search').fill('no-such-offer-xyz');
-    await expect(p.locator('#result-count')).toHaveText('0');
+    await expect(p.locator('#page-label')).toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
     // MiMo V2.6 is now scored in AA v4.3.2; Composer remains a real unscored result.
     await p.locator('#search').fill('Composer 2.5');
-    await expect(p.locator('#result-count')).not.toHaveText('0');
+    await expect(p.locator('#page-label')).not.toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
   });
   await check('Rejected fourth comparison does not claim the option was added',async p=>{
@@ -174,7 +173,7 @@ try{
   });
   await check('Unmetered-only allowance panel explains why its matching offer has no bar',async p=>{
     await p.locator('#search').fill('SWE-2');
-    await expect(p.locator('#result-count')).not.toHaveText('0');
+    await expect(p.locator('#page-label')).toContainText('of 1 options');
     await expect(p.locator('#bars')).toContainText('Unmetered');
     await expect(p.locator('#bars')).not.toContainText('No matching subscriptions');
   });
@@ -281,9 +280,9 @@ try{
       for(const option of ['value','intelligence','monthly','allowance']){
         await p.locator('#sort').selectOption(option);
         const layout=await p.locator('.ranking-panel').evaluate(el=>{
-          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),foot=document.querySelector('.site-footer').getBoundingClientRect(),csv=document.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect(),count=el.querySelector('#result-count').getBoundingClientRect();
+          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),foot=document.querySelector('.site-footer').getBoundingClientRect(),csv=document.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect();
           const clipped=[...el.querySelectorAll('td')].filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
-          return {overflow:document.documentElement.scrollWidth>innerWidth,contained:sort.left>=box.left&&sort.right<=box.right&&csv.left>=foot.left&&csv.right<=foot.right,titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<count.right&&title.right>count.left&&title.top<count.bottom&&title.bottom>count.top,clipped};
+          return {overflow:document.documentElement.scrollWidth>innerWidth,contained:sort.left>=box.left&&sort.right<=box.right&&csv.left>=foot.left&&csv.right<=foot.right,titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<sort.right&&title.right>sort.left&&title.top<sort.bottom&&title.bottom>sort.top,clipped};
         });
         assert.equal(layout.overflow,false,JSON.stringify({width,theme,option,layout}));assert.ok(layout.contained);assert.equal(layout.titleAlign,'start');assert.equal(layout.titleOverlap,false,JSON.stringify({width,theme,option,layout}));assert.deepEqual(layout.clipped,[]);evidence.push({width,theme,option,layout});
       }

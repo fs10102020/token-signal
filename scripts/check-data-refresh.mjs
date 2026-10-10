@@ -20,10 +20,10 @@ try{
   const detail=async id=>{await p.locator(`.model-link[data-detail="${id}"]`).click();await p.locator('#modal[open]').waitFor();return p.locator('#modal-content').textContent();};
   await goto('');
   assert.equal(data.points.length,318);assert.equal(meta.commit,'35b06e01ea25dd0ee0d34cf43e4654042c286f84');
-  assert.equal(await p.locator('#result-count').textContent(),String(selectRows(all,defaults).rows.length));
+  assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),selectRows(all,defaults).rows.length);
   await p.locator('[data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/64 \/ 74 model families/);await p.keyboard.press('Escape');
   ok('Published snapshot has 318 entries and 64/74 reviewed model-family coverage');
-  await goto('?provider=Factory');assert.equal(await p.locator('#result-count').textContent(),'28');
+  await goto('?provider=Factory');await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label').textContent));assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),28);
   const factoryText=await detail('droid_max::gpt-6-luna');
   assert.match(factoryText,/not a direct measurement/);assert.match(factoryText,/Anthropic workload/);
   assert.match(factoryText,/30-day rolling/);assert.match(factoryText,/cannot be added/);

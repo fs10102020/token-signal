@@ -84,34 +84,29 @@ ok('Section and panel titles follow the compact left-aligned header pattern');
 for(const width of [761,950,1440]){
   await p.setViewportSize({width,height:1000});
   const m=await p.locator('.ranking-heading').evaluate(el=>{
-   const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
-   return {countDelta:count.left-heading.right,sameRow:Math.abs(heading.top-count.top)<12&&Math.abs(count.top-sort.top)<12,legendBeforeSort:legend.right<=sort.left+1,legendAfterTitle:legend.left>heading.right,sortInset:panel.right-sort.right,overflow:document.documentElement.scrollWidth>innerWidth};
+   const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),menu=box(el.querySelector('#view-menu>summary')),panel=box(el);
+   return {sameRow:Math.abs(heading.top-sort.top)<12&&Math.abs(sort.top-menu.top)<12,legendBeforeSort:legend.right<=sort.left+1,legendAfterTitle:legend.left>heading.right,menuAfterSort:menu.left>=sort.right-1&&menu.left-sort.right<=12,sortInset:panel.right-menu.right,overflow:document.documentElement.scrollWidth>innerWidth};
   });
   assert.ok(m.sameRow,`Ranking header wraps at ${width}px`);
-  assert.ok(m.countDelta>=0&&m.countDelta<=20,`Ranking count is not beside the title at ${width}px: ${JSON.stringify(m)}`);
   assert.ok(m.legendBeforeSort&&m.legendAfterTitle,`Ranking legend is not in the right group at ${width}px: ${JSON.stringify(m)}`);
-  assert.ok(m.sortInset<=22,`Ranking sort is not right-aligned at ${width}px: ${JSON.stringify(m)}`);
+  assert.ok(m.menuAfterSort,`Ranking view trigger is not next to the sort at ${width}px: ${JSON.stringify(m)}`);
+  assert.ok(m.sortInset<=22,`Ranking controls are not right-aligned at ${width}px: ${JSON.stringify(m)}`);
   assert.equal(m.overflow,false,`Horizontal overflow at ${width}px`);
 }
-// Phone widths: the count and sort ride the title line, the legend takes its own flush row, the view trigger sits in the pager.
+// Phone widths: the title, sort and view trigger share the title line (sort stacks at <=360px), the legend takes its own flush row.
 await p.setViewportSize({width:390,height:844});
 const phone=await p.locator('.ranking-heading').evaluate(el=>{
-  const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),count=box(el.querySelector('#result-count')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),panel=box(el);
+  const box=x=>x.getBoundingClientRect(),heading=box(el.querySelector('h2')),legend=box(el.querySelector('.value-legend')),sort=box(el.querySelector('#sort')),menu=box(el.querySelector('#view-menu>summary')),panel=box(el);
   const cross=r=>(r.top+r.bottom)/2;
-  return {countBeside:count.left>=heading.right-1&&Math.abs(cross(count)-cross(heading))<=8,sortOnTitle:sort.left>=heading.right-1&&Math.abs(cross(sort)-cross(heading))<=6,legendOwnRow:legend.top>=heading.bottom-2,legendInset:panel.right-legend.right,overflow:document.documentElement.scrollWidth>innerWidth};
+  return {sortOnTitle:sort.left>=heading.right-1&&Math.abs(cross(sort)-cross(heading))<=6,menuAfterSort:menu.left>=sort.right-1&&menu.left-sort.right<=12&&Math.abs(cross(menu)-cross(sort))<=6,legendOwnRow:legend.top>=heading.bottom-2,legendInset:panel.right-legend.right,overflow:document.documentElement.scrollWidth>innerWidth};
 });
-const pager=await p.locator('.pagination').evaluate(el=>{
-  const menu=el.querySelector('#view-menu>summary').getBoundingClientRect(),bar=el.getBoundingClientRect();
-  return {menuInPager:menu.top>=bar.top-1&&menu.bottom<=bar.bottom+1};
-});
-assert.ok(phone.countBeside,`Ranking count is not beside the title at 390px: ${JSON.stringify(phone)}`);
 assert.ok(phone.sortOnTitle,`Ranking sort is not on the title line at 390px: ${JSON.stringify(phone)}`);
+assert.ok(phone.menuAfterSort,`Ranking view trigger is not next to the sort at 390px: ${JSON.stringify(phone)}`);
 assert.ok(phone.legendOwnRow,`Ranking legend is not on its own row at 390px: ${JSON.stringify(phone)}`);
 assert.ok(phone.legendInset<=22,`Ranking legend is not right-aligned at 390px: ${JSON.stringify(phone)}`);
-assert.ok(pager.menuInPager,`Ranking view trigger is not in the pager at 390px: ${JSON.stringify(pager)}`);
 assert.equal(phone.overflow,false,'Horizontal overflow at 390px');
 await p.setViewportSize({width:1440,height:1000});
-ok('Ranking count and sort ride the title, legend on its own row, view trigger in the pager on phones');
+ok('Ranking title, sort and view trigger share the title line, legend on its own row on phones');
 // Filter checkboxes: explicit columns, real gap, 44px rows and single-toggle labels.
 await p.goto(base);await p.waitForSelector('.bar-row');
 const boxes=await p.locator('.checks .check-label').evaluateAll(els=>els.map(l=>{
@@ -155,15 +150,15 @@ await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').c
 await p.locator('#bars-collapse').click();assert.equal(await p.locator('.bar-row').count(),5);assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-more');
 while(await p.locator('#bars-more').isVisible())await p.locator('#bars-more').click();
 // This snapshot includes one unmetered promotion, which has no finite bar length.
-const total=Number(await p.locator('#result-count').textContent())-1;assert.equal(await p.locator('.bar-row').count(),total);
+const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])-1;assert.equal(await p.locator('.bar-row').count(),total);
 assert.match(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(total/5)*5-5);
 await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.bar-row').count(),5);ok('Five-step expansion to total, fewer, collapse, focus and metric reset');
 await p.locator('[data-preset=budget20]').click();assert.equal(await p.locator('#price-max').inputValue(),'20');
-assert.ok(Number(await p.locator('#result-count').textContent())>0);
+assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);
 await p.locator('[data-preset=premium]').click();assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
-await p.locator('[data-preset=intro]').click();assert.equal(await p.locator('#result-count').textContent(),'0');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
+await p.locator('[data-preset=intro]').click();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
 await p.locator('[data-preset=all]').click();ok('Inclusive budget/premium presets and useful introductory empty state');
 // The quick-view chip must deactivate whenever a filter it would reset is off-default.
 await p.locator('#special').check();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
@@ -171,10 +166,10 @@ await p.locator('#special').uncheck();assert.equal(await p.locator('[data-preset
 await p.locator('#sort').selectOption('monthly');assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
 await p.locator('#sort').selectOption('value');ok('Current-offers chip tracks every control it would reset');
 await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('5');
-assert.equal(await p.locator('#result-count').textContent(),'0');
+await expect(p.locator('#page-label')).toContainText('0 matching options');
 assert.match(await p.locator('#empty-text').textContent(),/minimum must not exceed maximum/);
 await p.locator('#price-min').fill('');await p.locator('#price-max').fill('');
-assert.ok(Number(await p.locator('#result-count').textContent())>0);ok('Invalid ranges explain the empty result and recover');
+assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);ok('Invalid ranges explain the empty result and recover');
 await p.locator('#chart-colors').selectOption('company');await p.locator('#color-key summary').click();
 const colors=await p.locator('.key-item i').evaluateAll(els=>els.map(e=>e.style.background));assert.equal(new Set(colors).size,colors.length);
 await p.locator('.key-item').first().focus();assert.ok(await p.locator('.point-dimmed').count()>0);
@@ -338,7 +333,7 @@ ok('Fixed chart selection panel follows the active benchmark');
 await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal(await p.locator('.provider-mark img').count(),await p.locator('.model-cell').count());assert.ok(await p.locator('.provider-mark img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));ok('Kimi images load locally');
 assert.deepEqual(errors,[]);ok('No browser errors or failed local assets');
 if(process.env.STANDALONE_PATH){
- const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number(await file.locator('#result-count').textContent())>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
+ const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number((await file.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
 }
 if(process.env.STANDALONE_PATH){
  const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await expect(file.locator('.bar-row')).toHaveCount(5);

@@ -52,7 +52,7 @@ try{
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','true');
     await expect(p.locator('#ranking-body tr')).toHaveCount(2);
-    await expect(p.locator('#result-count')).toHaveText('2');
+    await expect(p.locator('#page-label')).toContainText('of 2 options');
     await expect(p.locator('#stats .stat').first().locator('strong')).toHaveText('2');
     await expect(p.locator('.bar-row')).toHaveCount(2);
     await expect(p.locator('#watch-note')).toBeHidden();
@@ -62,7 +62,7 @@ try{
     await expect(p.locator('#watch-count')).toHaveText('1');
     await p.locator('#watch-view').click();
     await expect(p.locator('#ranking-body tr')).toHaveCount(total);
-    assert.equal(await p.locator('#result-count').textContent()!=='1',true);
+    assert.equal((await p.locator('#page-label').textContent()).includes('of 1 options'),false);
   });
   await check('Watched offers missing from the snapshot get an explanation',async p=>{
     await p.locator('#ranking-body .watch-toggle').first().click();
@@ -72,7 +72,7 @@ try{
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-note')).toBeVisible();
     await expect(p.locator('#watch-note')).toContainText('1 watched offer is no longer');
-    await expect(p.locator('#result-count')).toHaveText('1');
+    await expect(p.locator('#page-label')).toContainText('of 1 options');
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-note')).toBeHidden();
   });
@@ -259,6 +259,7 @@ try{
     await expect(p.locator('input[name="rank-density"][value="comfortable"]')).toBeChecked();
     assert.ok((await p.locator('#ranking-body tr').first().boundingBox()).height>compactHeight+6);
     assert.equal(await table.locator('thead th').first().evaluate(el=>getComputedStyle(el).position),'sticky');
+    await p.locator('#view-menu>summary').click();
     await p.locator('#ranking-body .row-copy').first().click();
     await expect(p.locator('#toast')).toContainText('Row copied');
     const copied=await p.evaluate(()=>window.__copied||[]);
@@ -291,7 +292,7 @@ try{
     assert.equal(JSON.parse(fs.readFileSync(await dl2.path(),'utf8')).version,1);
     await p.keyboard.press('Escape');
   });
-  await check('Ranking view menu opens fully inside the card on phones',async p=>{
+  await check('Ranking view menu opens inside the card below its header trigger',async p=>{
     for(const width of [390,320]){
       await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
       await p.locator('#view-menu>summary').scrollIntoViewIfNeeded();
@@ -302,13 +303,26 @@ try{
         const panel=document.querySelector('.view-menu-panel').getBoundingClientRect();
         const trigger=document.querySelector('#view-menu>summary').getBoundingClientRect();
         const labels=[...document.querySelectorAll('.view-menu-panel .check-label span')].map(el=>el.getBoundingClientRect());
-        return {card,panel,trigger,labelLefts:labels.map(r=>r.left),labelRights:labels.map(r=>r.right),opaque:getComputedStyle(document.querySelector('.view-menu-panel')).backgroundColor};
+        const density=[...document.querySelectorAll('.view-menu-panel input[name="rank-density"]')].map(el=>{const r=el.getBoundingClientRect(),t=el.closest('.check-label').querySelector('span').getBoundingClientRect();return{dy:(r.top+r.height/2)-((t.top+t.bottom)/2),h:r.height};});
+        return {card,panel,trigger,labelLefts:labels.map(r=>r.left),density};
       });
       assert.ok(m.panel.left>=m.card.left-1&&m.panel.right<=m.card.right+1,JSON.stringify({width,panel:m.panel,card:m.card}));
       assert.ok(m.labelLefts.every(x=>x>=m.panel.left+8),JSON.stringify({width,labelLefts:m.labelLefts,panel:m.panel}));
-      assert.ok(m.panel.bottom<=m.trigger.top+1,'menu opens upward from its trigger: '+JSON.stringify({width,panel:m.panel,trigger:m.trigger}));
+      assert.ok(m.panel.top>=m.trigger.bottom-1,'menu opens below its header trigger: '+JSON.stringify({width,panel:m.panel,trigger:m.trigger}));
+      assert.ok(m.density.every(d=>Math.abs(d.dy)<=3&&d.h<=24),'density radios centered on their labels: '+JSON.stringify({width,density:m.density}));
       await p.keyboard.press('Escape');
     }
+  });
+  await check('Opening Views does not shift the page sideways',async p=>{
+    await p.setViewportSize({width:1440,height:1000});
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).scrollbarGutter),'stable');
+    const before=await p.locator('.section-heading h1').evaluate(el=>el.getBoundingClientRect().left);
+    await p.locator('#views').click();
+    await expect(p.locator('#modal')).toBeVisible();
+    const during=await p.locator('.section-heading h1').evaluate(el=>el.getBoundingClientRect().left);
+    assert.ok(Math.abs(during-before)<=1,JSON.stringify({before,during}));
+    await p.keyboard.press('Escape');
+    await expect(p.locator('#modal')).toBeHidden();
   });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));

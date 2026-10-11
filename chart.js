@@ -55,7 +55,9 @@ export function slotOffsets(count,w,h){
 // One fixed substep of the label solver. Cards are {x,y,vx,vy,w,h,tx,ty}.
 // Targets spring, overlapping cards repel like same-pole magnets, and the
 // return value is the largest remaining speed so the caller can stop its loop.
-export function stepLabelPhysics(cards,dt,{bounds,spring=140,damping=16,repel=900,gap=6,maxSpeed=2400}={}){
+// Defaults are near-critically damped: labels glide to their slots with
+// minimal overshoot instead of oscillating around the cursor.
+export function stepLabelPhysics(cards,dt,{bounds,spring=90,damping=20,repel=600,gap=6,maxSpeed=1200}={}){
   for(const c of cards){
     c.vx+=(spring*(c.tx-c.x)-damping*c.vx)*dt;
     c.vy+=(spring*(c.ty-c.y)-damping*c.vy)*dt;

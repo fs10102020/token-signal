@@ -39,6 +39,14 @@ test('label physics settles on target without unbounded speed',()=>{
   stepLabelPhysics(fast,1/30,{bounds:{minX:-1e9,maxX:1e9,minY:-1e9,maxY:1e9}});
   assert.ok(Math.hypot(fast[0].vx,fast[0].vy)<=2400+1e-9);
 });
+test('calm label physics barely overshoots its target',()=>{
+  const cards=[{x:0,y:0,vx:0,vy:0,w:100,h:26,tx:220,ty:0}];
+  const bounds={minX:-1000,maxX:1000,minY:-1000,maxY:1000};
+  let maxX=0;
+  for(let i=0;i<600;i++){stepLabelPhysics(cards,1/120,{bounds});maxX=Math.max(maxX,cards[0].x);}
+  assert.ok(Math.hypot(cards[0].x-220,cards[0].y)<2,JSON.stringify(cards[0]));
+  assert.ok(maxX-220<11,'labels must glide, not oscillate past the slot: '+maxX);
+});
 test('overlapping labels push apart like same-pole magnets',()=>{
   const cards=[{x:0,y:0,vx:0,vy:0,w:110,h:26,tx:0,ty:0},{x:14,y:6,vx:0,vy:0,w:110,h:26,tx:0,ty:0}];
   const bounds={minX:-400,maxX:400,minY:-400,maxY:400};

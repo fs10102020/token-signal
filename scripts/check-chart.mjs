@@ -51,14 +51,25 @@ try{
     const fs2=await p.locator('#plot-labels .model-chip').first().evaluate(el=>getComputedStyle(el).fontSize);
     assert.equal(fs1,fs2,'chip text must not resize while floating');
     const pt=await p.locator('.point').first().boundingBox();
+    const hoverId=await p.locator('.point').first().getAttribute('data-point');
     await p.mouse.move(pt.x+pt.width/2+4,pt.y+pt.height/2);await p.waitForTimeout(500);
-    const nearHit=await p.evaluate(()=>{
+    const nearHit=await p.evaluate((hid)=>{
       const r=document.querySelector('#scatter').getBoundingClientRect();
-      const q=document.querySelector('.point').getBoundingClientRect();
+      const q=document.querySelector(`.point[data-point="${hid}"]`).getBoundingClientRect();
       const x=q.x+q.width/2-r.x,y=q.y+q.height/2-r.y;
       return[...document.querySelectorAll('#plot-labels .model-chip')].some(c=>{const[a,b]=c.dataset.anchor.split(',').map(Number);return Math.hypot(a-x,b-y)<=6;});
-    });
+    },hoverId);
     assert.ok(nearHit,'a chip must anchor to the point under the cursor');
+    const labeled=await p.evaluate(()=>[...document.querySelectorAll('#scatter .point-labeled')].map(el=>el.getAttribute('data-point')));
+    assert.ok(labeled.length>0,'labeled points must be outlined while chips show');
+    const paintOrder=await p.evaluate(()=>{
+      const pts=[...document.querySelectorAll('#scatter .point')];
+      const idx=new Map(pts.map((el,i)=>[el.getAttribute('data-point'),i]));
+      const lab=[...document.querySelectorAll('#scatter .point-labeled')].map(el=>el.getAttribute('data-point'));
+      const unlabeled=pts.filter(el=>!el.classList.contains('point-labeled')).map(el=>el.getAttribute('data-point'));
+      return{maxUnlabeled:Math.max(...unlabeled.map(id=>idx.get(id))),minLabeled:Math.min(...lab.map(id=>idx.get(id)))};
+    });
+    assert.ok(paintOrder.minLabeled>paintOrder.maxUnlabeled,'labeled points must paint above all others: '+JSON.stringify(paintOrder));
     await p.waitForTimeout(1400);
     const idleFx=await p.evaluate(async()=>{
       const root=document.querySelector('#plot-labels');let n=0;

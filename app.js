@@ -304,7 +304,9 @@ function startFloatingLabels(scatterEl,layer){
     const now=performance.now(),dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
     if(!(dt>0)){raf=requestAnimationFrame(loop);return;}
     vel.x*=Math.exp(-8*dt);vel.y*=Math.exp(-8*dt);
-    const lx=cursor.x+vel.x*.09,ly=cursor.y+vel.y*.09,bnd=boundsBox();
+    // A small cursor-velocity lead keeps labels beside the pointer; a large
+    // one made them trail and oscillate, so it stays gentle.
+    const lx=cursor.x+vel.x*.04,ly=cursor.y+vel.y*.04,bnd=boundsBox();
     for(const c of cards){c.tx=Math.min(bnd.maxX-c.w,Math.max(bnd.minX,c.slotX+lx));c.ty=Math.min(bnd.maxY-c.h,Math.max(bnd.minY,c.slotY+ly));}
     let mx=0;
     if(reducedFx.matches){for(const c of cards){c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
@@ -313,6 +315,26 @@ function startFloatingLabels(scatterEl,layer){
     if(mx>2||performance.now()-lastMove<260)raf=requestAnimationFrame(loop);
   };
   const ensureLoop=()=>{if(!raf&&cards.length&&!reducedFx.matches)raf=requestAnimationFrame(loop);};
+  // Outline every labeled point and paint it above the unlabeled points so a
+  // leader line's target is unambiguous in a crowded cluster. Runs only when
+  // the labeled set changes (retarget/clear), never per animation frame, so
+  // the settled-idle contracts hold.
+  let labeledIds=[];
+  const syncLabeled=()=>{
+    if(!plot){labeledIds=[];return;}
+    const ids=new Set(cards.map(c=>c.id));
+    for(const id of labeledIds)if(!ids.has(id))plot.byId.get(id)?.el.classList.remove('point-labeled');
+    for(const c of cards){
+      const pt=plot.byId.get(c.id);
+      if(!pt)continue;
+      pt.el.classList.add('point-labeled');
+      // Reorder only when needed: appending an already-last child is a no-op
+      // visually but still churns the SVG DOM on every mousemove.
+      if(pt.mark.parentElement?.lastElementChild!==pt.mark)pt.mark.parentElement?.appendChild(pt.mark);
+    }
+    labeledIds=[...ids];
+  };
+  const clearLabeled=()=>{if(plot)for(const id of labeledIds)plot.byId.get(id)?.el.classList.remove('point-labeled');labeledIds=[];};
   const retarget=()=>{
     if(!cursor||!plot)return;
     const base=scatterEl.getBoundingClientRect();
@@ -349,10 +371,11 @@ function startFloatingLabels(scatterEl,layer){
     }
     for(const c of cards)if(!next.includes(c)){c.el.remove();c.path.remove();}
     cards=next;
+    syncLabeled();
     if(reducedFx.matches){const lx=cursor.x,ly=cursor.y;for(const c of cards){c.tx=c.slotX+lx;c.ty=c.slotY+ly;c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
     drawCards();
   };
-  const clearCards=()=>{for(const c of cards){c.el.remove();c.path.remove();}cards=[];if(raf)cancelAnimationFrame(raf);raf=0;};
+  const clearCards=()=>{for(const c of cards){c.el.remove();c.path.remove();}cards=[];clearLabeled();if(raf)cancelAnimationFrame(raf);raf=0;};
   const showLayer=()=>{clearTimeout(clearTimer);if(!visible){visible=true;layer.classList.add('on');}};
   const moveCursor=(cx,cy,now)=>{
     const pos=localPoint(cx,cy);
@@ -396,7 +419,7 @@ function startFloatingLabels(scatterEl,layer){
     scatterEl.removeEventListener('pointerleave',onLeave);
     window.removeEventListener('scroll',onScroll);
     for(const c of cards){c.el.remove();c.path.remove();}
-    cards=[];
+    cards=[];clearLabeled();
   };
   scatterEl.addEventListener('pointermove',onMove);
   scatterEl.addEventListener('pointerdown',onDown);
@@ -581,7 +604,10 @@ function showMethod(){
   modal('Methodology',`<h2>Methodology</h2><p>Subscription prices and allowances come from Real API Pricing. Scores come from reviewed Artificial Analysis matches.</p><div class="formula">Effective $ / 1M = monthly fee ÷ (allowance × usage %) × 1,000,000</div><div class="method-grid"><div class="method-box"><h3>Value colors</h3><p>Great / okay / poor mark the low / middle / high thirds of distinct token costs in the current results.</p></div><div class="method-box"><h3>Scores</h3><p>Default: AA Intelligence v${b432?.version||'4.3.2'}${b432?.date?` (${b432.date})`:''}. Older Intelligence and Coding versions are available in Filters. Compare within one version. * = AA estimate; ≈ = inferred alias.</p></div><div class="method-box"><h3>Token estimates</h3><p>Converted estimates use 97% cached input / 2.5% fresh input / 0.5% output. Anthropic uses cache writes for the 2.5% share; Step Plan and Google use 85% / 14.5% / 0.5%. Raw totals are marked not workload-normalized. Most monthly estimates use four weeks; explicit monthly pools retain provider limits.</p></div><div class="method-box"><h3>Usage</h3><p>The slider scales usable tokens; the monthly fee stays fixed.</p></div><div class="method-box"><h3>Frontier</h3><p>Frontier options have no rival with a higher or equal score and lower or equal token cost, with one strict improvement.</p></div><div class="method-box"><h3>Offer terms</h3><p>Confidence and offer restrictions come from the pricing source. Models on one plan share a pool. GLM defaults to the midpoint scenario. <button class="text-button" data-open-pricing>Prices &amp; eligibility</button> <button class="text-button" data-open-glossary>Glossary</button></p></div></div><h3>Data provenance</h3><p>Pricing: ${esc(meta.pricingDate)} · ${all.filter(p=>p.billing==='subscription').length} subscription combinations · ${all.filter(p=>p.billing==='metered').length} API references · <a href="${SOURCE_REPO}/commit/${esc(meta.commit)}" target="_blank" rel="noopener noreferrer">commit ${esc(meta.commit.slice(0,7))}</a> · retrieved ${esc((meta.retrievedAt||'').slice(0,10)||'not recorded')}. Integrity: ${integrity?`SHA-256 verified at load (${esc(integrity.points)}…)`:'not verified in this edition'}. Previous revision: ${meta.previousPricing?`${esc((meta.previousPricing.commit||'').slice(0,7))} (${esc(meta.previousPricing.pricingDate||'')})`:'none recorded'}.<br>AA Intelligence: v4.3.2 ${esc(b432?.date||'')} (${meta.aaCatalogueV432Count||''} variants); v4.3 ${esc(b43?.date||'')} (${meta.aaCatalogueV43Count||''}); v4.2 ${esc(b42?.date||meta.aaDate||'')} (${meta.aaCatalogueV42Count||meta.aaCatalogueCount}). Older Intelligence and Coding snapshots remain selectable.</p><p>Refresh loads a validated pricing snapshot from GitHub. AA scores keep their listed dates.</p><h3>Sources</h3><p><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">Real API Pricing</a> · <a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> · <a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">Attribution &amp; licenses</a></p><p>API points are metered references outside subscription rankings. They follow score limits, but not subscription fee, provider, usage or confidence filters. USD comparisons use the source’s CNY conversion of 6.7787 per USD (Sep 4, 2026).</p>`);
 }
 async function refreshPricing(){
-  const b=$('#refresh');b.disabled=true;const original=b.innerHTML;b.innerHTML=icon('refresh')+'<span>Refreshing…</span>';
+  // Keep the label and the button box constant during refresh: spin the icon
+  // and expose busy state instead of swapping in the longer "Refreshing…"
+  // text, which grew every toolbar button and clipped.
+  const b=$('#refresh');b.disabled=true;b.classList.add('is-busy');b.setAttribute('aria-busy','true');
   let prev;
   try{
     const r=await fetch('https://api.github.com/repos/FeiZhuLulu/real-api-pricing/commits/main',{signal:AbortSignal.timeout(15000),cache:'no-store'});
@@ -602,7 +628,7 @@ async function refreshPricing(){
     barsLimit=5;apply();
     toast(`Pricing checked: ${all.length} entries · ${meta.pricingDate}. AA scores remain v4.3.2 ${meta.aaDateV432||''} / archived v4.3 and v4.2.`);
   }catch(e){if(prev){({data,meta,all,state,chosen,page,barsLimit}=prev);populateProviders();syncForm();updateURL();render();}toast('Could not refresh GitHub pricing. Your loaded snapshot is still available.');}
-  finally{b.disabled=false;b.innerHTML=original;}
+  finally{b.disabled=false;b.classList.remove('is-busy');b.removeAttribute('aria-busy');}
 }
 function populateProviders(){
   const vendors=[...new Set(all.filter(p=>p.billing==='subscription').map(p=>p.vendor))].sort();
@@ -1067,6 +1093,7 @@ function bindFloatingStats(){
   const morphCleanup=()=>{
     shell.classList.remove('morphing','morph-right');
     cardEl.style.clipPath='';
+    cardEl.style.width='';cardEl.style.height='';
     if(dock){dock.style.opacity='';dock.style.transform='';dock.style.visibility='';}
   };
   const finishMorph=()=>{
@@ -1157,6 +1184,8 @@ function bindFloatingStats(){
       if(side==='right')shell.classList.add('morph-right');
       measure();
       const fullW=card.w,fullH=card.h,pad=Math.max(0,(fullH-dest.h)/2),r=cardRadius();
+      // Lock the box for the morph duration so clip+slide can never reflow content.
+      cardEl.style.width=fullW+'px';cardEl.style.height=fullH+'px';
       const slice=clipSlice(side,fullW,pad,dest.w,r),open=clipOpen(r);
       const slideX=side==='left'?target.x+dest.w-fullW:target.x;
       const slideY=target.y-pad;
@@ -1166,7 +1195,7 @@ function bindFloatingStats(){
         shell.animate([{transform:`translate3d(${card.x}px,${card.y}px,0)`},{transform:`translate3d(${slideX}px,${slideY}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
         cardEl.animate([{clipPath:open},{clipPath:slice}],{duration:MORPH_MS,easing:EASE_MORPH})
       ];
-      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS-40,easing:'ease-in',fill:'forwards'}));
+      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS-40,easing:'ease-in',fill:'forwards'}));
       if(dock){
         anims.push(dock.animate([{transform:'translate(0px, 0px)'},{transform:`translate(${chevDx}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
         anims.push(dock.animate([{opacity:0},{opacity:1}],{duration:Math.round(MORPH_MS*.45),delay:Math.round(MORPH_MS*.55),easing:'ease-out',fill:'backwards'}));
@@ -1180,6 +1209,7 @@ function bindFloatingStats(){
       if(fromSide==='right')shell.classList.add('morph-right');
       const fullW=dest.w,fullH=dest.h;
       const pillW=first.width,pillH=first.height,pad=Math.max(0,(fullH-pillH)/2),r=cardRadius();
+      cardEl.style.width=fullW+'px';cardEl.style.height=fullH+'px';
       const slice=clipSlice(fromSide,fullW,pad,pillW,r),open=clipOpen(r);
       const slideX=fromSide==='left'?first.x+pillW-fullW:first.x;
       const slideY=first.y-pad;
@@ -1191,7 +1221,7 @@ function bindFloatingStats(){
         shell.animate([{transform:`translate3d(${slideX}px,${slideY}px,0)`},{transform:`translate3d(${target.x}px,${target.y}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
         cardEl.animate([{clipPath:slice},{clipPath:open}],{duration:MORPH_MS,easing:EASE_MORPH})
       ];
-      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:1,filter:'blur(0px)'}],{duration:MORPH_MS-80,easing:'ease-out',delay:80,fill:'backwards'}));
+      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:1,filter:'blur(0px)'}],{duration:MORPH_MS-80,easing:'ease-out',delay:80,fill:'backwards'}));
       if(dock){
         anims.push(dock.animate([{transform:`translate(${chevDx}px, 0px)`},{transform:`translate(${chevDx-(target.x-slideX)}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
         anims.push(dock.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out'}));

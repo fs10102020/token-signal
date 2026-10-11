@@ -65,6 +65,10 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .toolbar { flex: 1 1 352px; gap: 8px; width: max-content; max-width: 100%; margin-inline-start: auto; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .toolbar .button { min-height: var(--control); padding: 7px 10px; font-size: 12px; width: 100%; min-width: 92px; }
 .toolbar .button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Refresh keeps its label while loading; the icon spins instead, so the
+   button box (and every sibling track) never changes size. */
+#refresh.is-busy .icon { animation: ts-spin 1s linear infinite; }
+@keyframes ts-spin { to { transform: rotate(1turn); } }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); font-size: 12px; font-weight: 550; transition: background .15s,border-color .15s; min-height: var(--control); }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); font-size: 12px; font-weight: 550; transition: background .15s,border-color .15s; padding: 8px; min-height: var(--control); width: var(--control); }
 .button:hover { background: var(--panel2); border-color: var(--accent); color: var(--text); }
@@ -170,6 +174,10 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .chart-tabs button { background: none; border: 1px solid transparent; border-radius: var(--radius-xs); padding: 4px 7px; color: var(--muted); font-size: 11px; min-height: var(--control); min-width: 0; overflow-wrap: anywhere; }
 .chart-tabs button:hover { color: var(--accent); }
 .chart-tabs button.active { color: var(--text); border-color: transparent; background: var(--tint); font-weight: 600; }
+/* Allowance mode switch: desktop shows the full "Monthly Allowance" label;
+   the phone block below swaps to the short "Allowance" label. */
+.efficiency-panel .chart-tabs [data-bars=allowance] .short { display: none; }
+.efficiency-panel .chart-tabs [data-bars=allowance] .long { display: inline; }
 .bars { display: grid; gap: 12px; padding: 12px 20px 12px 16px; }
 .bar-row { min-height: var(--control); width: 100%; border: 0; background: none; padding: 0; text-align: left; border-radius: var(--radius-xs); }
 .bar-meta { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 4px; font-size: 12px; }
@@ -409,6 +417,9 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .site-footer .footer-grid p { overflow-wrap: anywhere; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 10px; }
 .scatter .point-hovered { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
 .scatter .point-selected { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
+/* Points targeted by a floating label chip: same ring language as hover, so a
+   leader line's anchor reads instantly inside a dense cluster. */
+.scatter .point-labeled { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
 .label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
 .label-layer.on { opacity: 1; }
 .label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -531,9 +542,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
      the title's row. The span carries the long visible name off-phone only. */
   .efficiency-panel .chart-tabs [data-bars=allowance] .short { display: inline; }
   .efficiency-panel .chart-tabs [data-bars=allowance] .long { display: none; }
-  /* Outside phone widths the full label shows; the short one stays hidden. */
-  @media (min-width:761px) { .efficiency-panel .chart-tabs [data-bars=allowance] .short { display: none; } }
-  @media (min-width:761px) { .efficiency-panel .chart-tabs [data-bars=allowance] .long { display: inline; } }
   /* The bolt glyph is decorative here; drop it on phones to give the title back
      the width the mode switch needs to share its row. */
   .efficiency-panel .panel-header h2>.icon { display: none; }

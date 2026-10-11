@@ -414,7 +414,16 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .model-chip { position: absolute; left: 0; top: 0; max-width: 190px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--shadow); color: var(--text); font: 550 11px/1.3 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .model-chip.frontier-label { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .label-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--accent-fill); background: color-mix(in srgb, var(--accent-fill) 25%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill) 18%, transparent); pointer-events: none; }
-#label-lock { position: absolute; right: 10px; bottom: 46px; z-index: 4; display: none; }
+/* The lock is plot chrome, not a floating island: transparent, inside the
+   surface, outlined with the plot's dotted line so it reads as part of it. */
+#label-lock { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: none;
+  width: 44px; height: 44px; margin: 0;
+  align-items: center; justify-content: center;
+  background: transparent; border: 1px dotted color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: var(--radius-md); color: var(--muted); }
+#label-lock:hover { color: var(--accent); border-color: var(--accent); }
+#label-lock[aria-pressed="true"] { color: var(--accent); border-style: solid; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#label-lock>.icon { width: 16px; color: currentColor; }
 #scatter.floating-labels #label-lock { display: inline-flex; }
 .chart-selection { min-height: 96px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 12px; gap: 12px; margin: 0 16px 8px; }
 .chart-selection-empty { width: 100%; text-align: center; color: var(--muted); font-size: 12px; grid-column: 1 / -1; }
@@ -506,6 +515,23 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-footer { margin: 0 16px; flex-wrap: wrap; }
   .color-key { padding-inline: 16px; }
   .chart-tabs button { min-height: var(--control); }
+  .chart-tabs button { padding: 4px 9px; font-size: 12px; }
+  /* The allowance mode switch must never wrap under the panel title: keep it
+     small enough to ride beside the heading on every phone width. */
+  .efficiency-panel .chart-tabs { max-width: 58%; gap: 1px; padding: 2px; }
+  .efficiency-panel .chart-tabs button { flex: 0 1 auto; font-size: 11px; padding: 4px 7px; letter-spacing: -.1px; }
+  /* Phones: swap the long mode label for a short one so the switch keeps its
+     place beside the title. The full name stays as the accessible name. */
+  .efficiency-panel .chart-tabs [data-bars=allowance] { font-size: 0; }
+  .efficiency-panel .chart-tabs [data-bars=allowance]::after { content: "Allowance"; font-size: 11px; }
+  /* The bolt glyph is decorative here; drop it on phones to give the title back
+     the width the mode switch needs to share its row. */
+  .efficiency-panel .panel-header h2>.icon { display: none; }
+  /* Let the switch shrink to whatever the row can spare: on the smallest phones
+     the title claims its text width first and the tabs ellipsis next to it. */
+  .efficiency-panel .chart-tabs { max-width: 62%; flex: 0 1 auto; }
+  .efficiency-panel .chart-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .efficiency-panel .panel-header h2 { flex: 0 1 auto; min-width: fit-content; }
   .bar-meta { font-size: 12px; }
   .bar-name small { font-size: 10px; }
   .bars-actions { width: 100%; }
@@ -513,6 +539,11 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .filters { padding: 10px; --control: 32px; }
   #filter-form { gap: 6px 10px; }
   .filters input:not([type=checkbox],[type=range]) { padding: 5px 8px; font-size: 14px !important; }
+  /* Icon-bearing controls keep their glyph gutter: the phone container shrinks
+     inputs, but the magnifier and the currency sign must stay clear of the text. */
+  .filters .search-field input { padding-left: 28px; }
+  .filters .currency-input input { padding-left: 20px; }
+  .filters .budget-form input { padding-left: 8px; }
   .filters select { padding: 5px 8px; font-size: 14px !important; }
   .provider-picker>summary { padding: 5px 8px; }
   .search-field>.icon { top: 9px; }

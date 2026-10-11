@@ -102,6 +102,32 @@ try{
       if([320,820,1440,1920].includes(width)&&!enlarged)await p.screenshot({path:`${out}/${width}-${theme}.png`,fullPage:true});
     }
   });
+  await check('Filter icon glyphs never overlap the field text they label',async p=>{
+    // The phone container overrides input padding; the icon/prefix must still sit
+    // clear of the value text or the glyph lands on top of the placeholder.
+    for(const width of [390,430,760]){
+      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const m=await p.evaluate((width)=>{
+        const px=v=>parseFloat(v)||0;
+        const search=document.querySelector('#search');
+        const icon=document.querySelector('.search-field>.icon');
+        const si=search.getBoundingClientRect(),ic=icon.getBoundingClientRect();
+        const price=document.querySelector('#price-min');
+        const pre=document.querySelector('.currency-input>span');
+        return{width,
+          searchIconRight:ic.right,searchLeft:si.left,searchPad:px(getComputedStyle(search).paddingLeft),
+          pricePreRight:pre.getBoundingClientRect().right,priceLeft:price.getBoundingClientRect().left,
+          pricePad:px(getComputedStyle(price).paddingLeft)};
+      },{width});
+      // The glyph must be inside the control, and the control's text start must
+      // clear the glyph by at least a few pixels.
+      assert.ok(m.searchIconRight<=m.searchLeft+m.searchPad+2,'search icon overlaps text '+JSON.stringify(m));
+      assert.ok(m.searchPad>=26,`search control text starts too close to the icon: ${m.searchPad}px`);
+      assert.ok(m.pricePreRight<=m.priceLeft+m.pricePad+2,'currency prefix overlaps text '+JSON.stringify(m));
+      assert.ok(m.pricePad>=20,`price control text starts too close to the sign: ${m.pricePad}px`);
+    }
+  });
   await check('Phone charts and ranking compress onto the title line',async p=>{
     for(const width of [390,320]){
       await p.setViewportSize({width,height:844});
@@ -165,6 +191,54 @@ try{
         return{kids:kids.length,groupCx:(first.left+last.right)/2,fieldCx:(f.left+f.right)/2};
       });
       assert.ok(Math.abs(m.groupCx-m.fieldCx)<=1.5,JSON.stringify({width,m}));
+    }
+  });
+  await check('The label lock lives inside the plot, styled like the plot chrome',async p=>{
+    for(const width of [390,430,760,1440]){
+      await p.setViewportSize({width,height:844});
+      await p.goto(base);await p.waitForSelector('.point');
+      await p.locator('#chart-labels').selectOption('floating');
+      await expect(p.locator('#scatter.floating-labels')).toBeVisible();
+      await expect(p.locator('#label-lock')).toBeVisible();
+      const m=await p.evaluate(()=>{
+        const b=document.querySelector('#label-lock').getBoundingClientRect();
+        const plot=document.querySelector('#scatter>svg:first-of-type').getBoundingClientRect();
+        const cs=getComputedStyle(document.querySelector('#label-lock'));
+        return{lock:{left:b.left,right:b.right,top:b.top,bottom:b.bottom,w:b.width,h:b.height},
+          plot:{left:plot.left,right:plot.right,top:plot.top,bottom:plot.bottom},
+          radius:cs.borderTopLeftRadius,borderStyle:cs.borderTopStyle,bg:cs.backgroundColor};
+      });
+      // Fully inside the plotting surface, never hanging outside it.
+      assert.ok(m.lock.left>=m.plot.left-1&&m.lock.right<=m.plot.right+1,'lock escapes the plot on the right '+JSON.stringify({width,m}));
+      assert.ok(m.lock.top>=m.plot.top-1&&m.lock.bottom<=m.plot.bottom+1,'lock escapes the plot on the bottom '+JSON.stringify({width,m}));
+      // Anchored to the lower-right corner of the plot, not floating mid-air.
+      const dx=m.plot.right-m.lock.right,dy=m.plot.bottom-m.lock.bottom;
+      assert.ok(dx<=18&&dy<=18&&dx>=-1&&dy>=-1,JSON.stringify({width,dX:dx,dY:dy,m}));
+      // Seamless chrome: transparent fill, the plot's dotted outline, no slab.
+      assert.equal(m.bg,'rgba(0, 0, 0, 0)',JSON.stringify({width,bg:m.bg}));
+      assert.match(m.borderStyle,/dotted/,JSON.stringify({width,borderStyle:m.borderStyle}));
+      assert.ok(parseFloat(m.radius)>=8,'lock chrome must use the plot corner radius '+JSON.stringify({width,m}));
+      // Still a comfortable touch target.
+      assert.ok(m.lock.h>=32,JSON.stringify({width,h:m.lock.h}));
+    }
+  });
+  await check('Token allowance tabs stay beside the title instead of wrapping to the next row',async p=>{
+    for(const width of [360,390,430,760]){
+      await p.setViewportSize({width,height:844});
+      await p.goto(base);await p.waitForSelector('.bar-row');
+      const m=await p.evaluate(()=>{
+        const h=document.querySelector('.efficiency-panel .panel-header');
+        const t=h.querySelector('.chart-tabs'),title=h.querySelector('h2');
+        const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width}};
+        return{header:r(h),tab:r(t),title:r(title)};
+      });
+      // Same row: the tab group's horizontal span never starts left of the
+      // title's right edge (a wrapped row forces it back under the title).
+      assert.ok(m.title.right<=m.tab.left+1,'tabs wrap below the title '+JSON.stringify({width,m}));
+      // The header stays a single compact row: no second line of height.
+      assert.ok(m.header.top<=m.title.top+2&&m.tab.bottom<=m.header.bottom+1,JSON.stringify({width,m}));
+      // The switch stays a minority of the header so the title keeps its space.
+      assert.ok(m.tab.width<m.header.width*.6,JSON.stringify({width,m}));
     }
   });
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{

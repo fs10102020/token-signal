@@ -131,6 +131,22 @@ try{
     assert.match(await p.locator('#chart-focus-status').textContent(),/selection cleared/i);
   });
 
+  // 6b. The open dialog keeps keyboard focus inside itself.
+  await check('keyboard: modal traps Tab focus inside the dialog',async p=>{
+    await p.locator('[data-open-method]').first().click();
+    await p.waitForSelector('#modal[open]');
+    assert.equal(await p.locator('#modal').getAttribute('role'),'dialog','the modal is a dialog');
+    assert.equal(await p.locator('#modal').getAttribute('aria-modal'),'true','the modal is marked modal');
+    for(let i=0;i<15;i++){
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(()=>document.querySelector('#modal').contains(document.activeElement)),true,`focus escaped the dialog after ${i+1} tabs`);
+    }
+    await p.keyboard.down('Shift');await p.keyboard.press('Tab');await p.keyboard.up('Shift');
+    assert.equal(await p.evaluate(()=>document.querySelector('#modal').contains(document.activeElement)),true,'shift+tab wraps inside the dialog');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>!document.querySelector('#modal').open);
+  });
+
   // 7. ARIA snapshots for the critical regions.
   await check('ARIA snapshots expose the header, chart, ranking, tray and dialogs',async p=>{
     const snapshots={

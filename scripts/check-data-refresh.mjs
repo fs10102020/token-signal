@@ -105,6 +105,22 @@ try{
     await tampered.close();
   }
   ok('Tampered bundled data fails integrity verification with a useful message and no ranking');
+  // A transient failure must offer an in-place retry that recovers the page.
+  {
+    const flaky=await browser.newContext({viewport:{width:1440,height:1000}});
+    const fp=await flaky.newPage();fp.on('pageerror',()=>{});
+    let first=true;
+    await fp.route('**/data/points.json',route=>{if(first){first=false;route.abort();}else route.continue();});
+    await fp.goto(base);
+    const retry=fp.locator('#load-retry');await retry.waitFor({timeout:15000});
+    assert.equal(await retry.isVisible(),true,'retry button is visible');
+    assert.equal(await fp.locator('#load-status').isVisible(),true,'the alert region shows the failure');
+    await retry.click();
+    await fp.locator('.bar-row').first().waitFor({timeout:20000});
+    assert.ok(await fp.locator('#ranking-body tr').count()>0,'ranking recovered after retry');
+    await flaky.close();
+  }
+  ok('A transient data failure offers an in-place retry that recovers the ranking');
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party assets');
   await fs.writeFile(path.join(out,'results.json'),JSON.stringify({base,checks,errors,detailCases:added.length,responsiveCases:8},null,2));
 }finally{await browser.close();}

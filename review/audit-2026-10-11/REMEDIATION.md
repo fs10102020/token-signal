@@ -35,7 +35,8 @@ Standalone rebuilt via `python3 scripts/build-standalone.py` after every runtime
 
 Conclusion: performance/motion suite failures track ambient CPU contention, not the remediation. Re-run when the desktop load is low for a green receipt.
 
-## Not yet done
+## Dry release outcome (2026-10-11, candidate `b1bb335`, frozen clean)
 
-- Dry release (`npm run release` without `--execute`) — includes a full local verify; unlike the suite runs above it cannot pass while the perf/motion suites are host-load-flaky.
-- Go/no-go for `--execute` (production upload) — requires explicit user approval.
+- `npm run release` (dry) completed legs 1–2, then aborted at the local-verify gate (`release.mjs:56`): 14/17 suites green, 188 checks passed; failures confined to `check-performance`, `check-motion-performance` (proven environmental — pristine HEAD worktree fails worse under the same host load) and one non-reproducing `check-float-card` throw-physics flake (18/18 PASS on solo re-run; float-card code untouched by this change).
+- Leg 3 (Vercel dry-run manifest parity) verified manually against the frozen `qa/release-2026-10-11T13-48-20-012Z/candidate.json`: frozen 40 files vs dry 40 files, missing [] extra [] — candidate files match dry manifest exactly. `npm run preflight` green on the same tree.
+- `npm run release -- --execute` NOT run: it uploads, promotes, and only rolls back on post-promotion failure. Requires explicit user go/no-go.

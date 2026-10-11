@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "Wide viewports float the card with a scrollbar-safe gutter and click-through body",
+    "A slow drag settles exactly where it is dropped, away from the edges",
+    "A quick throw carries past release, stops in bounds and leaves no recurring frames",
+    "Dragging into the left edge gives elasticity, then docks into a chevron tab",
+    "A dominant horizontal fling docks to the right with a flipped chevron and scrollbar gutter",
+    "The docked state and vertical position restore on reload without an expanded flash",
+    "Placement suppresses animation and docking still snaps instantly",
+    "Keyboard users move the card in steps; Home undocks and resets it",
+    "Interrupted pointer capture ends the drag without docking and permits another gesture",
+    "The comparison tray claims the lower edge without covering the docked tab",
+    "Mobile widths and portrait desktops keep the existing flow implementation",
+    "Exactly 4:3 floats; a portrait aspect stays in document flow",
+    "A mid-screen throw never docks and stops work when settled",
+    "A throw released inside the edge may glide to it but cannot dock",
+    "A release with 24px of the card past an edge docks; dragging back inside cancels",
+    "Pointer cancellation past the edge settles safely without docking",
+    "End docks to the nearest side; Enter and Space restore the tab",
+    "The dock tuck slides and blurs without resizing content, and the tab pops in late"
+  ],
+  "failures": [],
+  "errors": []
+}

@@ -1,0 +1,4397 @@
+{
+  "geometry": [
+    {
+      "width": 320,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 77,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 1249.84375,
+        "right": 292.8125,
+        "bottom": 3603.34375,
+        "width": 280.625,
+        "height": 2353.5
+      },
+      "foot": {
+        "x": 0,
+        "y": 3619.34375,
+        "right": 305,
+        "bottom": 3820.34375,
+        "width": 305,
+        "height": 201
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 1269.21875,
+        "right": 133.1875,
+        "bottom": 1292.46875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 1306.84375,
+        "right": 275.8125,
+        "bottom": 1350.84375,
+        "width": 246.625,
+        "height": 44
+      },
+      "menu": {
+        "x": 231.8125,
+        "y": 1258.84375,
+        "right": 275.8125,
+        "bottom": 1302.84375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 179,
+        "y": 3768.34375,
+        "right": 260,
+        "bottom": 3812.34375,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 82,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 1249.84375,
+        "right": 292.8125,
+        "bottom": 3539.625,
+        "width": 280.625,
+        "height": 2289.78125
+      },
+      "foot": {
+        "x": 0,
+        "y": 3555.625,
+        "right": 305,
+        "bottom": 3756.625,
+        "width": 305,
+        "height": 201
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 1269.21875,
+        "right": 133.1875,
+        "bottom": 1292.46875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 1306.84375,
+        "right": 275.8125,
+        "bottom": 1350.84375,
+        "width": 246.625,
+        "height": 44
+      },
+      "menu": {
+        "x": 231.8125,
+        "y": 1258.84375,
+        "right": 275.8125,
+        "bottom": 1302.84375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 179,
+        "y": 3704.625,
+        "right": 260,
+        "bottom": 3748.625,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 82,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 1249.84375,
+        "right": 292.8125,
+        "bottom": 3795.359375,
+        "width": 280.625,
+        "height": 2545.515625
+      },
+      "foot": {
+        "x": 0,
+        "y": 3811.359375,
+        "right": 305,
+        "bottom": 4012.359375,
+        "width": 305,
+        "height": 201
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 1269.21875,
+        "right": 133.1875,
+        "bottom": 1292.46875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 1306.84375,
+        "right": 275.8125,
+        "bottom": 1350.84375,
+        "width": 246.625,
+        "height": 44
+      },
+      "menu": {
+        "x": 231.8125,
+        "y": 1258.84375,
+        "right": 275.8125,
+        "bottom": 1302.84375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 179,
+        "y": 3960.359375,
+        "right": 260,
+        "bottom": 4004.359375,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 95,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 1249.84375,
+        "right": 292.8125,
+        "bottom": 3554.296875,
+        "width": 280.625,
+        "height": 2304.453125
+      },
+      "foot": {
+        "x": 0,
+        "y": 3570.296875,
+        "right": 305,
+        "bottom": 3771.296875,
+        "width": 305,
+        "height": 201
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 1269.21875,
+        "right": 133.1875,
+        "bottom": 1292.46875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 1306.84375,
+        "right": 275.8125,
+        "bottom": 1350.84375,
+        "width": 246.625,
+        "height": 44
+      },
+      "menu": {
+        "x": 231.8125,
+        "y": 1258.84375,
+        "right": 275.8125,
+        "bottom": 1302.84375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 179,
+        "y": 3719.296875,
+        "right": 260,
+        "bottom": 3763.296875,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 154,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 2117.9375,
+        "right": 292.8125,
+        "bottom": 7932.140625,
+        "width": 280.625,
+        "height": 5814.203125
+      },
+      "foot": {
+        "x": 0,
+        "y": 7948.140625,
+        "right": 305,
+        "bottom": 8395.140625,
+        "width": 305,
+        "height": 447
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 2126.9375,
+        "right": 238.1875,
+        "bottom": 2173.4375,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 2226.4375,
+        "right": 275.8125,
+        "bottom": 2291.4375,
+        "width": 246.625,
+        "height": 65
+      },
+      "menu": {
+        "x": 29.1875,
+        "y": 2178.4375,
+        "right": 73.1875,
+        "bottom": 2222.4375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 70.5,
+        "y": 8343.140625,
+        "right": 234.5,
+        "bottom": 8387.140625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 159,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 2117.9375,
+        "right": 292.8125,
+        "bottom": 7644.859375,
+        "width": 280.625,
+        "height": 5526.921875
+      },
+      "foot": {
+        "x": 0,
+        "y": 7660.859375,
+        "right": 305,
+        "bottom": 8107.859375,
+        "width": 305,
+        "height": 447
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 2126.9375,
+        "right": 238.1875,
+        "bottom": 2173.4375,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 2226.4375,
+        "right": 275.8125,
+        "bottom": 2291.4375,
+        "width": 246.625,
+        "height": 65
+      },
+      "menu": {
+        "x": 29.1875,
+        "y": 2178.4375,
+        "right": 73.1875,
+        "bottom": 2222.4375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 70.5,
+        "y": 8055.859375,
+        "right": 234.5,
+        "bottom": 8099.859375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 160,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 2164.4375,
+        "right": 292.8125,
+        "bottom": 8644.890625,
+        "width": 280.625,
+        "height": 6480.453125
+      },
+      "foot": {
+        "x": 0,
+        "y": 8660.890625,
+        "right": 305,
+        "bottom": 9107.890625,
+        "width": 305,
+        "height": 447
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 2173.4375,
+        "right": 238.1875,
+        "bottom": 2219.9375,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 2272.9375,
+        "right": 275.8125,
+        "bottom": 2337.9375,
+        "width": 246.625,
+        "height": 65
+      },
+      "menu": {
+        "x": 29.1875,
+        "y": 2224.9375,
+        "right": 73.1875,
+        "bottom": 2268.9375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 70.5,
+        "y": 9055.890625,
+        "right": 234.5,
+        "bottom": 9099.890625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 320,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 184,
+        "available": 201
+      },
+      "panel": {
+        "x": 12.1875,
+        "y": 2117.9375,
+        "right": 292.8125,
+        "bottom": 7750.015625,
+        "width": 280.625,
+        "height": 5632.078125
+      },
+      "foot": {
+        "x": 0,
+        "y": 7766.015625,
+        "right": 305,
+        "bottom": 8213.015625,
+        "width": 305,
+        "height": 447
+      },
+      "title": {
+        "x": 29.1875,
+        "y": 2126.9375,
+        "right": 238.1875,
+        "bottom": 2173.4375,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 29.1875,
+        "y": 2226.4375,
+        "right": 275.8125,
+        "bottom": 2291.4375,
+        "width": 246.625,
+        "height": 65
+      },
+      "menu": {
+        "x": 29.1875,
+        "y": 2178.4375,
+        "right": 73.1875,
+        "bottom": 2222.4375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 70.5,
+        "y": 8161.015625,
+        "right": 234.5,
+        "bottom": 8205.015625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 77,
+        "available": 98
+      },
+      "panel": {
+        "x": 15,
+        "y": 1182.59375,
+        "right": 360,
+        "bottom": 3444.71875,
+        "width": 345,
+        "height": 2262.125
+      },
+      "foot": {
+        "x": 0,
+        "y": 3460.71875,
+        "right": 375,
+        "bottom": 3661.71875,
+        "width": 375,
+        "height": 201
+      },
+      "title": {
+        "x": 32,
+        "y": 1201.96875,
+        "right": 136,
+        "bottom": 1225.21875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 147,
+        "y": 1191.59375,
+        "right": 291,
+        "bottom": 1235.59375,
+        "width": 144,
+        "height": 44
+      },
+      "menu": {
+        "x": 299,
+        "y": 1191.59375,
+        "right": 343,
+        "bottom": 1235.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 184.5,
+        "y": 3609.71875,
+        "right": 265.5,
+        "bottom": 3653.71875,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 82,
+        "available": 98
+      },
+      "panel": {
+        "x": 15,
+        "y": 1182.59375,
+        "right": 360,
+        "bottom": 3424.375,
+        "width": 345,
+        "height": 2241.78125
+      },
+      "foot": {
+        "x": 0,
+        "y": 3440.375,
+        "right": 375,
+        "bottom": 3641.375,
+        "width": 375,
+        "height": 201
+      },
+      "title": {
+        "x": 32,
+        "y": 1201.96875,
+        "right": 136,
+        "bottom": 1225.21875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 147,
+        "y": 1191.59375,
+        "right": 291,
+        "bottom": 1235.59375,
+        "width": 144,
+        "height": 44
+      },
+      "menu": {
+        "x": 299,
+        "y": 1191.59375,
+        "right": 343,
+        "bottom": 1235.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 184.5,
+        "y": 3589.375,
+        "right": 265.5,
+        "bottom": 3633.375,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 82,
+        "available": 98
+      },
+      "panel": {
+        "x": 15,
+        "y": 1182.59375,
+        "right": 360,
+        "bottom": 3540.6875,
+        "width": 345,
+        "height": 2358.09375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3556.6875,
+        "right": 375,
+        "bottom": 3757.6875,
+        "width": 375,
+        "height": 201
+      },
+      "title": {
+        "x": 32,
+        "y": 1201.96875,
+        "right": 136,
+        "bottom": 1225.21875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 147,
+        "y": 1191.59375,
+        "right": 291,
+        "bottom": 1235.59375,
+        "width": 144,
+        "height": 44
+      },
+      "menu": {
+        "x": 299,
+        "y": 1191.59375,
+        "right": 343,
+        "bottom": 1235.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 184.5,
+        "y": 3705.6875,
+        "right": 265.5,
+        "bottom": 3749.6875,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 95,
+        "available": 98
+      },
+      "panel": {
+        "x": 15,
+        "y": 1182.59375,
+        "right": 360,
+        "bottom": 3439.046875,
+        "width": 345,
+        "height": 2256.453125
+      },
+      "foot": {
+        "x": 0,
+        "y": 3455.046875,
+        "right": 375,
+        "bottom": 3656.046875,
+        "width": 375,
+        "height": 201
+      },
+      "title": {
+        "x": 32,
+        "y": 1201.96875,
+        "right": 136,
+        "bottom": 1225.21875,
+        "width": 104,
+        "height": 23.25
+      },
+      "sort": {
+        "x": 147,
+        "y": 1191.59375,
+        "right": 291,
+        "bottom": 1235.59375,
+        "width": 144,
+        "height": 44
+      },
+      "menu": {
+        "x": 299,
+        "y": 1191.59375,
+        "right": 343,
+        "bottom": 1235.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 184.5,
+        "y": 3604.046875,
+        "right": 265.5,
+        "bottom": 3648.046875,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 154,
+        "available": 242
+      },
+      "panel": {
+        "x": 15,
+        "y": 1874.140625,
+        "right": 360,
+        "bottom": 7234.4375,
+        "width": 345,
+        "height": 5360.296875
+      },
+      "foot": {
+        "x": 0,
+        "y": 7250.4375,
+        "right": 375,
+        "bottom": 7609.4375,
+        "width": 375,
+        "height": 359
+      },
+      "title": {
+        "x": 32,
+        "y": 1883.140625,
+        "right": 241,
+        "bottom": 1929.640625,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 55,
+        "y": 1933.640625,
+        "right": 343,
+        "bottom": 1998.640625,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 32,
+        "y": 2003.640625,
+        "right": 76,
+        "bottom": 2047.640625,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 177,
+        "y": 7557.4375,
+        "right": 341,
+        "bottom": 7601.4375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 159,
+        "available": 242
+      },
+      "panel": {
+        "x": 15,
+        "y": 1874.140625,
+        "right": 360,
+        "bottom": 7024.640625,
+        "width": 345,
+        "height": 5150.5
+      },
+      "foot": {
+        "x": 0,
+        "y": 7040.640625,
+        "right": 375,
+        "bottom": 7399.640625,
+        "width": 375,
+        "height": 359
+      },
+      "title": {
+        "x": 32,
+        "y": 1883.140625,
+        "right": 241,
+        "bottom": 1929.640625,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 55,
+        "y": 1933.640625,
+        "right": 343,
+        "bottom": 1998.640625,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 32,
+        "y": 2003.640625,
+        "right": 76,
+        "bottom": 2047.640625,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 177,
+        "y": 7347.640625,
+        "right": 341,
+        "bottom": 7391.640625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 160,
+        "available": 242
+      },
+      "panel": {
+        "x": 15,
+        "y": 1874.140625,
+        "right": 360,
+        "bottom": 7631.234375,
+        "width": 345,
+        "height": 5757.09375
+      },
+      "foot": {
+        "x": 0,
+        "y": 7647.234375,
+        "right": 375,
+        "bottom": 8006.234375,
+        "width": 375,
+        "height": 359
+      },
+      "title": {
+        "x": 32,
+        "y": 1883.140625,
+        "right": 241,
+        "bottom": 1929.640625,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 55,
+        "y": 1933.640625,
+        "right": 343,
+        "bottom": 1998.640625,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 32,
+        "y": 2003.640625,
+        "right": 76,
+        "bottom": 2047.640625,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 177,
+        "y": 7954.234375,
+        "right": 341,
+        "bottom": 7998.234375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 390,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 184,
+        "available": 242
+      },
+      "panel": {
+        "x": 15,
+        "y": 1874.140625,
+        "right": 360,
+        "bottom": 7064.8125,
+        "width": 345,
+        "height": 5190.671875
+      },
+      "foot": {
+        "x": 0,
+        "y": 7080.8125,
+        "right": 375,
+        "bottom": 7439.8125,
+        "width": 375,
+        "height": 359
+      },
+      "title": {
+        "x": 32,
+        "y": 1883.140625,
+        "right": 241,
+        "bottom": 1929.640625,
+        "width": 209,
+        "height": 46.5
+      },
+      "sort": {
+        "x": 55,
+        "y": 1933.640625,
+        "right": 343,
+        "bottom": 1998.640625,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 32,
+        "y": 2003.640625,
+        "right": 76,
+        "bottom": 2047.640625,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 177,
+        "y": 7387.8125,
+        "right": 341,
+        "bottom": 7431.8125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 77,
+        "available": 146
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1276.59375,
+        "right": 715.203125,
+        "bottom": 3520,
+        "width": 685.40625,
+        "height": 2243.40625
+      },
+      "foot": {
+        "x": 0,
+        "y": 3536,
+        "right": 745,
+        "bottom": 3645,
+        "width": 745,
+        "height": 109
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1295.1875,
+        "right": 157.796875,
+        "bottom": 1319.984375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 450.203125,
+        "y": 1285.59375,
+        "right": 642.203125,
+        "bottom": 1329.59375,
+        "width": 192,
+        "height": 44
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1285.59375,
+        "right": 698.203125,
+        "bottom": 1329.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 534,
+        "y": 3593,
+        "right": 615,
+        "bottom": 3637,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 82,
+        "available": 146
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1276.59375,
+        "right": 715.203125,
+        "bottom": 3499.65625,
+        "width": 685.40625,
+        "height": 2223.0625
+      },
+      "foot": {
+        "x": 0,
+        "y": 3515.65625,
+        "right": 745,
+        "bottom": 3624.65625,
+        "width": 745,
+        "height": 109
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1295.1875,
+        "right": 157.796875,
+        "bottom": 1319.984375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 450.203125,
+        "y": 1285.59375,
+        "right": 642.203125,
+        "bottom": 1329.59375,
+        "width": 192,
+        "height": 44
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1285.59375,
+        "right": 698.203125,
+        "bottom": 1329.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 534,
+        "y": 3572.65625,
+        "right": 615,
+        "bottom": 3616.65625,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 82,
+        "available": 146
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1276.59375,
+        "right": 715.203125,
+        "bottom": 3528.390625,
+        "width": 685.40625,
+        "height": 2251.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3544.390625,
+        "right": 745,
+        "bottom": 3653.390625,
+        "width": 745,
+        "height": 109
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1295.1875,
+        "right": 157.796875,
+        "bottom": 1319.984375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 450.203125,
+        "y": 1285.59375,
+        "right": 642.203125,
+        "bottom": 1329.59375,
+        "width": 192,
+        "height": 44
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1285.59375,
+        "right": 698.203125,
+        "bottom": 1329.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 534,
+        "y": 3601.390625,
+        "right": 615,
+        "bottom": 3645.390625,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 95,
+        "available": 146
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1276.59375,
+        "right": 715.203125,
+        "bottom": 3514.328125,
+        "width": 685.40625,
+        "height": 2237.734375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3530.328125,
+        "right": 745,
+        "bottom": 3639.328125,
+        "width": 745,
+        "height": 109
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1295.1875,
+        "right": 157.796875,
+        "bottom": 1319.984375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 450.203125,
+        "y": 1285.59375,
+        "right": 642.203125,
+        "bottom": 1329.59375,
+        "width": 192,
+        "height": 44
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1285.59375,
+        "right": 698.203125,
+        "bottom": 1329.59375,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 534,
+        "y": 3587.328125,
+        "right": 615,
+        "bottom": 3631.328125,
+        "width": 81,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 154,
+        "available": 242
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1563.28125,
+        "right": 715.203125,
+        "bottom": 4889.359375,
+        "width": 685.40625,
+        "height": 3326.078125
+      },
+      "foot": {
+        "x": 0,
+        "y": 4905.359375,
+        "right": 745,
+        "bottom": 5113.359375,
+        "width": 745,
+        "height": 208
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1579.984375,
+        "right": 267.796875,
+        "bottom": 1629.578125,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 358.203125,
+        "y": 1572.28125,
+        "right": 646.203125,
+        "bottom": 1637.28125,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1583.28125,
+        "right": 698.203125,
+        "bottom": 1627.28125,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 362,
+        "y": 5061.359375,
+        "right": 526,
+        "bottom": 5105.359375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 159,
+        "available": 242
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1521.1875,
+        "right": 715.203125,
+        "bottom": 4826.53125,
+        "width": 685.40625,
+        "height": 3305.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 4842.53125,
+        "right": 745,
+        "bottom": 5050.53125,
+        "width": 745,
+        "height": 208
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1537.890625,
+        "right": 267.796875,
+        "bottom": 1587.484375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 358.203125,
+        "y": 1530.1875,
+        "right": 646.203125,
+        "bottom": 1595.1875,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1541.1875,
+        "right": 698.203125,
+        "bottom": 1585.1875,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 362,
+        "y": 4998.53125,
+        "right": 526,
+        "bottom": 5042.53125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 160,
+        "available": 242
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1521.1875,
+        "right": 715.203125,
+        "bottom": 5017.296875,
+        "width": 685.40625,
+        "height": 3496.109375
+      },
+      "foot": {
+        "x": 0,
+        "y": 5033.296875,
+        "right": 745,
+        "bottom": 5241.296875,
+        "width": 745,
+        "height": 208
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1537.890625,
+        "right": 267.796875,
+        "bottom": 1587.484375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 358.203125,
+        "y": 1530.1875,
+        "right": 646.203125,
+        "bottom": 1595.1875,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1541.1875,
+        "right": 698.203125,
+        "bottom": 1585.1875,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 362,
+        "y": 5189.296875,
+        "right": 526,
+        "bottom": 5233.296875,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 760,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 184,
+        "available": 242
+      },
+      "panel": {
+        "x": 29.796875,
+        "y": 1521.1875,
+        "right": 715.203125,
+        "bottom": 4841.90625,
+        "width": 685.40625,
+        "height": 3320.71875
+      },
+      "foot": {
+        "x": 0,
+        "y": 4857.90625,
+        "right": 745,
+        "bottom": 5065.90625,
+        "width": 745,
+        "height": 208
+      },
+      "title": {
+        "x": 46.796875,
+        "y": 1537.890625,
+        "right": 267.796875,
+        "bottom": 1587.484375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 358.203125,
+        "y": 1530.1875,
+        "right": 646.203125,
+        "bottom": 1595.1875,
+        "width": 288,
+        "height": 65
+      },
+      "menu": {
+        "x": 654.203125,
+        "y": 1541.1875,
+        "right": 698.203125,
+        "bottom": 1585.1875,
+        "width": 44,
+        "height": 44
+      },
+      "csv": {
+        "x": 362,
+        "y": 5013.90625,
+        "right": 526,
+        "bottom": 5057.90625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1172.203125,
+        "right": 772.8125,
+        "bottom": 2511.96875,
+        "width": 740.625,
+        "height": 1339.765625
+      },
+      "foot": {
+        "x": 0,
+        "y": 2623.109375,
+        "right": 805,
+        "bottom": 2724.109375,
+        "width": 805,
+        "height": 101
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1188.796875,
+        "right": 160.1875,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 571.8125,
+        "y": 1181.203125,
+        "right": 703.8125,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1181.203125,
+        "right": 755.8125,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 564,
+        "y": 2676.109375,
+        "right": 645,
+        "bottom": 2716.109375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1172.203125,
+        "right": 772.8125,
+        "bottom": 2345.328125,
+        "width": 740.625,
+        "height": 1173.125
+      },
+      "foot": {
+        "x": 0,
+        "y": 2456.46875,
+        "right": 805,
+        "bottom": 2557.46875,
+        "width": 805,
+        "height": 101
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1188.796875,
+        "right": 160.1875,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 571.8125,
+        "y": 1181.203125,
+        "right": 703.8125,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1181.203125,
+        "right": 755.8125,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 564,
+        "y": 2509.46875,
+        "right": 645,
+        "bottom": 2549.46875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1172.203125,
+        "right": 772.8125,
+        "bottom": 2874.640625,
+        "width": 740.625,
+        "height": 1702.4375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2985.78125,
+        "right": 805,
+        "bottom": 3086.78125,
+        "width": 805,
+        "height": 101
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1188.796875,
+        "right": 160.1875,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 571.8125,
+        "y": 1181.203125,
+        "right": 703.8125,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1181.203125,
+        "right": 755.8125,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 564,
+        "y": 3038.78125,
+        "right": 645,
+        "bottom": 3078.78125,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1172.203125,
+        "right": 772.8125,
+        "bottom": 2382.578125,
+        "width": 740.625,
+        "height": 1210.375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2493.71875,
+        "right": 805,
+        "bottom": 2594.71875,
+        "width": 805,
+        "height": 101
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1188.796875,
+        "right": 160.1875,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 571.8125,
+        "y": 1181.203125,
+        "right": 703.8125,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1181.203125,
+        "right": 755.8125,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 564,
+        "y": 2546.71875,
+        "right": 645,
+        "bottom": 2586.71875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 152
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1692.5625,
+        "right": 772.8125,
+        "bottom": 3552.90625,
+        "width": 740.625,
+        "height": 1860.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3823.5,
+        "right": 805,
+        "bottom": 4025.5,
+        "width": 805,
+        "height": 202
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1702.765625,
+        "right": 270.1875,
+        "bottom": 1752.359375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 509.8125,
+        "y": 1701.5625,
+        "right": 707.8125,
+        "bottom": 1753.5625,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1708.859375,
+        "right": 755.8125,
+        "bottom": 1748.859375,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 392,
+        "y": 3973.5,
+        "right": 556,
+        "bottom": 4017.5,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 152
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1692.96875,
+        "right": 772.8125,
+        "bottom": 3576.015625,
+        "width": 740.625,
+        "height": 1883.046875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3846.609375,
+        "right": 805,
+        "bottom": 4048.609375,
+        "width": 805,
+        "height": 202
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1703.171875,
+        "right": 270.1875,
+        "bottom": 1752.765625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 509.8125,
+        "y": 1701.96875,
+        "right": 707.8125,
+        "bottom": 1753.96875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1709.265625,
+        "right": 755.8125,
+        "bottom": 1749.265625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 392,
+        "y": 3996.609375,
+        "right": 556,
+        "bottom": 4040.609375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 152
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1692.96875,
+        "right": 772.8125,
+        "bottom": 3923.765625,
+        "width": 740.625,
+        "height": 2230.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 4194.359375,
+        "right": 805,
+        "bottom": 4396.359375,
+        "width": 805,
+        "height": 202
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1703.171875,
+        "right": 270.1875,
+        "bottom": 1752.765625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 509.8125,
+        "y": 1701.96875,
+        "right": 707.8125,
+        "bottom": 1753.96875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1709.265625,
+        "right": 755.8125,
+        "bottom": 1749.265625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 392,
+        "y": 4344.359375,
+        "right": 556,
+        "bottom": 4388.359375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 820,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 152
+      },
+      "panel": {
+        "x": 32.1875,
+        "y": 1692.96875,
+        "right": 772.8125,
+        "bottom": 3403.828125,
+        "width": 740.625,
+        "height": 1710.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3674.421875,
+        "right": 805,
+        "bottom": 3876.421875,
+        "width": 805,
+        "height": 202
+      },
+      "title": {
+        "x": 49.1875,
+        "y": 1703.171875,
+        "right": 270.1875,
+        "bottom": 1752.765625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 509.8125,
+        "y": 1701.96875,
+        "right": 707.8125,
+        "bottom": 1753.96875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 715.8125,
+        "y": 1709.265625,
+        "right": 755.8125,
+        "bottom": 1749.265625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 392,
+        "y": 3824.421875,
+        "right": 556,
+        "bottom": 3868.421875,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1172.203125,
+        "right": 897.609375,
+        "bottom": 2295.0625,
+        "width": 860.21875,
+        "height": 1122.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2406.203125,
+        "right": 935,
+        "bottom": 2507.203125,
+        "width": 935,
+        "height": 101
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1188.796875,
+        "right": 165.390625,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 696.609375,
+        "y": 1181.203125,
+        "right": 828.609375,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1181.203125,
+        "right": 880.609375,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 629,
+        "y": 2459.203125,
+        "right": 710,
+        "bottom": 2499.203125,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1172.203125,
+        "right": 897.609375,
+        "bottom": 2122.234375,
+        "width": 860.21875,
+        "height": 950.03125
+      },
+      "foot": {
+        "x": 0,
+        "y": 2233.375,
+        "right": 935,
+        "bottom": 2334.375,
+        "width": 935,
+        "height": 101
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1188.796875,
+        "right": 165.390625,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 696.609375,
+        "y": 1181.203125,
+        "right": 828.609375,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1181.203125,
+        "right": 880.609375,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 629,
+        "y": 2286.375,
+        "right": 710,
+        "bottom": 2326.375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1172.203125,
+        "right": 897.609375,
+        "bottom": 2450.125,
+        "width": 860.21875,
+        "height": 1277.921875
+      },
+      "foot": {
+        "x": 0,
+        "y": 2561.265625,
+        "right": 935,
+        "bottom": 2662.265625,
+        "width": 935,
+        "height": 101
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1188.796875,
+        "right": 165.390625,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 696.609375,
+        "y": 1181.203125,
+        "right": 828.609375,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1181.203125,
+        "right": 880.609375,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 629,
+        "y": 2614.265625,
+        "right": 710,
+        "bottom": 2654.265625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1172.203125,
+        "right": 897.609375,
+        "bottom": 2181.15625,
+        "width": 860.21875,
+        "height": 1008.953125
+      },
+      "foot": {
+        "x": 0,
+        "y": 2292.296875,
+        "right": 935,
+        "bottom": 2393.296875,
+        "width": 935,
+        "height": 101
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1188.796875,
+        "right": 165.390625,
+        "bottom": 1213.59375,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 696.609375,
+        "y": 1181.203125,
+        "right": 828.609375,
+        "bottom": 1221.203125,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1181.203125,
+        "right": 880.609375,
+        "bottom": 1221.203125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 629,
+        "y": 2345.296875,
+        "right": 710,
+        "bottom": 2385.296875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 152
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1582.96875,
+        "right": 897.609375,
+        "bottom": 3443.3125,
+        "width": 860.21875,
+        "height": 1860.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3713.90625,
+        "right": 935,
+        "bottom": 3867.90625,
+        "width": 935,
+        "height": 154
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1593.171875,
+        "right": 275.390625,
+        "bottom": 1642.765625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 634.609375,
+        "y": 1591.96875,
+        "right": 832.609375,
+        "bottom": 1643.96875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1599.265625,
+        "right": 880.609375,
+        "bottom": 1639.265625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 385.5,
+        "y": 3815.90625,
+        "right": 549.5,
+        "bottom": 3859.90625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 152
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1536.875,
+        "right": 897.609375,
+        "bottom": 3419.921875,
+        "width": 860.21875,
+        "height": 1883.046875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3690.515625,
+        "right": 935,
+        "bottom": 3844.515625,
+        "width": 935,
+        "height": 154
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1547.078125,
+        "right": 275.390625,
+        "bottom": 1596.671875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 634.609375,
+        "y": 1545.875,
+        "right": 832.609375,
+        "bottom": 1597.875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1553.171875,
+        "right": 880.609375,
+        "bottom": 1593.171875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 385.5,
+        "y": 3792.515625,
+        "right": 549.5,
+        "bottom": 3836.515625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 152
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1536.875,
+        "right": 897.609375,
+        "bottom": 3767.671875,
+        "width": 860.21875,
+        "height": 2230.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 4038.265625,
+        "right": 935,
+        "bottom": 4192.265625,
+        "width": 935,
+        "height": 154
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1547.078125,
+        "right": 275.390625,
+        "bottom": 1596.671875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 634.609375,
+        "y": 1545.875,
+        "right": 832.609375,
+        "bottom": 1597.875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1553.171875,
+        "right": 880.609375,
+        "bottom": 1593.171875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 385.5,
+        "y": 4140.265625,
+        "right": 549.5,
+        "bottom": 4184.265625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 950,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 152
+      },
+      "panel": {
+        "x": 37.390625,
+        "y": 1582.96875,
+        "right": 897.609375,
+        "bottom": 3293.828125,
+        "width": 860.21875,
+        "height": 1710.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3564.421875,
+        "right": 935,
+        "bottom": 3718.421875,
+        "width": 935,
+        "height": 154
+      },
+      "title": {
+        "x": 54.390625,
+        "y": 1593.171875,
+        "right": 275.390625,
+        "bottom": 1642.765625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 634.609375,
+        "y": 1591.96875,
+        "right": 832.609375,
+        "bottom": 1643.96875,
+        "width": 198,
+        "height": 52
+      },
+      "menu": {
+        "x": 840.609375,
+        "y": 1599.265625,
+        "right": 880.609375,
+        "bottom": 1639.265625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 385.5,
+        "y": 3666.421875,
+        "right": 549.5,
+        "bottom": 3710.421875,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 669,
+        "right": 1041.609375,
+        "bottom": 1591.96875,
+        "width": 998.21875,
+        "height": 922.96875
+      },
+      "foot": {
+        "x": 0,
+        "y": 1703.109375,
+        "right": 1085,
+        "bottom": 1760.109375,
+        "width": 1085,
+        "height": 57
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 685.59375,
+        "right": 171.390625,
+        "bottom": 710.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 840.609375,
+        "y": 678,
+        "right": 972.609375,
+        "bottom": 718,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 678,
+        "right": 1024.609375,
+        "bottom": 718,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 960.59375,
+        "y": 1712.109375,
+        "right": 1041.59375,
+        "bottom": 1752.109375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 669,
+        "right": 1041.609375,
+        "bottom": 1584.9375,
+        "width": 998.21875,
+        "height": 915.9375
+      },
+      "foot": {
+        "x": 0,
+        "y": 1696.078125,
+        "right": 1085,
+        "bottom": 1753.078125,
+        "width": 1085,
+        "height": 57
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 685.59375,
+        "right": 171.390625,
+        "bottom": 710.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 840.609375,
+        "y": 678,
+        "right": 972.609375,
+        "bottom": 718,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 678,
+        "right": 1024.609375,
+        "bottom": 718,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 960.59375,
+        "y": 1705.078125,
+        "right": 1041.59375,
+        "bottom": 1745.078125,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 669,
+        "right": 1041.609375,
+        "bottom": 1691.265625,
+        "width": 998.21875,
+        "height": 1022.265625
+      },
+      "foot": {
+        "x": 0,
+        "y": 1802.40625,
+        "right": 1085,
+        "bottom": 1859.40625,
+        "width": 1085,
+        "height": 57
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 685.59375,
+        "right": 171.390625,
+        "bottom": 710.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 840.609375,
+        "y": 678,
+        "right": 972.609375,
+        "bottom": 718,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 678,
+        "right": 1024.609375,
+        "bottom": 718,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 960.59375,
+        "y": 1811.40625,
+        "right": 1041.59375,
+        "bottom": 1851.40625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 669,
+        "right": 1041.609375,
+        "bottom": 1589.625,
+        "width": 998.21875,
+        "height": 920.625
+      },
+      "foot": {
+        "x": 0,
+        "y": 1700.765625,
+        "right": 1085,
+        "bottom": 1757.765625,
+        "width": 1085,
+        "height": 57
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 685.59375,
+        "right": 171.390625,
+        "bottom": 710.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 840.609375,
+        "y": 678,
+        "right": 972.609375,
+        "bottom": 718,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 678,
+        "right": 1024.609375,
+        "bottom": 718,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 960.59375,
+        "y": 1709.765625,
+        "right": 1041.59375,
+        "bottom": 1749.765625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 218
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 1113.4375,
+        "right": 1041.609375,
+        "bottom": 2938.78125,
+        "width": 998.21875,
+        "height": 1825.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3180.578125,
+        "right": 1085,
+        "bottom": 3290.578125,
+        "width": 1085,
+        "height": 110
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 1123.640625,
+        "right": 281.390625,
+        "bottom": 1173.234375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 708.609375,
+        "y": 1122.4375,
+        "right": 972.609375,
+        "bottom": 1174.4375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 1129.734375,
+        "right": 1024.609375,
+        "bottom": 1169.734375,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 841.5,
+        "y": 3238.578125,
+        "right": 1005.5,
+        "bottom": 3282.578125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 218
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 1172.75,
+        "right": 1041.609375,
+        "bottom": 3020.796875,
+        "width": 998.21875,
+        "height": 1848.046875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3262.59375,
+        "right": 1085,
+        "bottom": 3372.59375,
+        "width": 1085,
+        "height": 110
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 1182.953125,
+        "right": 281.390625,
+        "bottom": 1232.546875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 708.609375,
+        "y": 1181.75,
+        "right": 972.609375,
+        "bottom": 1233.75,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 1189.046875,
+        "right": 1024.609375,
+        "bottom": 1229.046875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 841.5,
+        "y": 3320.59375,
+        "right": 1005.5,
+        "bottom": 3364.59375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 218
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 1172.75,
+        "right": 1041.609375,
+        "bottom": 3368.546875,
+        "width": 998.21875,
+        "height": 2195.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3610.34375,
+        "right": 1085,
+        "bottom": 3720.34375,
+        "width": 1085,
+        "height": 110
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 1182.953125,
+        "right": 281.390625,
+        "bottom": 1232.546875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 708.609375,
+        "y": 1181.75,
+        "right": 972.609375,
+        "bottom": 1233.75,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 1189.046875,
+        "right": 1024.609375,
+        "bottom": 1229.046875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 841.5,
+        "y": 3668.34375,
+        "right": 1005.5,
+        "bottom": 3712.34375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1100,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 218
+      },
+      "panel": {
+        "x": 43.390625,
+        "y": 1172.75,
+        "right": 1041.609375,
+        "bottom": 2848.609375,
+        "width": 998.21875,
+        "height": 1675.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3090.40625,
+        "right": 1085,
+        "bottom": 3200.40625,
+        "width": 1085,
+        "height": 110
+      },
+      "title": {
+        "x": 60.390625,
+        "y": 1182.953125,
+        "right": 281.390625,
+        "bottom": 1232.546875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 708.609375,
+        "y": 1181.75,
+        "right": 972.609375,
+        "bottom": 1233.75,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 984.609375,
+        "y": 1189.046875,
+        "right": 1024.609375,
+        "bottom": 1229.046875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 841.5,
+        "y": 3148.40625,
+        "right": 1005.5,
+        "bottom": 3192.40625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1154,
+        "right": 1185.609375,
+        "bottom": 2076.96875,
+        "width": 920.21875,
+        "height": 922.96875
+      },
+      "foot": {
+        "x": 0,
+        "y": 2188.109375,
+        "right": 1235,
+        "bottom": 2245.109375,
+        "width": 1235,
+        "height": 57
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1170.59375,
+        "right": 393.390625,
+        "bottom": 1195.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 984.609375,
+        "y": 1163,
+        "right": 1116.609375,
+        "bottom": 1203,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1163,
+        "right": 1168.609375,
+        "bottom": 1203,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1035.59375,
+        "y": 2197.109375,
+        "right": 1116.59375,
+        "bottom": 2237.109375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1154,
+        "right": 1185.609375,
+        "bottom": 2069.9375,
+        "width": 920.21875,
+        "height": 915.9375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2181.078125,
+        "right": 1235,
+        "bottom": 2238.078125,
+        "width": 1235,
+        "height": 57
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1170.59375,
+        "right": 393.390625,
+        "bottom": 1195.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 984.609375,
+        "y": 1163,
+        "right": 1116.609375,
+        "bottom": 1203,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1163,
+        "right": 1168.609375,
+        "bottom": 1203,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1035.59375,
+        "y": 2190.078125,
+        "right": 1116.59375,
+        "bottom": 2230.078125,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1154,
+        "right": 1185.609375,
+        "bottom": 2205.703125,
+        "width": 920.21875,
+        "height": 1051.703125
+      },
+      "foot": {
+        "x": 0,
+        "y": 2316.84375,
+        "right": 1235,
+        "bottom": 2373.84375,
+        "width": 1235,
+        "height": 57
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1170.59375,
+        "right": 393.390625,
+        "bottom": 1195.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 984.609375,
+        "y": 1163,
+        "right": 1116.609375,
+        "bottom": 1203,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1163,
+        "right": 1168.609375,
+        "bottom": 1203,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1035.59375,
+        "y": 2325.84375,
+        "right": 1116.59375,
+        "bottom": 2365.84375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1154,
+        "right": 1185.609375,
+        "bottom": 2074.625,
+        "width": 920.21875,
+        "height": 920.625
+      },
+      "foot": {
+        "x": 0,
+        "y": 2185.765625,
+        "right": 1235,
+        "bottom": 2242.765625,
+        "width": 1235,
+        "height": 57
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1170.59375,
+        "right": 393.390625,
+        "bottom": 1195.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 984.609375,
+        "y": 1163,
+        "right": 1116.609375,
+        "bottom": 1203,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1163,
+        "right": 1168.609375,
+        "bottom": 1203,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1035.59375,
+        "y": 2194.765625,
+        "right": 1116.59375,
+        "bottom": 2234.765625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 218
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1270.59375,
+        "right": 1185.609375,
+        "bottom": 3095.9375,
+        "width": 920.21875,
+        "height": 1825.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3260.234375,
+        "right": 1235,
+        "bottom": 3370.234375,
+        "width": 1235,
+        "height": 110
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1280.796875,
+        "right": 503.390625,
+        "bottom": 1330.390625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 852.609375,
+        "y": 1279.59375,
+        "right": 1116.609375,
+        "bottom": 1331.59375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1286.890625,
+        "right": 1168.609375,
+        "bottom": 1326.890625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 916.5,
+        "y": 3318.234375,
+        "right": 1080.5,
+        "bottom": 3362.234375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 218
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1262.59375,
+        "right": 1185.609375,
+        "bottom": 3110.640625,
+        "width": 920.21875,
+        "height": 1848.046875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3274.9375,
+        "right": 1235,
+        "bottom": 3384.9375,
+        "width": 1235,
+        "height": 110
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1272.796875,
+        "right": 503.390625,
+        "bottom": 1322.390625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 852.609375,
+        "y": 1271.59375,
+        "right": 1116.609375,
+        "bottom": 1323.59375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1278.890625,
+        "right": 1168.609375,
+        "bottom": 1318.890625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 916.5,
+        "y": 3332.9375,
+        "right": 1080.5,
+        "bottom": 3376.9375,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 218
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1262.59375,
+        "right": 1185.609375,
+        "bottom": 3458.390625,
+        "width": 920.21875,
+        "height": 2195.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3622.6875,
+        "right": 1235,
+        "bottom": 3732.6875,
+        "width": 1235,
+        "height": 110
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1272.796875,
+        "right": 503.390625,
+        "bottom": 1322.390625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 852.609375,
+        "y": 1271.59375,
+        "right": 1116.609375,
+        "bottom": 1323.59375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1278.890625,
+        "right": 1168.609375,
+        "bottom": 1318.890625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 916.5,
+        "y": 3680.6875,
+        "right": 1080.5,
+        "bottom": 3724.6875,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1250,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 218
+      },
+      "panel": {
+        "x": 265.390625,
+        "y": 1270.59375,
+        "right": 1185.609375,
+        "bottom": 2946.453125,
+        "width": 920.21875,
+        "height": 1675.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 3110.75,
+        "right": 1235,
+        "bottom": 3220.75,
+        "width": 1235,
+        "height": 110
+      },
+      "title": {
+        "x": 282.390625,
+        "y": 1280.796875,
+        "right": 503.390625,
+        "bottom": 1330.390625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 852.609375,
+        "y": 1279.59375,
+        "right": 1116.609375,
+        "bottom": 1331.59375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1128.609375,
+        "y": 1286.890625,
+        "right": 1168.609375,
+        "bottom": 1326.890625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 916.5,
+        "y": 3168.75,
+        "right": 1080.5,
+        "bottom": 3212.75,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 283,
+        "y": 678,
+        "right": 1368,
+        "bottom": 1600.96875,
+        "width": 1085,
+        "height": 922.96875
+      },
+      "foot": {
+        "x": 0,
+        "y": 1616.96875,
+        "right": 1425,
+        "bottom": 1673.96875,
+        "width": 1425,
+        "height": 57
+      },
+      "title": {
+        "x": 300,
+        "y": 694.59375,
+        "right": 411,
+        "bottom": 719.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1167,
+        "y": 687,
+        "right": 1299,
+        "bottom": 727,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1311,
+        "y": 687,
+        "right": 1351,
+        "bottom": 727,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1130.59375,
+        "y": 1625.96875,
+        "right": 1211.59375,
+        "bottom": 1665.96875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 283,
+        "y": 678,
+        "right": 1368,
+        "bottom": 1593.9375,
+        "width": 1085,
+        "height": 915.9375
+      },
+      "foot": {
+        "x": 0,
+        "y": 1609.9375,
+        "right": 1425,
+        "bottom": 1666.9375,
+        "width": 1425,
+        "height": 57
+      },
+      "title": {
+        "x": 300,
+        "y": 694.59375,
+        "right": 411,
+        "bottom": 719.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1167,
+        "y": 687,
+        "right": 1299,
+        "bottom": 727,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1311,
+        "y": 687,
+        "right": 1351,
+        "bottom": 727,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1130.59375,
+        "y": 1618.9375,
+        "right": 1211.59375,
+        "bottom": 1658.9375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 283,
+        "y": 678,
+        "right": 1368,
+        "bottom": 1632.078125,
+        "width": 1085,
+        "height": 954.078125
+      },
+      "foot": {
+        "x": 0,
+        "y": 1648.078125,
+        "right": 1425,
+        "bottom": 1705.078125,
+        "width": 1425,
+        "height": 57
+      },
+      "title": {
+        "x": 300,
+        "y": 694.59375,
+        "right": 411,
+        "bottom": 719.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1167,
+        "y": 687,
+        "right": 1299,
+        "bottom": 727,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1311,
+        "y": 687,
+        "right": 1351,
+        "bottom": 727,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1130.59375,
+        "y": 1657.078125,
+        "right": 1211.59375,
+        "bottom": 1697.078125,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 283,
+        "y": 678,
+        "right": 1368,
+        "bottom": 1598.625,
+        "width": 1085,
+        "height": 920.625
+      },
+      "foot": {
+        "x": 0,
+        "y": 1614.625,
+        "right": 1425,
+        "bottom": 1671.625,
+        "width": 1425,
+        "height": 57
+      },
+      "title": {
+        "x": 300,
+        "y": 694.59375,
+        "right": 411,
+        "bottom": 719.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1167,
+        "y": 687,
+        "right": 1299,
+        "bottom": 727,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1311,
+        "y": 687,
+        "right": 1351,
+        "bottom": 727,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1130.59375,
+        "y": 1623.625,
+        "right": 1211.59375,
+        "bottom": 1663.625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 218
+      },
+      "panel": {
+        "x": 283,
+        "y": 905.5625,
+        "right": 1368,
+        "bottom": 2730.90625,
+        "width": 1085,
+        "height": 1825.34375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2746.90625,
+        "right": 1425,
+        "bottom": 2856.90625,
+        "width": 1425,
+        "height": 110
+      },
+      "title": {
+        "x": 300,
+        "y": 915.765625,
+        "right": 521,
+        "bottom": 965.359375,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1035,
+        "y": 914.5625,
+        "right": 1299,
+        "bottom": 966.5625,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1311,
+        "y": 921.859375,
+        "right": 1351,
+        "bottom": 961.859375,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1011.5,
+        "y": 2804.90625,
+        "right": 1175.5,
+        "bottom": 2848.90625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 218
+      },
+      "panel": {
+        "x": 283,
+        "y": 952.46875,
+        "right": 1368,
+        "bottom": 2800.515625,
+        "width": 1085,
+        "height": 1848.046875
+      },
+      "foot": {
+        "x": 0,
+        "y": 2816.515625,
+        "right": 1425,
+        "bottom": 2926.515625,
+        "width": 1425,
+        "height": 110
+      },
+      "title": {
+        "x": 300,
+        "y": 962.671875,
+        "right": 521,
+        "bottom": 1012.265625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1035,
+        "y": 961.46875,
+        "right": 1299,
+        "bottom": 1013.46875,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1311,
+        "y": 968.765625,
+        "right": 1351,
+        "bottom": 1008.765625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1011.5,
+        "y": 2874.515625,
+        "right": 1175.5,
+        "bottom": 2918.515625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 218
+      },
+      "panel": {
+        "x": 283,
+        "y": 952.46875,
+        "right": 1368,
+        "bottom": 3148.265625,
+        "width": 1085,
+        "height": 2195.796875
+      },
+      "foot": {
+        "x": 0,
+        "y": 3164.265625,
+        "right": 1425,
+        "bottom": 3274.265625,
+        "width": 1425,
+        "height": 110
+      },
+      "title": {
+        "x": 300,
+        "y": 962.671875,
+        "right": 521,
+        "bottom": 1012.265625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1035,
+        "y": 961.46875,
+        "right": 1299,
+        "bottom": 1013.46875,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1311,
+        "y": 968.765625,
+        "right": 1351,
+        "bottom": 1008.765625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1011.5,
+        "y": 3222.265625,
+        "right": 1175.5,
+        "bottom": 3266.265625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1440,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 218
+      },
+      "panel": {
+        "x": 283,
+        "y": 952.46875,
+        "right": 1368,
+        "bottom": 2628.328125,
+        "width": 1085,
+        "height": 1675.859375
+      },
+      "foot": {
+        "x": 0,
+        "y": 2644.328125,
+        "right": 1425,
+        "bottom": 2754.328125,
+        "width": 1425,
+        "height": 110
+      },
+      "title": {
+        "x": 300,
+        "y": 962.671875,
+        "right": 521,
+        "bottom": 1012.265625,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1035,
+        "y": 961.46875,
+        "right": 1299,
+        "bottom": 1013.46875,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1311,
+        "y": 968.765625,
+        "right": 1351,
+        "bottom": 1008.765625,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1011.5,
+        "y": 2702.328125,
+        "right": 1175.5,
+        "bottom": 2746.328125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 1,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 53,
+        "available": 86
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 711,
+        "right": 1696.3125,
+        "bottom": 1633.96875,
+        "width": 1261.625,
+        "height": 922.96875
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 1649.96875,
+        "right": 1772.5,
+        "bottom": 1706.96875,
+        "width": 1640,
+        "height": 57
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 727.59375,
+        "right": 562.6875,
+        "bottom": 752.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1495.3125,
+        "y": 720,
+        "right": 1627.3125,
+        "bottom": 760,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 720,
+        "right": 1679.3125,
+        "bottom": 760,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1370.59375,
+        "y": 1658.96875,
+        "right": 1451.59375,
+        "bottom": 1698.96875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 1,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 711,
+        "right": 1696.3125,
+        "bottom": 1626.9375,
+        "width": 1261.625,
+        "height": 915.9375
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 1642.9375,
+        "right": 1772.5,
+        "bottom": 1699.9375,
+        "width": 1640,
+        "height": 57
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 727.59375,
+        "right": 562.6875,
+        "bottom": 752.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1495.3125,
+        "y": 720,
+        "right": 1627.3125,
+        "bottom": 760,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 720,
+        "right": 1679.3125,
+        "bottom": 760,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1370.59375,
+        "y": 1651.9375,
+        "right": 1451.59375,
+        "bottom": 1691.9375,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 1,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 56,
+        "available": 86
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 711,
+        "right": 1696.3125,
+        "bottom": 1645.6875,
+        "width": 1261.625,
+        "height": 934.6875
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 1661.6875,
+        "right": 1772.5,
+        "bottom": 1718.6875,
+        "width": 1640,
+        "height": 57
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 727.59375,
+        "right": 562.6875,
+        "bottom": 752.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1495.3125,
+        "y": 720,
+        "right": 1627.3125,
+        "bottom": 760,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 720,
+        "right": 1679.3125,
+        "bottom": 760,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1370.59375,
+        "y": 1670.6875,
+        "right": 1451.59375,
+        "bottom": 1710.6875,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 1,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 64,
+        "available": 86
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 711,
+        "right": 1696.3125,
+        "bottom": 1631.625,
+        "width": 1261.625,
+        "height": 920.625
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 1647.625,
+        "right": 1772.5,
+        "bottom": 1704.625,
+        "width": 1640,
+        "height": 57
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 727.59375,
+        "right": 562.6875,
+        "bottom": 752.390625,
+        "width": 111,
+        "height": 24.796875
+      },
+      "sort": {
+        "x": 1495.3125,
+        "y": 720,
+        "right": 1627.3125,
+        "bottom": 760,
+        "width": 132,
+        "height": 40
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 720,
+        "right": 1679.3125,
+        "bottom": 760,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1370.59375,
+        "y": 1656.625,
+        "right": 1451.59375,
+        "bottom": 1696.625,
+        "width": 81,
+        "height": 40
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 2,
+      "option": "value",
+      "fit": {
+        "option": "value",
+        "text": "Best value",
+        "width": 106,
+        "available": 218
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 870.375,
+        "right": 1696.3125,
+        "bottom": 2695.71875,
+        "width": 1261.625,
+        "height": 1825.34375
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 2711.71875,
+        "right": 1772.5,
+        "bottom": 2821.71875,
+        "width": 1640,
+        "height": 110
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 880.578125,
+        "right": 672.6875,
+        "bottom": 930.171875,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1363.3125,
+        "y": 879.375,
+        "right": 1627.3125,
+        "bottom": 931.375,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 886.671875,
+        "right": 1679.3125,
+        "bottom": 926.671875,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1251.5,
+        "y": 2769.71875,
+        "right": 1415.5,
+        "bottom": 2813.71875,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 2,
+      "option": "intelligence",
+      "fit": {
+        "option": "intelligence",
+        "text": "High score",
+        "width": 112,
+        "available": 218
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 870.78125,
+        "right": 1696.3125,
+        "bottom": 2718.828125,
+        "width": 1261.625,
+        "height": 1848.046875
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 2734.828125,
+        "right": 1772.5,
+        "bottom": 2844.828125,
+        "width": 1640,
+        "height": 110
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 880.984375,
+        "right": 672.6875,
+        "bottom": 930.578125,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1363.3125,
+        "y": 879.78125,
+        "right": 1627.3125,
+        "bottom": 931.78125,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 887.078125,
+        "right": 1679.3125,
+        "bottom": 927.078125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1251.5,
+        "y": 2792.828125,
+        "right": 1415.5,
+        "bottom": 2836.828125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 2,
+      "option": "monthly",
+      "fit": {
+        "option": "monthly",
+        "text": "Lowest fee",
+        "width": 111,
+        "available": 218
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 870.78125,
+        "right": 1696.3125,
+        "bottom": 3066.578125,
+        "width": 1261.625,
+        "height": 2195.796875
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 3082.578125,
+        "right": 1772.5,
+        "bottom": 3192.578125,
+        "width": 1640,
+        "height": 110
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 880.984375,
+        "right": 672.6875,
+        "bottom": 930.578125,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1363.3125,
+        "y": 879.78125,
+        "right": 1627.3125,
+        "bottom": 931.78125,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 887.078125,
+        "right": 1679.3125,
+        "bottom": 927.078125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1251.5,
+        "y": 3140.578125,
+        "right": 1415.5,
+        "bottom": 3184.578125,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    },
+    {
+      "width": 1920,
+      "factor": 2,
+      "option": "allowance",
+      "fit": {
+        "option": "allowance",
+        "text": "Most tokens",
+        "width": 128,
+        "available": 218
+      },
+      "panel": {
+        "x": 434.6875,
+        "y": 870.78125,
+        "right": 1696.3125,
+        "bottom": 2546.640625,
+        "width": 1261.625,
+        "height": 1675.859375
+      },
+      "foot": {
+        "x": 132.5,
+        "y": 2562.640625,
+        "right": 1772.5,
+        "bottom": 2672.640625,
+        "width": 1640,
+        "height": 110
+      },
+      "title": {
+        "x": 451.6875,
+        "y": 880.984375,
+        "right": 672.6875,
+        "bottom": 930.578125,
+        "width": 221,
+        "height": 49.59375
+      },
+      "sort": {
+        "x": 1363.3125,
+        "y": 879.78125,
+        "right": 1627.3125,
+        "bottom": 931.78125,
+        "width": 264,
+        "height": 52
+      },
+      "menu": {
+        "x": 1639.3125,
+        "y": 887.078125,
+        "right": 1679.3125,
+        "bottom": 927.078125,
+        "width": 40,
+        "height": 40
+      },
+      "csv": {
+        "x": 1251.5,
+        "y": 2620.640625,
+        "right": 1415.5,
+        "bottom": 2664.640625,
+        "width": 164,
+        "height": 44
+      },
+      "titleOverlap": false,
+      "controlsOverlap": false
+    }
+  ],
+  "failures": []
+}

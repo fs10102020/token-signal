@@ -25,6 +25,15 @@ Chart selection is stationary: click or focus a point to inspect it in the
 panel below the plot. API reference points can be shown alongside
 subscriptions, and Coding benchmarks can be selected from Filters.
 
+The Labels menu picks None, Frontier or All. Frontier paints the top columns
+as labelled chips with dashed leader lines. All floats a chip per point near
+the cursor (five on phones, five otherwise) with spring-and-repulsion motion, a
+velocity lead ahead of the pointer and a persistent touch dot on touch devices.
+A dotted lock in the plot's lower-right corner freezes the labels in place;
+while locked the chips stay where they are and the pointer passes through to
+the plot. On small phones the allowance measure switch beside the Token
+allowance title uses the short "Allowance" label so it keeps the title's row.
+
 ## Ranking view options
 
 The View menu above the table controls which metric columns are visible

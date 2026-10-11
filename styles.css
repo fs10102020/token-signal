@@ -520,10 +520,13 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
      small enough to ride beside the heading on every phone width. */
   .efficiency-panel .chart-tabs { max-width: 58%; gap: 1px; padding: 2px; }
   .efficiency-panel .chart-tabs button { flex: 0 1 auto; font-size: 11px; padding: 4px 7px; letter-spacing: -.1px; }
-  /* Phones: swap the long mode label for a short one so the switch keeps its
-     place beside the title. The full name stays as the accessible name. */
-  .efficiency-panel .chart-tabs [data-bars=allowance] { font-size: 0; }
-  .efficiency-panel .chart-tabs [data-bars=allowance]::after { content: "Allowance"; font-size: 11px; }
+  /* Phones: the mode switch uses a short second label ("Allowance") so it keeps
+     the title's row. The span carries the long visible name off-phone only. */
+  .efficiency-panel .chart-tabs [data-bars=allowance] .short { display: inline; }
+  .efficiency-panel .chart-tabs [data-bars=allowance] .long { display: none; }
+  /* Outside phone widths the full label shows; the short one stays hidden. */
+  @media (min-width:761px) { .efficiency-panel .chart-tabs [data-bars=allowance] .short { display: none; } }
+  @media (min-width:761px) { .efficiency-panel .chart-tabs [data-bars=allowance] .long { display: inline; } }
   /* The bolt glyph is decorative here; drop it on phones to give the title back
      the width the mode switch needs to share its row. */
   .efficiency-panel .panel-header h2>.icon { display: none; }

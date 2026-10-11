@@ -677,16 +677,21 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .stats-card .stat .eyebrow { font-size: 10px; line-height: 1.4; letter-spacing: .5px; }
   /* Docked PiP pill: flat against the docked edge, rounded inner corners, chevron points inward. */
   .stats-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--muted); pointer-events: auto; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
+  .stats-dock .icon { display: block; }
   .stats-dock:hover, .stats-dock:focus-visible { color: var(--accent); background: var(--tint); }
   html[data-stats-docked] .stats-card { width: var(--control); height: 112px; padding: 0; overflow: hidden; }
   html[data-stats-docked] .stats-handle, html[data-stats-docked] .stats { opacity: 0; visibility: hidden; transition: opacity .1s ease, visibility 0s linear .1s; }
   html[data-stats-docked] .stats-dock { opacity: 1; visibility: visible; transition: opacity .14s ease .12s, visibility 0s linear 0s; }
   html[data-stats-docked=right] .stats-dock .icon { transform: scaleX(-1); }
+  /* The chevron pops from its own center, not from a screen corner. */
+  html[data-stats-docked=left] .stats-dock { transform-origin: left center; }
+  html[data-stats-docked=right] .stats-dock { transform-origin: right center; }
   /* While morphing, the docked attribute is already set but the card renders at
      full size again: the slide/clip/blur choreography supplies the transition. */
   html[data-stats-docked] .stats-shell.morphing .stats-card { width: min(640px,calc(100vw - 24px)); height: auto; padding: 0 0 10px; }
   html[data-stats-docked] .stats-shell.morphing .stats-handle, html[data-stats-docked] .stats-shell.morphing .stats { opacity: 1; visibility: visible; }
   .stats-shell.morphing .stats-card, .stats-shell.morphing .stats-handle, .stats-shell.morphing .stats, .stats-shell.morphing .stats-dock { transition: none !important; }
+  .stats-shell.morph-right .stats-dock { transform-origin: right center; }
   .stats-shell.morph-right .stats-dock .icon { transform: scaleX(-1); }
 }
 @media (prefers-reduced-motion:reduce) {

@@ -383,7 +383,7 @@ try{
     await p.waitForTimeout(200);
     const mid=await p.evaluate(()=>{
       const shell=document.querySelector('#stats-shell');
-      const anims=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&shell.contains(t);}).map(a=>({dur:a.effect.getTiming().duration,props:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))],transforms:a.effect.getKeyframes().map(k=>String(k.transform||''))}));
+      const anims=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&shell.contains(t);}).map(a=>{const t=a.effect.target;return{dur:a.effect.getTiming().duration,props:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))],transforms:a.effect.getKeyframes().map(k=>String(k.transform||'')),inCard:!!(t.closest?.('#stats-card')&&!t.closest?.('#stats-dock'))}});
       const st=document.querySelector('#stats');
       return{anims,fs:getComputedStyle(document.querySelector('#stats .stat strong')).fontSize,statW:st.getBoundingClientRect().width,filter:getComputedStyle(st).filter};
     });
@@ -391,7 +391,7 @@ try{
     for(const a of mid.anims){
       assert.equal(a.props.includes('width')||a.props.includes('height'),false,JSON.stringify(a));
       assert.ok(a.dur<=340,JSON.stringify(a));
-      assert.ok(!a.transforms.some(t=>/scale\(|scaleX\(|scaleY\(|scale3d\(/.test(t)),'the tuck must never scale content: '+JSON.stringify(a));
+      assert.ok(!a.transforms.some(t=>/scale\(|scaleX\(|scaleY\(|scale3d\(/.test(t))||!a.inCard,'the tuck must never scale card content (chevron pop excluded): '+JSON.stringify(a));
     }
     assert.ok(mid.anims.some(a=>a.props.some(pr=>/clip/i.test(pr))),'a clip animation drives the tuck: '+JSON.stringify(mid.anims));
     assert.equal(mid.fs,before.fs,'font size must not change during the tuck');

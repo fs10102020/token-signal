@@ -1066,7 +1066,7 @@ function bindFloatingStats(){
   if(!shell||!handle||!cardEl)return;
   const wide=matchMedia('(min-width: 761px) and (min-aspect-ratio: 4/3)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=300,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.22,1,.36,1)',STEP=1/120;
+  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=300,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.22,1,.36,1)',EASE_CHEV='cubic-bezier(.34,1.35,.44,1)',STEP=1/120;
   const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
   let bounds=null;
   const viewport=()=>({w:document.documentElement.clientWidth,h:document.documentElement.clientHeight});
@@ -1197,8 +1197,9 @@ function bindFloatingStats(){
       ];
       for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS-40,easing:'ease-in',fill:'forwards'}));
       if(dock){
-        anims.push(dock.animate([{transform:'translate(0px, 0px)'},{transform:`translate(${chevDx}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
-        anims.push(dock.animate([{opacity:0},{opacity:1}],{duration:Math.round(MORPH_MS*.45),delay:Math.round(MORPH_MS*.55),easing:'ease-out',fill:'backwards'}));
+        // One shot: the chevron scales in while the card slides under it. No
+        // fill mode, so the compositor never replays it after cleanup.
+        anims.push(dock.animate([{opacity:0,transform:`translate(${chevDx}px, 0px) scale(.3)`},{opacity:1,transform:`translate(${chevDx}px, 0px) scale(1)`}],{duration:MORPH_MS,delay:Math.round(MORPH_MS*.5),easing:EASE_CHEV}));
       }
       card.morph={anims,side,target,done:false};
       Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
@@ -1223,7 +1224,8 @@ function bindFloatingStats(){
       ];
       for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:1,filter:'blur(0px)'}],{duration:MORPH_MS-80,easing:'ease-out',delay:80,fill:'backwards'}));
       if(dock){
-        anims.push(dock.animate([{transform:`translate(${chevDx}px, 0px)`},{transform:`translate(${chevDx-(target.x-slideX)}px, 0px)`}],{duration:MORPH_MS,easing:EASE_MORPH}));
+        // One shot: the chevron is already at its final offset; it only fades
+        // out, so the closing frame never snaps back to a stale transform.
         anims.push(dock.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out'}));
       }
       card.morph={anims,side:null,target,done:false};

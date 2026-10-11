@@ -1,0 +1,356 @@
+{
+  "checkedAt": "2026-10-11T08:16:14.217Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "candidate": null,
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 39,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "ok": 39,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": [
+        {
+          "file": ".gitattributes",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "DEPLOYMENT.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "data/UPSTREAM-LICENSE",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/meta.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/points.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/snapshot.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "docs/data-update.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "docs/features.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "docs/keyboard.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "docs/privacy.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "package-lock.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "package.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/a11y-2026-10-03/axe-results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/a11y-2026-10-03/engine-results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/a11y-2026-10-03/orca-review.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/a11y-2026-10-03/orca-speech.txt",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/audit-2026-09-28/AUDIT.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/compact-2026-10-02/implementation.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/compact-2026-10-02/verification.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/motion-baseline.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/performance-baseline.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/plans/light-theme-2026-09-28.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/platform-2026-10-03/README.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/platform-2026-10-03/actions-trial.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/REDESIGN-REVIEW.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-desktop.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-mobile-overlays.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-narrow-phone.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-tablet-expanded.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-text-200.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/after-wide.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/baseline-manifest.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/before-chart.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/layout-results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/performance-after.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/redesign-2026-09-25/performance-summary.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-09-28-pip/evidence.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-09-29-light/verification.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-09-29-modal/verification.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-01-data/data-review.md",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-01-review/verification.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-a11y.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-browser/light-320.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-browser/light-390.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-browser/light-768.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-browser/results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/1440-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/1920-dark.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/1920-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/320-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/desktop.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-compact/floating-focused.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-connections.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-1440-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-320-dark.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-320-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-390-dark.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-820-light.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-engines.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-engines/results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-final-review.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-float-card.log",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-float-card/results.json",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-float-card/wide-card.png",
+          "error": "TypeError: fetch failed"
+        },
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-offline.log",
+          "error": "TypeError: fetch failed"
+        }
+      ]
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains; preload"
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 63313,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 114693,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 2984293,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [],
+  "integrity": {
+    "base": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-03T08:10:55.095Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-03T08:10:55.095Z"
+    }
+  },
+  "totals": {
+    "deployFiles": 40,
+    "publicFiles": 39,
+    "fileMatches": 78,
+    "fileChecks": 78,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 0,
+    "suiteFail": 0
+  },
+  "failures": [],
+  "ok": true
+}

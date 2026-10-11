@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release — chart-header-compact (2026-10-05)
+## Current production release - field-glyphs-lock (2026-10-11)
+
+Deployment `dpl_QSFyWiXUZyzoky2FTJJzd7m4NpVY`, immutable URL https://token-signal-f4gla0bym-fspersonal.vercel.app, promoted over `dpl_GRG2iTnZpLcc4NZ95iEuEwmuVGuM`. Source `1d7341b`; 40 frozen files, 4672932 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-11-field-glyphs-lock/release-report.md) and [the receipt](review/release-2026-10-11-field-glyphs-lock/release.json).
+
+## Previous production release — chart-header-compact (2026-10-05)
 
 Deployment `dpl_Du7VowTYkLXgm5LoeTkdTXNna1kK`, immutable URL https://token-signal-dmru2u6cp-fspersonal.vercel.app, promoted over `dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy`. Source `c56c8ce`; 40 frozen files, 4,650,850 bytes. Candidate proof 39/39 file matches; production proof 78/78 file matches across both aliases (0 exclusion leaks, 10 integrity files) plus 64 targeted suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed. The full remote matrix was skipped because Vercel's automatic mitigation challenges this client after ~2k requests/10 min per alias; the frozen files passed the full local verify (177 checks / 17 suites, 0 failed). Rollback targets: `dpl_EJCwCjt7y53gx1CTcrsG8ogCCYpy` (previous) or `dpl_GxMf45mC8ZdgQnMnTWng1rwENAc3` (before the 2026-10-04/05 batch). See [the release report](review/release-2026-10-05-chart-header-compact/release-report.md) and [the receipt](review/release-2026-10-05-chart-header-compact/release.json).
 

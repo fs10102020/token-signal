@@ -102,30 +102,32 @@ try{
       if([320,820,1440,1920].includes(width)&&!enlarged)await p.screenshot({path:`${out}/${width}-${theme}.png`,fullPage:true});
     }
   });
-  await check('Filter icon glyphs never overlap the field text they label',async p=>{
-    // The phone container overrides input padding; the icon/prefix must still sit
-    // clear of the value text or the glyph lands on top of the placeholder.
-    for(const width of [390,430,760]){
+  await check('Filter icon glyphs centre on the field text and never overlap it',async p=>{
+    // The phone container overrides input padding; the glyph must stay clear of
+    // the value text AND sit on the text's centre line at every width. Fixed
+    // pixel tops drift the moment an input's rendered height changes.
+    for(const width of [390,430,760,1440]){
       await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
-      const m=await p.evaluate((width)=>{
+      const m=await p.evaluate(()=>{
         const px=v=>parseFloat(v)||0;
-        const search=document.querySelector('#search');
-        const icon=document.querySelector('.search-field>.icon');
-        const si=search.getBoundingClientRect(),ic=icon.getBoundingClientRect();
-        const price=document.querySelector('#price-min');
-        const pre=document.querySelector('.currency-input>span');
-        return{width,
-          searchIconRight:ic.right,searchLeft:si.left,searchPad:px(getComputedStyle(search).paddingLeft),
-          pricePreRight:pre.getBoundingClientRect().right,priceLeft:price.getBoundingClientRect().left,
-          pricePad:px(getComputedStyle(price).paddingLeft)};
-      },{width});
-      // The glyph must be inside the control, and the control's text start must
-      // clear the glyph by at least a few pixels.
-      assert.ok(m.searchIconRight<=m.searchLeft+m.searchPad+2,'search icon overlaps text '+JSON.stringify(m));
+        const box=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,cy:(b.top+b.bottom)/2}};
+        const search=box(document.querySelector('#search'));
+        const icon=box(document.querySelector('.search-field>.icon'));
+        const price=box(document.querySelector('#price-min'));
+        const pre=box(document.querySelector('.currency-input>span'));
+        return{search,icon,price,pre,
+          searchPad:px(getComputedStyle(document.querySelector('#search')).paddingLeft),
+          pricePad:px(getComputedStyle(document.querySelector('#price-min')).paddingLeft)};
+      });
+      // Clear of the text horizontally.
+      assert.ok(m.icon.r<=m.search.l+m.searchPad+2,'search icon overlaps text '+JSON.stringify({width,m}));
       assert.ok(m.searchPad>=26,`search control text starts too close to the icon: ${m.searchPad}px`);
-      assert.ok(m.pricePreRight<=m.priceLeft+m.pricePad+2,'currency prefix overlaps text '+JSON.stringify(m));
+      assert.ok(m.pre.r<=m.price.l+m.pricePad+2,'currency prefix overlaps text '+JSON.stringify({width,m}));
       assert.ok(m.pricePad>=20,`price control text starts too close to the sign: ${m.pricePad}px`);
+      // Centred on the text line vertically.
+      assert.ok(Math.abs(m.icon.cy-m.search.cy)<=1,'search glyph sits off-centre '+JSON.stringify({width,dy:m.icon.cy-m.search.cy}));
+      assert.ok(Math.abs(m.pre.cy-m.price.cy)<=1,'currency glyph sits off-centre '+JSON.stringify({width,dy:m.pre.cy-m.price.cy}));
     }
   });
   await check('Phone charts and ranking compress onto the title line',async p=>{
@@ -193,7 +195,7 @@ try{
       assert.ok(Math.abs(m.groupCx-m.fieldCx)<=1.5,JSON.stringify({width,m}));
     }
   });
-  await check('The label lock lives inside the plot, styled like the plot chrome',async p=>{
+  await check('The label lock seats inside the plot corner, dashed like the grid',async p=>{
     for(const width of [390,430,760,1440]){
       await p.setViewportSize({width,height:844});
       await p.goto(base);await p.waitForSelector('.point');
@@ -201,23 +203,22 @@ try{
       await expect(p.locator('#scatter.floating-labels')).toBeVisible();
       await expect(p.locator('#label-lock')).toBeVisible();
       const m=await p.evaluate(()=>{
-        const b=document.querySelector('#label-lock').getBoundingClientRect();
-        const plot=document.querySelector('#scatter>svg:first-of-type').getBoundingClientRect();
+        const r=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}};
+        const lock=r(document.querySelector('#label-lock'));
+        const plot=r(document.querySelector('#scatter .chart-glow'));
         const cs=getComputedStyle(document.querySelector('#label-lock'));
-        return{lock:{left:b.left,right:b.right,top:b.top,bottom:b.bottom,w:b.width,h:b.height},
-          plot:{left:plot.left,right:plot.right,top:plot.top,bottom:plot.bottom},
-          radius:cs.borderTopLeftRadius,borderStyle:cs.borderTopStyle,bg:cs.backgroundColor};
+        return{lock,plot,radius:cs.borderTopLeftRadius,borderStyle:cs.borderTopStyle,bg:cs.backgroundColor};
       });
-      // Fully inside the plotting surface, never hanging outside it.
-      assert.ok(m.lock.left>=m.plot.left-1&&m.lock.right<=m.plot.right+1,'lock escapes the plot on the right '+JSON.stringify({width,m}));
-      assert.ok(m.lock.top>=m.plot.top-1&&m.lock.bottom<=m.plot.bottom+1,'lock escapes the plot on the bottom '+JSON.stringify({width,m}));
-      // Anchored to the lower-right corner of the plot, not floating mid-air.
-      const dx=m.plot.right-m.lock.right,dy=m.plot.bottom-m.lock.bottom;
-      assert.ok(dx<=18&&dy<=18&&dx>=-1&&dy>=-1,JSON.stringify({width,dX:dx,dY:dy,m}));
-      // Seamless chrome: transparent fill, the plot's dotted outline, no slab.
+      // Seated fully inside the plotting rectangle — never over the axis rows.
+      assert.ok(m.lock.l>=m.plot.l-1&&m.lock.r<=m.plot.r+1,'lock escapes the plot on the right '+JSON.stringify({width,m}));
+      assert.ok(m.lock.t>=m.plot.t-1&&m.lock.b<=m.plot.b+1,'lock escapes the plot on the bottom '+JSON.stringify({width,m}));
+      // Corner seat: a small, even gap to the plot's lower-right corner.
+      const dx=m.plot.r-m.lock.r,dy=m.plot.b-m.lock.b;
+      assert.ok(dx>=2&&dx<=14&&dy>=2&&dy<=14,JSON.stringify({width,dx,dy}));
+      // Clear chrome: transparent fill, dashed outline like the grid lines.
       assert.equal(m.bg,'rgba(0, 0, 0, 0)',JSON.stringify({width,bg:m.bg}));
-      assert.match(m.borderStyle,/dotted/,JSON.stringify({width,borderStyle:m.borderStyle}));
-      assert.ok(parseFloat(m.radius)>=8,'lock chrome must use the plot corner radius '+JSON.stringify({width,m}));
+      assert.equal(m.borderStyle,'dashed',JSON.stringify({width,borderStyle:m.borderStyle}));
+      assert.ok(parseFloat(m.radius)>=8,'lock chrome keeps the panel radius '+JSON.stringify({width,m}));
       // Still a comfortable touch target.
       assert.ok(m.lock.h>=32,JSON.stringify({width,h:m.lock.h}));
     }

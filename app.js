@@ -184,6 +184,9 @@ function renderScatter(){
   const W=Math.max(240,scatter.clientWidth-10),H=Math.round(Math.max(310,Math.min(state.expanded?500:410,W*.6))),L=W<400?38:48,R=18,T=32,B=46,iw=W-L-R,ih=H-T-B;
   scatter.style.aspectRatio=`${W+10} / ${H}`;
   scatter.style.setProperty('--plot-height',H+'px');
+  // Chart margins, for overlay chrome that must seat inside the plot rect.
+  scatter.style.setProperty('--plot-inset-r',R+'px');
+  scatter.style.setProperty('--plot-inset-b',B+'px');
   const costs=points.map(p=>costOf(p,state)),scores=points.map(p=>scoreOf(p,state));
   let xmin=Math.floor(Math.log10(Math.min(...costs))),xmax=Math.ceil(Math.log10(Math.max(...costs)));if(xmin===xmax)xmax++;
   let ymin=Math.max(0,Math.floor((Math.min(...scores)-3)/5)*5),ymax=Math.min(100,Math.ceil((Math.max(...scores)+3)/5)*5);if(ymin===ymax)ymax+=5;

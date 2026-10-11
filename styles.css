@@ -84,16 +84,19 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .usage-label>label { display: block; font-size: 10px; font-weight: 650; letter-spacing: .7px; color: var(--muted); text-align: center; margin-bottom: 0; }
 .field select { width: 100%; font-size: 12px; min-height: var(--control); }
 .search-field { position: relative; }
-.search-field>.icon { position: absolute; left: 9px; top: 12px; width: 15px; color: var(--muted); }
-.search-field input { padding-left: 30px; width: 100%; font-size: 12px; }
+/* The glyph rides the field's own centre line. A block input gives the wrapper
+   exactly the input's height in every engine, so the percentage centre never
+   drifts the way the old per-breakpoint pixel tops did. */
+.search-field>.icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 15px; color: var(--muted); }
+.search-field input { display: block; padding-left: 30px; width: 100%; font-size: 12px; }
 .range-fields { display: flex; align-items: end; gap: 7px; margin-top: 5px; }
 .range-fields>div { flex: 1; min-width: 0; }
 .range-fields>span { padding-bottom: 9px; color: var(--muted); }
 .range-fields label { font-size: 10px; color: var(--muted); display: block; margin-bottom: 3px; text-align: center; }
 .range-fields input { width: 100%; font: 12px var(--mono); }
 .currency-input { position: relative; }
-.currency-input>span { position: absolute; left: 9px; top: 9px; color: var(--muted); }
-.currency-input input { padding-left: 22px; }
+.currency-input>span { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.currency-input input { display: block; padding-left: 22px; }
 .field-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 8px; }
 .budget-presets { display: flex; gap: 2px; margin-top: 5px; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px; background: var(--panel2); }
 .budget-presets button { min-height: var(--control); flex: 1; background: none; border: 1px solid transparent; border-radius: var(--radius-xs); padding: 5px 0; font-size: 11px; color: var(--muted); }
@@ -414,14 +417,18 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .model-chip { position: absolute; left: 0; top: 0; max-width: 190px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--shadow); color: var(--text); font: 550 11px/1.3 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .model-chip.frontier-label { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .label-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--accent-fill); background: color-mix(in srgb, var(--accent-fill) 25%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill) 18%, transparent); pointer-events: none; }
-/* The lock is plot chrome, not a floating island: transparent, inside the
-   surface, outlined with the plot's dotted line so it reads as part of it. */
-#label-lock { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: none;
-  width: 44px; height: 44px; margin: 0;
+/* The lock is plot chrome: seated inside the plot's lower-right corner with an
+   even gap to the grid, clear fill, dashed like the grid lines. The insets are
+   the chart's own margins (--plot-inset-r/-b set by renderScatter) plus the
+   scatter's 5px inline padding. */
+#label-lock { position: absolute; z-index: 4; display: none;
+  right: calc(5px + var(--plot-inset-r, 18px) + 8px);
+  bottom: calc(var(--plot-inset-b, 46px) + 8px);
+  width: var(--control); height: var(--control); margin: 0; padding: 0;
   align-items: center; justify-content: center;
-  background: transparent; border: 1px dotted color-mix(in srgb, var(--muted) 70%, transparent);
+  background: transparent; border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
   border-radius: var(--radius-md); color: var(--muted); }
-#label-lock:hover { color: var(--accent); border-color: var(--accent); }
+#label-lock:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
 #label-lock[aria-pressed="true"] { color: var(--accent); border-style: solid; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 #label-lock>.icon { width: 16px; color: currentColor; }
 #scatter.floating-labels #label-lock { display: inline-flex; }
@@ -549,8 +556,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .filters .budget-form input { padding-left: 8px; }
   .filters select { padding: 5px 8px; font-size: 14px !important; }
   .provider-picker>summary { padding: 5px 8px; }
-  .search-field>.icon { top: 9px; }
-  .currency-input>span { top: 8px; }
   .field>label:not(.check-label) { margin-bottom: 2px; }
   .range-fields { gap: 6px; margin-top: 4px; }
   .budget-presets button { padding: 3px 0; }

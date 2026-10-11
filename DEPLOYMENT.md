@@ -4,7 +4,7 @@ Production: https://token-signal-fspersonal.vercel.app and https://token-signal.
 
 ## Current production release - field-glyphs-lock (2026-10-11)
 
-Deployment `dpl_QSFyWiXUZyzoky2FTJJzd7m4NpVY`, immutable URL https://token-signal-f4gla0bym-fspersonal.vercel.app, promoted over `dpl_GRG2iTnZpLcc4NZ95iEuEwmuVGuM`. Source `1d7341b`; 40 frozen files, 4672932 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-11-field-glyphs-lock/release-report.md) and [the receipt](review/release-2026-10-11-field-glyphs-lock/release.json).
+Deployment `dpl_QSFyWiXUZyzoky2FTJJzd7m4NpVY`, immutable URL https://token-signal-f4gla0bym-fspersonal.vercel.app, promoted over `dpl_GRG2iTnZpLcc4NZ95iEuEwmuVGuM`. Source `1d7341b`; 40 frozen files, 4672932 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks, plus 75 targeted suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-11-field-glyphs-lock/targeted-remote/)). See [the release report](review/release-2026-10-11-field-glyphs-lock/release-report.md) and [the receipt](review/release-2026-10-11-field-glyphs-lock/release.json).
 
 ## Previous production release — chart-header-compact (2026-10-05)
 

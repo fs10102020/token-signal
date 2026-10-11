@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - desktop-polish (2026-10-11)
+## Current production release - pip-morph (2026-10-11)
+
+Deployment `dpl_GYmkx8XvRxWzWJAfBQUXMJoVVfWS`, immutable URL https://token-signal-r9bkvi3n9-fspersonal.vercel.app, promoted over `dpl_JCxx5kF4nZSAVB4MBYXsHg4kgS44`. Source `cbfd86a`; 40 frozen files, 4677802 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-11-pip-morph/release-report.md) and [the receipt](review/release-2026-10-11-pip-morph/release.json).
+
+## Previous production release - desktop-polish (2026-10-11)
 
 Deployment `dpl_JCxx5kF4nZSAVB4MBYXsHg4kgS44`, immutable URL https://token-signal-bltafhjcp-fspersonal.vercel.app, promoted over `dpl_Bw9YUNR7ftQHZRusvkaqYk9KLAq5`. Source `eb77517`; 40 frozen files, 4677375 bytes. Candidate proof 39/39 file matches and 0 suite checks; production proof 78/78 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-11-desktop-polish/release-report.md) and [the receipt](review/release-2026-10-11-desktop-polish/release.json).
 

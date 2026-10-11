@@ -59,7 +59,7 @@ self.addEventListener('fetch', event => {
     const cached = await cache.match(path);
     if (!cached) {
       const response = await fetch(request);
-      if (response.ok && CACHEABLE.has(path)) await cache.put(path, response.clone());
+      if (response.ok && (CACHEABLE.has(path) || path.startsWith('/assets/'))) await cache.put(path, response.clone());
       return response;
     }
     // Cached response first: shell files refresh in the background so a

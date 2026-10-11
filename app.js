@@ -850,6 +850,7 @@ function bind(){
   $('#close-modal').onclick=closeModal;
   $('#modal').addEventListener('click',e=>{if(e.target===$('#modal')){const r=$('#modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
   $('#modal').addEventListener('cancel',e=>{e.preventDefault();closeModal();});
+  $('#modal').addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#modal').open)return;const els=[...$('#modal').querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!els.length){e.preventDefault();return;}const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $('#clear-compare').onclick=()=>{chosen.clear();syncComparison();};$('#open-compare').onclick=showCompare;
   document.addEventListener('click',e=>{
     const menu=$('#view-menu');if(menu?.open&&!menu.contains(e.target))menu.open=false;

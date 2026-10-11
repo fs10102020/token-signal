@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
 const all=normalize(data,meta);
@@ -425,4 +425,13 @@ test('provider unions filter with OR semantics and stay deduplicated',()=>{
   const both=selectRows(all,{...defaults,provider:'OpenAI,StepFun'}).rows.length;
   assert.equal(both,a+b);
   assert.equal(stateFromURL('?provider=OpenAI&provider=OpenAI').provider,'OpenAI');
+});
+
+test('currency labels never leak null, NaN or Infinity',()=>{
+  for(const bad of [null,undefined,NaN,Infinity,-Infinity,''])assert.equal(precise(bad),'—');
+  for(const bad of [null,undefined,'',NaN,Infinity,-Infinity])assert.equal(usdLabel(bad),'—');
+  assert.equal(precise(0.0006),'$0.00060');
+  assert.equal(precise(0),'$0.00000');
+  assert.equal(usdLabel(39),'39');
+  assert.ok(!/NaN|Infinity/.test(csvFor(all.slice(0,3),defaults,meta)));
 });

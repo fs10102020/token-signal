@@ -14,9 +14,9 @@ export function benchmarkInfo(meta, id){
   return {id,...BENCHMARKS[id],...meta?.benchmarks?.[id]};
 }
 // Centralized English formatting for USD labels outside the compact money() helper.
-export const usdLabel = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+export const usdLabel = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
 export const money = (n, digits=2) => n == null ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
-export const precise = n => '$'+Number(n).toFixed(5);
+export const precise = n => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toFixed(5);
 export const tokens = n => {if(n==null)return '—';if(n===Infinity)return 'Unmetered';if(n>=1e9)return (n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(n>=1e6)return(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M';if(n>=1e3)return(n/1e3).toLocaleString('en-US',{maximumFractionDigits:0})+'K';return Math.round(n).toLocaleString('en-US');};
 export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function englishPlan(s){return s.replace('阿里云百炼','Alibaba Cloud Bailian').replaceAll('新客','new customer').replaceAll('老客','existing customer').replaceAll('会员','Membership').replaceAll('闲时','off-peak').replaceAll('忙时','peak').replaceAll('中间值','midpoint').replaceAll('促销至','promotion through').replaceAll('夜间0.8×','night 00:00–08:00 Beijing (0.8× Credit burn)').replaceAll('(Night 0.8x)','(night 00:00–08:00 Beijing (0.8× Credit burn))').replaceAll('(Day)','(daytime)').replaceAll('日间','daytime').replace('(9/14+)','(Sep 14+)');}

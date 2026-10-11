@@ -975,6 +975,8 @@ async function init(){
   // Reserve the chart box before data arrives so loading does not shift the page.
   try{const scatter=$('#scatter');const width=Math.max(240,scatter.clientWidth-10);scatter.style.setProperty('--plot-height',Math.round(Math.max(310,Math.min(410,width*.6)))+'px');}catch{}
   try{
+    $('#page-label').textContent='Loading pricing snapshot…';
+    $('#ranking-body')?.setAttribute('aria-busy','true');$('#scatter')?.setAttribute('aria-busy','true');
     const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);
     if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');
     [data,meta]=await Promise.all(responses.map(r=>r.json()));
@@ -984,6 +986,8 @@ async function init(){
     populateProviders();
     pruneProviders();
     syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();
+    $('#load-status').hidden=true;$('#load-status').textContent='';
+    $('#ranking-body')?.removeAttribute('aria-busy');$('#scatter')?.removeAttribute('aria-busy');
     syncOnlineState();window.addEventListener('online',syncOnlineState);window.addEventListener('offline',syncOnlineState);
     // Register offline support after load/idle so it never competes with first paint.
     const startOffline=()=>{if(window.requestIdleCallback)requestIdleCallback(()=>registerOffline(),{timeout:4000});else setTimeout(registerOffline,2500);};
@@ -992,7 +996,9 @@ async function init(){
     delete document.documentElement.dataset.loading;
   }catch(e){
     $('#ranking-body').innerHTML='';$('#page-label').textContent='Data could not be loaded';
-    $('#scatter').innerHTML='<div class="loading-error">The pricing snapshot could not be loaded. Please reload the page.</div>';
+    $('#ranking-body')?.removeAttribute('aria-busy');$('#scatter')?.removeAttribute('aria-busy');
+    $('#scatter').innerHTML='<div class="loading-error">The pricing snapshot could not be loaded. <button id="load-retry" type="button" class="button small">Try again</button></div>';
+    const retry=$('#load-retry');if(retry)retry.onclick=()=>location.reload();
     const detail=String(e?.message||'');$('#load-status').textContent=detail.startsWith('The bundled')?detail:'Pricing data could not be loaded. Reload the page to try again.';$('#load-status').hidden=false;
     const rc=$('#result-count');if(rc)rc.textContent='0';console.error(e);
   }

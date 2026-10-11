@@ -178,7 +178,7 @@ function renderScatter(){
     const companies=[...new Map(points.map(p=>[p.company,p])).values()];
     const plans=[...new Map(points.map(p=>[planKey(p),p])).values()];
     itemsEl.innerHTML='<b>Company · left half</b>'+companies.map(p=>`<button class="key-item" data-key-company="${esc(p.company)}" aria-pressed="false"><i style="background:${esc(companyColor(p))}"></i>${esc(p.company)}</button>`).join('')
-      +'<b>Subscription · right half</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${planColor(p)}"></i>${esc(shortPlan(p))}</button>`).join('');
+      +'<b>Subscription · right half</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${esc(planColor(p))}"></i>${esc(shortPlan(p))}</button>`).join('');
   } else itemsEl.innerHTML='';
   if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML='<div class="chart-empty">No benchmarked options to plot.<small>Widen the range or choose another benchmark.</small></div>';ix.selected=null;ix.focused=null;renderChartSelection();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
   const W=Math.max(240,scatter.clientWidth-10),H=Math.round(Math.max(310,Math.min(state.expanded?500:410,W*.6))),L=W<400?38:48,R=18,T=32,B=46,iw=W-L-R,ih=H-T-B;
@@ -206,7 +206,7 @@ function renderScatter(){
     const r=api?5:6;
     const label=`${p.display}, ${p.plan}, ${scoreName.toLowerCase()} ${scoreText(p)} (${binfo.short}), ${precise(costOf(p,state))} per million tokens${group.length>1?`, ${group.length} overlapping options; open to choose`:''}`;
     const gid='split-'+idx++;
-    if(state.chartColors==='company')svg+=`<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0"><stop offset="50%" stop-color="${esc(companyColor(p))}"/><stop offset="50%" stop-color="${planColor(p)}"/></linearGradient></defs>`;
+    if(state.chartColors==='company')svg+=`<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0"><stop offset="50%" stop-color="${esc(companyColor(p))}"/><stop offset="50%" stop-color="${esc(planColor(p))}"/></linearGradient></defs>`;
     const fill=state.chartColors==='company'?`url(#${gid})`:col;
     const stroke=api?'var(--api-stroke)':state.chartColors==='company'?'var(--key-stroke)':col;
     svg+=`<g class="plot-mark"><circle class="point" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" tabindex="${idx===1?'0':'-1'}" role="button" aria-label="${esc(label)}" aria-pressed="false" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home End Space Enter Escape" data-point="${esc(p.id)}" data-plan="${esc(planKey(p))}" data-company="${esc(p.company)}" data-overlap="${group.length}" data-members="${esc(JSON.stringify(group.map(q=>({plan:planKey(q),company:q.company}))))}"></circle>`;
@@ -551,7 +551,7 @@ function showPoint(id){
   const p=all.find(p=>p.id===id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
   if(groups.length<2){showDetail(id);return;}
-  modal('Chart options',`<h2>${groups.length} overlapping options</h2><p>Select an option for details.</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${planColor(q)}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
+  modal('Chart options',`<h2>${groups.length} overlapping options</h2><p>Select an option for details.</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
 }
 function showDetail(id){
   const p=all.find(p=>p.id===id);if(!p)return;

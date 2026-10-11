@@ -1,0 +1,12 @@
+PASS Wide headers share a row, title left and controls right
+PASS Allowance rows keep a compact natural rhythm beside either chart size
+PASS Floating grip spans the control strip and focus outlines the complete card
+PASS Filter sidebar is compact and the tablet grid keeps single gaps
+PASS Compact headers fit all widths, enlarged text and both themes
+PASS Filter icon glyphs centre on the field text and never overlap it
+PASS Phone charts and ranking compress onto the title line
+PASS Phone filter search and presets stay inside the panel gutters at dense size
+PASS Edit presets is centered under the price presets at every width
+PASS The label lock seats inside the plot corner, dashed like the grid
+PASS Token allowance tabs stay beside the title instead of wrapping to the next row
+PASS Footer omits crossed-out jump links and keeps the remaining controls

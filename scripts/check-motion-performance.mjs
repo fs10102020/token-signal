@@ -78,6 +78,13 @@ async function runSample(throttle) {
 }
 
 const samples = { normal: [], throttled: [] };
+// Discarded warm-up: the suite's first browser + page load pays cold-start
+// costs (process launch, code-page and cache faults) that can stall frame
+// production for up to a second on a busy host. The recorded samples must
+// measure the dock choreography, not that one-off cold-start stall — the
+// suite's first sample has failed its settle/frame budgets on exactly such
+// a stall while its medians and morph checks stayed green.
+await runSample(false);
 for (let i = 0; i < 3; i++) samples.normal.push(await runSample(false));
 for (let i = 0; i < 3; i++) samples.throttled.push(await runSample(true));
 await browser.close();

@@ -122,7 +122,7 @@ try{
   for(const preset of ['budget20','premium','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
-    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 252 options');
+    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 260 options');
   }
   assert.equal(await p.locator('.section-heading [data-preset=intro]').count(),0,'the introductory quick chip stays removed');
   await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();

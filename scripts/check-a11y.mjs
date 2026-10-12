@@ -35,6 +35,39 @@ async function axeRun(p,label){
   const blocking=result.violations.filter(v=>v.impact==='serious'||v.impact==='critical');
   assert.deepEqual(blocking.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})),[],`${label}: axe serious/critical findings`);
 }
+// A point is actionable (click/tap) only where scoring makes it the topmost hit
+// target; neighbouring markers can paint over a point's own centre, so tests pick
+// the first hit-testable point instead of a possibly covered first-in-DOM one.
+async function tapTopmostPoint(p,sel='#scatter .point'){
+  const id=await p.evaluate(`((sel)=>{const pts=[...document.querySelectorAll(sel)];
+    const el=pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});
+    return el?.dataset.point||null;})('${sel}')`);
+  assert.ok(id,'a hit-testable chart point must exist');
+  await p.locator(`.point[data-point="${id}"]`).click();
+  return id;
+}
+// Keyboard flow: arrow until the focused point is a rendered singleton (its own
+// marker is the whole 14 CSS-pixel near-group), where Enter opens the full
+// detail dialog instead of the chooser.
+async function focusSingleton(p){
+  const isSingleton=id=>p.evaluate(sid=>{
+    const el=document.querySelector(`.point[data-point="${sid}"]`);if(!el)return false;
+    const r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+    let cluster=0;
+    for(const q of document.querySelectorAll('#scatter .point')){
+      const b=q.getBoundingClientRect();
+      if(Math.hypot(b.x+b.width/2-cx,b.y+b.height/2-cy)<14)cluster+=Number(q.dataset.overlap||1);
+    }
+    return String(cluster)===el.dataset.overlap;
+  },id);
+  for(let i=0;i<40;i++){
+    const id=await p.evaluate(()=>document.activeElement?.dataset?.point||null);
+    if(id&&await isSingleton(id))return id;
+    await p.keyboard.press('ArrowRight');
+  }
+  throw new Error('no singleton chart point reachable by ArrowRight');
+}
 try{
   // 1. Full state matrix in both themes and all five accents.
   await check('axe: both themes and all five accents have no serious or critical findings',async p=>{
@@ -67,7 +100,7 @@ try{
     await p.setViewportSize({width:1440,height:1000});
     await p.locator('#expand-chart').click();await p.waitForTimeout(250);await axeRun(p,'expanded chart');
     await p.locator('#expand-chart').click();await p.waitForTimeout(150);
-    await p.locator('.point').first().click();await p.waitForTimeout(150);await axeRun(p,'selected point');
+    await tapTopmostPoint(p,'#scatter .point:not(.point-dimmed)');await p.waitForTimeout(150);await axeRun(p,'selected point');
   });
 
   // 4. High-contrast and forced-colors environments.
@@ -118,9 +151,13 @@ try{
     const first=p.locator('.point').first();
     await first.focus();
     const firstLabel=await first.getAttribute('aria-label');
+    const focused=()=>p.evaluate(()=>({id:document.activeElement?.dataset?.point||null,label:document.activeElement?.getAttribute('aria-label')||''}));
     await p.keyboard.press('ArrowRight');
-    const secondLabel=await p.evaluate(()=>document.activeElement.getAttribute('aria-label'));
-    assert.notEqual(secondLabel,firstLabel,'ArrowRight moves chart focus');
+    const moved=await focused();
+    assert.ok(moved.id&&moved.label!==firstLabel,'ArrowRight moves chart focus');
+    assert.equal(await p.locator(`.point-selected[data-point="${moved.id}"]`).count(),1,'the focused point is the selected one');
+    // A singleton near-group opens the detail dialog directly; ArrowRight again if needed.
+    await focusSingleton(p);
     await p.keyboard.press('Enter');
     await p.waitForSelector('#modal-content .detail-grid');
     await p.keyboard.press('Escape');

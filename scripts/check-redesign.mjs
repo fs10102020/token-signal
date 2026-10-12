@@ -11,6 +11,17 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-redesign';fs.mkdirSync(o
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const results=[],errors=[];
 const ok=name=>{results.push(name);console.log('PASS',name)};
+// Only the topmost marker at a point's own centre is clickable; pick the first
+// hit-testable point rather than a possibly covered first-in-DOM one.
+const hitTestablePoint=`(sel=>{const pts=[...document.querySelectorAll(sel)];
+  return pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});})`;
+async function tapTopmostPoint(p,sel='#scatter .point'){
+  const id=await p.evaluate(`${hitTestablePoint}('${sel}')?.dataset.point||null`);
+  assert.ok(id,'a hit-testable chart point must exist');
+  await p.locator(`.point[data-point="${id}"]`).click();
+  return id;
+}
 try{
  const p=await browser.newPage({viewport:{width:1440,height:1000}});
  p.on('pageerror',e=>errors.push(e.message));
@@ -30,7 +41,7 @@ try{
  assert.equal(footer.position,'static');assert.equal(footer.groups.length,4);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
  await expect(p.locator('footer a[href="https://github.com/FeiZhuLulu/real-api-pricing"]')).toHaveCount(1);
  ok('One compact document footer with four inline groups, unique controls and one pricing-source link');
- await p.locator('.point').first().click();
+ await tapTopmostPoint(p);
  const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');
  const box=await point.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);
  await p.evaluate(()=>{audit.mutations=0;audit.observer=new MutationObserver(rs=>audit.mutations+=rs.length);audit.observer.observe(document.querySelector('.scatter-panel'),{subtree:true,childList:true,attributes:true,characterData:true})});
@@ -47,6 +58,23 @@ try{
  await p.keyboard.press('Space');await expect(p.locator('#chart-selection-detail')).toBeVisible();await p.keyboard.press('Tab');await expect(p.locator('#chart-selection-detail')).toBeFocused();
  ok('Toggle-free selection, empty-space clear, stable plot bounds and Home/End/Space/Tab support');
  await p.locator('#chart-selection-detail').click();
+ // Space may have selected a covered point, which opens the chooser; steer to a
+ // singleton near-group so the detail dialog (with the focus fallback below) opens.
+ await expect(p.locator('#modal')).toBeVisible();
+ if(await p.locator('#modal-content .detail-grid').count()===0){
+  if(await p.locator('#modal[open]').count())await p.keyboard.press('Escape');
+  await p.locator('.point-selected').focus();
+  for(let i=0;i<40;i++){
+   const single=await p.evaluate(()=>{const el=document.activeElement;if(!el?.dataset?.point)return false;
+     const r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;let cluster=0;
+     for(const q of document.querySelectorAll('#scatter .point')){const b=q.getBoundingClientRect();if(Math.hypot(b.x+b.width/2-cx,b.y+b.height/2-cy)<14)cluster+=Number(q.dataset.overlap||1);}
+     return String(cluster)===el.dataset.overlap;});
+   if(single)break;
+   await p.keyboard.press('ArrowRight');
+  }
+  await p.locator('#chart-selection-detail').click();
+ }
+ await expect(p.locator('#modal-content .detail-grid')).toBeVisible({timeout:15000});
  // Simulate a background filter update while the modal owns focus.
  await p.evaluate(()=>{const input=document.querySelector('#search');input.value='no-matching-model';input.dispatchEvent(new Event('input',{bubbles:true}))});
  await expect(p.locator('.point')).toHaveCount(0);await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
@@ -88,7 +116,7 @@ try{
   // URL representation is owned by the application; toggle if necessary.
   if((await p.locator('#expand-chart').getAttribute('aria-pressed'))!==String(expanded))await p.locator('#expand-chart').click();
   await p.locator('#theme-mode').selectOption(theme);
-  if(selected)await p.locator('.point').first().click();
+  if(selected)await tapTopmostPoint(p);
   await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(80);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow ${width} ${theme} ${expanded} ${selected}`);
   const centers=await p.evaluate(()=>{

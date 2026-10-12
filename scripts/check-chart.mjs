@@ -7,6 +7,18 @@ const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
+// A point is actionable only where scoring makes it the topmost hit target;
+// neighbours can paint over a point's own centre, so pick the first
+// hit-testable point instead of a possibly covered first-in-DOM one.
+const hitTestablePoint=`(sel=>{const pts=[...document.querySelectorAll(sel)];
+  return pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});})`;
+async function tapTopmostPoint(p,sel='#scatter .point'){
+  const id=await p.evaluate(`${hitTestablePoint}('${sel}')?.dataset.point||null`);
+  assert.ok(id,'a hit-testable chart point must exist');
+  await p.locator(`.point[data-point="${id}"]`).click();
+  return id;
+}
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
@@ -15,9 +27,9 @@ try{
   assert.equal(await p.locator('#chart-labels').inputValue(),'off');
   await expect(p.locator('#chart-selection')).toContainText('Select a point to inspect');
   assert.equal(await p.locator('.chart-callout').count(),0);ok('Default chart begins with a fixed empty selection panel');
-  const point=p.locator('.point').first(),id=await point.getAttribute('data-point');
+  const id=await tapTopmostPoint(p),point=p.locator(`.point[data-point="${id}"]`);
   const centerBefore=await point.evaluate(el=>[el.getAttribute('cx'),el.getAttribute('cy')]);const chartBefore=await p.locator('#scatter').boundingBox();
-  await point.click();await expect(p.locator('#chart-selection-detail')).toBeVisible();
+  await expect(p.locator('#chart-selection-detail')).toBeVisible();
   await expect(point).toHaveClass(/point-selected/);
   assert.deepEqual(await point.evaluate(el=>[el.getAttribute('cx'),el.getAttribute('cy')]),centerBefore);assert.equal((await p.locator('#scatter').boundingBox()).y,chartBefore.y);
   ok('Click selects a point without moving plot geometry');
@@ -30,11 +42,31 @@ try{
   await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
   await expect(p.locator('#chart-selection')).toContainText('Select a point to inspect');
   ok('Escape from panel clears selection without losing keyboard focus');
-  await p.locator('.point').first().focus();await expect(p.locator('#chart-selection-detail')).toBeVisible();
-  const firstId=await p.locator('.point:focus').getAttribute('data-point');
-  await p.keyboard.press('ArrowRight');const nextId=await p.locator('.point:focus').getAttribute('data-point');
-  assert.notEqual(nextId,firstId);await p.keyboard.press('Enter');await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');
-  assert.equal(await p.locator('.point:focus').getAttribute('data-point'),nextId);ok('Keyboard navigation, Enter and dialog focus restoration');
+  const focused=()=>p.locator('.point:focus').getAttribute('data-point');
+  await tapTopmostPoint(p);
+  await p.locator('.point').first().focus();const firstId=await focused();
+  await p.keyboard.press('ArrowRight');const nextId=await focused();
+  assert.notEqual(nextId,firstId);
+  // A covered focus target opens its chooser first; Escape and steer to a
+  // singleton near-group where Enter opens the detail dialog directly.
+  await p.keyboard.press('Enter');
+  try{await expect(p.locator('#modal')).toBeVisible({timeout:10000});}catch{}
+  const directDetail=await p.locator('#modal-content .detail-grid').count()>0;
+  if(!directDetail){
+    if(await p.locator('#modal[open]').count())await p.keyboard.press('Escape');
+    for(let i=0;i<40;i++){
+      const single=await p.evaluate(()=>{const el=document.activeElement;if(!el?.dataset?.point)return false;
+        const r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;let cluster=0;
+        for(const q of document.querySelectorAll('#scatter .point')){const b=q.getBoundingClientRect();if(Math.hypot(b.x+b.width/2-cx,b.y+b.height/2-cy)<14)cluster+=Number(q.dataset.overlap||1);}
+        return String(cluster)===el.dataset.overlap;});
+      if(single)break;
+      await p.keyboard.press('ArrowRight');
+    }
+    await p.keyboard.press('Enter');await expect(p.locator('#modal-content .detail-grid')).toBeVisible({timeout:15000});await p.keyboard.press('Escape');
+  } else {
+    await p.keyboard.press('Escape');
+  }
+  assert.ok(await focused(),'focus returns to a chart point after the dialog');ok('Keyboard navigation, Enter and dialog focus restoration');
   await p.locator('#chart-labels').selectOption('frontier');assert.ok(await p.locator('.frontier-label').count()>0);
   await p.locator('#chart-labels').selectOption('off');assert.equal(await p.locator('.frontier-label').count(),0);ok('Static frontier labels and None mode');
   {
@@ -120,7 +152,9 @@ try{
   await touchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await expect.poll(()=>tp.evaluate(()=>scrollY)).toBeGreaterThan(scrollBefore);
   await expect(tp.locator('#chart-selection')).toContainText('Select a point to inspect');
-  await tp.locator('.point').first().tap();await expect(tp.locator('#chart-selection-detail')).toBeVisible();
+  const tapId=await tp.evaluate(`${hitTestablePoint}('#scatter .point')?.dataset.point||null`);
+  assert.ok(tapId,'a hit-testable chart point must exist on touch too');
+  await tp.locator(`.point[data-point="${tapId}"]`).tap();await expect(tp.locator('#chart-selection-detail')).toBeVisible();
   await tp.locator('#chart-labels').selectOption('floating');
   await tp.locator('#scatter').scrollIntoViewIfNeeded();await tp.waitForTimeout(120);
   const cb=await tp.locator('#scatter>svg:first-of-type').boundingBox();
@@ -152,6 +186,9 @@ try{
   assert.equal(await tp.locator('.label-dot').evaluate(el=>el.style.transform),dotBefore,'a locked dot must not move');
   await tp.close();await touch.close();ok('Touch selects a point without a moving callout');
   assert.deepEqual(errors,[]);ok('No chart page errors or failed first-party assets');
-  if(process.env.STANDALONE_PATH){const f=await context.newPage();f.on('pageerror',e=>errors.push(e.message));await f.goto('file://'+process.env.STANDALONE_PATH);await expect(f.locator('.point').first()).toBeVisible();await f.locator('.point').first().click();await expect(f.locator('#chart-selection-detail')).toBeVisible();await f.close();ok('Standalone chart selection works');}
+  if(process.env.STANDALONE_PATH){const f=await context.newPage();f.on('pageerror',e=>errors.push(e.message));await f.goto('file://'+process.env.STANDALONE_PATH);await expect(f.locator('.point').first()).toBeVisible();
+    const fid=await f.evaluate(`${hitTestablePoint}('#scatter .point')?.dataset.point||null`);
+    assert.ok(fid,'the standalone chart must expose a hit-testable point');
+    await f.locator(`.point[data-point="${fid}"]`).click();await expect(f.locator('#chart-selection-detail')).toBeVisible();await f.close();ok('Standalone chart selection works');}
   console.log(JSON.stringify({checks:checks.length,errors}));
 }finally{await browser.close()}

@@ -10,6 +10,17 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'
 const checks=[],errors=[],failures=[];
 const out=process.env.QA_OUTPUT;
 if(out)fs.mkdirSync(out,{recursive:true});
+// Only the topmost marker at a point's own centre is clickable; pick the first
+// hit-testable point rather than a possibly covered first-in-DOM one.
+async function tapTopmostPoint(p,sel='#scatter .point'){
+  const id=await p.evaluate(`((sel)=>{const pts=[...document.querySelectorAll(sel)];
+    const el=pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});
+    return el?.dataset.point||null;})('${sel}')`);
+  assert.ok(id,'a hit-testable chart point must exist');
+  await p.locator(`.point[data-point="${id}"]`).click();
+  return id;
+}
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   async function check(name,run,clock=false){
@@ -111,7 +122,7 @@ try{
     await p.keyboard.press('Escape');await expect(p.locator('[data-open-method]').first()).toBeFocused();
   });
   await check('Closing chart details returns focus to the fixed panel action',async p=>{
-    await p.locator('.point').first().click();
+    await tapTopmostPoint(p);
     const button=p.locator('#chart-selection-detail');await expect(button).toBeVisible();
     await button.click();await expect(p.locator('#modal')).toBeVisible();
     await p.keyboard.press('Escape');await expect(button).toBeFocused();

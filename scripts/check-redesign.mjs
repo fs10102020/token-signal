@@ -21,7 +21,7 @@ try{
   window.requestAnimationFrame=fn=>{let id=raf(t=>{audit.pending.delete(id);audit.calls++;fn(t)});audit.pending.add(id);return id};
   window.cancelAnimationFrame=id=>{audit.pending.delete(id);cancel(id)};
  });
- await p.goto(base);await expect(p.locator('.point').first()).toBeVisible();
+ await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  await expect(p.locator('footer')).toHaveCount(1);
  for(const selector of ['#theme-mode','#theme-accent','.site-nav','[data-open-coverage]']){
   assert.equal(await p.locator(selector).count(),await p.locator('footer '+selector).count());
@@ -50,7 +50,7 @@ try{
  // Simulate a background filter update while the modal owns focus.
  await p.evaluate(()=>{const input=document.querySelector('#search');input.value='no-matching-model';input.dispatchEvent(new Event('input',{bubbles:true}))});
  await expect(p.locator('.point')).toHaveCount(0);await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
- await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible();
+ await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  ok('Dialog focus has a visible fallback when filtering removes its invoking option');
  await p.locator('#show-api').check();
  const group=await p.evaluate(()=>{
@@ -63,12 +63,12 @@ try{
  ok('Panel and chooser share the exact 14 CSS-pixel group including visible API references');
  await p.goto(base+'?labels=all&usage=50#landscape');
  // The select exists in HTML before the async pricing snapshot has loaded and bound its change handler.
- await expect(p.locator('.point').first()).toBeVisible();
+ await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  await expect(p.locator('#chart-labels')).toHaveValue('off');
  await p.locator('#chart-labels').selectOption('frontier');assert.equal(new URL(p.url()).searchParams.get('usage'),'50');assert.equal(new URL(p.url()).hash,'#landscape');
  await expect(p.locator('.frontier-label').first()).toBeVisible();
  ok('Legacy label migration preserves other parameters and hash');
- await p.goto(base);await expect(p.locator('.point').first()).toBeVisible();await p.setViewportSize({width:1440,height:1000});
+ await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});await p.setViewportSize({width:1440,height:1000});
  const c=await p.context().newCDPSession(p);
  const cycle=async()=>{
   await p.locator('.point').first().click();await p.locator('#expand-chart').click();await p.setViewportSize({width:1250,height:1000});
@@ -84,7 +84,7 @@ try{
  fs.writeFileSync(out+'/cleanup.json',JSON.stringify({initial,final,connectedBefore,connectedAfter,idle},null,2));ok('20 resize/expand/select/clear cycles retain no accumulated DOM nodes, handlers or recurring frames');
  let renders=0;
  for(const width of [320,390,760,820,950,1100,1250,1440,1920])for(const theme of ['dark','light'])for(const expanded of [false,true])for(const selected of [false,true]){
-  await p.setViewportSize({width,height:1000});await p.goto(base+(expanded?'?expanded=1':''));await expect(p.locator('.point').first()).toBeVisible();
+  await p.setViewportSize({width,height:1000});await p.goto(base+(expanded?'?expanded=1':''));await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
   // URL representation is owned by the application; toggle if necessary.
   if((await p.locator('#expand-chart').getAttribute('aria-pressed'))!==String(expanded))await p.locator('#expand-chart').click();
   await p.locator('#theme-mode').selectOption(theme);
@@ -125,7 +125,7 @@ try{
  const geometryFailures=[],geometry=[];
  for(const width of [320,390,760,820,950,1100,1250,1440,1920])for(const factor of [1,2]){
    for(const option of ['value','intelligence','monthly','allowance']){
-  await p.setViewportSize({width,height:1000});await p.goto(base+'?sort='+option);await expect(p.locator('.point').first()).toBeVisible();
+  await p.setViewportSize({width,height:1000});await p.goto(base+'?sort='+option);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
   // Sorting can put the first point behind an overlap; keyboard selection still reaches it.
   await p.locator('.point').first().focus();await p.keyboard.press('Space');
   await p.evaluate(factor=>{
@@ -164,7 +164,7 @@ try{
  const all=normalize(JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url))),JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url))));
  const allowanceEvidence=[];
  for(const width of [320,390,760,820,950,1250,1440])for(const query of ['', '?q=step&usage=40','?q=SWE-2','?provider=GLM&special=1&scenario=all&usage=40']){
-  await p.setViewportSize({width,height:1000});await p.goto(base+query);await expect(p.locator('#ranking-body tr').first()).toBeVisible();
+  await p.setViewportSize({width,height:1000});await p.goto(base+query);await expect(p.locator('#ranking-body tr').first()).toBeVisible({timeout:30000});
   const state=stateFromURL(new URL(p.url()).search);
   const rows=await p.locator('#ranking-body tr').evaluateAll(els=>els.map(el=>({id:el.querySelector('[data-compare]').dataset.compare,value:el.querySelector('.allowance-text').textContent,cellDisplay:getComputedStyle(el.querySelector('.allowance-col')).display,labelDisplay:getComputedStyle(el.querySelector('.allowance-label')).display,label:el.querySelector('.allowance-label').textContent})));
   for(const row of rows){

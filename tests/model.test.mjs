@@ -24,8 +24,8 @@ test('range issues identify fields, retain precedence and keep the string contra
   assert.deepEqual(rangeIssues({...defaults,scoreMin:'-2',scoreMax:'-1'}),[{fields:['scoreMin','scoreMax'],message:'Benchmark score: enter a non-negative number.'}]);
 });
 test('latest upstream additions and removals retain source economics and seller identity',()=>{
-  assert.equal(meta.commit,'35b06e01ea25dd0ee0d34cf43e4654042c286f84');
-  assert.equal(all.filter(p=>p.billing==='metered').length,19);
+  assert.equal(meta.commit,'5262576201a2d5b02c3cec79845ed85aecf97401');
+  assert.equal(all.filter(p=>p.billing==='metered').length,21);
   assert.equal(all.find(p=>p.id==='chatgpt_plus::gpt-6-astra').allowance,159e6);
   const devin=all.find(p=>p.id==='devin_max::gpt-6-astra');
   assert.equal(devin.allowance,1.115e9);assert.equal(devin.confidence,'medium');assert.equal(devin.vendor,'Devin');assert.equal(devin.company,'OpenAI');
@@ -37,6 +37,13 @@ test('latest upstream additions and removals retain source economics and seller 
   assert.equal(all.find(p=>p.id==='opencode_go::deepseek-v4-flash').allowance,3.1056e9);
   for(const model of ['glm-5.1','minimax-m2.5','qwen3.7-max','qwen3.6-plus','omen-alpha'])assert.ok(!all.some(p=>p.id==='opencode_go::'+model));
   assert.equal(all.find(p=>p.id==='opencode_go::deepseek-v4.1-flash').v43Score,39);
+  // 2026-10-08 adoption: ten reviewed Claude 5.5 rows (all standard terms).
+  for(const id of ['claude_team::claude-opus-5.5','cursor_ultra::claude-opus-5.5','claude_pro::claude-sonnet-5.5','claude_pro::claude-haiku-5.5','claude_max_20x::claude-sonnet-5.5','claude_max_20x::claude-haiku-5.5','claude_max_5x::claude-sonnet-5.5','claude_max_5x::claude-haiku-5.5','anthropic_sonnet55_api::claude-sonnet-5.5','anthropic_haiku55_api::claude-haiku-5.5']){
+    const p=all.find(q=>q.id===id);assert.ok(p,id);assert.equal(p.offer.classification,'standard');
+  }
+  assert.equal(all.find(p=>p.id==='claude_team::claude-opus-5.5').allowance,12.605e9);
+  assert.equal(all.find(p=>p.id==='claude_max_5x::claude-opus-5.5').allowance,18.334e9);
+  assert.equal(all.find(p=>p.id==='claude_max_5x::claude-opus-5.5').confidence,'medium');
 });
 test('unmetered promotion is explicit, expires, and never fabricates a finite allowance',()=>{
   const p=all.find(p=>p.id==='devin_pro::swe-2');
@@ -54,7 +61,7 @@ test('unmetered promotion is explicit, expires, and never fabricates a finite al
   for(const bad of [{...raw,unmetered:false},{...raw,promo_until:null},{...raw,monthly_yi:100},{...raw,price_usd:0}])assert.throws(()=>validatePayload({...data,points:[bad]}));
 });
 test('full snapshot and exact benchmark mappings are retained without version mixing',()=>{
-  assert.equal(all.length,318);assert.equal(all.filter(p=>p.billing==='subscription').length,299);
+  assert.equal(all.length,328);assert.equal(all.filter(p=>p.billing==='subscription').length,307);
   const sol=all.find(p=>p.id==='chatgpt_plus::gpt-5.6-sol');
   assert.equal(sol.currentScore,51);assert.equal(sol.v43Score,47);assert.equal(sol.archivedScore,61);
   const opus=all.find(p=>p.id==='claude_pro::claude-opus-4.8');assert.equal(opus.currentScore,48);assert.equal(opus.v43Score,42);assert.equal(opus.archivedScore,57.3);
@@ -129,16 +136,16 @@ test('AA v4.3.2 exact mappings coexist with archived v4.3 without score fallback
   const models=[...new Map(all.map(p=>[p.model,p])).values()];
   const catalogue=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue.json',import.meta.url)));
   const bySlug=new Map(catalogue.models.map(record=>[record.slug,record]));
-  assert.equal(catalogue.version,'4.3.2');assert.equal(catalogue.models.length,689);
-  assert.equal(meta.aaCatalogueV432Count,689);
-  assert.equal(Object.keys(meta.modelScoresV432).length,64);
-  assert.equal(models.filter(p=>p.v432Score!=null).length,64);
+  assert.equal(catalogue.version,'4.3.2');assert.equal(catalogue.models.length,697);
+  assert.equal(meta.aaCatalogueV432Count,697);
+  assert.equal(Object.keys(meta.modelScoresV432).length,65);
+  assert.equal(models.filter(p=>p.v432Score!=null).length,65);
   for(const match of Object.values(meta.modelScoresV432)){
     const record=bySlug.get(match.slug);assert.ok(record,match.slug);
     assert.equal(match.score,record.score);assert.equal(match.rawScore,record.rawScore);
     assert.ok(fs.existsSync(new URL('../assets/'+match.logo,import.meta.url)),match.logo);
   }
-  for(const [model,score] of [['gpt-6-sol',48],['gpt-6-luna',38],['claude-opus-5.5',58],['mimo-v2.6-pro',46],['mimo-v2.6-flash',38],['gpt-6.1-sol',52],['claude-sonnet-5.5',56],['gemini-3.6-flash',34],['kimi-k2.5',23],['glm-5',28],['qwen3.6-max-preview',28],['mistral-medium-3.5',14]]){
+  for(const [model,score] of [['gpt-6-sol',48],['gpt-6-luna',38],['claude-opus-5.5',58],['mimo-v2.6-pro',46],['mimo-v2.6-flash',38],['gpt-6.1-sol',52],['claude-sonnet-5.5',56],['claude-haiku-5.5',43],['gemini-3.6-flash',34],['kimi-k2.5',23],['glm-5',28],['qwen3.6-max-preview',28],['mistral-medium-3.5',14]]){
     const p=models.find(row=>row.model===model);assert.equal(scoreOf(p,defaults),score);
     assert.equal(scoreOf(p,{benchmark:'aa-intelligence-4.3'}),null);
     assert.ok(p.v432Source.startsWith('https://artificialanalysis.ai/models/'));
@@ -162,7 +169,7 @@ test('new chart controls roundtrip and sanitize invalid URL values',()=>{
 });
 
 test('latest adoption retains normalized Luna, corrected Kimi pools and all four K2.7 tiers',()=>{
-  assert.equal(meta.pricingDate,'2026-10-01');
+  assert.equal(meta.pricingDate,'2026-10-08');
   const luna=all.find(p=>p.id==='chatgpt_plus::gpt-5.6-luna');
   assert.equal(luna.allowance,7.058e9);assert.equal(luna.confidence,'high');
   assert.equal(all.find(p=>p.id==='chatgpt_pro_20x::gpt-5.6-luna').allowance,141.163e9);
@@ -187,7 +194,7 @@ test('Factory allowances retain seller identity, shared anchors and unmeasured l
   const opus=factory.find(p=>p.id==='droid_max::claude-opus-5.5');
   const luna=factory.find(p=>p.id==='droid_max::gpt-6-luna');
   assert.equal(opus.company,'Anthropic');assert.equal(luna.company,'OpenAI');
-  assert.equal(opus.allowance,5.052e9);assert.equal(luna.allowance,202.08e9);
+  assert.equal(opus.allowance,2.526e9);assert.equal(luna.allowance,101.04e9);
   assert.match(luna.offer.notes.join(' '),/not a direct measurement/);
   assert.match(luna.offer.notes.join(' '),/Anthropic workload/);
   assert.match(luna.offer.notes.join(' '),/cannot be added/);
@@ -357,10 +364,15 @@ test('Coding v1.5 stays separate from v1.4 in selection and CSV',()=>{
   const composer=all.find(p=>p.model==='composer-2.5');
   assert.ok(scoreOf(composer,{benchmark:'aa-coding-1.4'})>0);
   assert.equal(scoreOf(composer,{benchmark:'aa-coding-1.5'}),null);
-  assert.equal(benchmarkInfo(meta,'aa-coding-1.5').date,'2026-09-22');
+  assert.equal(benchmarkInfo(meta,'aa-coding-1.5').date,'2026-10-01');
   assert.equal(stateFromURL('?benchmark=coding').benchmark,'aa-coding-1.4');
   const csv=csvFor([astra],{...defaults,benchmark:'aa-coding-1.5'},meta);
   assert.ok(csv.includes('61.645')&&csv.includes('AA Coding Agent v1.5')&&csv.includes('Codex'));
+  // 2026-10-08 adoption: Sonnet 5.5 gains a verified coding reference; Haiku 5.5 stays missing.
+  const sonnet=all.find(p=>p.id==='anthropic_sonnet55_api::claude-sonnet-5.5');
+  assert.equal(scoreOf(sonnet,{benchmark:'aa-coding-1.5'}),68.3578);
+  const haiku=all.find(p=>p.id==='anthropic_haiku55_api::claude-haiku-5.5');
+  assert.equal(scoreOf(haiku,{benchmark:'aa-coding-1.5'}),null);
   const bad=structuredClone(meta);Object.values(bad.codingScoresV15)[0].version='1.4';
   assert.throws(()=>validateMeta(bad));
 });

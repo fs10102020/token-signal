@@ -1,15 +1,15 @@
 {
   "source": "https://artificialanalysis.ai/leaderboards/models",
-  "retrievedAt": "2026-10-02T02:37:27.497513+00:00",
-  "htmlSha256": "4fe2d55eef2da5db91076d134fe5cd304f2e309e85929663aed2e3defd8982db",
+  "retrievedAt": "2026-10-12T06:32:18.346922+00:00",
+  "htmlSha256": "c65358e3cb0fb30655dc46e82093d8823b2a4544b724c809267d7ce83bc33cc1",
   "version": "4.3.2",
   "models": [
     {
       "name": "A.X-K2",
       "slug": "a-x-k2",
-      "score": 23,
-      "rawScore": 22.7039007610661,
-      "estimated": true,
+      "score": 21,
+      "rawScore": 21.4612645385074,
+      "estimated": false,
       "version": "4.3.2",
       "company": "SK Telecom",
       "color": "#E1002A",
@@ -369,7 +369,7 @@
       "source": "https://artificialanalysis.ai/models/claude-4-5-sonnet-thinking"
     },
     {
-      "name": "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
+      "name": "Claude Fable 5 (Max, Opus 4.8 Fallback)",
       "slug": "claude-fable-5",
       "score": 50,
       "rawScore": 49.6258202733378,
@@ -382,7 +382,7 @@
       "source": "https://artificialanalysis.ai/models/claude-fable-5"
     },
     {
-      "name": "Claude Fable 5.1 (Adaptive Reasoning, High Effort, Default Fallback)",
+      "name": "Claude Fable 5.1 (High, Default Fallback)",
       "slug": "claude-fable-5-1-high",
       "score": 51,
       "rawScore": 51.1515708852237,
@@ -395,7 +395,7 @@
       "source": "https://artificialanalysis.ai/models/claude-fable-5-1-high"
     },
     {
-      "name": "Claude Fable 5.1 (Adaptive Reasoning, Low Effort, Default Fallback)",
+      "name": "Claude Fable 5.1 (Low, Default Fallback)",
       "slug": "claude-fable-5-1-low",
       "score": 47,
       "rawScore": 46.8163422014862,
@@ -408,7 +408,7 @@
       "source": "https://artificialanalysis.ai/models/claude-fable-5-1-low"
     },
     {
-      "name": "Claude Fable 5.1 (Adaptive Reasoning, Max Effort, Default Fallback)",
+      "name": "Claude Fable 5.1 (Max, Default Fallback)",
       "slug": "claude-fable-5-1",
       "score": 53,
       "rawScore": 53.3549259623252,
@@ -421,7 +421,7 @@
       "source": "https://artificialanalysis.ai/models/claude-fable-5-1"
     },
     {
-      "name": "Claude Fable 5.1 (Adaptive Reasoning, Medium Effort, Default Fallback)",
+      "name": "Claude Fable 5.1 (Medium, Default Fallback)",
       "slug": "claude-fable-5-1-medium",
       "score": 49,
       "rawScore": 48.9206162609523,
@@ -434,7 +434,7 @@
       "source": "https://artificialanalysis.ai/models/claude-fable-5-1-medium"
     },
     {
-      "name": "Claude Fable 5.1 (Adaptive Reasoning, Xhigh Effort, Default Fallback)",
+      "name": "Claude Fable 5.1 (Xhigh, Default Fallback)",
       "slug": "claude-fable-5-1-xhigh",
       "score": 53,
       "rawScore": 53.2032587538944,
@@ -445,6 +445,71 @@
       "logo": "/img/logos/anthropic.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/claude-fable-5-1-xhigh"
+    },
+    {
+      "name": "Claude Haiku 5.5 (High)",
+      "slug": "claude-haiku-5-5-high",
+      "score": 38,
+      "rawScore": 37.8240211671094,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5-high"
+    },
+    {
+      "name": "Claude Haiku 5.5 (Low)",
+      "slug": "claude-haiku-5-5-low",
+      "score": 29,
+      "rawScore": 29.4523685891139,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5-low"
+    },
+    {
+      "name": "Claude Haiku 5.5 (Max)",
+      "slug": "claude-haiku-5-5",
+      "score": 43,
+      "rawScore": 43.3950199670746,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    {
+      "name": "Claude Haiku 5.5 (Medium)",
+      "slug": "claude-haiku-5-5-medium",
+      "score": 34,
+      "rawScore": 34.4646519474657,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5-medium"
+    },
+    {
+      "name": "Claude Haiku 5.5 (Xhigh)",
+      "slug": "claude-haiku-5-5-xhigh",
+      "score": 41,
+      "rawScore": 41.2489304677024,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5-xhigh"
     },
     {
       "name": "Claude Instant",
@@ -486,7 +551,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-5-thinking"
     },
     {
-      "name": "Claude Opus 4.6 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Opus 4.6 (Max)",
       "slug": "claude-opus-4-6-adaptive",
       "score": 32,
       "rawScore": 31.9457397504366,
@@ -499,7 +564,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-6-adaptive"
     },
     {
-      "name": "Claude Opus 4.6 (Non-reasoning, High Effort)",
+      "name": "Claude Opus 4.6 (Non-reasoning, High)",
       "slug": "claude-opus-4-6",
       "score": 26,
       "rawScore": 26.3534088054787,
@@ -512,7 +577,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-6"
     },
     {
-      "name": "Claude Opus 4.7 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Opus 4.7 (Max)",
       "slug": "claude-opus-4-7",
       "score": 41,
       "rawScore": 40.6897928205908,
@@ -525,7 +590,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-7"
     },
     {
-      "name": "Claude Opus 4.7 (Non-reasoning, High Effort)",
+      "name": "Claude Opus 4.7 (Non-reasoning, High)",
       "slug": "claude-opus-4-7-non-reasoning",
       "score": 31,
       "rawScore": 30.9316777597043,
@@ -538,7 +603,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-7-non-reasoning"
     },
     {
-      "name": "Claude Opus 4.8 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Opus 4.8 (Max)",
       "slug": "claude-opus-4-8",
       "score": 42,
       "rawScore": 41.7899103794639,
@@ -551,7 +616,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-4-8"
     },
     {
-      "name": "Claude Opus 5 (Adaptive Reasoning, High Effort)",
+      "name": "Claude Opus 5 (High)",
       "slug": "claude-opus-5-high",
       "score": 48,
       "rawScore": 48.1219182595908,
@@ -564,7 +629,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-high"
     },
     {
-      "name": "Claude Opus 5 (Adaptive Reasoning, Low Effort)",
+      "name": "Claude Opus 5 (Low)",
       "slug": "claude-opus-5-low",
       "score": 39,
       "rawScore": 39.3543357992936,
@@ -577,7 +642,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-low"
     },
     {
-      "name": "Claude Opus 5 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Opus 5 (Max)",
       "slug": "claude-opus-5",
       "score": 51,
       "rawScore": 50.7771115797629,
@@ -590,7 +655,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5"
     },
     {
-      "name": "Claude Opus 5 (Adaptive Reasoning, Medium Effort)",
+      "name": "Claude Opus 5 (Medium)",
       "slug": "claude-opus-5-medium",
       "score": 45,
       "rawScore": 44.8253265420613,
@@ -603,7 +668,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-medium"
     },
     {
-      "name": "Claude Opus 5 (Adaptive Reasoning, Xhigh Effort)",
+      "name": "Claude Opus 5 (Xhigh)",
       "slug": "claude-opus-5-xhigh",
       "score": 50,
       "rawScore": 49.6773552926939,
@@ -616,7 +681,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-xhigh"
     },
     {
-      "name": "Claude Opus 5.5 (Adaptive Reasoning, High Effort, Default Fallback)",
+      "name": "Claude Opus 5.5 (High, Default Fallback)",
       "slug": "claude-opus-5-5-high",
       "score": 54,
       "rawScore": 53.5831959822067,
@@ -629,7 +694,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-5-high"
     },
     {
-      "name": "Claude Opus 5.5 (Adaptive Reasoning, Low Effort, Default Fallback)",
+      "name": "Claude Opus 5.5 (Low, Default Fallback)",
       "slug": "claude-opus-5-5-low",
       "score": 42,
       "rawScore": 42.3077781466168,
@@ -642,7 +707,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-5-low"
     },
     {
-      "name": "Claude Opus 5.5 (Adaptive Reasoning, Max Effort, Default Fallback)",
+      "name": "Claude Opus 5.5 (Max, Default Fallback)",
       "slug": "claude-opus-5-5",
       "score": 58,
       "rawScore": 57.6223698102963,
@@ -655,7 +720,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-5"
     },
     {
-      "name": "Claude Opus 5.5 (Adaptive Reasoning, Medium Effort, Default Fallback)",
+      "name": "Claude Opus 5.5 (Medium, Default Fallback)",
       "slug": "claude-opus-5-5-medium",
       "score": 51,
       "rawScore": 51.2434931792768,
@@ -668,7 +733,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-5-medium"
     },
     {
-      "name": "Claude Opus 5.5 (Adaptive Reasoning, Xhigh Effort, Default Fallback)",
+      "name": "Claude Opus 5.5 (Xhigh, Default Fallback)",
       "slug": "claude-opus-5-5-xhigh",
       "score": 56,
       "rawScore": 55.9873505840139,
@@ -681,7 +746,7 @@
       "source": "https://artificialanalysis.ai/models/claude-opus-5-5-xhigh"
     },
     {
-      "name": "Claude Sonnet 4.6 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Sonnet 4.6 (Max)",
       "slug": "claude-sonnet-4-6-adaptive",
       "score": 30,
       "rawScore": 30.0575611117644,
@@ -694,7 +759,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-4-6-adaptive"
     },
     {
-      "name": "Claude Sonnet 4.6 (Non-reasoning, High Effort)",
+      "name": "Claude Sonnet 4.6 (Non-reasoning, High)",
       "slug": "claude-sonnet-4-6",
       "score": 25,
       "rawScore": 24.6869297210126,
@@ -707,7 +772,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-4-6"
     },
     {
-      "name": "Claude Sonnet 4.6 (Non-reasoning, Low Effort)",
+      "name": "Claude Sonnet 4.6 (Non-reasoning, Low)",
       "slug": "claude-sonnet-4-6-non-reasoning-low-effort",
       "score": 23,
       "rawScore": 23.3035011715443,
@@ -720,7 +785,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-4-6-non-reasoning-low-effort"
     },
     {
-      "name": "Claude Sonnet 5 (Adaptive Reasoning, High Effort)",
+      "name": "Claude Sonnet 5 (High)",
       "slug": "claude-sonnet-5-high",
       "score": 32,
       "rawScore": 31.6623246664651,
@@ -733,7 +798,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-high"
     },
     {
-      "name": "Claude Sonnet 5 (Adaptive Reasoning, Low Effort)",
+      "name": "Claude Sonnet 5 (Low)",
       "slug": "claude-sonnet-5-low",
       "score": 24,
       "rawScore": 24.2638393579597,
@@ -746,7 +811,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-low"
     },
     {
-      "name": "Claude Sonnet 5 (Adaptive Reasoning, Max Effort)",
+      "name": "Claude Sonnet 5 (Max)",
       "slug": "claude-sonnet-5",
       "score": 38,
       "rawScore": 38.1638712882576,
@@ -759,7 +824,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5"
     },
     {
-      "name": "Claude Sonnet 5 (Adaptive Reasoning, Medium Effort)",
+      "name": "Claude Sonnet 5 (Medium)",
       "slug": "claude-sonnet-5-medium",
       "score": 28,
       "rawScore": 28.0531468379456,
@@ -772,20 +837,7 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-medium"
     },
     {
-      "name": "Claude Sonnet 5 (Adaptive Reasoning, Xhigh Effort)",
-      "slug": "claude-sonnet-5-xhigh",
-      "score": 34,
-      "rawScore": 34.384211557212,
-      "estimated": false,
-      "version": "4.3.2",
-      "company": "Anthropic",
-      "color": "#cc785c",
-      "logo": "/img/logos/anthropic.svg",
-      "reasoning": true,
-      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-xhigh"
-    },
-    {
-      "name": "Claude Sonnet 5 (Non-reasoning, High Effort)",
+      "name": "Claude Sonnet 5 (Non-reasoning, High)",
       "slug": "claude-sonnet-5-non-reasoning",
       "score": 23,
       "rawScore": 23.2,
@@ -798,10 +850,23 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-non-reasoning"
     },
     {
-      "name": "Claude Sonnet 5.5 (Adaptive Reasoning, High Effort, Default Fallback)",
+      "name": "Claude Sonnet 5 (Xhigh)",
+      "slug": "claude-sonnet-5-xhigh",
+      "score": 34,
+      "rawScore": 34.384211557212,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "/img/logos/anthropic.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-xhigh"
+    },
+    {
+      "name": "Claude Sonnet 5.5 (High, Default Fallback)",
       "slug": "claude-sonnet-5-5-high",
       "score": 47,
-      "rawScore": 46.7356921799024,
+      "rawScore": 46.7533528066958,
       "estimated": false,
       "version": "4.3.2",
       "company": "Anthropic",
@@ -811,10 +876,10 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5-high"
     },
     {
-      "name": "Claude Sonnet 5.5 (Adaptive Reasoning, Low Effort, Default Fallback)",
+      "name": "Claude Sonnet 5.5 (Low, Default Fallback)",
       "slug": "claude-sonnet-5-5-low",
-      "score": null,
-      "rawScore": null,
+      "score": 36,
+      "rawScore": 35.8681594577587,
       "estimated": false,
       "version": "4.3.2",
       "company": "Anthropic",
@@ -824,10 +889,10 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5-low"
     },
     {
-      "name": "Claude Sonnet 5.5 (Adaptive Reasoning, Max Effort, Default Fallback)",
+      "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
       "slug": "claude-sonnet-5-5",
       "score": 56,
-      "rawScore": 55.9779549012591,
+      "rawScore": 56.0001286580794,
       "estimated": false,
       "version": "4.3.2",
       "company": "Anthropic",
@@ -837,10 +902,10 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5"
     },
     {
-      "name": "Claude Sonnet 5.5 (Adaptive Reasoning, Medium Effort, Default Fallback)",
+      "name": "Claude Sonnet 5.5 (Medium, Default Fallback)",
       "slug": "claude-sonnet-5-5-medium",
       "score": 41,
-      "rawScore": 40.7386909594307,
+      "rawScore": 40.838652287929,
       "estimated": false,
       "version": "4.3.2",
       "company": "Anthropic",
@@ -850,10 +915,10 @@
       "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium"
     },
     {
-      "name": "Claude Sonnet 5.5 (Adaptive Reasoning, Xhigh Effort, Default Fallback)",
+      "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
       "slug": "claude-sonnet-5-5-xhigh",
       "score": 52,
-      "rawScore": 51.8522867021152,
+      "rawScore": 51.8955544183089,
       "estimated": false,
       "version": "4.3.2",
       "company": "Anthropic",
@@ -1455,8 +1520,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/devstral-2"
     },
@@ -1468,8 +1533,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/devstral-medium"
     },
@@ -1481,8 +1546,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/devstral-small"
     },
@@ -1494,8 +1559,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/devstral-small-2505"
     },
@@ -1507,8 +1572,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/devstral-small-2"
     },
@@ -1680,19 +1745,6 @@
       "logo": "/img/logos/ai9stars.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/g9v3-3b"
-    },
-    {
-      "name": "GLM 5.3 Flash",
-      "slug": "glm-5-3-flash",
-      "score": 42,
-      "rawScore": 41.807466113455,
-      "estimated": false,
-      "version": "4.3.2",
-      "company": "Z AI",
-      "color": "#1c7ff8",
-      "logo": "/img/logos/zai.svg",
-      "reasoning": true,
-      "source": "https://artificialanalysis.ai/models/glm-5-3-flash"
     },
     {
       "name": "GLM 5V Turbo (Reasoning)",
@@ -1979,6 +2031,19 @@
       "logo": "/img/logos/zai.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/glm-5-3"
+    },
+    {
+      "name": "GLM-5.3-Flash",
+      "slug": "glm-5-3-flash",
+      "score": 42,
+      "rawScore": 41.807466113455,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "/img/logos/zai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3-flash"
     },
     {
       "name": "GPT-3.5 Turbo",
@@ -3071,6 +3136,19 @@
       "logo": "/img/logos/openai.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/gpt-6-luna-xhigh"
+    },
+    {
+      "name": "GPT-6 Sol (Daybreak Blue, max)",
+      "slug": "gpt-6-sol-daybreak-blue",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "/img/logos/openai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-6-sol-daybreak-blue"
     },
     {
       "name": "GPT-6 Sol (High)",
@@ -4180,9 +4258,9 @@
     {
       "name": "Granite 4.2 30B",
       "slug": "granite-4-2-30b",
-      "score": 15,
-      "rawScore": 14.8312405050789,
-      "estimated": true,
+      "score": 13,
+      "rawScore": 12.68315341158,
+      "estimated": false,
       "version": "4.3.2",
       "company": "IBM",
       "color": "#0f62fe",
@@ -4777,7 +4855,7 @@
     },
     {
       "name": "JT-4.1 Flash 236B A21B (Non-reasoning)",
-      "slug": "jt-4-1-flash-236b-a21b",
+      "slug": "jt-4-1-flash-236b-a21b-non-reasoning",
       "score": 27,
       "rawScore": 27.2926268381758,
       "estimated": true,
@@ -4786,11 +4864,11 @@
       "color": "#00b8ea",
       "logo": "/img/logos/china-mobile.png",
       "reasoning": false,
-      "source": "https://artificialanalysis.ai/models/jt-4-1-flash-236b-a21b"
+      "source": "https://artificialanalysis.ai/models/jt-4-1-flash-236b-a21b-non-reasoning"
     },
     {
       "name": "JT-4.1 Flash 236B A21B (Reasoning)",
-      "slug": "jt236b",
+      "slug": "jt-4-1-flash-236b-a21b",
       "score": 34,
       "rawScore": 33.9172581709394,
       "estimated": false,
@@ -4799,7 +4877,7 @@
       "color": "#00b8ea",
       "logo": "/img/logos/china-mobile.png",
       "reasoning": true,
-      "source": "https://artificialanalysis.ai/models/jt236b"
+      "source": "https://artificialanalysis.ai/models/jt-4-1-flash-236b-a21b"
     },
     {
       "name": "JT-MINI",
@@ -5400,6 +5478,19 @@
       "source": "https://artificialanalysis.ai/models/ling-3-0-tiny"
     },
     {
+      "name": "Ling 3.1 Flash",
+      "slug": "ling-3-1-flash",
+      "score": 41,
+      "rawScore": 41.0906200397391,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "InclusionAI",
+      "color": "#4fb5ff",
+      "logo": "/img/logos/inclusionai.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/ling-3-1-flash"
+    },
+    {
       "name": "Ling-1T",
       "slug": "ling-1t",
       "score": 9,
@@ -5823,8 +5914,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/magistral-medium"
     },
@@ -5836,8 +5927,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/magistral-medium-2509"
     },
@@ -5849,8 +5940,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/magistral-small"
     },
@@ -5862,8 +5953,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/magistral-small-2509"
     },
@@ -6213,8 +6304,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/ministral-3-14b"
     },
@@ -6226,8 +6317,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/ministral-3-3b"
     },
@@ -6239,8 +6330,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/ministral-3-8b"
     },
@@ -6252,8 +6343,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-7b-instruct"
     },
@@ -6265,8 +6356,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-large"
     },
@@ -6278,8 +6369,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-large-2407"
     },
@@ -6291,8 +6382,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-large-2"
     },
@@ -6304,10 +6395,23 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-large-3"
+    },
+    {
+      "name": "Mistral Large 4 Preview",
+      "slug": "mistral-large-4",
+      "score": 38,
+      "rawScore": 38.3770408917494,
+      "estimated": false,
+      "version": "4.3.2",
+      "company": "Mistral",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mistral-large-4"
     },
     {
       "name": "Mistral Medium",
@@ -6317,8 +6421,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-medium"
     },
@@ -6330,8 +6434,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-medium-3"
     },
@@ -6343,8 +6447,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-medium-3-1"
     },
@@ -6356,8 +6460,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/mistral-medium-3-5"
     },
@@ -6369,8 +6473,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-saba"
     },
@@ -6382,8 +6486,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small-2402"
     },
@@ -6395,8 +6499,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small"
     },
@@ -6408,8 +6512,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small-3"
     },
@@ -6421,8 +6525,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small-3-1"
     },
@@ -6434,8 +6538,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small-3-2"
     },
@@ -6447,8 +6551,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-small-4-non-reasoning"
     },
@@ -6460,8 +6564,8 @@
       "estimated": false,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/mistral-small-4"
     },
@@ -6473,8 +6577,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mistral-8x22b-instruct"
     },
@@ -6486,8 +6590,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/mixtral-8x7b-instruct"
     },
@@ -6663,9 +6767,9 @@
     {
       "name": "NVIDIA Nemotron 3 Nano 4B",
       "slug": "nvidia-nemotron-3-nano-4b",
-      "score": 7,
-      "rawScore": 7.38161312356127,
-      "estimated": true,
+      "score": 5,
+      "rawScore": 4.76910061591993,
+      "estimated": false,
       "version": "4.3.2",
       "company": "NVIDIA",
       "color": "#76b900",
@@ -7188,8 +7292,8 @@
       "estimated": true,
       "version": "4.3.2",
       "company": "Mistral",
-      "color": "#fd6f00",
-      "logo": "/img/logos/mistral.png",
+      "color": "#f32e02",
+      "logo": "/img/logos/mistral.svg",
       "reasoning": false,
       "source": "https://artificialanalysis.ai/models/pixtral-large-2411"
     },

@@ -1,0 +1,150 @@
+{
+  "pricing_sha": "5262576201a2d5b02c3cec79845ed85aecf97401",
+  "date": "2026-10-12",
+  "aa": {
+    "variants": 697,
+    "version": "4.3.2",
+    "refreshed": 64,
+    "changed": [
+      {
+        "model": "claude-opus-5",
+        "score": [
+          51,
+          51
+        ],
+        "rawScore": [
+          50.7771115797629,
+          50.7771115797629
+        ],
+        "name": [
+          "Claude Opus 5 (Adaptive Reasoning, Max Effort)",
+          "Claude Opus 5 (Max)"
+        ]
+      },
+      {
+        "model": "claude-opus-4.8",
+        "score": [
+          42,
+          42
+        ],
+        "rawScore": [
+          41.7899103794639,
+          41.7899103794639
+        ],
+        "name": [
+          "Claude Opus 4.8 (Adaptive Reasoning, Max Effort)",
+          "Claude Opus 4.8 (Max)"
+        ]
+      },
+      {
+        "model": "claude-fable-5",
+        "score": [
+          50,
+          50
+        ],
+        "rawScore": [
+          49.6258202733378,
+          49.6258202733378
+        ],
+        "name": [
+          "Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)",
+          "Claude Fable 5 (Max, Opus 4.8 Fallback)"
+        ]
+      },
+      {
+        "model": "glm-5.3-flash",
+        "score": [
+          42,
+          42
+        ],
+        "rawScore": [
+          41.807466113455,
+          41.807466113455
+        ],
+        "name": [
+          "GLM 5.3 Flash",
+          "GLM-5.3-Flash"
+        ]
+      },
+      {
+        "model": "claude-fable-5.1",
+        "score": [
+          53,
+          53
+        ],
+        "rawScore": [
+          53.3549259623252,
+          53.3549259623252
+        ],
+        "name": [
+          "Claude Fable 5.1 (Adaptive Reasoning, Max Effort, Default Fallback)",
+          "Claude Fable 5.1 (Max, Default Fallback)"
+        ]
+      },
+      {
+        "model": "claude-sonnet-5",
+        "score": [
+          38,
+          38
+        ],
+        "rawScore": [
+          38.1638712882576,
+          38.1638712882576
+        ],
+        "name": [
+          "Claude Sonnet 5 (Adaptive Reasoning, Max Effort)",
+          "Claude Sonnet 5 (Max)"
+        ]
+      },
+      {
+        "model": "claude-opus-5.5",
+        "score": [
+          58,
+          58
+        ],
+        "rawScore": [
+          57.6223698102963,
+          57.6223698102963
+        ],
+        "name": [
+          "Claude Opus 5.5 (Adaptive Reasoning, Max Effort, Default Fallback)",
+          "Claude Opus 5.5 (Max, Default Fallback)"
+        ]
+      },
+      {
+        "model": "claude-sonnet-5.5",
+        "score": [
+          56,
+          56
+        ],
+        "rawScore": [
+          55.9779549012591,
+          56.0001286580794
+        ],
+        "name": [
+          "Claude Sonnet 5.5 (Adaptive Reasoning, Max Effort, Default Fallback)",
+          "Claude Sonnet 5.5 (Max, Default Fallback)"
+        ]
+      }
+    ],
+    "kept_unmatched_slugs": [],
+    "added_mapping": "claude-haiku-5.5"
+  },
+  "offerTerms": [
+    "anthropic_haiku55_api::claude-haiku-5.5",
+    "anthropic_sonnet55_api::claude-sonnet-5.5",
+    "claude_max_20x::claude-haiku-5.5",
+    "claude_max_20x::claude-sonnet-5.5",
+    "claude_max_5x::claude-haiku-5.5",
+    "claude_max_5x::claude-sonnet-5.5",
+    "claude_pro::claude-haiku-5.5",
+    "claude_pro::claude-sonnet-5.5",
+    "claude_team::claude-opus-5.5",
+    "cursor_ultra::claude-opus-5.5"
+  ],
+  "colors": {
+    "plan:claude_team": "hsl(59.19 77% 68%)",
+    "plan:anthropic_sonnet55_api": "hsl(200.63 74% 58%)",
+    "plan:anthropic_haiku55_api": "hsl(101.88 75% 58%)"
+  }
+}

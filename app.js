@@ -1066,7 +1066,7 @@ function bindFloatingStats(){
   if(!shell||!handle||!cardEl)return;
   const wide=matchMedia('(min-width: 761px) and (min-aspect-ratio: 4/3)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=300,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.22,1,.36,1)',EASE_CHEV='cubic-bezier(.34,1.35,.44,1)',STEP=1/120;
+  const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=320,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.28,.85,.3,1)',STEP=1/120;
   const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
   let bounds=null;
   const viewport=()=>({w:document.documentElement.clientWidth,h:document.documentElement.clientHeight});
@@ -1087,9 +1087,10 @@ function bindFloatingStats(){
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({x:Math.round(card.x),y:Math.round(card.y),docked:card.docked,restore:card.restore?{x:Math.round(card.restore.x),y:Math.round(card.restore.y)}:null}));}catch{}};
   const cancel=()=>{if(card.raf)cancelAnimationFrame(card.raf);card.raf=0;shell.style.willChange='';};
   const cancelMove=()=>{if(card.moveRaf)cancelAnimationFrame(card.moveRaf);card.moveRaf=0;card.pending=null;};
-  // The dock morph slides the card as a unit, clips its window down to the
-  // pill slice, ramps the content into a heavy blur and pops the chevron in
-  // late. It never scales or reflows content, in either direction.
+  // The dock morph slides the card as a unit while its clip window tracks the
+  // screen edge - nothing is trimmed until it has actually exited the viewport
+  // - and the content ramps into a blur. The chevron lives in a tab slot
+  // pinned to the card's trailing edge, so it is revealed by the slide itself.
   const morphCleanup=()=>{
     shell.classList.remove('morphing','morph-right');
     cardEl.style.clipPath='';
@@ -1157,15 +1158,34 @@ function bindFloatingStats(){
     if(left&&right)return card.x+card.w/2<view.w/2?'left':'right';
     return left?'left':right?'right':null;
   };
-  // Slide the card into the edge as a unit (transform) while its visible
-  // window clips down to the pill slice (clip-path), the content ramps into a
-  // heavy blur and fades, and the chevron pops in late. Reverses cleanly when
-  // undocking, with the tab pinned to the screen while the card grows out.
   const cardRadius=()=>parseFloat(getComputedStyle(cardEl).borderTopLeftRadius)||14;
-  const clipSlice=(side,fullW,pad,sliceW,r)=>side==='left'
-    ?`inset(${pad}px 0px ${pad}px ${Math.max(0,fullW-sliceW)}px round ${r}px)`
-    :`inset(${pad}px ${Math.max(0,fullW-sliceW)}px ${pad}px 0px round ${r}px)`;
-  const clipOpen=r=>`inset(-24px -24px -24px -24px round ${Math.round(r+18)}px)`;
+  // The slide's easing, solved exactly so the clip keyframes below follow the
+  // card frame-for-frame instead of merely riding along beside it.
+  const EASE_X1=.28,EASE_Y1=.85,EASE_X2=.3,EASE_Y2=1;
+  const easeY=(()=>{const cx=3*EASE_X1,bx=3*(EASE_X2-EASE_X1)-cx,ax=1-cx-bx,cy=3*EASE_Y1,by=3*(EASE_Y2-EASE_Y1)-cy,ay=1-cy-by;
+    const xt=t=>((ax*t+bx)*t+cx)*t,yt=t=>((ay*t+by)*t+cy)*t,dx=t=>(3*ax*t+2*bx)*t+cx;
+    return u=>{let lo=0,hi=1,t=u;for(let i=0;i<12;i++){const e=xt(t)-u;if(Math.abs(e)<1e-4)break;if(e>0)hi=t;else lo=t;const d=dx(t);t=d>1e-6?t-e/d:(lo+hi)/2;}return yt(Math.min(1,Math.max(0,t)));};})();
+  const smooth=t=>t*t*(3-2*t);
+  // One window drives the tuck. The exit side tracks the screen edge, so the
+  // card is only ever trimmed where it has actually left the viewport (a
+  // window that sweeps ahead of the slide is what painted stray slabs mid-
+  // morph). Every other margin stays 64px wide for the whole flight: the card
+  // keeps its shadow uncut, so no faint straight edges ever flash across it.
+  // The top/bottom pair only closes by the seat amount (pad), which is zero
+  // unless the card is taller than the tab band; both directions share the
+  // exact same mapping.
+  const morphFrames=(side,fullW,pad,destW,r,x0,x1,viewW,dir)=>{
+    const frames=[];
+    for(let i=0;i<=20;i++){
+      const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
+      const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
+      const tb=(-64+pad*pv).toFixed(2);
+      const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
+      const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-TAB_GUTTER)-x));
+      frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
+    }
+    return frames;
+  };
   const setDocked=(side,animateIt)=>{
     stopMorph();
     const first=cardEl.getBoundingClientRect();
@@ -1178,57 +1198,35 @@ function bindFloatingStats(){
     measure();
     const target=side?dockPos(side,first.height):clamp(card.restore||defaultPos());
     const dest={w:card.w,h:card.h};
-    const animate=!!animateIt&&!reduced.matches&&first.width>0;
-    if(animate&&side){
+    const animate=!!animateIt&&!reduced.matches&&first.width>0&&!(side&&fromSide===side);
+    if(animate&&(side||fromSide)){
+      const dir=side?'dock':'undock',dockSide=side||fromSide;
       shell.classList.add('morphing');
-      if(side==='right')shell.classList.add('morph-right');
+      if(dockSide==='right')shell.classList.add('morph-right');
       measure();
-      const fullW=card.w,fullH=card.h,pad=Math.max(0,(fullH-dest.h)/2),r=cardRadius();
+      const fullW=card.w,fullH=card.h;
       // Lock the box for the morph duration so clip+slide can never reflow content.
       cardEl.style.width=fullW+'px';cardEl.style.height=fullH+'px';
-      const slice=clipSlice(side,fullW,pad,dest.w,r),open=clipOpen(r);
-      const slideX=side==='left'?target.x+dest.w-fullW:target.x;
-      const slideY=target.y-pad;
-      const chevDx=side==='left'?fullW/2-dest.w/2:dest.w/2-fullW/2;
-      shell.style.transform=`translate3d(${slideX}px,${slideY}px,0)`;
+      const pillW=side?dest.w:first.width,pillH=side?dest.h:first.height;
+      const pad=Math.max(0,(fullH-pillH)/2),r=cardRadius();
+      const x0=side?card.x:(dockSide==='left'?first.x+pillW-fullW:first.x),y0=(side?card.y:first.y)-pad;
+      const x1=side?(dockSide==='left'?target.x+pillW-fullW:target.x):target.x;
+      const y1=target.y-pad;
+      const frames=morphFrames(dockSide,fullW,pad,pillW,r,x0,x1,viewport().w,dir);
       const anims=[
-        shell.animate([{transform:`translate3d(${card.x}px,${card.y}px,0)`},{transform:`translate3d(${slideX}px,${slideY}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
-        cardEl.animate([{clipPath:open},{clipPath:slice}],{duration:MORPH_MS,easing:EASE_MORPH})
+        shell.animate([{transform:`translate3d(${x0}px,${y0}px,0)`},{transform:`translate3d(${x1}px,${y1}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
+        cardEl.animate(frames,{duration:MORPH_MS})
       ];
-      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS-40,easing:'ease-in',fill:'forwards'}));
-      if(dock){
-        // One shot: the chevron scales in while the card slides under it. No
-        // fill mode, so the compositor never replays it after cleanup.
-        anims.push(dock.animate([{opacity:0,transform:`translate(${chevDx}px, 0px) scale(.3)`},{opacity:1,transform:`translate(${chevDx}px, 0px) scale(1)`}],{duration:MORPH_MS,delay:Math.round(MORPH_MS*.5),easing:EASE_CHEV}));
-      }
+      // Content melts behind the window on the way in, and materialises only
+      // as the card is back out; the tab slot fades in with the tuck and out
+      // with the reveal, riding the card's trailing edge the whole way.
+      const content=[$('#stats'),handle].filter(Boolean);
+      if(dir==='dock')for(const el of content)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:.5,filter:'blur(5px)',offset:.55},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS,easing:'ease-in',fill:'forwards'}));
+      else for(const el of content)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.5,filter:'blur(5px)',offset:.45},{opacity:1,filter:'blur(0px)'}],{duration:Math.round(MORPH_MS*.82),delay:Math.round(MORPH_MS*.18),easing:'ease-out',fill:'backwards'}));
+      if(dock)anims.push(dir==='dock'
+        ?dock.animate([{opacity:0,offset:0},{opacity:0,offset:.35},{opacity:1,offset:1}],{duration:MORPH_MS,easing:'ease-in-out'})
+        :dock.animate([{opacity:1,offset:0},{opacity:0,offset:.4}],{duration:Math.round(MORPH_MS*.8),easing:'ease-out'}));
       card.morph={anims,side,target,done:false};
-      Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
-      return;
-    }
-    if(animate&&!side&&fromSide){
-      shell.classList.add('morphing');
-      if(fromSide==='right')shell.classList.add('morph-right');
-      const fullW=dest.w,fullH=dest.h;
-      const pillW=first.width,pillH=first.height,pad=Math.max(0,(fullH-pillH)/2),r=cardRadius();
-      cardEl.style.width=fullW+'px';cardEl.style.height=fullH+'px';
-      const slice=clipSlice(fromSide,fullW,pad,pillW,r),open=clipOpen(r);
-      const slideX=fromSide==='left'?first.x+pillW-fullW:first.x;
-      const slideY=first.y-pad;
-      const chevDx=fromSide==='left'?fullW/2-pillW/2:pillW/2-fullW/2;
-      shell.style.transform=`translate3d(${target.x}px,${target.y}px,0)`;
-      cardEl.style.clipPath=slice;
-      if(dock){dock.style.opacity='1';dock.style.visibility='visible';dock.style.transform=`translate(${chevDx}px, 0px)`;}
-      const anims=[
-        shell.animate([{transform:`translate3d(${slideX}px,${slideY}px,0)`},{transform:`translate3d(${target.x}px,${target.y}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
-        cardEl.animate([{clipPath:slice},{clipPath:open}],{duration:MORPH_MS,easing:EASE_MORPH})
-      ];
-      for(const el of [$('#stats'),handle])if(el)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.55,filter:'blur(5px)',offset:.5},{opacity:1,filter:'blur(0px)'}],{duration:MORPH_MS-80,easing:'ease-out',delay:80,fill:'backwards'}));
-      if(dock){
-        // One shot: the chevron is already at its final offset; it only fades
-        // out, so the closing frame never snaps back to a stale transform.
-        anims.push(dock.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out'}));
-      }
-      card.morph={anims,side:null,target,done:false};
       Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
       return;
     }

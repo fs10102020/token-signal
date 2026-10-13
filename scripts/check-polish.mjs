@@ -281,6 +281,12 @@ try{
   await check('Scrolled dialog header covers content at desktop and phone widths',async p=>{
     for(const viewport of [{width:1100,height:600},{width:390,height:844}]){
       await p.setViewportSize(viewport);
+      // The floating stats card rests bottom-right over the footer at some
+      // widths; dock it with its own keyboard affordance so the footer
+      // methodology button is clickable, as a user would.
+      await p.locator('#stats-handle').focus();
+      await p.keyboard.press('End');
+      await p.waitForFunction(() => document.documentElement.dataset.statsDocked !== undefined, null, {timeout: 5000}).catch(() => {});
       await p.locator('[data-open-method]').first().click();
       await p.locator('#modal').evaluate(e=>e.scrollTop=e.scrollHeight/2);
       const edge=await p.locator('#modal').evaluate(dialog=>{

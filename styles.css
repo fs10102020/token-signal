@@ -47,6 +47,7 @@ input[type=range] { accent-color: var(--accent-fill); padding: 0; width: 100%; h
 .skip-link:focus { top: 10px; transform: translateY(0); }
 main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .site-footer { max-width: 1640px; margin: auto; padding: 8px 4%; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+.site-footer button, .site-footer a { scroll-margin-bottom: 130px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: 1.2px; white-space: nowrap; }
 .brand-mark { height: 34px; width: 34px; background: var(--accent-fill); color: var(--accent-fill-ink); border: 1px solid var(--accent-boundary); border-radius: var(--radius-md); display: grid; place-items: center; }
 .brand-mark .icon { stroke-width: 2.5; }

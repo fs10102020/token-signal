@@ -89,3 +89,12 @@ export function stepLabelPhysics(cards,dt,{bounds,spring=90,damping=20,repel=600
   }
   return maxV;
 }
+export function axisFor(scores){
+  const lo=Math.min(...scores), hi=Math.max(...scores);
+  const span=Math.max(1, hi-lo);
+  const step=span>400?100:span>160?50:span>80?20:span>40?10:5;
+  let ymin=Math.floor((lo-span*0.08)/step)*step;
+  let ymax=Math.ceil((hi+span*0.08)/step)*step;
+  if(ymin===ymax)ymax+=step;
+  return {ymin, ymax, step};
+}

@@ -275,9 +275,11 @@ html[data-loading] .bars { min-height: 360px; }
 .term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .compare-export-row { margin: 14px 0 0; }
 .ranking-table[data-hide-score] th:nth-child(4),.ranking-table[data-hide-score] td:nth-child(4),
-.ranking-table[data-hide-fee] th:nth-child(5),.ranking-table[data-hide-fee] td:nth-child(5),
-.ranking-table[data-hide-cost] th:nth-child(6),.ranking-table[data-hide-cost] td:nth-child(6),
-.ranking-table[data-hide-tokens] th:nth-child(7),.ranking-table[data-hide-tokens] td:nth-child(7) { display: none; }
+.ranking-table[data-hide-fee] th:nth-child(6),.ranking-table[data-hide-fee] td:nth-child(6),
+.ranking-table[data-hide-cost] th:nth-child(7),.ranking-table[data-hide-cost] td:nth-child(7),
+.ranking-table[data-hide-tokens] th:nth-child(8),.ranking-table[data-hide-tokens] td:nth-child(8) { display: none; }
+.chart-note { margin: 8px 16px 0; font-size: 11px; color: var(--muted); }
+.chart-note:empty { display: none; }
 .ranking-table[data-density=comfortable] td { padding-top: 18px; padding-bottom: 18px; }
 .ranking-table[data-density=comfortable] .model-name { font-size: 14px; }
 @media (min-width:1101px) {
@@ -580,11 +582,12 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table td { display: block; padding: 0 !important; border: 0; min-width: 0; }
   .ranking-table td:nth-child(1) { position: absolute; right: 4px; top: 8px; width: auto; }
   .ranking-table td:nth-child(2) { display: none; }
-  .ranking-table td:nth-child(8) { display: none; }
+  .ranking-table td:nth-child(9) { display: none; }
   .ranking-table td:nth-child(3) { grid-column: 1/-1; padding-right: 36px !important; }
   .ranking-table td:nth-child(4):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "INTELLIGENCE"; }
-  .ranking-table td:nth-child(5):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "MONTHLY"; }
-  .ranking-table td:nth-child(6):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "USD / 1M"; }
+  .ranking-table td:nth-child(5):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "CONFIDENCE"; }
+  .ranking-table td:nth-child(6):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "MONTHLY"; }
+  .ranking-table td:nth-child(7):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "USD / 1M"; }
   .allowance-label { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
   @container ranking (max-width:16em) {
     .ranking-table tr { grid-template-columns: minmax(0,1fr); }

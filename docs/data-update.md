@@ -34,3 +34,20 @@ unverifiable index versions. Fixture regressions live in
 Live upstream Refresh in the browser is separate from this pipeline: it
 validates a fetched snapshot against the loaded shape before replacing memory,
 never touches the bundled manifest, and rejects malformed payloads.
+
+## Board configurations
+
+`node scripts/build-board-configs.mjs` regenerates the per-configuration
+table behind the All-configurations view. It fetches
+`derived/benchmark-configurations.json` from the real-api-pricing repository
+at `$PRICING_COMMIT` (default: the pinned commit in the script) and regroups
+the rows by board, then by model, into `data/board-configurations.json`
+(`{generatedAt, boards}`; 8 boards, ~292 models, ~177 KB). Each entry keeps
+the configuration id, variant, harness, reasoning effort, service mode,
+score and score interval, estimate/self-report flags and per-task costs.
+
+Regenerate and commit the file when upstream board snapshots move; the app
+reads it lazily from `/data/board-configurations.json` (fetched at most
+once, `cache:'no-store'`) only when Configurations is All on a board
+benchmark — the Best default never fetches it, so first paint is unaffected.
+The file ships with the deploy through the existing `!/data` allowlist.

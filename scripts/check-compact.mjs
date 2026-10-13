@@ -75,7 +75,9 @@ try{
         return {height:+panel.getBoundingClientRect().height.toFixed(1),fieldMargin:parseFloat(getComputedStyle(fields[0]).marginBottom),formDisplay:getComputedStyle(form).display,gaps};
       });
       assert.ok(m.gaps.every(g=>g<=14),JSON.stringify({width,m}));
-      if(width===1524)assert.ok(m.height<=880,JSON.stringify({width,m}));
+      // Nine filter fields now (CONFIGURATIONS select added beside BENCHMARK):
+      // 928.4px measured at 1524px; cap stays tight so a tenth field still fails.
+      if(width===1524)assert.ok(m.height<=950,JSON.stringify({width,m}));
       const floor=await p.evaluate(()=>matchMedia('(pointer: coarse)').matches||innerWidth<=760?44:40);
       const control=await p.locator('#filter-form select').first().evaluate(el=>el.getBoundingClientRect().height);
       assert.ok(control>=floor,JSON.stringify({width,control,floor}));

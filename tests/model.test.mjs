@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
 const all=normalize(data,meta);
@@ -107,6 +107,31 @@ test('CSV includes provenance and the active score version and guards spreadshee
   const p={...all[0],display:'=HYPERLINK("evil")'};const csv=csvFor([p],defaults,meta);
   assert.ok(csv.includes('AA Intelligence v4.3.2'));assert.ok(csv.includes(meta.commit));assert.ok(csv.includes("'=HYPERLINK"));assert.ok(csv.includes('47'));
   assert.ok(csv.includes('midpoint')||csv.includes('scenario')||csv.includes('GLM scenario'));
+  for(const h of ['Score interval','Self-reported','Mapping confidence'])assert.ok(csv.includes(h),h);
+});
+test('CSV carries board score interval, self-report flag and mapping confidence',()=>{
+  const parse=l=>l.split('","').map((c,i,a)=>(i===0?c.replace(/^"/,''):i===a.length-1?c.replace(/"$/,''):c));
+  const tb4=all.find(p=>scoreOf(p,{benchmark:'board-terminal-bench-4'})!=null);
+  const t=csvFor([tb4],{...defaults,benchmark:'board-terminal-bench-4'},meta).split('\r\n');
+  const th=parse(t[0]),tr=parse(t[1]);
+  const range=scoreRangeOf(tb4,{benchmark:'board-terminal-bench-4'});
+  assert.ok(Array.isArray(range)&&range.length===2);
+  assert.equal(tr[th.indexOf('Score interval')],range.map(v=>v??'').join('-'));
+  assert.equal(tr[th.indexOf('Self-reported')],'');
+  assert.equal(tr[th.indexOf('Mapping confidence')],confidenceOf(tb4,{benchmark:'board-terminal-bench-4'}));
+  const self=all.find(p=>p['deepsweSelfReported']===true);
+  assert.ok(self,'at least one deepswe self-report row');
+  const s=csvFor([self],{...defaults,benchmark:'board-deepswe-1-1'},meta).split('\r\n');
+  const sh=parse(s[0]),sr=parse(s[1]);
+  assert.equal(sr[sh.indexOf('Self-reported')],'yes');
+  assert.equal(sr[sh.indexOf('Mapping confidence')],confidenceOf(self,{benchmark:'board-deepswe-1-1'}));
+  assert.equal(sr[sh.indexOf('Score interval')],'');
+  // Non-board benchmarks have no interval and fall back to allowance confidence.
+  const q=csvFor([all[0]],defaults,meta).split('\r\n');
+  const qh=parse(q[0]),qr=parse(q[1]);
+  assert.equal(qr[qh.indexOf('Score interval')],'');
+  assert.equal(qr[qh.indexOf('Self-reported')],'');
+  assert.equal(qr[qh.indexOf('Mapping confidence')],all[0].confidence);
 });
 test('invalid refresh payload cannot replace a working dataset',()=>{
   assert.throws(()=>validatePayload({generatedAt:'today',points:[{id:'broken'}]}));assert.throws(()=>validatePayload({...data,points:[data.points[0],data.points[0]]}));

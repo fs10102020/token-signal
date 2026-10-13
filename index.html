@@ -69,6 +69,12 @@
     <option value="board-deepswe-1-1">DeepSWE v1.1</option>
   </optgroup>
 </select><div class="range-fields"><div><label for="score-min">Min score</label><input type="number" name="scoreMin" id="score-min" min="0" max="100" step="0.1" placeholder="Any"></div><span>—</span><div><label for="score-max">Max score</label><input type="number" name="scoreMax" id="score-max" min="0" max="100" step="0.1" placeholder="Any"></div></div><p class="sr-only" id="benchmark-hint">Higher scores indicate stronger benchmark performance.</p><button type="button" class="text-button section-reset" data-reset-section="benchmark">Reset</button></div>
+<div class="field"><label for="configuration">CONFIGURATIONS</label>
+  <select name="configuration" id="configuration">
+    <option value="best">Best score per model</option>
+    <option value="all">All configurations</option>
+  </select>
+</div>
 <div class="field" role="group" aria-label="Monthly subscription, USD"><div class="range-fields"><div><label for="price-min">Min USD/mo</label><div class="currency-input"><span>$</span><input type="number" name="priceMin" id="price-min" min="0" step="0.01" placeholder="0"></div></div><span>—</span><div><label for="price-max">Max USD/mo</label><div class="currency-input"><span>$</span><input type="number" name="priceMax" id="price-max" min="0" step="0.01" placeholder="Any"></div></div></div><div class="budget-presets"><button type="button" data-budget="20">≤$20</button><button type="button" data-budget="50">≤$50</button><button type="button" data-budget="100">≤$100</button></div><div class="budget-tools"><button type="button" class="text-button" id="edit-budgets">Edit presets</button><button type="button" class="text-button section-reset" data-reset-section="budget">Reset</button></div></div>
 <div class="field provider-field"><details class="provider-picker" id="provider-picker"><summary id="provider">All providers</summary><div class="provider-options" id="provider-options" role="group" aria-label="Subscription providers"></div></details><button type="button" class="text-button section-reset" data-reset-section="provider">Reset providers</button></div>
 <div class="field"><label for="confidence" class="sr-only">Allowance confidence</label><select name="confidence" id="confidence"><option value="all">All confidence levels</option><option value="medium">High + medium</option><option value="high">High only</option></select><button type="button" class="text-button section-reset" data-reset-section="confidence">Reset</button></div>

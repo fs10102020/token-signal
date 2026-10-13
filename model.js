@@ -1,5 +1,5 @@
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false};
+export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false};
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
@@ -254,6 +254,32 @@ export function confidenceOf(p,{benchmark}={}){
   if(!def||!def.board)return p.confidence||'';
   return BOARD_BENCHMARKS[key] ? (p[BOARD_BENCHMARKS[key].field+'Confidence']||p.confidence||'') : (p.confidence||'');
 }
+export function expandConfigurations(points, configTable, benchmark){
+  const key=normalizeBenchmark(benchmark), def=BENCHMARKS[key];
+  if(!def||!def.board)return points;
+  const bcfg=BOARD_BENCHMARKS[key], board=bcfg.board, f=bcfg.field;
+  const table=configTable?.boards?.[board];
+  if(!table)return points;
+  return points.flatMap(p=>{
+    const list=table[p.model];
+    if(!list||!list.length)return [p];
+    return list.map(c=>({...p,
+      id:`${p.id}::${c.configuration_id}`,
+      [f+'Score']:c.score ?? null,
+      [f+'Variant']:c.variant ?? null,
+      [f+'Estimated']:c.estimated ?? false,
+      [f+'SelfReported']:c.self_reported ?? false,
+      [f+'Low']:c.score_low ?? null,
+      [f+'High']:c.score_high ?? null,
+      [f+'Harness']:c.agent_harness ?? null,
+      [f+'Effort']:c.reasoning_effort ?? null,
+      [f+'Mode']:c.service_mode ?? null,
+      [f+'ConfigId']:c.configuration_id ?? null,
+      [f+'MeanCost']:c.mean_cost_usd_per_task ?? null,
+      [f+'MedianCost']:c.median_cost_usd_per_task ?? null,
+    }));
+  });
+}
 export const matchOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].match]||(scoreOf(p,s)==null?'unmatched':'archived reference');
 export const noteOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].note]||'';
 export const costOf=(p,s)=>p.unmetered?0:p.billing==='metered'?p.real_usd_per_mtok:p.price_usd/(p.allowance*(s.usage/100)/1e6);
@@ -324,6 +350,7 @@ export function stateFromURL(search){
   if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;
   if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
+  if(!['best','all'].includes(s.configuration))s.configuration='best';
   return s;
 }
 export function queryFor(s){

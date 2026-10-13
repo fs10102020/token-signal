@@ -1,10 +1,23 @@
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel} from './model.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
 let barsLimit=5, highlightedKey=null,views=loadStore(localStorage),watchingView=false;
+// Phase 4.5: lazily-loaded board configurations for the All-configurations view.
+// Module-cached so /data/board-configurations.json is fetched at most once.
+let boardConfigTable=null, boardConfigPromise=null;
+function loadBoardConfigurations(){
+  if(boardConfigTable)return Promise.resolve(boardConfigTable);
+  if(!boardConfigPromise){
+    boardConfigPromise=fetch('/data/board-configurations.json',{cache:'no-store'})
+      .then(r=>{if(!r.ok)throw new Error('board configurations '+r.status);return r.json();})
+      .then(json=>{boardConfigTable=json;return json;})
+      .catch(()=>null);
+  }
+  return boardConfigPromise;
+}
 let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
 function saveRankingView(){try{localStorage.setItem('ts-ranking-view',JSON.stringify(rankingView));}catch{}}
 function applyRankingView(){
@@ -102,6 +115,22 @@ function announceResults(delay=0){
 function render(){
   performance.mark('ts-render-start');
   selection=selectRows(watchingView?all.filter(p=>views.watching.includes(p.id)):all,state);
+  // Phase 4.5: All-configurations view for board benchmarks. Best path untouched.
+  if(state.configuration==='all'&&BOARD_BENCHMARKS[normalizeBenchmark(state.benchmark)]){
+    if(boardConfigTable){
+      try{selection.rows=expandConfigurations(selection.rows.map(r=>r),boardConfigTable,state.benchmark);}catch{}
+    }else{
+      // Render best rows now; re-render with expanded rows once the lazy fetch lands.
+      // Fetch failure resolves to null and keeps the best-rows fallback.
+      loadBoardConfigurations().then(cfg=>{
+        if(!cfg)return;
+        if(state.configuration!=='all')return;
+        if(!BOARD_BENCHMARKS[normalizeBenchmark(state.benchmark)])return;
+        try{selection.rows=expandConfigurations(selection.rows.map(r=>r),cfg,state.benchmark);}catch{return;}
+        render();
+      });
+    }
+  }
   const rows=selection.rows;
   const staleWatch=watchingView?views.watching.filter(id=>!all.some(p=>p.id===id)).length:0;
   const watchNote=$('#watch-note');

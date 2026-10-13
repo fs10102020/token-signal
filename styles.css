@@ -278,8 +278,7 @@ html[data-loading] .bars { min-height: 360px; }
 .ranking-table[data-hide-fee] th:nth-child(6),.ranking-table[data-hide-fee] td:nth-child(6),
 .ranking-table[data-hide-cost] th:nth-child(7),.ranking-table[data-hide-cost] td:nth-child(7),
 .ranking-table[data-hide-tokens] th:nth-child(8),.ranking-table[data-hide-tokens] td:nth-child(8) { display: none; }
-.chart-note { margin: 8px 16px 0; font-size: 11px; color: var(--muted); }
-.chart-note:empty { display: none; }
+.chart-note { margin: 8px 16px 0; font-size: 11px; color: var(--muted); min-height: 1.4em; }
 .ranking-table[data-density=comfortable] td { padding-top: 18px; padding-bottom: 18px; }
 .ranking-table[data-density=comfortable] .model-name { font-size: 14px; }
 @media (min-width:1101px) {

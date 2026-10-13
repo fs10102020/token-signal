@@ -5,7 +5,7 @@
 // that only changes runtime code still reaches returning clients.
 const PREFIX = 'token-signal-';
 const RELEASE_FILES = [
-  '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js',
+  '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js', '/providers.js',
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',

@@ -379,6 +379,14 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .filter-chip { font-size: 11px; min-height: 32px; padding: 5px 10px; }
 @media (max-width: 760px) { .active-filters { display: flex; } }
 .muted-note { color: var(--muted); font-size: 12px; }
+.provider-form { display: grid; gap: 4px; }
+.provider-name { display: grid; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.provider-models { display: grid; gap: 10px; margin: 14px 0 4px; }
+.provider-model { display: grid; grid-template-columns: minmax(0,2fr) repeat(3,minmax(0,1fr)) auto; gap: 8px; align-items: end; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); }
+.provider-model label { display: grid; gap: 6px; font-size: 11px; color: var(--muted); }
+.provider-model input { width: 100%; min-width: 0; }
+.provider-row-actions { display: flex; gap: 4px; white-space: nowrap; }
+@media (max-width: 700px) { .provider-model { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
 .compare-table { border-collapse: collapse; min-width: 620px; width: 100%; font-size: 12px; }
 .compare-table td { padding: 13px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .compare-table th { padding: 13px; border: 1px solid var(--line); text-align: left; vertical-align: top; background: var(--panel2); }

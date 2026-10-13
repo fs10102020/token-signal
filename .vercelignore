@@ -5,6 +5,7 @@
 !/model.js
 !/chart.js
 !/views.js
+!/providers.js
 !/styles.css
 !/favicon.svg
 !/manifest.webmanifest

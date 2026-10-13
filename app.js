@@ -1,5 +1,6 @@
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
+import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -17,6 +18,51 @@ function loadBoardConfigurations(){
       .catch(()=>null);
   }
   return boardConfigPromise;
+}
+// Phase 5.3: browser-local custom relay providers. Custom points flow through
+// normalize() itself, so an exact slug/display match reuses reviewed scores
+// and upstream board columns while unmatched models stay unscored. There is
+// deliberately no fuzzy matching: anything normalize() cannot resolve exactly
+// keeps match 'unmatched' and no inferred score.
+function customProviderPoints(){
+  if(!data||!meta)return [];
+  let pts=[];
+  try{pts=providerPoints(loadProviders(),meta);}catch{return [];}
+  if(!pts.length)return [];
+  const bySlug=new Map(), byDisplay=new Map();
+  for(const r of data.points||[]){
+    if(r&&typeof r.model==='string'&&!bySlug.has(r.model))bySlug.set(r.model,r);
+    if(r&&typeof r.model_display==='string'&&r.model_display&&!byDisplay.has(r.model_display))byDisplay.set(r.model_display,r);
+  }
+  const mix=data.mix||{cache:0.97,input:0.025,output:0.005};
+  const seen=new Set(), raw=[];
+  for(const q of pts){
+    if(!q||typeof q.id!=='string'||seen.has(q.id))continue;
+    seen.add(q.id);
+    const match=bySlug.get(q.model)||byDisplay.get(q.model)||null;
+    const rate=q.custom||{};
+    const blended=(Number(rate.cache)||0)*(Number(mix.cache)||0)+(Number(rate.input)||0)*(Number(mix.input)||0)+(Number(rate.output)||0)*(Number(mix.output)||0);
+    if(!(blended>0))continue;
+    const rawPoint={id:q.id,model:match?match.model:q.model,model_display:q.model_display||q.model,
+      plan:q.plan,plan_en:q.plan_en||q.plan,vendor:'Custom',billing:'metered',unmetered:false,
+      price_usd:null,real_usd_per_mtok:blended,
+      custom:{input:Number(rate.input)||0,output:Number(rate.output)||0,cache:Number(rate.cache)||0},
+      source:'local relay provider'};
+    if(match)for(const [k,v] of Object.entries(match))if(k.includes('__'))rawPoint[k]=v;
+    raw.push(rawPoint);
+  }
+  if(!raw.length)return [];
+  try{
+    return normalize({generatedAt:data.generatedAt,boards:data.boards,mix:data.mix,points:raw},meta)
+      .map(n=>({...n,price_usd:null,vendor:'Custom',source:'local relay provider'}));
+  }catch{return [];}
+}
+function rebuildAll(){all=normalize(data,meta).concat(customProviderPoints());}
+function refreshCustomPoints(){
+  if(!data||!meta)return;
+  rebuildAll();
+  chosen=new Set([...chosen].filter(id=>all.some(p=>p.id===id)));
+  populateProviders();render();
 }
 let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
 function saveRankingView(){try{localStorage.setItem('ts-ranking-view',JSON.stringify(rankingView));}catch{}}
@@ -657,10 +703,9 @@ async function refreshPricing(){
     const next=validateRefresh(await res.json(),data);
     validateMeta({...meta,commit:c.sha,pricingDate:next.generatedAt});
     const nextMeta={...meta,commit:c.sha,pricingDate:next.generatedAt,retrievedAt:new Date().toISOString(),githubBoards:next.boards,pricingPoints:next.points.length,pricingAudit:{...meta.pricingAudit,historyStatus:`Pricing snapshot ${next.generatedAt}. Refreshed from ${c.sha.slice(0,7)}; eligibility warnings follow current offer metadata.`}};
-    const nextAll=normalize(next,nextMeta);
     // Capture the latest view after the network wait, immediately before mutation.
     prev={data,meta,all,state:{...state},chosen:new Set(chosen),page,barsLimit};
-    data=next;meta=nextMeta;all=nextAll;integrity=null;
+    data=next;meta=nextMeta;rebuildAll();integrity=null;
     chosen=new Set([...chosen].filter(id=>all.some(p=>p.id===id)));
     populateProviders();
     pruneProviders();
@@ -816,6 +861,84 @@ function exportViews(){
   a.href=url;a.download='token-signal-views.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast(`Exported ${views.views.length} views and ${views.watching.length} watched offers.`);
 }
+// My providers: browser-local custom relay prices. The list dialog mirrors
+// showViews(); the add/edit form harvests its inputs into providerDraft before
+// every re-render so typing survives "Add model" / row-remove round-trips.
+let providerDraft=null;
+function providerRateLine(m){
+  const r=v=>`$${Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})}/M`;
+  return `${r(m.input)} in · ${r(m.output)} out${Number(m.cache)?` · ${r(m.cache)} cache`:''}`;
+}
+function showProviders(){
+  providerDraft=null;
+  const list=loadProviders();
+  const rows=list.map(p=>`<div class="view-row"><div><strong>${esc(p.name)}</strong><small class="view-summary">${p.models.length?esc(p.models.map(m=>`${m.name} (${providerRateLine(m)})`).join(' · ')):'No models yet'}</small></div><span class="provider-row-actions"><button class="text-button" data-edit-provider="${esc(p.id)}">Edit</button><button class="text-button" data-delete-provider="${esc(p.id)}">Delete</button></span></div>`).join('');
+  modal('My providers',`<h2>My providers</h2><p>Custom relay prices stay in this browser only — they never enter share links or leave your device. A model named exactly like a known model reuses its benchmark scores; anything else stays unscored.</p>${list.length?`<div class="view-list">${rows}</div>`:'<p class="muted-note">No custom providers yet. Add a relay to compare its per-token rates against subscriptions.</p>'}<div class="view-actions"><button class="button primary" id="add-provider">Add provider</button><button class="button" id="export-providers">Export JSON</button><label class="button" for="import-providers">Import JSON<input type="file" id="import-providers" accept=".json,application/json" hidden></label></div><p class="view-status" id="provider-status" role="status"></p>`);
+}
+function showProviderForm(id){
+  const list=loadProviders();
+  const found=id?list.find(p=>p.id===id):null;
+  if(id&&!found){showProviders();return;}
+  providerDraft={id:found?.id||null,name:found?.name||'',models:found?.models?.map(m=>({name:m.name||'',input:m.input??'',output:m.output??'',cache:m.cache??''}))||[]};
+  if(!providerDraft.models.length)providerDraft.models.push({name:'',input:'',output:'',cache:''});
+  renderProviderForm('');
+}
+function renderProviderForm(status){
+  const d=providerDraft;if(!d)return;
+  const rows=d.models.map((m,i)=>`<div class="provider-model"><label>Model<input value="${esc(m.name)}" data-model-field="name" data-model-index="${i}" maxlength="80" autocomplete="off" placeholder="e.g. gpt-5.6-sol"></label><label>In $/M<input type="number" min="0" step="0.01" value="${esc(m.input)}" data-model-field="input" data-model-index="${i}" aria-label="Model ${i+1} input dollars per million tokens"></label><label>Out $/M<input type="number" min="0" step="0.01" value="${esc(m.output)}" data-model-field="output" data-model-index="${i}" aria-label="Model ${i+1} output dollars per million tokens"></label><label>Cache $/M<input type="number" min="0" step="0.01" value="${esc(m.cache)}" data-model-field="cache" data-model-index="${i}" aria-label="Model ${i+1} cached-input dollars per million tokens"></label><button type="button" class="icon-button" data-remove-model="${i}" aria-label="Remove model row ${i+1}">${icon('close')}</button></div>`).join('');
+  modal('My providers',`<h2>${d.id?'Edit':'Add'} provider</h2><p>Rates are USD per million tokens. The blended cost uses the dataset token mix (mostly cached input). Name a model exactly like a known model to reuse its scores.</p><form id="provider-form" class="provider-form" novalidate><label class="provider-name">Provider name<input id="provider-name" maxlength="80" autocomplete="off" value="${esc(d.name)}" placeholder="e.g. My relay"></label><div class="provider-models">${rows}</div><div class="view-actions"><button class="button" type="button" id="add-model">Add model</button></div><div class="view-actions"><button class="button primary" type="submit">Save provider</button><button class="button" type="button" data-open-providers>Back to providers</button></div><p class="view-status" id="provider-status" role="status">${status||''}</p></form>`);
+}
+function harvestProviderForm(){
+  const d=providerDraft;if(!d)return;
+  d.name=$('#provider-name')?.value||'';
+  d.models=d.models.map((_,i)=>({
+    name:document.querySelector(`[data-model-field="name"][data-model-index="${i}"]`)?.value||'',
+    input:document.querySelector(`[data-model-field="input"][data-model-index="${i}"]`)?.value||'',
+    output:document.querySelector(`[data-model-field="output"][data-model-index="${i}"]`)?.value||'',
+    cache:document.querySelector(`[data-model-field="cache"][data-model-index="${i}"]`)?.value||'',
+  }));
+}
+function saveProviderForm(){
+  harvestProviderForm();
+  const d=providerDraft;if(!d)return;
+  const name=(d.name||'').trim();
+  if(!name){renderProviderForm('Name the provider first.');return;}
+  const models=d.models
+    .map(m=>({name:(m.name||'').trim(),input:Number(m.input)||0,output:Number(m.output)||0,cache:Number(m.cache)||0}))
+    .filter(m=>m.name);
+  if(!models.length){renderProviderForm('Add at least one model with a name.');return;}
+  if(!models.some(m=>m.input>0||m.output>0||m.cache>0)){renderProviderForm('Enter at least one rate above $0 so the blended cost is finite.');return;}
+  const list=loadProviders();
+  const entry={id:d.id||undefined,name,models};
+  const merged=d.id?list.map(p=>p.id===d.id?entry:p):[...list,entry];
+  try{saveProviders(merged);}
+  catch{renderProviderForm('This browser refused storage; the provider was not saved.');return;}
+  refreshCustomPoints();
+  showProviders();
+  toast(d.id?`Saved “${name}”.`:`Added “${name}”.`);
+}
+function exportProvidersFile(){
+  const count=loadProviders().length;
+  const blob=new Blob([exportProviders(loadProviders())],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='token-signal-providers.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Exported ${count} ${count===1?'provider':'providers'}.`);
+}
+function importProvidersFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let incoming=[];
+    try{incoming=importProviders(String(reader.result));}catch{incoming=[];}
+    if(!incoming.length){const st=$('#provider-status');if(st)st.textContent='No readable providers in that file.';else toast('No readable providers in that file.');return;}
+    const byId=new Map(loadProviders().map(p=>[p.id,p]));
+    for(const p of incoming)byId.set(p.id,p);
+    try{saveProviders([...byId.values()]);}
+    catch{const st=$('#provider-status');if(st)st.textContent='This browser refused storage; nothing was imported.';else toast('This browser refused storage; nothing was imported.');return;}
+    refreshCustomPoints();
+    showProviders();
+    toast(`Imported ${incoming.length} ${incoming.length===1?'provider':'providers'}.`);
+  };
+  reader.readAsText(file);
+}
 // Hidden-scrollbar strips stay mouse-operable on desktop: a vertical wheel pans
 // horizontally while the strip can move (then the page scrolls on), and a
 // fine-pointer drag pans directly. Touch and pen keep their native scrolling.
@@ -896,6 +1019,11 @@ function bind(){
       syncBudgetPresets();showBudgets();toast('Budget presets saved.');
       return;
     }
+    if(e.target.id==='provider-form'){
+      e.preventDefault();
+      saveProviderForm();
+      return;
+    }
     if(e.target.id!=='save-view-form')return;
     e.preventDefault();
     const name=$('#view-name').value;
@@ -903,6 +1031,10 @@ function bind(){
     catch(err){const st=$('#view-status');if(st)st.textContent=err.message;else toast(err.message);}
   });
   $('#modal-content').addEventListener('change',e=>{
+    if(e.target.id==='import-providers'){
+      const file=e.target.files?.[0];if(file)importProvidersFile(file);
+      return;
+    }
     if(e.target.id!=='import-views')return;
     const file=e.target.files?.[0];if(!file)return;
     const reader=new FileReader();
@@ -925,6 +1057,7 @@ function bind(){
     if(b.hasAttribute('data-open-coverage'))showCoverage();
     if(b.hasAttribute('data-open-glossary'))showGlossary();
     if(b.hasAttribute('data-open-offline'))showOffline();
+    if(b.hasAttribute('data-open-providers'))showProviders();
     if(b.id==='sw-update')installOfflineUpdate();
     if(b.id==='sw-clear')clearOfflineData();
     if(b.dataset.term)showTerm(b.dataset.term);
@@ -950,6 +1083,17 @@ function bind(){
       syncBudgetPresets();showBudgets();toast('Budget presets reset to defaults.');
     }
     if(b.id==='export-views')exportViews();
+    if(b.id==='add-provider')showProviderForm(null);
+    if(b.id==='export-providers')exportProvidersFile();
+    if(b.id==='add-model'&&providerDraft){harvestProviderForm();providerDraft.models.push({name:'',input:'',output:'',cache:''});renderProviderForm('');const ni=providerDraft.models.length-1;document.querySelector(`[data-model-field="name"][data-model-index="${ni}"]`)?.focus({preventScroll:true});}
+    if(b.dataset.editProvider!==undefined)showProviderForm(b.dataset.editProvider);
+    if(b.dataset.removeModel!==undefined&&providerDraft){harvestProviderForm();providerDraft.models.splice(Number(b.dataset.removeModel),1);if(!providerDraft.models.length)providerDraft.models.push({name:'',input:'',output:'',cache:''});renderProviderForm('');}
+    if(b.dataset.deleteProvider!==undefined){
+      if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Click again to confirm';return;}
+      const kept=loadProviders().filter(p=>p.id!==b.dataset.deleteProvider);
+      try{saveProviders(kept);}catch{toast('This browser refused storage; nothing was deleted.');return;}
+      refreshCustomPoints();showProviders();toast('Provider deleted.');
+    }
     if(b.id==='clear-views'){
       if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Click again to confirm';return;}
       views=emptyStore();persistViews();watchingView=false;render();showViews();
@@ -1047,7 +1191,7 @@ async function init(){
     [data,meta]=await Promise.all(responses.map(r=>r.json()));
     await verifyIntegrity();
     validateMeta(meta);validatePayload(data);
-    all=normalize(data,meta);
+    rebuildAll();
     populateProviders();
     pruneProviders();
     syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();

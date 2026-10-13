@@ -2047,6 +2047,78 @@
       "count": 697,
       "kind": "intelligence",
       "methodology": "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+    },
+    "board-aa-intelligence": {
+      "label": "AA Intelligence Index v4.3 (upstream)",
+      "short": "AA Intel",
+      "version": "4.3",
+      "date": "2026-10-01",
+      "kind": "intelligence",
+      "metric": "Intelligence Index",
+      "count": 293
+    },
+    "board-terminal-bench-4": {
+      "label": "Terminal-Bench 4.0",
+      "short": "TB 4.0",
+      "version": "4.0",
+      "date": "2026-09-21",
+      "kind": "agentic",
+      "metric": "Resolution Rate %",
+      "count": 113
+    },
+    "board-terminal-bench-4-aa": {
+      "label": "Terminal-Bench 4.0 (AA)",
+      "short": "TB 4.0 (AA)",
+      "version": "4.0",
+      "date": "2026-10-01",
+      "kind": "agentic",
+      "metric": "Resolution Rate %",
+      "count": 278
+    },
+    "board-code-arena": {
+      "label": "Code Arena · WebDev Overall",
+      "short": "Code Arena",
+      "version": "",
+      "date": "2026-09-30",
+      "kind": "arena",
+      "metric": "Arena Score",
+      "count": 264
+    },
+    "board-agent-arena": {
+      "label": "Agent Arena · Overall",
+      "short": "Agent Arena",
+      "version": "",
+      "date": "2026-09-30",
+      "kind": "arena",
+      "metric": "Net Improvement %",
+      "count": 204
+    },
+    "board-aa-coding-agent": {
+      "label": "AA Coding Agent Index v1.5 (upstream)",
+      "short": "Coding v1.5",
+      "version": "1.5",
+      "date": "2026-10-01",
+      "kind": "coding",
+      "metric": "Coding Agent Index",
+      "count": 120
+    },
+    "board-open-design-arena": {
+      "label": "OpenDesign Arena · Quality",
+      "short": "OpenDesign",
+      "version": "",
+      "date": "2026-10-01",
+      "kind": "arena",
+      "metric": "Average task score",
+      "count": 73
+    },
+    "board-deepswe-1-1": {
+      "label": "DeepSWE v1.1",
+      "short": "DeepSWE",
+      "version": "1.1",
+      "date": "2026-09-03",
+      "kind": "agentic",
+      "metric": "Pass@1 %",
+      "count": 195
     }
   },
   "archivedScores": {

@@ -32,9 +32,23 @@ for (const [key, cfg] of Object.entries(BOARD_BENCHMARKS)) {
     version: cfg.version, kind: cfg.kind, board: cfg.board, metric: cfg.metric,
   };
 }
-export function benchmarkInfo(meta, id){
-  id=normalizeBenchmark(id);
-  return {id,...BENCHMARKS[id],...meta?.benchmarks?.[id]};
+export function benchmarkInfo(meta,b){
+  const key=normalizeBenchmark(b);
+  const def=BENCHMARKS[key]||{};
+  const m=(meta&&meta.benchmarks&&meta.benchmarks[key])||{};
+  return {
+    id: key,
+    key,
+    label:m.label||def.label||'Benchmark',
+    date:m.date||def.date||'',
+    kind:m.kind||def.kind||'intelligence',
+    version:m.version||def.version||'',
+    metric:m.metric||def.metric||'',
+    short:m.short||def.short||'',
+    threshold:def.threshold,
+    source:def.source||'',
+    count:m.count,
+  };
 }
 // Centralized English formatting for USD labels outside the compact money() helper.
 export const usdLabel = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });

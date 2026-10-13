@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-10-13T05:13:43.764Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "candidate": null,
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 41,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "ok": 41,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": [
+        {
+          "file": "review/release-2026-10-04-pwa-and-sharing/candidate/check-data-refresh/annual-1440-dark.png",
+          "error": "TypeError: fetch failed"
+        }
+      ]
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains"
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 65385,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 130497,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3197374,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [],
+  "integrity": {
+    "base": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-13T03:17:48.182Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 5,
+      "checked": 5,
+      "generatedAt": "2026-10-13T03:17:48.182Z"
+    }
+  },
+  "totals": {
+    "deployFiles": 42,
+    "publicFiles": 41,
+    "fileMatches": 82,
+    "fileChecks": 82,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 0,
+    "suiteFail": 0
+  },
+  "failures": [],
+  "ok": true
+}

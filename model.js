@@ -1,6 +1,21 @@
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
 export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false};
-export const BENCHMARK_ORDER = ['aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1','aa-coding-1.5','aa-coding-1.4'];
+// Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
+export const BOARD_BENCHMARKS = {
+  'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
+  'board-terminal-bench-4':   {board:'terminal_bench_4',      field:'tb4',         kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0',                    short:'TB 4.0',      version:'4.0', threshold:30,   source:'https://www.tbench.ai/leaderboard'},
+  'board-terminal-bench-4-aa':{board:'aa_terminal_bench_4',   field:'tb4aa',       kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0 (AA)',               short:'TB 4.0 (AA)', version:'4.0', threshold:30,   source:'https://artificialanalysis.ai/leaderboards/models'},
+  'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena · WebDev Overall',           short:'Code Arena',  version:'',    threshold:null, source:'https://arena.ai/leaderboard/code'},
+  'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena · Overall',                 short:'Agent Arena', version:'',    threshold:null, source:'https://arena.ai/leaderboard/agent'},
+  'board-aa-coding-agent':    {board:'aa_coding_agent_index', field:'aaCodingIdx', kind:'coding',       metric:'Coding Agent Index',   label:'AA Coding Agent Index v1.5 (upstream)', short:'Coding v1.5', version:'1.5', threshold:50,   source:'https://artificialanalysis.ai/agents/coding-agents'},
+  'board-open-design-arena':  {board:'open_design_arena',     field:'openDesign',  kind:'arena',        metric:'Average task score',   label:'OpenDesign Arena · Quality',            short:'OpenDesign',  version:'',    threshold:null, source:'https://open-design.ai/zh/llm-arena-for-design/'},
+  'board-deepswe-1-1':        {board:'deepswe_1_1',           field:'deepswe',     kind:'agentic',      metric:'Pass@1 %',             label:'DeepSWE v1.1',                          short:'DeepSWE',     version:'1.1', threshold:40,   source:'https://deepswe.datacurve.ai/'},
+};
+export const BENCHMARK_ORDER = [
+  'aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1',
+  'aa-coding-1.5','aa-coding-1.4',
+  ...Object.keys(BOARD_BENCHMARKS),
+];
 export const BENCHMARKS = {
   'aa-intelligence-4.3.2':{score:'v432Score',variant:'v432Variant',estimated:'v432Estimated',match:'v432Match',note:'v432Note',source:'v432Source',threshold:45,label:'AA Intelligence v4.3.2',short:'v4.3.2',version:'4.3.2',kind:'intelligence'},
   'aa-intelligence-4.3':{score:'v43Score',variant:'v43Variant',estimated:'v43Estimated',match:'v43Match',note:'v43Note',source:'v43Source',threshold:45,label:'AA Intelligence v4.3',short:'v4.3',version:'4.3',kind:'intelligence'},
@@ -9,6 +24,14 @@ export const BENCHMARKS = {
   'aa-coding-1.5':{score:'codingV15Score',variant:'codingV15Variant',source:'codingV15Source',estimated:'codingV15Estimated',match:'codingV15Match',note:'codingV15Note',threshold:50,label:'AA Coding Agent v1.5',short:'Coding v1.5',version:'1.5',kind:'coding'},
   'aa-coding-1.4':{score:'codingScore',variant:'codingVariant',source:'codingSource',estimated:'codingEstimated',match:'codingMatch',note:'codingNote',threshold:50,label:'AA Coding Agent v1.4',short:'Coding v1.4',version:'1.4',kind:'coding'}
 };
+for (const [key, cfg] of Object.entries(BOARD_BENCHMARKS)) {
+  BENCHMARKS[key] = {
+    score: cfg.field + 'Score', variant: cfg.field + 'Variant', estimated: cfg.field + 'Estimated',
+    selfReported: cfg.field + 'SelfReported', match: cfg.field + 'Match', note: cfg.field + 'Note',
+    source: cfg.field + 'Source', threshold: cfg.threshold, label: cfg.label, short: cfg.short,
+    version: cfg.version, kind: cfg.kind, board: cfg.board, metric: cfg.metric,
+  };
+}
 export function benchmarkInfo(meta, id){
   id=normalizeBenchmark(id);
   return {id,...BENCHMARKS[id],...meta?.benchmarks?.[id]};
@@ -99,7 +122,28 @@ export function normalize(data,meta){
     const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
     const company=(v432rec||v43rec||v42rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
     const provider=p.id.startsWith('opencode_')?'OpenCode':p.id.startsWith('command_code_')?'Command Code':p.id.startsWith('ollama_')?'Ollama':p.id.startsWith('glm_coding_')?'GLM':p.id.startsWith('cursor_')?'Cursor':p.id.startsWith('devin_')?'Devin':p.id.startsWith('droid_')?'Factory':p.vendor;
-    return {...p,
+    const board = {};
+for (const cfg of Object.values(BOARD_BENCHMARKS)) {
+  const f = cfg.field, b = cfg.board;
+  board[f+'Score']        = p[b+'__score'] ?? null;
+  board[f+'Variant']      = p[b+'__variant'] ?? null;
+  board[f+'Estimated']    = p[b+'__score_is_estimated'] ?? false;
+  board[f+'SelfReported'] = p[b+'__score_is_self_reported'] ?? false;
+  board[f+'Match']        = p[b+'__mapping_kind'] || 'unmatched';
+  board[f+'Note']         = p[b+'__mapping_note'] || '';
+  board[f+'Source']       = p[b+'__source'] || cfg.source;
+  board[f+'Confidence']   = p[b+'__mapping_confidence'] || '';
+  board[f+'Low']          = p[b+'__score_low'] ?? null;
+  board[f+'High']         = p[b+'__score_high'] ?? null;
+  board[f+'ConfigCount']  = p[b+'__configuration_count'] ?? null;
+  board[f+'ConfigId']     = p[b+'__configuration_id'] ?? null;
+  board[f+'Harness']      = p[b+'__agent_harness'] ?? null;
+  board[f+'Effort']       = p[b+'__reasoning_effort'] ?? null;
+  board[f+'Mode']         = p[b+'__service_mode'] ?? null;
+  board[f+'MeanCost']     = p[b+'__mean_cost_usd_per_task'] ?? null;
+  board[f+'MedianCost']   = p[b+'__median_cost_usd_per_task'] ?? null;
+}
+    return {...p, ...board,
       company,
       companyColor:(v432rec||v43rec||v42rec)?.color||companyMeta?.color||'#9ca3af',
       logo:branding?.logo||(v432rec||v43rec||v42rec)?.logo||companyMeta?.logo||null,
@@ -181,6 +225,21 @@ export const scoreOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].score]
 export const variantOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].variant]??null;
 export const sourceOf=(p,s,meta)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].source] || SOURCE_REPO+'/blob/'+meta.archiveCommit+'/derived/points.json';
 export const estimatedOf=(p,s)=>!!p[BENCHMARKS[normalizeBenchmark(s.benchmark)].estimated];
+export function selfReportedOf(p,{benchmark}={}){
+  const def=BENCHMARKS[normalizeBenchmark(benchmark)];
+  return !!(def&&def.selfReported&&p[def.selfReported]);
+}
+export function scoreRangeOf(p,{benchmark}={}){
+  const key=normalizeBenchmark(benchmark), def=BENCHMARKS[key];
+  if(!def||!def.board)return null;
+  const f=BOARD_BENCHMARKS[key].field, lo=p[f+'Low'], hi=p[f+'High'];
+  return (lo==null&&hi==null)?null:[lo,hi];
+}
+export function confidenceOf(p,{benchmark}={}){
+  const key=normalizeBenchmark(benchmark), def=BENCHMARKS[key];
+  if(!def||!def.board)return p.confidence||'';
+  return BOARD_BENCHMARKS[key] ? (p[BOARD_BENCHMARKS[key].field+'Confidence']||p.confidence||'') : (p.confidence||'');
+}
 export const matchOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].match]||(scoreOf(p,s)==null?'unmatched':'archived reference');
 export const noteOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].note]||'';
 export const costOf=(p,s)=>p.unmetered?0:p.billing==='metered'?p.real_usd_per_mtok:p.price_usd/(p.allowance*(s.usage/100)/1e6);

@@ -73,7 +73,7 @@ A responsive explorer with filters, an intelligence-vs-cost scatter chart (stati
 
 ## Current release
 
-chart-header-compact (2026-10-05), deployment `dpl_Du7VowTYkLXgm5LoeTkdTXNna1kK`, live on both production aliases. Receipt: `review/release-2026-10-05-chart-header-compact/`.
+boards-and-providers (2026-10-13), deployment `dpl_EWvwziduuGftj9wM73pWUJ8zkJaG`, live on both production aliases. Receipt: `review/release-2026-10-13-boards-and-providers/`.
 
 ## Pending work
 

@@ -387,6 +387,23 @@ assert.doesNotMatch(await p.locator('#chart-selection').textContent(),/Intellige
 await p.selectOption('#benchmark','aa-intelligence-4.3.2');
 ok('Fixed chart selection panel follows the active benchmark');
 await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal(await p.locator('.provider-mark img').count(),await p.locator('.model-cell').count());assert.ok(await p.locator('.provider-mark img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));ok('Kimi images load locally');
+{
+  // #ranking-body/#scatter carry aria-busy while the snapshot loads and clear
+  // it after the first render.
+  const holder=await context.newPage();holder.on('pageerror',e=>errors.push(e.message));
+  let release;const gate=new Promise(resolve=>{release=resolve});
+  await holder.route('**/data/points.json',async route=>{await gate;route.continue();});
+  const nav=holder.goto(base);
+  await holder.waitForSelector('#ranking-body[aria-busy="true"]',{state:'attached'});
+  assert.equal(await holder.locator('#ranking-body').getAttribute('aria-busy'),'true','ranking is busy while loading');
+  assert.equal(await holder.locator('#scatter').getAttribute('aria-busy'),'true','chart is busy while loading');
+  release();await nav;
+  await holder.waitForSelector('.bar-row');
+  assert.equal(await holder.locator('#ranking-body').getAttribute('aria-busy'),null,'ranking busy state clears after render');
+  assert.equal(await holder.locator('#scatter').getAttribute('aria-busy'),null,'chart busy state clears after render');
+  await holder.close();
+  ok('Ranking and chart report aria-busy while the snapshot loads and clear it after render');
+}
 assert.deepEqual(errors,[]);ok('No browser errors or failed local assets');
 if(process.env.STANDALONE_PATH){
  const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number((await file.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');

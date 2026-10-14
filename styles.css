@@ -634,7 +634,10 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-controls select { width: 4.6em; max-width: 4.6em; padding: 2px 3px; min-height: 32px; font-size: 14px !important; }
   #expand-chart { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 6px; }
   #expand-chart .icon { width: 15px; height: 15px; }
+  /* The hidden thead's score label is re-rendered per row; follow the board kind. */
   .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "CODING SCORE"; }
+  .ranking-table[data-score-label="AGENTIC SCORE"] td:nth-child(4):before { content: "AGENTIC SCORE"; }
+  .ranking-table[data-score-label="ARENA SCORE"] td:nth-child(4):before { content: "ARENA SCORE"; }
   .efficiency-panel { align-self: auto; }
   .chart-selection { justify-content: center; text-align: center; grid-template-columns: minmax(0,1fr); min-height: 152px; margin-inline: 16px; }
   .chart-selection-metrics { justify-content: center; }

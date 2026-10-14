@@ -8,6 +8,7 @@ import path from 'node:path';
 export const SUITES = [
   'check-browser',
   'check-a11y',
+  'check-score-labels',
   'check-engines',
   'check-chart',
   'check-connections',

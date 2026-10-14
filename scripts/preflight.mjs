@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { repoRoot } from './lib/qa.mjs';
 import { deriveDeployFiles } from './lib/deploy-files.mjs';
+import { unlistedDataFiles } from './write-integrity.mjs';
 import { validateMeta, validatePayload } from '../model.js';
 
 const root = repoRoot();
@@ -51,7 +52,8 @@ try {
   failures.push(`data validation failed: ${error.message}`);
 }
 
-// 4. Optional integrity sidecar: every listed data hash must match.
+// 4. Optional integrity sidecar: every listed data hash must match, and every
+// data/*.json must be listed so a new data file cannot ship unhashed.
 try {
   const manifestPath = path.join(root, 'data/integrity.json');
   if (fs.existsSync(manifestPath)) {
@@ -60,6 +62,8 @@ try {
       const actual = createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
       if (actual !== expected) failures.push(`integrity mismatch: ${file}`);
     }
+    const unlisted = unlistedDataFiles(root);
+    if (unlisted.length) failures.push(`integrity manifest is missing: ${unlisted.join(', ')}`);
     notes.push(`integrity manifest (${Object.keys(manifest.files || {}).length} files)`);
   }
 } catch (error) {

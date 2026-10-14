@@ -6,11 +6,28 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { repoRoot } from './lib/qa.mjs';
 
-export function writeIntegrity(root = repoRoot()) {
+// Every top-level data/*.json except the manifest itself is adopted data and
+// must be listed; preflight fails when a data file is missing from the manifest.
+export function dataJsonFiles(root = repoRoot()) {
   const dataDir = path.join(root, 'data');
-  const files = fs.readdirSync(dataDir)
+  return fs.readdirSync(dataDir)
     .filter(name => name.endsWith('.json') && name !== 'integrity.json')
     .sort();
+}
+
+export function unlistedDataFiles(root = repoRoot()) {
+  const manifestPath = path.join(root, 'data/integrity.json');
+  if (!fs.existsSync(manifestPath)) return [];
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const listed = new Set(Object.keys(manifest.files || {}));
+  return dataJsonFiles(root)
+    .map(name => `data/${name}`)
+    .filter(file => !listed.has(file));
+}
+
+export function writeIntegrity(root = repoRoot()) {
+  const dataDir = path.join(root, 'data');
+  const files = dataJsonFiles(root);
   const manifest = {
     generatedAt: new Date().toISOString(),
     algorithm: 'sha256',

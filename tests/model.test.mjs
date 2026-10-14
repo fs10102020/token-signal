@@ -482,6 +482,19 @@ test('provider unions filter with OR semantics and stay deduplicated',()=>{
   assert.equal(stateFromURL('?provider=OpenAI&provider=OpenAI').provider,'OpenAI');
 });
 
+test('language state round-trips the URL, normalizes aliases and rejects unknown locales',()=>{
+  assert.equal(defaults.lang,'en');
+  const q=queryFor({...defaults,lang:'zh-CN'});
+  assert.equal(new URLSearchParams(q).get('lang'),'zh-CN');
+  assert.equal(new URLSearchParams(queryFor({...defaults,lang:'en'})).has('lang'),false);
+  assert.equal(stateFromURL(q).lang,'zh-CN');
+  assert.equal(stateFromURL('?lang=zh').lang,'zh-CN');
+  assert.equal(stateFromURL('?lang=zh-cn').lang,'zh-CN');
+  assert.equal(stateFromURL('?lang=fr').lang,'en');
+  assert.equal(stateFromURL('?lang=').lang,'en');
+  assert.deepEqual(stateFromURL(queryFor({...defaults,lang:'zh-CN'})),{...defaults,lang:'zh-CN'});
+});
+
 test('currency labels never leak null, NaN or Infinity',()=>{
   for(const bad of [null,undefined,NaN,Infinity,-Infinity,''])assert.equal(precise(bad),'—');
   for(const bad of [null,undefined,'',NaN,Infinity,-Infinity])assert.equal(usdLabel(bad),'—');

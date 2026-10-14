@@ -1,7 +1,8 @@
 // Upstream repo links use the FeiZhuLulu owner name everywhere in this repo's
 // docs and CLI; GitHub redirects the renamed owner, so both spellings resolve.
+import {t,tokensFor,getLang,planZh,validLang} from './i18n.js';
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all'};
+export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
 // and 'all' is the undivided view. Fees above $300 belong to no band.
@@ -19,7 +20,7 @@ export function inFeeBand(fee,band){
   const f=Number(fee);
   return (spec.minInclusive?f>=spec.min:f>spec.min)&&(spec.maxInclusive?f<=spec.max:f<spec.max);
 }
-export const feeBandLabel = band => (FEE_BANDS.find(b=>b.id===band)||{label:'All fees'}).label;
+export const feeBandLabel = band => {const spec=FEE_BANDS.find(b=>b.id===band);const key='feeband.'+(spec?spec.id:'all');const value=t(key);return value===key?'All fees':value;};
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
@@ -74,7 +75,7 @@ export function benchmarkInfo(meta,b){
 export const usdLabel = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
 export const money = (n, digits=2) => n == null ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
 export const precise = n => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toFixed(5);
-export const tokens = n => {if(n==null)return '—';if(n===Infinity)return 'Unmetered';if(n>=1e9)return (n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(n>=1e6)return(n/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M';if(n>=1e3)return(n/1e3).toLocaleString('en-US',{maximumFractionDigits:0})+'K';return Math.round(n).toLocaleString('en-US');};
+export const tokens = n => tokensFor(n,getLang());
 export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function englishPlan(s){return s.replace('阿里云百炼','Alibaba Cloud Bailian').replaceAll('新客','new customer').replaceAll('老客','existing customer').replaceAll('会员','Membership').replaceAll('闲时','off-peak').replaceAll('忙时','peak').replaceAll('中间值','midpoint').replaceAll('促销至','promotion through').replaceAll('夜间0.8×','night 00:00–08:00 Beijing (0.8× Credit burn)').replaceAll('(Night 0.8x)','(night 00:00–08:00 Beijing (0.8× Credit burn))').replaceAll('(Day)','(daytime)').replaceAll('日间','daytime').replace('(9/14+)','(Sep 14+)');}
 export function scenarioOf(id='', plan=''){
@@ -184,7 +185,7 @@ for (const cfg of Object.values(BOARD_BENCHMARKS)) {
       logo:branding?.logo||(v432rec||v43rec||v42rec)?.logo||companyMeta?.logo||null,
       logoLabel:branding?.label||company,
       vendor:provider,
-      plan:englishPlan(p.plan_en||p.plan),
+      plan:getLang()==='zh-CN'?planZh(p.plan):englishPlan(p.plan_en||p.plan),
       display:p.model_display||p.model,
       // Current v4.3.2 snapshot. Missing exact reviewed matches stay unscored.
       v432Score:v432rec?.score??null,
@@ -238,23 +239,23 @@ export function isOfferSpecial(p, asOf=new Date()){
   return p.existing||p.historical||p.offer?.eligibility?.includes('night')||p.offer?.classification==='unreviewed'||isFutureActive(p,asOf)||!!(p.offer?.endsOn && new Date(asOf)>new Date(p.offer.endsOn+'T23:59:59.999Z'));
 }
 export function conditionsFor(p, asOf=new Date()){
-  const labels={existing:'Existing customers',historical:'Historical measurement','data-sharing':'Data sharing required',china:p.plan_en?'International fee; China allowance estimate':'China plan',night:'Night rate · 00:00–08:00 Beijing only'};
+  const labels={existing:t('cond.existing'),historical:t('cond.historical'),'data-sharing':t('cond.dataSharing'),china:p.plan_en?t('cond.china'):t('cond.chinaPlan'),night:t('cond.night')};
   const out=(p.offer?.eligibility||[]).map(id=>({id,label:labels[id]||id}));
   if(p.plan_en&&!out.some(c=>c.id==='china'))out.push({id:'china',label:labels.china});
-  if(p.offer?.billingCycle==='annual')out.push({id:'annual',label:'Annual prepayment; fee shown as monthly equivalent'});
-  if(p.unmetered)out.push({id:'unmetered',label:'Unmetered promotion; end date supplied by upstream'});
-  if(p.offer?.classification==='unreviewed')out.push({id:'unreviewed',label:'Eligibility not yet reviewed'});
-  if(p.offer?.startsOn)out.push({id:isFutureActive(p,asOf)?'scheduled':'active',label:(isFutureActive(p,asOf)?'Scheduled from ':'Active since ')+p.offer.startsOn});
-  if(p.offer?.endsOn)out.push({id:'ends',label:'Offer ends '+p.offer.endsOn});
-  if(p.scenario)out.push({id:'scenario-'+p.scenario,label:({offpeak:'Off-peak',peak:'Peak',midpoint:'Midpoint'})[p.scenario]+' assumption'});
-  if(isIntroductory(p.offer,asOf))out.push({id:'introductory',label:'Introductory offer'});
+  if(p.offer?.billingCycle==='annual')out.push({id:'annual',label:t('cond.annual')});
+  if(p.unmetered)out.push({id:'unmetered',label:t('cond.unmetered')});
+  if(p.offer?.classification==='unreviewed')out.push({id:'unreviewed',label:t('cond.unreviewed')});
+  if(p.offer?.startsOn)out.push({id:isFutureActive(p,asOf)?'scheduled':'active',label:t(isFutureActive(p,asOf)?'cond.scheduled':'cond.active',{date:p.offer.startsOn})});
+  if(p.offer?.endsOn)out.push({id:'ends',label:t('cond.ends',{date:p.offer.endsOn})});
+  if(p.scenario)out.push({id:'scenario-'+p.scenario,label:t('cond.'+p.scenario)});
+  if(isIntroductory(p.offer,asOf))out.push({id:'introductory',label:t('cond.introductory')});
   return out;
 }
 export const rowFlags=(p,asOf)=>conditionsFor(p,asOf).map(c=>c.label);
 export const rowFlag=p=>rowFlags(p)[0]||'';
 export function workloadBasis(p){
-  if(p.unmetered)return 'Unmetered promotion; no finite allowance measured.';
-  return ({standard:'Standard workload: 97% cached input, 2.5% fresh input, 0.5% output.',anthropic:'Anthropic workload: 97% cache reads, 2.5% cache writes at the 5-minute rate, 0.5% output.',lowCache:'Low-cache workload: 85% cached input, 14.5% fresh input, 0.5% output.',measured:'Raw token total; not workload-normalized. May be measured, an official token table, or derived from another raw allowance.'})[p.workload]||'Source workload not specified.';
+  if(p.unmetered)return t('basis.unmetered');
+  return ({standard:t('basis.standard'),anthropic:t('basis.anthropic'),lowCache:t('basis.lowCache'),measured:t('basis.measured')})[p.workload]||t('basis.none');
 }
 export const scoreOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].score]??null;
 export const variantOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].variant]??null;
@@ -309,12 +310,12 @@ const comparableCost=(p,s)=>p.unmetered?Infinity:costOf(p,s);
 export function isFrontier(p,rows,s){const score=scoreOf(p,s);if(score==null||p.unmetered)return false;const cost=costOf(p,s);return !rows.some(q=>q.id!==p.id&&!q.unmetered&&scoreOf(q,s)!=null&&costOf(q,s)<=cost*(1+1e-10)&&scoreOf(q,s)>=score&&(costOf(q,s)<cost*(1-1e-10)||scoreOf(q,s)>score));}
 export function rangeIssues(s){
   const issues=[];
-  for(const [min,max,label]of[['priceMin','priceMax','Monthly price'],['scoreMin','scoreMax','Benchmark score']]){
+  for(const [min,max,label]of[['priceMin','priceMax',t('range.priceLabel')],['scoreMin','scoreMax',t('range.scoreLabel')]]){
     const lo=s[min],hi=s[max];
-    if(lo!==''&&hi!==''&&Number(lo)>Number(hi))issues.push({fields:[min,max],message:label+': minimum must not exceed maximum.'});
+    if(lo!==''&&hi!==''&&Number(lo)>Number(hi))issues.push({fields:[min,max],message:t('range.minmax',{label})});
     else{
       const fields=[min,max].filter(key=>s[key]!==''&&(!Number.isFinite(Number(s[key]))||Number(s[key])<0));
-      if(fields.length)issues.push({fields,message:label+': enter a non-negative number.'});
+      if(fields.length)issues.push({fields,message:t('range.nonNegative',{label})});
     }
   }
   return issues;
@@ -371,6 +372,7 @@ export function stateFromURL(search){
   // Legacy migration: current -> v42 (preserves old shared views on v4.2 scale).
   if(params.has('benchmark')&&params.get('benchmark')==='current')s.benchmark='aa-intelligence-4.2';
   s.benchmark=normalizeBenchmark(s.benchmark);
+  s.lang=validLang(s.lang)||defaults.lang;
   if(!['value','company'].includes(s.chartColors))s.chartColors='value';
   if(s.labels==='all'||s.labels==='nearby')s.labels='off';
   if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;

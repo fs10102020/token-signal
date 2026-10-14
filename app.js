@@ -1040,7 +1040,7 @@ function bind(){
   $('#expand-chart').addEventListener('click',()=>apply({expanded:!state.expanded},false));
   $('#sort').addEventListener('change',e=>{apply({sort:e.target.value});announceResults();});
   $('#show-api').addEventListener('change',e=>apply({api:e.target.checked}));
-  $('#reset').onclick=$('#empty-reset').onclick=()=>{barsLimit=5;apply({...defaults,benchmark:state.benchmark});announceResults();};
+  $('#reset').onclick=$('#empty-reset').onclick=()=>{watchingView=false;barsLimit=5;apply({...defaults,benchmark:state.benchmark});announceResults();};
   const syncFilterDisclosure=()=>$('#mobile-filter').setAttribute('aria-expanded',getComputedStyle($('#filters')).display!=='none');
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);

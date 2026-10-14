@@ -76,6 +76,28 @@ try{
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-note')).toBeHidden();
   });
+  await check('Empty-state and toolbar resets leave the watching view instead of dead-ending it',async p=>{
+    await p.locator('#ranking-body .watch-toggle').first().click();
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','true');
+    await p.locator('#search').fill('zzz-no-such-offer');
+    await expect(p.locator('#empty-state')).toBeVisible();
+    await p.locator('#empty-reset').click();
+    await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','false');
+    await expect(p.locator('#empty-state')).toBeHidden();
+    await expect(p.locator('#search')).toHaveValue('');
+    const label=await p.locator('#page-label').textContent();
+    const m=label.match(/of (\d+) options/);
+    assert.ok(m,`ranking lists the full set again (${label})`);
+    assert.ok(Number(m[1])>1,`more than the single watched offer (${label})`);
+    // The toolbar reset must also return to the full ranking from the watch view.
+    await p.locator('#watch-view').click();
+    await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','true');
+    await p.locator('#reset').click();
+    await expect(p.locator('#watch-view')).toHaveAttribute('aria-pressed','false');
+    const label2=await p.locator('#page-label').textContent();
+    assert.ok(Number(label2.match(/of (\d+) options/)[1])>1,`toolbar reset returns the full set (${label2})`);
+  });
   await check('Saved views capture filters, apply exactly and survive reload',async p=>{
     await p.locator('#search').fill('Step');
     await p.locator('input[name="priceMax"]').fill('50');

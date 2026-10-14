@@ -1,4 +1,4 @@
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations} from './model.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor} from './chart.js';
@@ -157,11 +157,11 @@ function toast(text){
 }
 function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
-function syncForm(){for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+function syncForm(){for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...patch};if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
-function barsSignature(){return JSON.stringify([state.q,state.benchmark,state.scoreMin,state.scoreMax,state.priceMin,state.priceMax,state.provider,state.usage,state.confidence,state.unscored,state.special,state.unique,state.frontier,state.intro,state.scenario,state.bars]);}
+function barsSignature(){return JSON.stringify([state.q,state.benchmark,state.scoreMin,state.scoreMax,state.priceMin,state.priceMax,state.provider,state.usage,state.confidence,state.unscored,state.special,state.unique,state.frontier,state.intro,state.scenario,state.bars,state.feeBand]);}
 function describeWith(el,id,active){
   const ids=new Set((el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));
   if(active)ids.add(id);else ids.delete(id);
@@ -604,12 +604,19 @@ function restoreChartHighlight(){
 }
 function renderBars(){
   const metric=p=>state.bars==='allowance'?allowanceOf(p,state):1e6/costOf(p,state);
-  const sorted=selection.rows.filter(p=>Number.isFinite(metric(p))&&metric(p)>0).sort((a,b)=>metric(b)-metric(a)||a.price_usd-b.price_usd||a.id.localeCompare(b.id));
+  const finite=p=>Number.isFinite(metric(p))&&metric(p)>0;
+  // Fee bands scope the allowance list to one monthly-fee range (upstream's
+  // allowance-fee-bands config); the undivided view keeps every row.
+  const bandOn=state.feeBand!=='all';
+  const bandRows=bandOn?selection.rows.filter(p=>inFeeBand(p.price_usd,state.feeBand)):selection.rows;
+  const sorted=bandRows.filter(finite).sort((a,b)=>metric(b)-metric(a)||a.price_usd-b.price_usd||a.id.localeCompare(b.id));
   const total=sorted.length;
   const rows=sorted.slice(0,Math.max(5,barsLimit));
   const max=rows.length?metric(rows[0]):1;
-  $('#bars').innerHTML=rows.length?rows.map(p=>`<button class="bar-row" data-detail="${esc(p.id)}" title="${esc(p.display+' · '+p.plan)}"><div class="bar-meta"><span class="bar-name">${esc(p.display)} <small>· ${esc(shortPlan(p))}</small></span><span class="bar-value">${tokens(metric(p))}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(.3,metric(p)/max*100)}%"></div></div></button>`).join(''):`<div class="chart-empty">${selection.rows.some(p=>p.unmetered)?'Unmetered offers have no finite token allowance.':'No matching subscriptions.'}</div>`;
+  const emptyMessage=bandOn&&selection.rows.some(finite)?`No matching subscriptions in ${feeBandLabel(state.feeBand)}.`:(selection.rows.some(p=>p.unmetered)?'Unmetered offers have no finite token allowance.':'No matching subscriptions.');
+  $('#bars').innerHTML=rows.length?rows.map(p=>`<button class="bar-row" data-detail="${esc(p.id)}" title="${esc(p.display+' · '+p.plan)}"><div class="bar-meta"><span class="bar-name">${esc(p.display)} <small>· ${esc(shortPlan(p))}</small></span><span class="bar-value">${tokens(metric(p))}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(.3,metric(p)/max*100)}%"></div></div></button>`).join(''):`<div class="chart-empty">${emptyMessage}</div>`;
   $('#bar-note').textContent=state.bars==='allowance'?`Monthly tokens · source-defined pools · at ${state.usage}% usage`:`All token types per $1 · at ${state.usage}% usage`;
+  if(bandOn)$('#bar-note').textContent+=` · monthly fee ${feeBandLabel(state.feeBand)} only`;
   if(selection.rows.some(p=>p.unmetered))$('#bar-note').textContent+=' · Unmetered promotions omitted: no finite allowance.';
   const more=$('#bars-more'), less=$('#bars-less'), collapse=$('#bars-collapse');
   const remaining=total-rows.length;
@@ -797,6 +804,7 @@ function activeFilterChips(){
   if(state.intro)add('intro','Introductory only');
   if(state.unique)add('unique','Best per model');
   if(state.frontier)add('frontier','Frontier');
+  if(state.feeBand!=='all')add('feeBand',`Fee ${feeBandLabel(state.feeBand)}`);
   return chips;
 }
 function showBudgets(){
@@ -875,7 +883,7 @@ function share(){
 function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${selection.rows.length} matching options exported.`);}
 function preset(name){
   watchingView=false;
-  let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded};
+  let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand};
   if(name==='budget20'){patch.priceMin='';patch.priceMax='20';}
   if(name==='premium'){patch.priceMin='100';patch.priceMax='';}
   if(name==='intelligence'){const threshold=benchmarkInfo(meta,state.benchmark).threshold;if(threshold!=null)patch.scoreMin=String(threshold);}
@@ -899,6 +907,7 @@ function viewSummary(f){
   const parts=[];
   if(f.q)parts.push(`“${f.q}”`);if(f.priceMax!=='')parts.push(`≤$${f.priceMax}`);if(f.priceMin!=='')parts.push(`≥$${f.priceMin}`);
   if(f.scoreMin!=='')parts.push(`score ≥${f.scoreMin}`);if(f.scoreMax!=='')parts.push(`score ≤${f.scoreMax}`);
+  if(f.feeBand&&f.feeBand!=='all')parts.push(`fee ${feeBandLabel(f.feeBand)}`);
   if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push('frontier');if(f.intro)parts.push('introductory');if(f.special)parts.push('restricted');if(f.unique)parts.push('best per model');if(!f.unscored)parts.push('scored only');if(f.confidence!=='all')parts.push(`${f.confidence} confidence`);if(f.scenario&&f.scenario!=='midpoint')parts.push(`${f.scenario} scenario`);if(Number(f.usage)!==100)parts.push(`${f.usage}% usage`);
   return parts.join(' · ')||'Default filters';
 }
@@ -1115,6 +1124,7 @@ function bind(){
     if(b.dataset.preset)preset(b.dataset.preset);
     if(b.dataset.budget){apply({priceMin:'',priceMax:b.dataset.budget});announceResults();}
     if(b.dataset.bars)apply({bars:b.dataset.bars},false);
+    if(b.dataset.feeBand)apply({feeBand:b.dataset.feeBand},false);
     if(b.dataset.detail)showDetail(b.dataset.detail);
     if(b.dataset.remove)toggleCompare(canonicalId(b.dataset.remove));
     if(b.dataset.toggleDetail){const id=canonicalId(b.dataset.toggleDetail);toggleCompare(id);b.textContent=chosen.has(id)?'Remove from comparison':'Add to comparison';}

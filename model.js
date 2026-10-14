@@ -1,5 +1,23 @@
 export const SOURCE_REPO = 'https://github.com/Fei2411/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false};
+export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all'};
+// Monthly-fee bands for the allowance views, mirroring upstream's
+// config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
+// and 'all' is the undivided view. Fees above $300 belong to no band.
+export const FEE_BANDS = [
+  {id:'0-30',min:0,max:30,minInclusive:true,maxInclusive:true,label:'$0–30'},
+  {id:'30-100',min:30,max:100,minInclusive:false,maxInclusive:true,label:'>$30–$100'},
+  {id:'100-300',min:100,max:300,minInclusive:false,maxInclusive:true,label:'>$100–$300'},
+];
+export const feeBandIds = ['all',...FEE_BANDS.map(b=>b.id)];
+export function inFeeBand(fee,band){
+  if(band==null||band==='all')return true;
+  const spec=FEE_BANDS.find(b=>b.id===band);
+  if(!spec)return true;
+  if(fee==null||fee===''||!Number.isFinite(Number(fee)))return false;
+  const f=Number(fee);
+  return (spec.minInclusive?f>=spec.min:f>spec.min)&&(spec.maxInclusive?f<=spec.max:f<spec.max);
+}
+export const feeBandLabel = band => (FEE_BANDS.find(b=>b.id===band)||{label:'All fees'}).label;
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
@@ -350,6 +368,7 @@ export function stateFromURL(search){
   if(s.labels==='all'||s.labels==='nearby')s.labels='off';
   if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;
   if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
+  if(!feeBandIds.includes(s.feeBand))s.feeBand='all';
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
   if(!['best','all'].includes(s.configuration))s.configuration='best';
   return s;

@@ -19,6 +19,7 @@ export const SUITES = [
   'check-polish',
   'check-data-refresh',
   'check-downloads',
+  'check-fee-bands',
   'check-compact',
   'check-topbar-presets',
   'check-performance',

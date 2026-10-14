@@ -473,6 +473,29 @@ try{
     assert.equal(d.docked, 'left');
     assert.equal(d.animations, 0);
   });
+  await scenario('A docked pill drags vertically along the edge without undocking', {}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    assert.equal(d0.docked, 'left');
+    const box = await p.locator('#stats-dock').boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await p.mouse.move(cx, cy); await p.mouse.down();
+    for (let i = 1; i <= 6; i++) { await p.mouse.move(cx, cy + i * 20); await p.waitForTimeout(16); }
+    await p.mouse.up(); await p.waitForTimeout(300);
+    const d = await dockState(p);
+    assert.equal(d.docked, 'left', JSON.stringify(d));
+    assert.ok(Math.abs(d.left - d0.left) <= 1, JSON.stringify({d, d0}));
+    assert.ok(d.top - d0.top > 60, JSON.stringify({d, d0}));
+    assert.equal(d.animations, 0);
+    const stored = JSON.parse(d.stored);
+    assert.ok(Math.abs(stored.y - d.top) <= 1.5, JSON.stringify({stored, d}));
+    await p.reload(); await p.waitForSelector('.bar-row');
+    const r = await dockState(p);
+    assert.equal(r.docked, 'left');
+    assert.ok(Math.abs(r.top - d.top) <= 1.5, JSON.stringify({r, d}));
+    await p.locator('#stats-dock').click(); await p.waitForTimeout(650);
+    assert.equal((await dockState(p)).docked, null, 'a clean tap must still undock');
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

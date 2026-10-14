@@ -1680,7 +1680,7 @@ function bindFloatingStats(){
   const wide=matchMedia('(min-width: 761px) and (min-aspect-ratio: 4/3)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const KEY='ts-stats-card',MARGIN=12,GAP=10,TAB_GUTTER=6,DOCK_OVERLAP=24,FRICTION=6,SPRING=200,DAMPING=26,MAX_SPEED=6000,SETTLE_MS=1200,MORPH_MS=320,MORPH_BLUR=10,EASE_MORPH='cubic-bezier(.28,.85,.3,1)',STEP=1/120;
-  const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
+  const card={x:0,y:0,vx:0,vy:0,w:0,h:0,drag:false,pointer:null,offX:0,offY:0,downY:0,dockDrag:false,dockMoved:false,samples:[],raf:0,last:0,startedAt:0,docked:null,restore:null,morph:null,startX:0,pending:null,moveRaf:0};
   let bounds=null;
   const viewport=()=>({w:document.documentElement.clientWidth,h:document.documentElement.clientHeight});
   const measure=()=>{card.w=shell.offsetWidth;card.h=shell.offsetHeight;bounds=null;};
@@ -1869,6 +1869,15 @@ function bindFloatingStats(){
     card.moveRaf=0;
     const point=card.pending;card.pending=null;
     if(!point||!card.drag||point.id!==card.pointer)return;
+    if (card.dockDrag) {
+      // Docked reposition: Y only, x re-derived every frame so the pill can never
+      // leave the edge. Direct transform writes only — never WAAPI/clip/filter.
+      const b = limits();
+      const y = Math.min(b.maxY, Math.max(b.minY, point.y - card.offY));
+      if (Math.abs(point.y - card.downY) > 4) card.dockMoved = true;
+      place(dockPos(card.docked).x, y);
+      return;
+    }
     const b=limits(),view=viewport();
     let x=point.x-card.offX,y=point.y-card.offY;
     if(x<b.minX)x=b.minX-rubber(b.minX-x,view.w);else if(x>b.maxX)x=b.maxX+rubber(x-b.maxX,view.w);
@@ -1886,6 +1895,18 @@ function bindFloatingStats(){
     handle.setPointerCapture(e.pointerId);
     handle.focus({preventScroll:true});
   };
+  const onDockDown = e => {
+    if (!wide.matches || !card.docked || card.morph || e.button !== 0 || !e.isPrimary) return;
+    // No preventDefault: canceling pointerdown would kill click synthesis and
+    // break tap-to-undock. The dockMoved flag disambiguates instead.
+    stopMorph();
+    cancelMove(); refreshBounds();
+    card.drag = true; card.pointer = e.pointerId;
+    card.offY = e.clientY - card.y; card.downY = e.clientY;
+    card.dockDrag = true; card.dockMoved = false;
+    shell.classList.add('dragging', 'dock-dragging');
+    if (dock) { try { dock.setPointerCapture(e.pointerId); } catch { } dock.focus({preventScroll: true}); }
+  };
   const onMove=e=>{
     if(!card.drag||e.pointerId!==card.pointer)return;
     e.preventDefault();
@@ -1898,6 +1919,13 @@ function bindFloatingStats(){
     if(!card.drag||e.pointerId!==card.pointer)return;
     if(card.pending)applyPointer();
     cancelMove();
+    if (card.dockDrag) {
+      card.drag = false; card.pointer = null; card.dockDrag = false;
+      shell.classList.remove('dragging', 'dock-dragging');
+      if (dock && dock.hasPointerCapture?.(e.pointerId)) dock.releasePointerCapture(e.pointerId);
+      save();
+      return;
+    }
     card.drag=false;card.pointer=null;
     shell.classList.remove('dragging');
     if(handle.hasPointerCapture?.(e.pointerId))handle.releasePointerCapture(e.pointerId);
@@ -1907,12 +1935,20 @@ function bindFloatingStats(){
     if(side){setDocked(side,!reduced.matches);return;}
     if(reduced.matches)settle();else launch();
   };
-  const onLostCapture=e=>{
-    if(!card.drag||e.pointerId!==card.pointer)return;
+  const onLostCapture = e => {
+    if (!card.drag || e.pointerId !== card.pointer) return;
     cancelMove();
-    card.drag=false;card.pointer=null;
-    shell.classList.remove('dragging');
-    cancel();settle();
+    const wasDock = card.dockDrag;
+    card.drag = false; card.pointer = null; card.dockDrag = false; card.dockMoved = false;
+    shell.classList.remove('dragging', 'dock-dragging');
+    cancel();
+    if (wasDock) {
+      if (dock && dock.hasPointerCapture?.(e.pointerId)) dock.releasePointerCapture(e.pointerId);
+      save();
+      return;
+    }
+    if (handle.hasPointerCapture?.(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+    settle();
   };
   const syncBounds=()=>{
     if(card.morph)return;
@@ -1926,6 +1962,13 @@ function bindFloatingStats(){
   handle.addEventListener('pointerup',onUp);
   handle.addEventListener('pointercancel',onUp);
   handle.addEventListener('lostpointercapture',onLostCapture);
+  if (dock) {
+    dock.addEventListener('pointerdown', onDockDown);
+    dock.addEventListener('pointermove', onMove);
+    dock.addEventListener('pointerup', onUp);
+    dock.addEventListener('pointercancel', onUp);
+    dock.addEventListener('lostpointercapture', onLostCapture);
+  }
   handle.addEventListener('keydown',e=>{
     if(!wide.matches)return;
     if(e.key==='Home'){e.preventDefault();if(card.docked)setDocked(null,false);cancel();const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();return;}
@@ -1939,10 +1982,11 @@ function bindFloatingStats(){
     const pos=clamp({x:card.x+dx,y:card.y+dy});
     place(pos.x,pos.y);card.vx=card.vy=0;save();
   });
-  if(dock)dock.addEventListener('click',()=>{
-    if(!card.docked)return;
-    setDocked(null,!reduced.matches);
-    handle.focus({preventScroll:true});
+  if (dock) dock.addEventListener('click', () => {
+    if (!card.docked) return;
+    if (card.dockMoved) { card.dockMoved = false; return; }
+    setDocked(null, !reduced.matches);
+    handle.focus({preventScroll: true});
   });
   if(dock)dock.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(card.docked)setDocked(null,!reduced.matches);handle.focus({preventScroll:true});return;}
@@ -1977,7 +2021,10 @@ function bindFloatingStats(){
     if(card.drag){
       const pointer=card.pointer;
       card.drag=false;card.pointer=null;shell.classList.remove('dragging');
-      if(pointer!=null&&handle.hasPointerCapture?.(pointer))handle.releasePointerCapture(pointer);
+      if (pointer != null) {
+        if (handle.hasPointerCapture?.(pointer)) handle.releasePointerCapture(pointer);
+        if (dock && dock.hasPointerCapture?.(pointer)) dock.releasePointerCapture(pointer);
+      }
       card.vx=card.vy=0;save();
     }
     delete document.documentElement.dataset.statsReady;

@@ -765,6 +765,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   html[data-stats-docked=right] .stats-dock .icon { transform: scaleX(-1); }
   .stats-shell.morphing { will-change: transform; }
   .stats-shell.morphing .stats-card { will-change: clip-path; }
+  html[data-stats-docked] .stats-dock { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stats-shell.dock-dragging { will-change: transform; }
+  .stats-shell.dock-dragging .stats-dock { cursor: grabbing; }
   /* While morphing the tab slot is pinned to the card's trailing edge, so the
      chevron rides the exact slice the slide reveals instead of being popped
      into place after the fact. */

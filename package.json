@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "token-signal": "cli/token-signal.mjs"
+  },
   "scripts": {
     "dev": "python3 -m http.server 3000 --bind 127.0.0.1",
+    "cli": "node cli/token-signal.mjs",
     "test": "node --test tests/*.test.mjs",
     "preflight": "node scripts/preflight.mjs",
     "verify": "node scripts/verify.mjs",

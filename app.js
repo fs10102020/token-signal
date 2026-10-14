@@ -1706,6 +1706,7 @@ function bindFloatingStats(){
   // pinned to the card's trailing edge, so it is revealed by the slide itself.
   const morphCleanup=()=>{
     shell.classList.remove('morphing','morph-right');
+    shell.style.willChange = '';
     cardEl.style.clipPath='';
     cardEl.style.width='';cardEl.style.height='';
     if(dock){dock.style.opacity='';dock.style.transform='';dock.style.visibility='';}
@@ -1792,39 +1793,56 @@ function bindFloatingStats(){
     for(let i=0;i<=20;i++){
       const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
       const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
-      const tb=(-64+pad*pv).toFixed(2);
+      // Bleed (-64) while flying, exactly pad at pv = 1: the window converges to the
+      // true pill band instead of never trimming vertically.
+      const tb = (-64 + (64 + pad) * pv).toFixed(2);
       const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
       const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-TAB_GUTTER)-x));
       frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
     }
     return frames;
   };
-  const setDocked=(side,animateIt)=>{
+  const PILL_H = 112; // must match html[data-stats-docked] .stats-card height in styles.css
+  let cachedPillW = 0, cachedRadius = 0;
+  // Pill width follows --control (40px desktop fine-pointer, 44px coarse).
+  const pillWpx = () => cachedPillW || (cachedPillW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control')) || 40);
+  const setDocked = (side, animateIt) => {
     stopMorph();
-    const first=cardEl.getBoundingClientRect();
-    cancel();cancelMove();
-    card.vx=card.vy=0;
-    const fromSide=card.docked;
-    if(side){if(card.docked!==side)card.restore=clamp({x:card.x,y:card.y});card.docked=side;}
-    else card.docked=null;
+    const first = cardEl.getBoundingClientRect();
+    cancel(); cancelMove();
+    shell.style.willChange = 'transform';
+    card.vx = card.vy = 0;
+    const fromSide = card.docked;
+    if (side) { if (card.docked !== side) card.restore = clamp({x: card.x, y: card.y}); card.docked = side; }
+    else card.docked = null;
+    const dir = side ? 'dock' : 'undock', dockSide = side || fromSide;
+    const animate = !!animateIt && !reduced.matches && first.width > 0 && !!dockSide && !(side && fromSide === side);
+    // Class first, attribute second: one recalc straight to the full box, so the
+    // 40px pill box is never laid out mid-release (was: 3+ forced layouts).
+    if (animate) { shell.classList.add('morphing'); if (dockSide === 'right') shell.classList.add('morph-right'); }
     setDockedAttr(card.docked);
     measure();
-    const target=side?dockPos(side,first.height):clamp(card.restore||defaultPos());
-    const dest={w:card.w,h:card.h};
-    const animate=!!animateIt&&!reduced.matches&&first.width>0&&!(side&&fromSide===side);
-    if(animate&&(side||fromSide)){
-      const dir=side?'dock':'undock',dockSide=side||fromSide;
-      shell.classList.add('morphing');
-      if(dockSide==='right')shell.classList.add('morph-right');
-      measure();
-      const fullW=card.w,fullH=card.h;
+    // Dock targets need pill metrics, but card.w/h now read full size: swap the
+    // plain numbers (no layout) just for the dockPos computation.
+    let target;
+    if (side) {
+      const w = card.w, h = card.h;
+      card.w = pillWpx(); card.h = PILL_H; bounds = null;
+      target = dockPos(side, first.height);
+      card.w = w; card.h = h; bounds = null;
+    } else target = clamp(card.restore || defaultPos());
+    if (animate) {
+      const fullW = card.w, fullH = card.h;
       // Lock the box for the morph duration so clip+slide can never reflow content.
-      cardEl.style.width=fullW+'px';cardEl.style.height=fullH+'px';
-      const pillW=side?dest.w:first.width,pillH=side?dest.h:first.height;
-      const pad=Math.max(0,(fullH-pillH)/2),r=cardRadius();
-      const x0=side?card.x:(dockSide==='left'?first.x+pillW-fullW:first.x),y0=(side?card.y:first.y)-pad;
-      const x1=side?(dockSide==='left'?target.x+pillW-fullW:target.x):target.x;
-      const y1=target.y-pad;
+      cardEl.style.width = fullW + 'px'; cardEl.style.height = fullH + 'px';
+      const pillW = side ? pillWpx() : first.width, pillH = side ? PILL_H : first.height;
+      const pad = Math.max(0, (fullH - pillH) / 2), r = cachedRadius || (cachedRadius = cardRadius());
+      // Endpoints, per direction: the visible band is [y + tb, y + fullH - tb]
+      // with tb = -64 + (64 + pad) * pv. Dock starts untrimmed (pv 0 -> y0 is the
+      // current top) and parks the trimmed band on the pill; undock mirrors it.
+      const x0 = side ? card.x : (dockSide === 'left' ? first.x + pillW - fullW : first.x), y0 = side ? card.y : first.y - pad;
+      const x1 = side ? (dockSide === 'left' ? target.x + pillW - fullW : target.x) : target.x;
+      const y1 = side ? target.y - pad : target.y;
       const frames=morphFrames(dockSide,fullW,pad,pillW,r,x0,x1,viewport().w,dir);
       const anims=[
         shell.animate([{transform:`translate3d(${x0}px,${y0}px,0)`},{transform:`translate3d(${x1}px,${y1}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
@@ -1984,7 +2002,7 @@ function bindFloatingStats(){
   window.addEventListener('load',()=>{
     if(!wide.matches||card.drag||card.morph||card.raf)return;
     refreshBounds();
-    const pos=clamp({x:card.x,y:card.y});
+    const pos = card.docked ? dockPos(card.docked) : clamp({x: card.x, y: card.y});
     if(pos.x!==card.x||pos.y!==card.y){place(pos.x,pos.y);save();}
   },{once:true});
   const tray=$('#compare-tray');
@@ -1999,7 +2017,7 @@ function bindFloatingStats(){
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return;
     cancelMove();
-    if(card.raf||card.morph){stopMorph();cancel();const c=clamp({x:card.x,y:card.y});place(c.x,c.y);card.vx=card.vy=0;}
+    if (card.raf || card.morph) { stopMorph(); cancel(); const c = card.docked ? dockPos(card.docked) : clamp({x: card.x, y: card.y}); place(c.x, c.y); card.vx = card.vy = 0; }
   });
   if(wide.matches)activate();
 }

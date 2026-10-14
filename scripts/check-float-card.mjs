@@ -174,14 +174,46 @@ try{
     await p.waitForTimeout(650);
     const docked=await dockState(p);
     assert.equal(docked.docked,'left');
+    // Record every frame's position through the reload: the pre-fix load handler
+    // clamped a docked pill with un-docked bounds, snapping it to x=12 for a
+    // frame before the resize observer re-pinned it. The final state alone
+    // cannot see that snap; this per-frame trail can.
+    await p.addInitScript(()=>{
+      window.__dockTrail=[];
+      const tick=()=>{
+        const el=document.querySelector('#stats-card');
+        if(el&&window.__dockTrail.length<900){const r=el.getBoundingClientRect();window.__dockTrail.push({x:+r.x.toFixed(2),docked:document.documentElement.dataset.statsDocked||null});}
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     await p.reload();await p.waitForSelector('.bar-row');
     const restored=await dockState(p);
     assert.equal(restored.docked,'left',JSON.stringify(restored));
     assert.ok(Math.abs(restored.top-docked.top)<=1.5,JSON.stringify({docked,restored}));
+    assert.ok(Math.abs(restored.left - docked.left) <= 1.5, JSON.stringify({docked, restored}));
     assert.ok(Math.abs(restored.width-40)<=.5&&Math.abs(restored.height-112)<=.5,JSON.stringify(restored));
     assert.equal(restored.animations,0,'restore must not animate');
     assert.equal(restored.handleVisibility,'hidden');
     await p.screenshot({path:out+'/docked-restored.png'});
+    const dockTrail=await p.evaluate(()=>window.__dockTrail);
+    const snapped=dockTrail.filter(f=>f.docked==='left'&&Math.abs(f.x)>1.5);
+    assert.equal(snapped.length,0,'a docked-left frame deviated from the edge during reload: '+JSON.stringify(snapped.slice(0,5)));
+  });
+  await scenario('The right-docked pill keeps its gutter offset on reload',{},async p=>{
+    await dragIntoEdge(p,'right',260);
+    await p.waitForTimeout(650);
+    const docked=await dockState(p);
+    assert.equal(docked.docked,'right');
+    await p.reload();await p.waitForSelector('.bar-row');
+    const restored=await dockState(p);
+    assert.equal(restored.docked,'right',JSON.stringify(restored));
+    assert.ok(Math.abs(restored.top-docked.top)<=1.5,JSON.stringify({docked,restored}));
+    assert.ok(Math.abs(restored.left - docked.left) <= 1.5, JSON.stringify({docked, restored}));
+    assert.ok(Math.abs(restored.width-40)<=.5&&Math.abs(restored.height-112)<=.5,JSON.stringify(restored));
+    assert.equal(restored.animations,0,'restore must not animate');
+    assert.equal(restored.handleVisibility,'hidden');
+    await p.screenshot({path:out+'/docked-restored-right.png'});
   });
   await scenario('Placement suppresses animation and docking still snaps instantly',{reducedMotion:'reduce'},async p=>{
     const from=await handleCenter(p);

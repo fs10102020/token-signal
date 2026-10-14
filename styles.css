@@ -763,6 +763,8 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   html[data-stats-docked] .stats-handle, html[data-stats-docked] .stats { opacity: 0; visibility: hidden; transition: opacity .1s ease, visibility 0s linear .1s; }
   html[data-stats-docked] .stats-dock { opacity: 1; visibility: visible; transition: opacity .14s ease .12s, visibility 0s linear 0s; }
   html[data-stats-docked=right] .stats-dock .icon { transform: scaleX(-1); }
+  .stats-shell.morphing { will-change: transform; }
+  .stats-shell.morphing .stats-card { will-change: clip-path; }
   /* While morphing the tab slot is pinned to the card's trailing edge, so the
      chevron rides the exact slice the slide reveals instead of being popped
      into place after the fact. */

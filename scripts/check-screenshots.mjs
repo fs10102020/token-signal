@@ -18,7 +18,16 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const failures = [];
 
 const openViews = async p => { await p.locator('#views').click(); await p.locator('#modal').waitFor({ state: 'visible' }); };
-const openDetail = async p => { await p.locator('#ranking-body .model-link').first().click(); await p.locator('#modal .detail-grid').waitFor({ state: 'visible' }); };
+const openDetail = async p => {
+  await p.locator('#ranking-body .model-link').first().click();
+  await p.locator('#modal .detail-grid').waitFor({ state: 'visible' });
+  // The adoption-evidence block loads from the bundled downloads pack; wait so
+  // the baseline never depends on that fetch racing the capture.
+  await p.waitForFunction(() => {
+    const box = document.querySelector('#detail-evidence');
+    return box && !box.textContent.includes('Loading the pinned evidence');
+  });
+};
 const openCompare = async p => {
   await p.locator('#ranking-body .compare-checkbox').nth(0).check();
   await p.locator('#ranking-body .compare-checkbox').nth(1).check();

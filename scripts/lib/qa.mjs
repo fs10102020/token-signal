@@ -9,6 +9,7 @@ export const SUITES = [
   'check-browser',
   'check-a11y',
   'check-score-labels',
+  'check-i18n',
   'check-expanded-actions',
   'check-engines',
   'check-chart',

@@ -222,15 +222,27 @@ try{
     await p.keyboard.press('Escape');await expect(target).toBeFocused();
   });
   await check('Every benchmark label fits the desktop sidebar and mobile filter panel',async p=>{
+    const measure=async width=>p.locator('#benchmark').evaluate(el=>{
+      const s=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');c.font=s.font;
+      const available=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-20;
+      return [...el.options].map(o=>({text:o.textContent,width:c.measureText(o.textContent).width,available}));
+    });
     for(const width of [1920,1250,1100,760,390,320]){
       await p.setViewportSize({width,height:1000});
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
-      const labels=await p.locator('#benchmark').evaluate(el=>{
-        const s=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');c.font=s.font;
-        const available=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-20;
-        return [...el.options].map(o=>({text:o.textContent,width:c.measureText(o.textContent).width,available}));
-      });
+      const labels=await measure();
       assert.ok(labels.every(l=>l.width<=l.available),JSON.stringify({width,labels}));
+    }
+    // zh-CN option labels are re-measured with the same canvas metrics; the
+    // toggle must actually swap them, and they must fit at every width too.
+    await p.locator('#lang-mode').selectOption('zh-CN');
+    await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
+    for(const width of [1920,1250,1100,760,390,320]){
+      await p.setViewportSize({width,height:1000});
+      if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
+      const labels=await measure();
+      assert.ok(labels.some(l=>/[\u4e00-\u9fff]/.test(l.text)),`zh labels render at ${width}px: ${JSON.stringify(labels)}`);
+      assert.ok(labels.every(l=>l.width<=l.available),JSON.stringify({width,locale:'zh-CN',labels}));
     }
   });
   await check('Theme changes paint controls in the new palette without an intermediate transition',async p=>{

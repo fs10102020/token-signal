@@ -340,6 +340,31 @@ await p.unroute('https://api.github.com/**');await p.unroute('https://raw.github
 const bundledData=await (await context.request.get(base+'/data/points.json')).json();
 const bundledMeta=await (await context.request.get(base+'/data/meta.json')).json();
 const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[row.model,row])).values()];
+{
+  // Confidence column vs filter: on upstream boards the cell shows the
+  // score-mapping confidence; † marks a value that differs from the allowance
+  // confidence that the "High only" filter applies (glossary documents the mark).
+  const points=normalize(bundledData,bundledMeta),byId=new Map(points.map(r=>[r.id,r]));
+  await p.goto(base+'?benchmark=board-terminal-bench-4&confidence=high');await p.waitForSelector('#ranking-body tr');
+  const cells=await p.evaluate(()=>[...document.querySelectorAll('#ranking-body tr')].map(tr=>({id:tr.querySelector('.compare-checkbox').dataset.compare,cell:tr.querySelector('.confidence-col').textContent.trim()})));
+  assert.ok(cells.length>0,JSON.stringify(cells));
+  let marked=0;
+  for(const {id,cell} of cells){
+    const pt=byId.get(id);assert.ok(pt,`row ${id} resolves`);
+    assert.equal(pt.confidence,'high','filtered rows keep allowance-high confidence');
+    const mapping=pt.tb4Confidence||'',allowance=pt.confidence||'';
+    const value=mapping||allowance,expected=value+(value!==allowance?'†':'');
+    assert.equal(cell,expected,`row ${id}: confidence cell`);
+    if(value!==allowance)marked++;
+  }
+  assert.ok(marked>0,`the pinned fixture must include mapping/allowance disagreements (${marked})`);
+  await p.locator('footer [data-open-glossary]').click();
+  await expect(p.locator('#modal-content')).toContainText('score-mapping confidence');
+  await expect(p.locator('#modal-content')).toContainText('†');
+  await p.keyboard.press('Escape');
+  await p.goto(base);await p.waitForSelector('.bar-row');
+  ok('Confidence cell shows board-mapping confidence and marks filter disagreements with a glossary-backed dagger');
+}
 let expectedCoverage=`${bundledFamilies.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${bundledFamilies.length}`;
 if(process.env.LIVE_REFRESH==='1'){
  const refreshed=p.waitForResponse(r=>r.url().startsWith('https://raw.githubusercontent.com/FeiZhuLulu/real-api-pricing/')&&r.url().endsWith('/derived/points.json'));

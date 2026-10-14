@@ -8,7 +8,7 @@ The project's original software is licensed under [MIT](LICENSE). This does not 
 - Creator identification requested by the upstream license: mahonzhan@gmail.com
 - License notice: Licensed under the Creative Commons Attribution 4.0 International License.
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [upstream LICENCE](https://github.com/mahonzhan/awesome-coding-plan/blob/main/LICENCE)
-- Used for: historical ChatGPT Plus / Codex Sol and Claude Pro / Opus 4.8 usage measurements. See `data/research/quotas-web-2026-09.json` and `scripts/build_adopted.py`.
+- Used for: historical ChatGPT Plus / Codex Sol and Claude Pro / Opus 4.8 usage measurements. See upstream [`data/research/quotas-web-2026-09.json`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/research/quotas-web-2026-09.json) and [`scripts/build_adopted.py`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/scripts/build_adopted.py) (pinned revision).
 - Changes: selected measurements are mapped to this project's served-model identities, normalized to four-week months, combined with separate quota evidence, and transformed into real unit prices and charts. Derived plan estimates and adoption decisions are this project's work, not upstream endorsements. Other upstream figures were not necessarily adopted.
 
 ## 《财经》 / Caijing
@@ -17,7 +17,7 @@ The project's original software is licensed under [MIT](LICENSE). This does not 
 - Authors and date recorded in the project's evidence: 吴俊宇、周源; 2026-08-17.
 - [Archived source URL on NetEase](https://www.163.com/dy/article/L4ILFQL60519DDOA.html)
 - Used for: comparison of saturated subscription usage, corroboration of the ChatGPT/Codex estimate, and the Alibaba flagship-model cost estimate. The Alibaba plan tier is an assumption documented in the adoption script, not a confirmed claim of the article.
-- Reference record: `data/research/caijing-2026-08.json`. Its historical statements may differ from current adoption decisions.
+- Reference record: upstream [`data/research/caijing-2026-08.json`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/research/caijing-2026-08.json) (pinned revision). Its historical statements may differ from current adoption decisions.
 - No open-content license has been verified. Article text, illustrations and other protected material are not covered by this project's MIT license. Attribution does not itself grant republication permission. The article URL could not be retrieved during the 2026-09-06 license check; its bibliographic details above come from the existing evidence record.
 
 ## Leaderboards and other evidence
@@ -26,4 +26,4 @@ The project's original software is licensed under [MIT](LICENSE). This does not 
 - [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models) and [Coding Agent Index](https://artificialanalysis.ai/agents/coding-agents): separate score snapshots; coding-agent configuration names are retained.
 - Official pricing and quota documents, community reports and aggregate local usage measurements: individual sources and adoption rationale are recorded in the data and adoption script.
 
-Source links are attribution and provenance, not a claim that third-party datasets are MIT-licensed. The public edition removes the contributor's account email, machine-specific directories and duplicate verbatim Caijing excerpts. Relevant numeric observations, source URLs, dates and analytical notes remain. Required public author attribution above is intentionally retained. See [PUBLICATION.md](PUBLICATION.md).
+Source links are attribution and provenance, not a claim that third-party datasets are MIT-licensed. The public edition removes the contributor's account email, machine-specific directories and duplicate verbatim Caijing excerpts. Relevant numeric observations, source URLs, dates and analytical notes remain. Required public author attribution above is intentionally retained. See upstream [PUBLICATION.md](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/PUBLICATION.md) (pinned revision).

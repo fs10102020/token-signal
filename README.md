@@ -83,6 +83,7 @@ boards-and-providers (2026-10-13), deployment `dpl_EWvwziduuGftj9wM73pWUJ8zkJaG`
 
 - `docs/features.md`, `docs/keyboard.md`, `docs/privacy.md`, `docs/accessibility.md` — feature, keyboard, privacy and accessibility documentation
 - `docs/data-update.md` — the pricing and catalogue adoption runbook
+- `docs/conventions.md` — the English summary of the upstream computation conventions and the data import contract
 - `AGENTS.md` — working guide for agents operating this repository
 - `DEPLOYMENT.md` — current release, release procedure and the receipts index
 - `CHANGELOG.md` — feature history

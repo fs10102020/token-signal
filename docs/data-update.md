@@ -35,6 +35,56 @@ Live upstream Refresh in the browser is separate from this pipeline: it
 validates a fetched snapshot against the loaded shape before replacing memory,
 never touches the bundled manifest, and rejects malformed payloads.
 
+## Benchmark channels and version breaks
+
+AA Intelligence scores arrive through more than one channel, and index
+versions are not interchangeable. Keep both facts in mind when a refresh
+touches scores.
+
+- **Reviewed archive.** The `aa-intelligence-4.3` selector serves the
+  reviewed v4.3 score map (`modelScoresV43`): 52 scored families, reviewed
+  2026-09-22 against upstream `766806b`.
+- **Upstream board.** `board-aa-intelligence` ("AA Intelligence Index v4.3
+  (upstream)") relays the upstream board extract at snapshot 2026-10-01 and
+  covers 59 families — twelve of them are not in the reviewed archive, and
+  five reviewed archive entries (contributor/fast variants) are not on the
+  board.
+- **Divergence.** Against the reviewed v4.3.2 values, three board families
+  differ: `gpt-6-sol` (board 47.5276 vs reviewed raw 47.6305), `gpt-6-luna`
+  (37.256 vs 38.1245) and `claude-sonnet-5.5` (55.978 vs 56.0001). Every
+  other overlapping family matches at raw precision.
+- **Rule.** Channels are never mixed. A family missing from a channel stays
+  unscored there; board values are never back-filled into reviewed maps and
+  never replace a reviewed mapping. To score a family on another channel,
+  add an explicit reviewed mapping with its exact slug and provenance.
+
+### v4.2 → v4.3 is a scale break
+
+AA rescaled the index between v4.2 and v4.3: across the 47 families common
+to both maps the score drops by about six points on average (`gpt-5.6-sol`
+51 → 47, `gpt-5.5` 46 → 38, `claude-sonnet-5` 45 → 38). Values from
+different index versions are therefore not comparable and are never filled
+from one another. Guards in place:
+
+- `scripts/catalogue-aa.py` refuses to mix scales: it errors when the
+  requested `--version` differs from the live page's version, when the live
+  version cannot be verified, and when the page names v4.3 without an
+  explicit reviewed `--version`; a v4.3.2 write additionally requires the
+  methodology page to confirm the 4.3.2 revision.
+- Catalogue refreshes update only previously reviewed slugs, by exact match;
+  a new release is never fuzzy-matched.
+- The app keeps per-version selectors and score maps separate and renders
+  missing scores as unscored (see the matching rule in `README.md`).
+
+### Transition-report blindness (known limitation)
+
+The `benchmarkTransitions` section of the `npm run data:diff` report compares
+each mapping on `{score, variant, match, date}` only. A revision that changes
+just the agent harness, reasoning effort, estimated flag or source URL of a
+mapping produces an empty `changed` list. Never read an empty transition
+report as "mappings unchanged": inspect those attributes at the source when
+reviewing a candidate commit.
+
 ## Board configurations
 
 `node scripts/build-board-configs.mjs` regenerates the per-configuration

@@ -4398,7 +4398,7 @@
       "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "The latest adopted allowance is 15.769 billion tokens over four weeks. The source revises the earlier 15.084999999999999B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
+        "The latest adopted allowance is 18.334 billion tokens over four weeks. The source revises the earlier 15.769B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
         "Anthropic samples with token breakdowns are converted through API list-price worth and cache-write charges. Derived Sonnet and Max-tier allowances are not independent single-model measurements."
       ]
     },
@@ -8435,8 +8435,8 @@
     }
   },
   "pricingUpdateNotes": {
-    "date": "2026-10-01",
-    "sourceCommit": "35b06e01ea25dd0ee0d34cf43e4654042c286f84",
+    "date": "2026-10-08",
+    "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
     "addedIds": [
       "chatgpt_plus::gpt-6.1-sol",
       "command_code_goat::claude-sonnet-5.5",
@@ -8503,11 +8503,11 @@
       "opencode_go::qwen3.7-max"
     ],
     "summary": [
-      "318 entries: 299 subscription combinations and 19 metered API references. 56 additions, five OpenCode removals and 40 changed existing records; existing monthly fees are unchanged.",
+      "328 entries: 307 subscription combinations and 21 metered API references. Ten additions, no removals and 29 changed existing records; existing monthly fees are unchanged.",
       "Factory/Droid provider added with one Max sample, one low-confidence Pro report and 26 shared-pool model-multiplier estimates.",
       "MiniMax M3.1 Flash Preview China M Plan has six provisional raw-token rows. Annual options disclose prepayment; no M3 score or price is substituted.",
       "Token-breakdown samples are normalized through source list-price worth. Raw totals, evidence dates, derived anchors, annual terms and workload bases are retained.",
-      "AA v4.3.2 refreshed to 689 variants with seven reviewed exact family mappings. All older Intelligence and Coding versions remain separate."
+      "AA v4.3.2 refreshed to 697 variants; Claude Haiku 5.5 gains an exact reviewed mapping. All older Intelligence and Coding versions remain separate."
     ]
   },
   "codingScores": {

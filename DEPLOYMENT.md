@@ -4,7 +4,7 @@ Production: https://token-signal-fspersonal.vercel.app and https://token-signal.
 
 ## Current production release - pip-docked-reposition (2026-10-14)
 
-Deployment `dpl_976ygkweaAvKGtaqVF27sUCoc8iP`, immutable URL https://token-signal-8lid0zek6-fspersonal.vercel.app, promoted over `dpl_7zWXWgMsNiJ2JWhjDqYL95gaEQmQ`. Source `cee3786`; 47 frozen files, 7067436 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-14-pip-docked-reposition/release-report.md) and [the receipt](review/release-2026-10-14-pip-docked-reposition/release.json).
+Deployment `dpl_976ygkweaAvKGtaqVF27sUCoc8iP`, immutable URL https://token-signal-8lid0zek6-fspersonal.vercel.app, promoted over `dpl_7zWXWgMsNiJ2JWhjDqYL95gaEQmQ`. Source `cee3786`; 47 frozen files, 7067436 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks, plus 78 targeted suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-14-pip-docked-reposition/targeted-remote/)). See [the release report](review/release-2026-10-14-pip-docked-reposition/release-report.md) and [the receipt](review/release-2026-10-14-pip-docked-reposition/release.json).
 
 ## Previous production release - release (2026-10-14)
 

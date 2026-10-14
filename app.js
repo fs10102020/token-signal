@@ -264,6 +264,14 @@ function renderScatter(){
   const scored=selection.rows.filter(p=>scoreOf(p,state)!=null&&costOf(p,state)>0),apis=state.api?getApiRows():[],points=[...scored,...apis];
   const _unmatched=selection.rows.length-scored.length;
   $('#unmatched-note').textContent=_unmatched?`${_unmatched} point${_unmatched===1?'':'s'} without a matching score — no score is inferred.`:'';
+  // Sparse-board coverage: how many snapshot options carry a score on the
+  // selected upstream board, so dashes read as coverage gaps, not breakage.
+  const sparse=$('#sparse-note');
+  if(sparse){
+    const show=!!BOARD_BENCHMARKS[binfo.key]&&Number.isFinite(binfo.count)&&binfo.count<data.points.length;
+    sparse.hidden=!show;
+    sparse.textContent=show?`${binfo.count} of ${data.points.length} options scored on ${binfo.label}.`:'';
+  }
   const keyEl=$('#color-key'), itemsEl=$('#color-key-items');
   keyEl.hidden=state.chartColors!=='company';
   if(state.chartColors==='company'){

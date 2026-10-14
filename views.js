@@ -1,6 +1,7 @@
 // Device-local saved views and watchlist. Pure helpers: no DOM, no network.
 // The stored record is {version:1, views:[{id,name,filters,createdAt}], watching:[offerIds], updatedAt}.
 import {defaults} from './model.js';
+import {t} from './i18n.js';
 
 export const VIEWS_KEY = 'ts-views';
 export const BUDGET_DEFAULTS = [20, 50, 100];
@@ -79,9 +80,9 @@ export function saveStore(storage, store) {
 
 export function addView(store, name, filters) {
   const clean = String(name || '').trim().slice(0, MAX_NAME);
-  if (!clean) throw new Error('Enter a name for this view.');
-  if (store.views.length >= MAX_VIEWS) throw new Error(`Up to ${MAX_VIEWS} saved views are kept. Delete one to add another.`);
-  if (store.views.some(v => v.name.toLowerCase() === clean.toLowerCase())) throw new Error('A saved view already uses that name.');
+  if (!clean) throw new Error(t('views.errName'));
+  if (store.views.length >= MAX_VIEWS) throw new Error(t('views.errLimit',{max:MAX_VIEWS}));
+  if (store.views.some(v => v.name.toLowerCase() === clean.toLowerCase())) throw new Error(t('views.errDuplicate'));
   return { ...store, views: [...store.views, { id: makeId(), name: clean, filters: sanitizeFilters(filters), createdAt: new Date().toISOString() }] };
 }
 
@@ -107,11 +108,11 @@ export function exportStore(store) {
 // Validate an imported file before it is allowed to replace stored records.
 export function parseImport(text) {
   let raw;
-  try { raw = JSON.parse(text); } catch { throw new Error('That file is not valid JSON.'); }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('That file is not a Token Signal view file.');
-  if (raw.version !== VIEWS_VERSION) throw new Error(`Unsupported view-file version ${String(raw.version)}; this build reads version ${VIEWS_VERSION}.`);
+  try { raw = JSON.parse(text); } catch { throw new Error(t('views.errJson')); }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(t('views.errBadFile'));
+  if (raw.version !== VIEWS_VERSION) throw new Error(t('views.errVersion',{version:String(raw.version),current:VIEWS_VERSION}));
   const clean = sanitizeStore(raw);
   const claimed = Array.isArray(raw.views) ? raw.views.length : 0;
-  if (!clean.views.length && !clean.watching.length) throw new Error('That file contains no views or watched offers.');
+  if (!clean.views.length && !clean.watching.length) throw new Error(t('views.errNoEntries'));
   return { store: clean, dropped: Math.max(0, claimed - clean.views.length) };
 }

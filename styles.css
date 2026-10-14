@@ -695,6 +695,15 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "CODING SCORE"; }
   .ranking-table[data-score-label="AGENTIC SCORE"] td:nth-child(4):before { content: "AGENTIC SCORE"; }
   .ranking-table[data-score-label="ARENA SCORE"] td:nth-child(4):before { content: "ARENA SCORE"; }
+  /* zh mode swaps the per-column card labels. The table keeps its EN-keyed
+     data-score-label attribute so the base rules above stay locale-free. */
+  html[lang="zh-CN"] .ranking-table td:nth-child(4):before { content: "智能指数"; }
+  html[lang="zh-CN"] .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "编程得分"; }
+  html[lang="zh-CN"] .ranking-table[data-score-label="AGENTIC SCORE"] td:nth-child(4):before { content: "智能体得分"; }
+  html[lang="zh-CN"] .ranking-table[data-score-label="ARENA SCORE"] td:nth-child(4):before { content: "竞技场得分"; }
+  html[lang="zh-CN"] .ranking-table td:nth-child(5):before { content: "置信度"; }
+  html[lang="zh-CN"] .ranking-table td:nth-child(6):before { content: "月费"; }
+  html[lang="zh-CN"] .ranking-table td:nth-child(7):before { content: "USD / 1M"; }
   .efficiency-panel { align-self: auto; }
   .chart-selection { justify-content: center; text-align: center; grid-template-columns: minmax(0,1fr); min-height: 152px; margin-inline: 16px; }
   .chart-selection-metrics { justify-content: center; }

@@ -23,7 +23,7 @@ const run = (label, command, args, options = {}) => {
 };
 
 // 1. Syntax of every runtime and script file.
-const syntaxFiles = ['app.js', 'model.js', 'chart.js', 'views.js'];
+const syntaxFiles = ['app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js'];
 const walkScripts = dir => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
@@ -73,7 +73,7 @@ try {
 // 5. Whitespace: git's own check plus a scan of shipped text files.
 run('git diff --check', 'git', ['diff', '--check']);
 run('git diff --cached --check', 'git', ['diff', '--cached', '--check']);
-const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
+const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
 for (const file of textFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
   const text = fs.readFileSync(path.join(root, file), 'utf8');

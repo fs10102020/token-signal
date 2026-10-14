@@ -404,18 +404,23 @@ await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal
 {
   // #ranking-body/#scatter carry aria-busy while the snapshot loads and clear
   // it after the first render.
-  const holder=await context.newPage();holder.on('pageerror',e=>errors.push(e.message));
+  // Fresh context: the shared context's service worker would serve the bundle
+  // from cache and bypass the points.json route gate below, letting the first
+  // render clear the busy flags before the asserts run.
+  const holderCtx=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
+  const holder=await holderCtx.newPage();holder.on('pageerror',e=>errors.push(e.message));
   let release;const gate=new Promise(resolve=>{release=resolve});
   await holder.route('**/data/points.json',async route=>{await gate;route.continue();});
   const nav=holder.goto(base);
   await holder.waitForSelector('#ranking-body[aria-busy="true"]',{state:'attached'});
+  await holder.waitForSelector('#scatter[aria-busy="true"]',{state:'attached'});
   assert.equal(await holder.locator('#ranking-body').getAttribute('aria-busy'),'true','ranking is busy while loading');
   assert.equal(await holder.locator('#scatter').getAttribute('aria-busy'),'true','chart is busy while loading');
   release();await nav;
   await holder.waitForSelector('.bar-row');
   assert.equal(await holder.locator('#ranking-body').getAttribute('aria-busy'),null,'ranking busy state clears after render');
   assert.equal(await holder.locator('#scatter').getAttribute('aria-busy'),null,'chart busy state clears after render');
-  await holder.close();
+  await holder.close();await holderCtx.close();
   ok('Ranking and chart report aria-busy while the snapshot loads and clear it after render');
 }
 assert.deepEqual(errors,[]);ok('No browser errors or failed local assets');

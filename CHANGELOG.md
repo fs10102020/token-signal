@@ -2,7 +2,7 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
-## 2026-10-13 — upstream leaderboard boards and custom relay providers (unreleased)
+## 2026-10-13 — upstream leaderboard boards and custom relay providers (shipped)
 
 - Benchmark selector gains an "Upstream leaderboards" group: 8 boards
   (AA Intelligence Index, Terminal-Bench 4.0 + AA variant, Code Arena,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics} from '../chart.js';
+import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,zoomWindow,panWindow,logTicks,viewStep} from '../chart.js';
 
 test('static frontier annotations stay inside the plot without overlap',()=>{
   const bounds={x:38,y:32,w:320,h:230};
@@ -53,4 +53,49 @@ test('overlapping labels push apart like same-pole magnets',()=>{
   for(let i=0;i<400;i++)stepLabelPhysics(cards,1/120,{bounds});
   const dx=Math.abs(cards[0].x-cards[1].x),dy=Math.abs(cards[0].y-cards[1].y);
   assert.ok(dx>=100||dy>=26,JSON.stringify({dx,dy,cards}));
+});
+
+// ---- Zoom/pan view math (chart.js) ----
+test('zoom window keeps its span, anchors the pointer fraction and clamps to the domain',()=>{
+  const mid=zoomWindow(-1,3,-1,3,.5,1/2,0.15);
+  assert.ok(Math.abs(mid.hi-mid.lo-2)<1e-9&&Math.abs(mid.lo-0)<1e-9,JSON.stringify(mid));
+  const right=zoomWindow(-1,3,-1,3,1,1/2,0.15);
+  assert.ok(Math.abs(right.hi-3)<1e-9,'the pinned edge stays put: '+JSON.stringify(right));
+  const out=zoomWindow(0,2,-1,3,.5,4,0.15);
+  assert.deepEqual([out.lo,out.hi],[-1,3],'zoom-out clamps at the fit domain');
+  let deep={lo:-1,hi:3};
+  for(let i=0;i<60;i++)deep=zoomWindow(deep.lo,deep.hi,-1,3,.5,1/2,0.15);
+  assert.ok(Math.abs(deep.hi-deep.lo-0.15)<1e-9,'deep zoom stops at the minimum span: '+JSON.stringify(deep));
+  const dom={lo:5,hi:5.05};
+  const tiny=zoomWindow(5,5.05,5,5.05,.5,1/2,0.15);
+  assert.ok(Math.abs(tiny.hi-tiny.lo-0.05)<1e-9,'a domain narrower than the floor never grows: '+JSON.stringify(tiny));
+});
+test('pan window shifts within the domain and stops at both edges',()=>{
+  const right=panWindow(0,2,-1,3,10);assert.deepEqual([right.lo,right.hi],[1,3]);
+  const left=panWindow(0,2,-1,3,-10);assert.deepEqual([left.lo,left.hi],[-1,1]);
+  const shift=panWindow(0,2,-1,3,.5);assert.deepEqual([shift.lo,shift.hi],[.5,2.5]);
+  const fit=panWindow(-1,3,-1,3,2);assert.deepEqual([fit.lo,fit.hi],[-1,3],'a fit view cannot pan');
+});
+test('cost-axis ticks keep every decade labelled and add a usable grid inside a zoomed window',()=>{
+  const decade=logTicks(-1,3,{decadesOnly:true});
+  assert.deepEqual(decade.map(t=>t.value),[0.1,1,10,100,1000]);
+  assert.ok(decade.every(t=>t.label));
+  const zoomed=logTicks(1.2,1.6);
+  assert.ok(zoomed.length>=3,'zoomed window keeps a usable grid: '+zoomed.length);
+  assert.ok(zoomed.every(t=>t.value>=10**1.2&&t.value<=10**1.6));
+  assert.ok(zoomed.some(t=>t.label));
+  const deeper=logTicks(2.0,2.35);
+  assert.ok(deeper.length>=3,'sub-decade window still grids: '+deeper.length);
+  const tiny=logTicks(2.0,2.18);
+  assert.ok(tiny.length>=3,'near-minimum window still grids: '+tiny.length);
+  assert.ok(tiny.every(t=>t.value>=10**2&&t.value<=10**2.18));
+});
+test('visible-score step keeps the y grid readable at every zoom span',()=>{
+  assert.equal(viewStep(500),100);
+  assert.equal(viewStep(200),50);
+  assert.equal(viewStep(100),20);
+  assert.equal(viewStep(50),10);
+  assert.equal(viewStep(30),5);
+  assert.equal(viewStep(14),2);
+  assert.equal(viewStep(6),1);
 });

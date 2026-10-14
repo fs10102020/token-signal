@@ -98,3 +98,49 @@ export function axisFor(scores){
   if(ymin===ymax)ymax+=step;
   return {ymin, ymax, step};
 }
+
+// ---- Zoom/pan: one-dimensional view windows over a fixed data domain ----
+// Windows are [lo,hi] spans in the axis' own units (log10 cost, score). The
+// fit view equals the domain; zooming keeps the anchor fraction of the window
+// fixed, panning shifts the window; both clamp so the view never leaves the
+// domain and never shrinks past minSpan (itself never below the domain span).
+export function zoomWindow(lo,hi,domLo,domHi,fraction,factor,minSpan){
+  const domSpan=domHi-domLo;
+  const floorSpan=Math.min(Math.max(minSpan,1e-9),domSpan);
+  const f=Math.min(1,Math.max(0,fraction));
+  const anchor=lo+f*(hi-lo);
+  const span=Math.min(Math.max((hi-lo)*factor,floorSpan),domSpan);
+  let nlo=anchor-f*span;
+  nlo=Math.min(Math.max(nlo,domLo),domHi-span);
+  return {lo:nlo,hi:nlo+span};
+}
+export function panWindow(lo,hi,domLo,domHi,delta){
+  const span=hi-lo;
+  const nlo=Math.min(Math.max(lo+delta,domLo),domHi-span);
+  return {lo:nlo,hi:nlo+span};
+}
+// Ticks for the visible log-cost window. Fit views keep the historical
+// decade-only grid; once the view is zoomed, 1-2-5 (and denser) multipliers
+// keep a usable grid inside sub-decade windows.
+export function logTicks(lo,hi,{decadesOnly=false}={}){
+  const span=Math.max(1e-9,hi-lo);
+  if(!decadesOnly&&span<=0.25){
+    const stride=span/4,out=[];
+    for(let l=Math.ceil((lo-1e-9)/stride)*stride;l<=hi+1e-9;l+=stride)out.push({value:10**l,log:l,label:true});
+    return out;
+  }
+  const mults=decadesOnly||span>2.5?[1]:span>1?[1,2,5]:span>0.5?[1,1.5,2,2.5,3,4,5,6,7,8]:[1,1.25,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5];
+  const out=[];
+  for(let i=Math.floor(lo)-1;i<=Math.ceil(hi)+1;i++)for(const m of mults){
+    const l=i+Math.log10(m);
+    if(l<lo-1e-9||l>hi+1e-9)continue;
+    out.push({value:m*10**i,log:l,label:decadesOnly||m===1||span<=2.5});
+  }
+  out.sort((a,b)=>a.log-b.log);
+  return out;
+}
+// Y-axis step for the visible score span, matching axisFor's tier language and
+// extending it downward so a zoomed grid stays readable.
+export function viewStep(span){
+  return span>400?100:span>160?50:span>80?20:span>40?10:span>20?5:span>10?2:1;
+}

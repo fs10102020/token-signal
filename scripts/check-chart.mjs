@@ -142,6 +142,170 @@ try{
     await new Promise(resolve=>setTimeout(resolve,300));observer.disconnect();return count;
   });
   assert.equal(idleChanges,0,'chart continued mutating after input stopped');ok('Chart stays idle after pointer activity');
+  // Zoom/pan release: buttons, wheel, drag, keyboard and reset. The view keeps
+  // the local convention — cheapest cost stays at the left edge.
+  {
+    await p.setViewportSize({width:1440,height:1000});
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const spansX=()=>p.evaluate(()=>{const xs=[...document.querySelectorAll('#scatter .point')].map(e=>Number(e.getAttribute('cx')));return{min:Math.min(...xs),max:Math.max(...xs)};});
+    const fit=await spansX();
+    assert.equal(await p.locator('#zoom-out').isDisabled(),true,'zoom-out starts disabled at the fit view');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),true,'reset starts disabled at the fit view');
+    assert.equal(await p.locator('#zoom-in').isEnabled(),true,'zoom-in is available once the chart is drawn');
+    const id=await tapTopmostPoint(p);
+    await p.locator('#zoom-in').click();
+    const zoomed=await spansX();
+    const ratio=(zoomed.max-zoomed.min)/(fit.max-fit.min);
+    assert.ok(ratio>1.3&&ratio<1.7,'one zoom-in step scales the plot by ~1.5: '+ratio.toFixed(3));
+    assert.equal(await p.locator('#zoom-out').isDisabled(),false,'zoom-out enables when zoomed in');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),false,'reset enables when zoomed in');
+    assert.equal(await p.locator(`.point-selected[data-point="${id}"]`).count(),1,'zoom keeps the selected point');
+    await expect(p.locator('#chart-selection-detail')).toBeVisible();
+    await p.locator('#zoom-reset').click();
+    const back=await spansX();
+    assert.ok(Math.abs((back.max-back.min)-(fit.max-fit.min))<.5,'reset restores the fit projection');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),true,'reset disables again at the fit view');
+    ok('Zoom buttons rescale the plot, keep the selection, and reset restores the fit view');
+  }
+  {
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const id=await p.locator('.point').first().getAttribute('data-point');
+    const cxOf=()=>p.locator(`.point[data-point="${id}"]`).evaluate(el=>Number(el.getAttribute('cx')));
+    await p.locator('.point').first().focus();
+    const fitCx=await cxOf();
+    await p.keyboard.press('-');
+    assert.ok(Math.abs(await cxOf()-fitCx)<.01,'zoom-out at the fit view is a no-op');
+    await p.keyboard.press('+');await p.keyboard.press('+');
+    const zoomCx=await cxOf();
+    assert.ok(Math.abs(zoomCx-fitCx)>1,'keyboard + zooms in: '+fitCx+' -> '+zoomCx);
+    await p.keyboard.press('0');
+    assert.ok(Math.abs(await cxOf()-fitCx)<.01,'keyboard 0 resets to the fit view');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),true);
+    ok('Keyboard +/− zoom and 0 reset match the buttons');
+  }
+  {
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const spansX=()=>p.evaluate(()=>{const xs=[...document.querySelectorAll('#scatter .point')].map(e=>Number(e.getAttribute('cx')));return{min:Math.min(...xs),max:Math.max(...xs)};});
+    const fit=await spansX();
+    const box=await p.locator('#scatter').boundingBox();
+    const scrollBefore=await p.evaluate(()=>scrollY);
+    await p.mouse.move(box.x+box.width*.55,box.y+box.height*.45);
+    await p.mouse.wheel(0,-240);await p.waitForTimeout(150);
+    const zoomed=await spansX();
+    const ratio=(zoomed.max-zoomed.min)/(fit.max-fit.min);
+    assert.ok(ratio>1.25&&ratio<1.7,'wheel-up zooms in around the cursor: '+ratio.toFixed(3));
+    assert.equal(await p.evaluate(()=>scrollY),scrollBefore,'the wheel zooms the chart without scrolling the page');
+    await p.mouse.dblclick(box.x+box.width*.55,box.y+box.height*.45);await p.waitForTimeout(150);
+    const back=await spansX();
+    assert.ok(Math.abs((back.max-back.min)-(fit.max-fit.min))<.5,'double-click resets to the fit view');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),true,'double-click reset re-disables the reset control');
+    ok('Wheel zooms at the cursor without scrolling the page; double-click resets');
+  }
+  {
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const id=await tapTopmostPoint(p);
+    await p.locator('#zoom-in').click();
+    const cxBefore=await p.locator(`.point[data-point="${id}"]`).evaluate(el=>Number(el.getAttribute('cx')));
+    const svg=await p.locator('#scatter>svg:first-of-type').boundingBox();
+    const sx=svg.x+10,sy=svg.y+10;
+    await p.mouse.move(sx,sy);await p.mouse.down();
+    for(let i=1;i<=8;i++)await p.mouse.move(sx-i*12,sy+i*2);
+    await p.mouse.up();await p.waitForTimeout(150);
+    const cxAfter=await p.locator(`.point[data-point="${id}"]`).evaluate(el=>Number(el.getAttribute('cx')));
+    assert.ok(cxAfter<cxBefore-40,`drag left pans the plot left: ${cxBefore} -> ${cxAfter}`);
+    assert.equal(await p.locator(`.point-selected[data-point="${id}"]`).count(),1,'the pan gesture must not select or clear from its trailing click');
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),false,'panning leaves an arbitrary view that reset can restore');
+    await p.locator('#zoom-reset').click();
+    ok('Mouse drag pans the plot and its trailing click keeps the selection');
+  }
+  {
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    await p.selectOption('#chart-labels','frontier');
+    await expect(p.locator('.frontier-label').first()).toBeVisible();
+    const lineBefore=await p.locator('#scatter .frontier-line').getAttribute('points');
+    await p.locator('#zoom-in').click();
+    const lineAfter=await p.locator('#scatter .frontier-line').getAttribute('points');
+    assert.notEqual(lineBefore,lineAfter,'the frontier line re-projects under the zoom transform');
+    assert.ok(await p.locator('.frontier-label').count()>0,'frontier labels survive the zoom transform');
+    await expect(p.locator('#scatter .promo-fence')).toHaveCount(1);
+    const fenceX=await p.locator('#scatter .promo-fence line').evaluate(el=>Number(el.getAttribute('x1')));
+    const plotX=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('x')));
+    assert.equal(fenceX,plotX,'the promo fence stays on the plot\u2019s low-cost edge under zoom');
+    await p.locator('#zoom-reset').click();await p.selectOption('#chart-labels','off');
+    ok('Promotion fence and frontier layer survive zoom transforms');
+  }
+  // A zoomed/panned window extrapolates mark coordinates, so the data layer
+  // (marks, overlap badges, frontier line) must be clipped to the plot rect:
+  // hit testing honours the clip, so it reads the rendered truth. No mark,
+  // badge or line may be reachable — or painted — in the margin bands.
+  {
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const probeLeaks=()=>p.evaluate(()=>{
+      const svg=document.querySelector('#scatter>svg'),glow=svg.querySelector('.chart-glow');
+      if(!svg||!glow)return{count:-1,hits:[{error:'no chart'}]};
+      const rect=glow.getBoundingClientRect(),box=svg.getBoundingClientRect(),hits=[];
+      const top=Math.max(box.top+1,rect.top-70),left=Math.max(box.left+1,rect.left-70),right=Math.min(box.right-1,rect.right+70),bottom=Math.min(box.bottom-1,rect.bottom+70);
+      const probe=(x,y)=>{
+        const el=document.elementFromPoint(x,y);if(!el)return;
+        const mark=el.closest?.('.plot-mark');
+        if(mark)hits.push({x:Math.round(x),y:Math.round(y),id:mark.querySelector('.point')?.dataset.point||''});
+        else if(el.classList?.contains('frontier-line'))hits.push({x:Math.round(x),y:Math.round(y),id:'frontier-line'});
+      };
+      for(let x=left;x<=right;x+=6)for(let y=top;y<=bottom;y+=6){
+        if(x>rect.left+2&&x<rect.right-2&&y>rect.top+2&&y<rect.bottom-2)continue;
+        if(x<rect.left-2||x>rect.right+2||y<rect.top-2||y>rect.bottom+2)probe(x,y);
+      }
+      return{count:hits.length,hits:hits.slice(0,6)};
+    });
+    const structural=()=>p.evaluate(()=>{
+      const svg=document.querySelector('#scatter>svg'),glow=svg.querySelector('.chart-glow'),cp=svg.querySelector('clipPath'),group=svg.querySelector('g[clip-path]');
+      const cr=cp?.querySelector('rect');
+      const near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<0.01;
+      const clipMatches=!!cr&&near(Number(cr.getAttribute('x')),Number(glow.getAttribute('x')))&&near(Number(cr.getAttribute('y')),Number(glow.getAttribute('y')))&&near(Number(cr.getAttribute('width')),Number(glow.getAttribute('width')))&&near(Number(cr.getAttribute('height')),Number(glow.getAttribute('height')));
+      const marks=[...svg.querySelectorAll('.plot-mark')],line=svg.querySelector('.frontier-line');
+      return{clipMatches,group:!!group,marksClipped:marks.length>0&&marks.every(m=>!!m.closest('g[clip-path]')),lineClipped:line?!!line.closest('g[clip-path]'):true};
+    });
+    const states=[];
+    states.push({name:'fit',leaks:await probeLeaks(),s:await structural()});
+    await p.locator('#zoom-in').click();await p.waitForTimeout(80);
+    states.push({name:'mid-zoom',leaks:await probeLeaks(),s:await structural()});
+    {
+      const box=await p.locator('#scatter').boundingBox();
+      await p.mouse.move(box.x+box.width*.4,box.y+box.height*.35);
+      for(let i=0;i<4;i++){await p.mouse.wheel(0,-240);await p.waitForTimeout(60);}
+      await p.waitForTimeout(120);
+      states.push({name:'deep-zoom',leaks:await probeLeaks(),s:await structural()});
+    }
+    {
+      const svg=await p.locator('#scatter>svg:first-of-type').boundingBox();
+      const sx=svg.x+12,sy=svg.y+12;
+      await p.mouse.move(sx,sy);await p.mouse.down();
+      await p.mouse.move(sx+120,sy+40);await p.mouse.move(sx+240,sy+70);
+      await p.waitForTimeout(80);
+      states.push({name:'mid-pan',leaks:await probeLeaks(),s:await structural()});
+      await p.mouse.move(sx+300,sy+90);await p.mouse.up();await p.waitForTimeout(80);
+      states.push({name:'after-pan',leaks:await probeLeaks(),s:await structural()});
+    }
+    const bad=states.filter(st=>st.leaks.count!==0||!st.s.clipMatches||!st.s.group||!st.s.marksClipped||!st.s.lineClipped).map(st=>({state:st.name,...st.leaks,structural:st.s}));
+    assert.deepEqual(bad,[],'the data layer escaped the plot rect: '+JSON.stringify(bad));
+    await p.locator('#zoom-reset').click();
+    ok('Zoomed marks, overlap badges and the frontier line stay clipped inside the plot rect at fit, mid-zoom, deep-zoom, mid-pan and panned states');
+  }
+  {
+    await p.setViewportSize({width:1100,height:1000});
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    const spansX=()=>p.evaluate(()=>{const xs=[...document.querySelectorAll('#scatter .point')].map(e=>Number(e.getAttribute('cx')));return{min:Math.min(...xs),max:Math.max(...xs)};});
+    const fit=await spansX();
+    await p.locator('#zoom-in').click();
+    await p.setViewportSize({width:900,height:1000});await p.waitForTimeout(400);
+    assert.equal(await p.locator('#zoom-reset').isDisabled(),false,'the zoom view survives a resize re-render');
+    await p.setViewportSize({width:1100,height:1000});await p.waitForTimeout(400);
+    await p.locator('#zoom-reset').click();
+    const back=await spansX();
+    assert.ok(Math.abs((back.max-back.min)-(fit.max-fit.min))<.5,'reset re-fits the resized projection');
+    await p.setViewportSize({width:1440,height:1000});
+    ok('Zoom state survives resize re-renders and reset re-fits the new size');
+  }
   const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   const tp=await touch.newPage();tp.on('pageerror',e=>errors.push(e.message));
   await tp.goto(base);await expect(tp.locator('.point').first()).toBeVisible();

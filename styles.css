@@ -161,6 +161,15 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .scatter .overlap-count { font-size: 8px; fill: var(--text); stroke: var(--panel); stroke-width: 2px; paint-order: stroke; font-weight: 700; }
 .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
 .chart-footer .check-label { align-items: center; font-size: 10px; color: var(--muted); }
+/* Chart zoom controls live in the footer so the plot itself stays unoccluded;
+   the view keeps the local convention — cheapest cost at the left edge. */
+.zoom-controls { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.zoom-controls .icon-button { padding: 0; }
+.zoom-controls .icon { width: 16px; height: 16px; color: currentColor; }
+/* The plot is a pan surface: grab cursor, grabbing while dragging. */
+.scatter>svg { cursor: grab; }
+.scatter.panning>svg { cursor: grabbing; }
+.scatter.panning { user-select: none; }
 .legend-line { display: inline-block; width: 18px; margin-right: 6px; border-top: 1px dashed var(--accent); vertical-align: middle; }
 .color-key { border-top: 1px solid var(--line); padding: 10px 20px; font-size: 10px; color: var(--muted); }
 .color-key summary { cursor: pointer; display: flex; align-items: center; min-height: var(--control); }

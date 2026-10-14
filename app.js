@@ -1,7 +1,7 @@
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
-import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor} from './chart.js';
+import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
@@ -86,6 +86,9 @@ async function copyRow(id){
 }
 let resultsTimer;
 let plot=null;
+// Chart view window: {x0,x1} in log10 cost, {y0,y1} in score. Equals the data
+// domain at fit; kept across re-renders while the domain is unchanged.
+let chartCtx=null,chartDom=null,chartView=null,panGesture=null,panEndedAt=0,wheelZoom=null,wheelFrame=0;
 // Point selection is transient and never enters the share URL.
 const ix={hovered:null,selected:null,focused:null,restoring:false,raf:0,pointer:null,geometry:null};
 const pageSize=12;
@@ -264,7 +267,7 @@ function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing===
 function renderScatter(){
   performance.mark('ts-chart-start');
   cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;ix.geometry=null;
-  const previousSelection=ix.selected;plot=null;
+  plot=null;
   const scatter=$('#scatter');
   const focusedId=scatter.contains(document.activeElement)?document.activeElement.dataset.point:null;
   const panelFocus=$('#chart-selection').contains(document.activeElement)?document.activeElement.id:null;
@@ -314,20 +317,103 @@ function renderScatter(){
     itemsEl.innerHTML='<b>Company · left half</b>'+companies.map(p=>`<button class="key-item" data-key-company="${esc(p.company)}" aria-pressed="false"><i style="background:${esc(companyColor(p))}"></i>${esc(p.company)}</button>`).join('')
       +'<b>Subscription · right half</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${esc(planColor(p))}"></i>${esc(shortPlan(p))}</button>`).join('');
   } else itemsEl.innerHTML='';
-  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML='<div class="chart-empty">No benchmarked options to plot.<small>Widen the range or choose another benchmark.</small></div>';ix.selected=null;ix.focused=null;renderChartSelection();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
-  const W=Math.max(240,scatter.clientWidth-10),H=Math.round(Math.max(310,Math.min(state.expanded?500:410,W*.6))),L=W<400?38:48,R=18,T=32,B=46,iw=W-L-R,ih=H-T-B;
-  scatter.style.aspectRatio=`${W+10} / ${H}`;
-  scatter.style.setProperty('--plot-height',H+'px');
+  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML='<div class="chart-empty">No benchmarked options to plot.<small>Widen the range or choose another benchmark.</small></div>';ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
+  const m=scatterMetrics();
+  scatter.style.aspectRatio=`${m.W+10} / ${m.H}`;
+  scatter.style.setProperty('--plot-height',m.H+'px');
   // Chart margins, for overlay chrome that must seat inside the plot rect.
-  scatter.style.setProperty('--plot-inset-r',R+'px');
-  scatter.style.setProperty('--plot-inset-b',B+'px');
+  scatter.style.setProperty('--plot-inset-r',m.R+'px');
+  scatter.style.setProperty('--plot-inset-b',m.B+'px');
+  // The plot payload is cached so zoom/pan re-renders reuse it untouched.
+  chartCtx={points,scored,binfo,scoreName};
+  syncChartDomain(chartDomain(points));
+  drawChartPlot();
+  performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
+}
+function scatterMetrics(){
+  const scatter=$('#scatter');
+  const W=Math.max(240,scatter.clientWidth-10),H=Math.round(Math.max(310,Math.min(state.expanded?500:410,W*.6))),L=W<400?38:48,R=18,T=32,B=46,iw=W-L-R,ih=H-T-B;
+  return{W,H,L,R,T,B,iw,ih};
+}
+function chartDomain(points){
   const costs=points.map(p=>costOf(p,state)),scores=points.map(p=>scoreOf(p,state));
-  let xmin=Math.floor(Math.log10(Math.min(...costs))),xmax=Math.ceil(Math.log10(Math.max(...costs)));if(xmin===xmax)xmax++;
-  const _ax=axisFor(scores);let ymin=_ax.ymin,ymax=_ax.ymax,_step=_ax.step;
-  const x=n=>L+(Math.log10(n)-xmin)/(xmax-xmin)*iw,y=n=>T+ih-(n-ymin)/(ymax-ymin)*ih;
-  let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Interactive scatter plot: ${esc(binfo.label)} vs. cost" aria-describedby="chart-instructions"><rect x="${L}" y="${T}" width="${iw}" height="${ih}" class="chart-glow"/>`;
-  for(let i=xmin;i<=xmax;i++){let xx=x(10**i);svg+=`<line class="grid-line" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}"/><text x="${xx}" y="${H-B+18}" text-anchor="middle">$${(10**i).toLocaleString('en-US',{maximumFractionDigits:6})}</text>`;}
-  for(let i=ymin;i<=ymax+1e-9;i+=_step){let yy=y(i);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(i)}</text>`;}
+  let x0=Math.floor(Math.log10(Math.min(...costs))),x1=Math.ceil(Math.log10(Math.max(...costs)));if(x0===x1)x1++;
+  const _ax=axisFor(scores);
+  return{x0,x1,y0:_ax.ymin,y1:_ax.ymax,step:_ax.step};
+}
+// The zoom/pan window survives a re-render that keeps the data domain (resize,
+// expand); a changed domain — new filter, board or data — refits the view.
+function syncChartDomain(dom){
+  const same=chartDom&&chartDom.x0===dom.x0&&chartDom.x1===dom.x1&&chartDom.y0===dom.y0&&chartDom.y1===dom.y1;
+  chartDom=dom;
+  if(!same||!chartView)chartView={x0:dom.x0,x1:dom.x1,y0:dom.y0,y1:dom.y1};
+}
+function isChartFit(){
+  return !!chartView&&!!chartDom&&Math.abs(chartView.x0-chartDom.x0)<1e-9&&Math.abs(chartView.x1-chartDom.x1)<1e-9&&Math.abs(chartView.y0-chartDom.y0)<1e-9&&Math.abs(chartView.y1-chartDom.y1)<1e-9;
+}
+function minChartSpan(dom){
+  return{x:Math.min(dom.x1-dom.x0,Math.max(0.15,(dom.x1-dom.x0)/64)),y:Math.min(dom.y1-dom.y0,Math.max(5,(dom.y1-dom.y0)/64))};
+}
+function isChartMaxZoom(){
+  if(!chartView||!chartDom)return true;
+  const min=minChartSpan(chartDom);
+  return chartView.x1-chartView.x0<=min.x*1.000001&&chartView.y1-chartView.y0<=min.y*1.000001;
+}
+// px/py are scatter-local CSS pixels and stay pinned to the same value while
+// the window scales by `factor` (<1 zooms in); the window never leaves the
+// data domain and never shrinks past the per-axis minimum span.
+function zoomChart(px,py,factor){
+  if(!plot)return;
+  const b=plot.bounds,dom=plot.dom,min=minChartSpan(dom);
+  const fx=Math.min(1,Math.max(0,(px-b.x)/b.w)),fy=Math.min(1,Math.max(0,1-(py-b.y)/b.h));
+  const hx=zoomWindow(chartView.x0,chartView.x1,dom.x0,dom.x1,fx,factor,min.x);
+  const hy=zoomWindow(chartView.y0,chartView.y1,dom.y0,dom.y1,fy,factor,min.y);
+  chartView={x0:hx.lo,x1:hx.hi,y0:hy.lo,y1:hy.hi};
+  drawChartPlot();
+}
+function zoomAboutCenter(factor){if(!plot)return;const b=plot.bounds;zoomChart(b.x+b.w/2,b.y+b.h/2,factor);}
+// Screen-pixel drag mapped 1:1 onto the starting window, so the content under
+// the cursor stays under the cursor and clamping only kicks in at the edges.
+function panChart(dxPx,dyPx,view0){
+  if(!plot)return;
+  const b=plot.bounds,dom=plot.dom;
+  const dx=dxPx/b.w*(view0.x1-view0.x0),dy=dyPx/b.h*(view0.y1-view0.y0);
+  const hx=panWindow(view0.x0,view0.x1,dom.x0,dom.x1,-dx);
+  const hy=panWindow(view0.y0,view0.y1,dom.y0,dom.y1,dy);
+  chartView={x0:hx.lo,x1:hx.hi,y0:hy.lo,y1:hy.hi};
+  drawChartPlot();
+}
+function resetChartZoom(){
+  if(!plot||!plot.dom)return;
+  chartView={x0:plot.dom.x0,x1:plot.dom.x1,y0:plot.dom.y0,y1:plot.dom.y1};
+  drawChartPlot();
+}
+function syncZoomUI(){
+  const zin=$('#zoom-in'),zout=$('#zoom-out'),zreset=$('#zoom-reset');
+  if(!zin||!zout||!zreset)return;
+  const ready=!!plot&&!!chartView,fit=ready&&isChartFit();
+  zin.disabled=!ready||isChartMaxZoom();
+  zout.disabled=!ready||fit;
+  zreset.disabled=!ready||fit;
+}
+// Draws (or redraws) the plot from chartCtx + chartView: grid, annotations,
+// points, label layer and selection state all re-project on every view change.
+function drawChartPlot(){
+  const scatter=$('#scatter'),{points,scored,binfo,scoreName}=chartCtx;
+  const focusedId=scatter.contains(document.activeElement)&&document.activeElement.dataset?.point?document.activeElement.dataset.point:null;
+  const panelFocus=$('#chart-selection').contains(document.activeElement)?document.activeElement.id:null;
+  const previousSelection=ix.selected;
+  ix.geometry=null;plot=null;
+  const m=scatterMetrics();
+  const {W,H,L,R,T,B,iw,ih}=m;
+  const {x0,x1,y0,y1}=chartView,fit=isChartFit();
+  const x=n=>L+(Math.log10(n)-x0)/(x1-x0)*iw,y=n=>T+ih-(n-y0)/(y1-y0)*ih;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Interactive scatter plot: ${esc(binfo.label)} vs. cost" aria-describedby="chart-instructions"><defs><clipPath id="plot-clip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs><rect x="${L}" y="${T}" width="${iw}" height="${ih}" class="chart-glow"/>`;
+  // Fit views keep the historical decade-only grid; a zoomed window falls
+  // back to 1-2-5 (and denser) ticks so it never loses its price references.
+  for(const t of logTicks(x0,x1,{decadesOnly:fit})){const xx=x(t.value);svg+=`<line class="grid-line" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}"/>`;if(t.label)svg+=`<text x="${xx}" y="${H-B+18}" text-anchor="middle">${tickLabel(t.value)}</text>`;}
+  const yStep=fit?chartDom.step:viewStep(y1-y0);
+  for(let i=Math.ceil((y0-1e-9)/yStep)*yStep;i<=y1+1e-9;i+=yStep){const yy=y(i);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(i)}</text>`;}
   svg+=`<text class="axis-label" x="${L}" y="14">${scoreName.toUpperCase()} ↑</text><text class="axis-label" x="${W/2}" y="${H-7}" text-anchor="middle">USD / 1M TOKENS · LOG SCALE →</text><text x="${W-R}" y="14" text-anchor="end" class="chart-count">${scored.length} scored · ${selection.rows.length-scored.length} unscored</text>`;
   // Off-scale promotion fence: an unmetered ≈$0 row cannot sit on a log cost
   // axis, so it is fenced off at the plot's low-cost edge with its end date.
@@ -337,6 +423,10 @@ function renderScatter(){
     const until=promos[0].promo_until?` · promo until ${promos[0].promo_until}`:'';
     svg+=`<g class="promo-fence" aria-hidden="true"><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"/><text x="${L+6}" y="${T+13}">≈$0${until}</text><title>${esc(promoNames)}${esc(until)} — off the log cost scale; see the ranking.</title></g>`;
   }
+  // The data layer (frontier line, markers, overlap badges) is clipped to the
+  // plot rect: a zoomed or panned window extrapolates mark coordinates, and
+  // nothing may paint or hit-test into the axis margins.
+  svg+='<g clip-path="url(#plot-clip)">';
   const frontier=selection.frontier.filter(p=>scored.some(q=>q.id===p.id)).sort((a,b)=>costOf(a,state)-costOf(b,state));
   const linePoints=[];let last='';for(const p of frontier){const xy=`${x(costOf(p,state))},${y(scoreOf(p,state))}`;if(last!==xy)linePoints.push(xy);last=xy;}
   if(linePoints.length>1)svg+=`<polyline class="frontier-line" points="${linePoints.join(' ')}"/>`;
@@ -356,11 +446,12 @@ function renderScatter(){
     svg+='</g>';
     chartPoints.push({id:p.id,x:xx,y:yy,p,group,label,frontier:frontier.some(q=>group.some(g=>g.id===q.id))});
   }
-  svg+='</svg>';
+  svg+='</g></svg>';
   scatter.innerHTML=svg+'<div class="label-layer" id="plot-labels" aria-hidden="true"></div><button class="icon-button" id="label-lock" type="button" aria-pressed="false" title="Lock labels in place" aria-label="Lock labels in place"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button>';
-  plot={W,H,bounds:{x:L,y:T,w:iw,h:ih},points:chartPoints,byId:new Map(chartPoints.map(p=>[p.id,p]))};
+  plot={W,H,bounds:{x:L,y:T,w:iw,h:ih},dom:chartDom,points:chartPoints,byId:new Map(chartPoints.map(p=>[p.id,p]))};
   for(const p of plot.points){p.el=scatter.querySelector(`[data-point="${CSS.escape(p.id)}"]`);p.mark=p.el.parentElement;}
   restoreChartHighlight();
+  syncZoomUI();
   renderChartLabels();
   ix.selected=plot.points.find(p=>p.group.some(row=>row.id===previousSelection))?.id||null;
   ix.focused=plot.byId.has(ix.focused)?ix.focused:plot.points[0].id;
@@ -370,8 +461,8 @@ function renderScatter(){
   if(focusedId)(plot.byId.get(focusedId)?.el||$('#chart-labels')).focus({preventScroll:true});
   if(panelFocus)(document.getElementById(panelFocus)||$('#chart-labels')).focus({preventScroll:true});
   ix.restoring=false;
-  performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
+const tickLabel=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toLocaleString('en-US',{maximumFractionDigits:v>=10?1:v>=1?2:6}));
 
 // ---- Chart label layer: static frontier chips and floating hover labels ----
 let fx=null,labelsLocked=false;
@@ -397,7 +488,10 @@ function renderChartLabels(){
 }
 function renderFrontierChips(scatterEl,layer){
   const svg=scatterEl.querySelector('svg');if(!svg)return;
-  const points=plot.points.filter(p=>p.frontier&&!p.el.classList.contains('point-dimmed')).slice(0,plot.W<400?2:3);
+  // Zoomed views can push frontier points out of the plot; their chips would
+  // otherwise be clamped onto the plot edge pointing nowhere, so skip them.
+  const b=plot.bounds;
+  const points=plot.points.filter(p=>p.frontier&&!p.el.classList.contains('point-dimmed')&&p.x>=b.x-10&&p.x<=b.x+b.w+10&&p.y>=b.y-10&&p.y<=b.y+b.h+10).slice(0,plot.W<400?2:3);
   const src=new Map(points.map(q=>[q.id,{x:q.x,y:q.y}]));
   const placed=layoutLabels(points,plot.bounds,{width:118,height:26,gap:6});
   const base=scatterEl.getBoundingClientRect(),m=svg.getScreenCTM();
@@ -428,7 +522,8 @@ function startFloatingLabels(scatterEl,layer){
   layer.append(dot);
   const lineSvg=layer.querySelector('.label-lines');
   let cards=[],cursor=null,cursorT=0,vel={x:0,y:0},raf=0,lastT=0,lastMove=0,visible=false,locked=labelsLocked,touch=null,clearTimer=0;
-  const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')):[];
+  const inView=p=>{const b=plot.bounds;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;};
+  const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')&&inView(p)):[];
   const localPoint=(cx,cy)=>{const r=scatterEl.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top};};
   const boundsBox=()=>({minX:4,maxX:scatterEl.clientWidth-4,minY:4,maxY:scatterEl.clientHeight-6});
   const placeDot=()=>{if(!dot.hidden&&cursor)dot.style.transform=`translate(${cursor.x.toFixed(1)}px,${cursor.y.toFixed(1)}px)`;};
@@ -1260,15 +1355,63 @@ function bind(){
   const scatter=$('#scatter');
   scatter.addEventListener('pointermove',e=>{
     if(!plot||e.pointerType==='touch')return;
+    if(panGesture?.moved)return;
     ix.pointer={target:e.target,clientX:e.clientX,clientY:e.clientY};
     if(ix.raf)return;
     ix.raf=requestAnimationFrame(()=>{ix.raf=0;if(!plot||!ix.pointer)return;setHover(pointerPoint(ix.pointer)?.id||null);ix.pointer=null;});
   });
   scatter.addEventListener('pointerleave',()=>{cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;setHover(null);});
+  // ---- Zoom/pan pointer grammar: wheel zooms at the cursor, a mouse drag
+  // pans 1:1 once it clears a small threshold, buttons/keys step, 0 or a
+  // double-click resets, and a finished pan swallows its trailing click.
+  // Touch keeps its tested scroll/pinch contract (touch-action: pan-y) and
+  // zooms through the buttons instead.
+  const localScatterPoint=e=>{const r=scatter.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  scatter.addEventListener('pointerdown',e=>{
+    if(!plot||e.pointerType!=='mouse'||e.button!==0)return;
+    if(e.target.closest?.('button'))return;
+    panGesture={id:e.pointerId,x:e.clientX,y:e.clientY,view:{...chartView},moved:false};
+  });
+  scatter.addEventListener('pointermove',e=>{
+    if(!panGesture||panGesture.id!==e.pointerId)return;
+    const dx=e.clientX-panGesture.x,dy=e.clientY-panGesture.y;
+    if(!panGesture.moved){
+      if(Math.hypot(dx,dy)<4)return;
+      panGesture.moved=true;scatter.classList.add('panning');
+      try{scatter.setPointerCapture(panGesture.id);}catch{}
+    }
+    panChart(dx,dy,panGesture.view);
+  });
+  const endPanGesture=e=>{
+    if(!panGesture||panGesture.id!==e.pointerId)return;
+    if(panGesture.moved)panEndedAt=performance.now();
+    panGesture=null;scatter.classList.remove('panning');
+    try{scatter.releasePointerCapture(e.pointerId);}catch{}
+  };
+  scatter.addEventListener('pointerup',endPanGesture);
+  scatter.addEventListener('pointercancel',endPanGesture);
+  scatter.addEventListener('wheel',e=>{
+    if(!plot)return;
+    e.preventDefault();
+    const pos=localScatterPoint(e);
+    const factor=Math.exp(e.deltaY*0.0015);
+    wheelZoom={x:pos.x,y:pos.y,factor:(wheelZoom?.factor||1)*factor};
+    if(!wheelFrame)wheelFrame=requestAnimationFrame(()=>{wheelFrame=0;const w=wheelZoom;wheelZoom=null;if(w&&plot)zoomChart(w.x,w.y,Math.min(4,Math.max(.25,w.factor)));});
+  },{passive:false});
+  scatter.addEventListener('dblclick',e=>{
+    if(!plot||e.target.closest?.('button'))return;
+    resetChartZoom();
+  });
   scatter.addEventListener('click',e=>{
+    // A finished pan consumes its synthetic click; it must never clear or
+    // re-select around the plot.
+    if(performance.now()-panEndedAt<300)return;
     if(e.target.closest('#label-lock')){labelsLocked=!labelsLocked;if(fx)fx.setLocked(labelsLocked);syncLabelLockUI();return;}
     if(!plot)return;selectChart(pointerPoint(e)?.id||null);
   });
+  $('#zoom-in').addEventListener('click',()=>zoomAboutCenter(1/1.5));
+  $('#zoom-out').addEventListener('click',()=>zoomAboutCenter(1.5));
+  $('#zoom-reset').addEventListener('click',resetChartZoom);
   scatter.addEventListener('focusin',e=>{
     if(!e.target.matches('.point')||!plot)return;
     for(const p of plot.points)p.el.tabIndex=p.id===e.target.dataset.point?0:-1;
@@ -1277,6 +1420,9 @@ function bind(){
   scatter.addEventListener('keydown',e=>{
     if(!plot)return;
     if(e.key==='Escape'){e.preventDefault();clearChartFocus();return;}
+    if(e.key==='+'||e.key==='='){e.preventDefault();zoomAboutCenter(1/1.5);return;}
+    if(e.key==='-'||e.key==='_'){e.preventDefault();zoomAboutCenter(1.5);return;}
+    if(e.key==='0'){e.preventDefault();resetChartZoom();return;}
     const id=e.target.dataset?.point;if(!id)return;
     if(e.key==='Enter'){e.preventDefault();openChartPoint(id);return;}
     if(e.key===' '){e.preventDefault();selectChart(id);return;}

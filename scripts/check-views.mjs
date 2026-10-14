@@ -62,7 +62,7 @@ try{
     await expect(p.locator('#watch-count')).toHaveText('1');
     await p.locator('#watch-view').click();
     await expect(p.locator('#ranking-body tr')).toHaveCount(total);
-    assert.equal((await p.locator('#page-label').textContent()).includes('of 1 options'),false);
+    assert.equal((await p.locator('#page-label').textContent()).includes('of 1 '),false);
   });
   await check('Watched offers missing from the snapshot get an explanation',async p=>{
     await p.locator('#ranking-body .watch-toggle').first().click();
@@ -72,7 +72,7 @@ try{
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-note')).toBeVisible();
     await expect(p.locator('#watch-note')).toContainText('1 watched offer is no longer');
-    await expect(p.locator('#page-label')).toContainText('of 1 options');
+    await expect(p.locator('#page-label')).toContainText('of 1 option');
     await p.locator('#watch-view').click();
     await expect(p.locator('#watch-note')).toBeHidden();
   });

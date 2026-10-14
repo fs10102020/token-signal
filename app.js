@@ -251,7 +251,7 @@ function renderStats(){
 }
 function renderMobileSummary(){
   const rows=selection.rows, cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
-  $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> options <span>· from ${cheapest?precise(costOf(cheapest,state)):'—'} / 1M</span>`;
+  $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> ${rows.length===1?'option':'options'} <span>· from ${cheapest?precise(costOf(cheapest,state)):'—'} / 1M</span>`;
   $('#mobile-summary-details').innerHTML=$('#stats').innerHTML;
 }
 function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
@@ -653,7 +653,7 @@ function renderTable(){
       ? 'No verified introductory offers in this snapshot. Clear “Introductory offers only” to see current offers.'
       : 'Try a wider budget or score range, or include unscored models.';
   }
-  $('#page-label').textContent=rows.length?`${(page-1)*pageSize+1}–${Math.min(page*pageSize,rows.length)} of ${rows.length} options`:'0 matching options';
+  $('#page-label').textContent=rows.length?`${(page-1)*pageSize+1}–${Math.min(page*pageSize,rows.length)} of ${rows.length} ${rows.length===1?'option':'options'}`:'0 matching options';
   $('#page-number').textContent=`${page} / ${Math.max(1,Math.ceil(rows.length/pageSize))}`;
   $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
   performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');

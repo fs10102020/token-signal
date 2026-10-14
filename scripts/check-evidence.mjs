@@ -96,6 +96,30 @@ try{
   await p.keyboard.press('Escape');
   ok('Methodology explains the floor, the cache-write caveat, sources and archive handling');
 
+  // 4. The unmetered ≈$0 promotion cannot sit on a log cost axis, so the chart
+  // fences it off at the left edge with its end date, and the ranking row
+  // renders the same ≈$0 · promo-until pair instead of a bare "Unmetered".
+  await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+  const fence=p.locator('#scatter .promo-fence');
+  await expect(fence).toHaveCount(1);
+  await expect(fence.locator('text')).toContainText('≈$0 · promo until 2026-10-31');
+  assert.equal(await fence.evaluate(el=>getComputedStyle(el).pointerEvents),'none','the fence never intercepts chart pointers');
+  const fenceX=await fence.locator('line').evaluate(el=>Number(el.getAttribute('x1')));
+  const plotX=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('x')));
+  const plotY=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('y')));
+  assert.equal(fenceX,plotX,'the fence line rises from the plot\'s low-cost edge');
+  await expect(fence.locator('text')).toHaveAttribute('y',String(plotY+13));
+  await p.locator('#search').fill('SWE-2');
+  const promoRow=p.locator('#ranking-body tr').first();
+  await expect(promoRow.locator('.effective-money')).toHaveText('≈$0');
+  await expect(promoRow.locator('.promo-note')).toHaveText('promo until 2026-10-31');
+  await expect(promoRow.locator('.sr-only').first()).toContainText('No finite token rate');
+  await p.goto(base+'?priceMax=10');
+  await expect(p.locator('#ranking-body tr').first()).toBeVisible();
+  await expect(p.locator('#ranking-body .promo-note')).toHaveCount(0);
+  assert.equal(await p.locator('#scatter .promo-fence').count(),0,'a filtered-out promotion unfences the chart');
+  ok('Promo slot renders ≈$0 with the until date in the row and as a chart fence');
+
   if(process.env.STANDALONE_PATH){
     const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));
     await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.point');

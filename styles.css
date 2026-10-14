@@ -388,6 +388,10 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent); }
 .download-file { display: flex; align-items: center; gap: 6px; font-weight: 600; overflow-wrap: anywhere; }
 .download-row small { color: var(--muted); font-size: 12px; }
+.promo-note { display: block; margin-top: 2px; font-size: 10px; color: var(--warn); }
+.promo-fence { pointer-events: none; }
+.promo-fence line { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.promo-fence text { fill: var(--warn); font-size: 9px; letter-spacing: .02em; }
 .view-summary { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .view-save { display: grid; gap: 8px; margin: 14px 0; }
 .view-save>label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }

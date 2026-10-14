@@ -28,7 +28,8 @@ assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Init
 assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
 assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
 await p.locator('#search').fill('SWE-2');
-assert.match(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
+assert.match(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/≈\$0/);
+assert.equal(await p.locator('#ranking-body tr').first().locator('.promo-note').textContent(),'promo until 2026-10-31');
 assert.ok(await p.locator('#ranking-body tr').first().locator('.value-unmetered').isVisible());
 await p.locator('#search').fill('');
 ok('Unmetered promotion remains visible but is unranked against finite token rates');

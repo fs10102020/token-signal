@@ -1990,6 +1990,14 @@ function bindFloatingStats(){
   });
   if(dock)dock.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(card.docked)setDocked(null,!reduced.matches);handle.focus({preventScroll:true});return;}
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && card.docked) {
+      e.preventDefault();
+      const step = (e.shiftKey ? 96 : 32) * (e.key === 'ArrowUp' ? -1 : 1);
+      const b = limits();
+      const y = Math.min(b.maxY, Math.max(b.minY, card.y + step));
+      place(dockPos(card.docked).x, y); card.vx = card.vy = 0; save();
+      return;
+    }
     if(e.key!=='Home')return;
     e.preventDefault();
     if(card.docked)setDocked(null,false);

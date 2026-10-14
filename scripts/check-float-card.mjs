@@ -496,6 +496,19 @@ try{
     await p.locator('#stats-dock').click(); await p.waitForTimeout(650);
     assert.equal((await dockState(p)).docked, null, 'a clean tap must still undock');
   });
+  await scenario('Arrow keys reposition the docked pill without undocking', {}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    await p.locator('#stats-dock').focus();
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(120);
+    const d = await dockState(p);
+    assert.equal(d.docked, 'left');
+    assert.equal(Math.round(d.top), Math.round(d0.top + 32));
+    await p.keyboard.press('Shift+ArrowUp'); await p.waitForTimeout(120);
+    const d2 = await dockState(p);
+    assert.equal(d2.docked, 'left');
+    assert.equal(Math.round(d2.top), Math.round(d.top - 96));
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

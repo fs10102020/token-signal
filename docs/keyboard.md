@@ -7,8 +7,8 @@
 - Chart points: arrow keys move between points, `Enter` opens details, `Space`
   selects, `Escape` clears the selection.
 - The floating statistics card: focus the grip with `Tab`, `End` docks it to
-  the nearest side, `Enter`, `Space` or `Home` restores it, and dragging works
-  with a keyboard-equivalent position reset.
+  the nearest side, `Enter`, `Space` or `Home` restores it, arrow keys and
+  dragging the tab reposition it while docked.
 - Dialogs: `Escape` closes and returns focus to the invoking control.
 - Ranking: the View menu is a standard disclosure; checkboxes and radio
   buttons keep native keyboard behaviour.

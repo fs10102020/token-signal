@@ -1,7 +1,7 @@
 // Upstream repo links use the FeiZhuLulu owner name everywhere in this repo's
 // docs and CLI; GitHub redirects the renamed owner, so both spellings resolve.
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all'};
+export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
 // and 'all' is the undivided view. Fees above $300 belong to no band.
@@ -344,6 +344,11 @@ export function selectRows(all,s,asOf=new Date()){
   const frontier=base.filter(p=>isFrontier(p,base,{...s,benchmark:bench}));
   let rows=s.frontier?[...frontier]:[...base];
   rows.sort((a,b)=>{if(s.sort==='intelligence')return(scoreOf(b,{benchmark:bench})??-1)-(scoreOf(a,{benchmark:bench})??-1)||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='monthly')return a.price_usd-b.price_usd||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='allowance')return (b.unmetered?-Infinity:b.allowance)-(a.unmetered?-Infinity:a.allowance)||a.price_usd-b.price_usd;return comparableCost(a,s)-comparableCost(b,s)||a.price_usd-b.price_usd||a.display.localeCompare(b.display)||a.id.localeCompare(b.id);});
+  // `dir` is the header-sort direction: '' keeps each mode's natural traversal
+  // (cost/fee cheapest first, score/allowance largest first); 'asc'/'desc' flip
+  // it from a column header click or a shared link.
+  const naturalDir={value:'asc',intelligence:'desc',monthly:'asc',allowance:'desc'}[s.sort]||'asc';
+  if(s.dir&&s.dir!==naturalDir)rows.reverse();
   // Tied token prices always receive the same grade. Tiers use distinct-cost thirds.
   const costs=[...new Set(rows.filter(p=>!p.unmetered).map(p=>Number(costOf(p,s).toPrecision(8))))].sort((a,b)=>a-b);
   const grades=new Map(rows.map(p=>{if(p.unmetered)return[p.id,'unmetered'];const i=costs.indexOf(Number(costOf(p,s).toPrecision(8)));const frac=costs.length<=1?0:i/(costs.length-1);return[p.id,frac<=1/3?'great':frac<=2/3?'okay':'poor'];}));
@@ -369,7 +374,7 @@ export function stateFromURL(search){
   if(!['value','company'].includes(s.chartColors))s.chartColors='value';
   if(s.labels==='all'||s.labels==='nearby')s.labels='off';
   if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;
-  if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
+  if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['','asc','desc'].includes(s.dir))s.dir='';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
   if(!feeBandIds.includes(s.feeBand))s.feeBand='all';
   if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
   if(!['best','all'].includes(s.configuration))s.configuration='best';

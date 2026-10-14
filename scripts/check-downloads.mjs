@@ -106,11 +106,50 @@ try{
   const csv=fs.readFileSync(path.join(root,'data/downloads/points.csv'),'utf8');
   assert.ok(csv.startsWith('\ufeff"id","plan",'));
   assert.equal(csv.trimEnd().split('\n').length,stats.points+1);
-  await p.keyboard.press('Escape');await expect(p.locator('#modal')).not.toBeVisible();
   ok('Downloading from the dialog returns the pinned CSV byte-for-byte');
 
-  // 6. The standalone edition has no origin to serve files: the same dialog
-  // degrades to plain rows with a pointer at the upstream revision.
+  // 6. The same dialog exports the live chart: the SVG carries the computed
+  // paint styles and the ≈$0 fence, and the PNG is a real raster of that art.
+  const svgEvent=p.waitForEvent('download');
+  await p.locator('#chart-export-svg').click();
+  const svgDownload=await svgEvent;
+  assert.equal(svgDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-4.3.2.svg');
+  const svgText=fs.readFileSync(await svgDownload.path(),'utf8');
+  assert.ok(svgText.startsWith('<svg'),'svg root element');
+  assert.match(svgText,/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svgText,/viewBox="0 0 \d+/);
+  assert.match(svgText,/promo-fence/);
+  assert.match(svgText,/≈\$0 · promo until 2026-10-31/);
+  assert.match(svgText,/style="[^"]*(fill|stroke):/,'computed paint styles are inlined');
+  assert.match(svgText,/USD \/ 1M TOKENS/);
+  const pngEvent=p.waitForEvent('download');
+  await p.locator('#chart-export-png').click();
+  const pngDownload=await pngEvent;
+  assert.equal(pngDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-4.3.2.png');
+  const pngBytes=fs.readFileSync(await pngDownload.path());
+  assert.deepEqual([...pngBytes.subarray(0,4)],[0x89,0x50,0x4e,0x47],'PNG signature');
+  assert.ok(pngBytes.length>10000,`png raster is substantial (${pngBytes.length} bytes)`);
+  ok('Chart exports as a standalone SVG and a rasterized PNG');
+
+  // 7. The coverage dialog exports the pinned mapping references, whose row
+  // count is computed from the loaded bundle and matches the file on disk.
+  await p.keyboard.press('Escape');await expect(p.locator('#modal')).not.toBeVisible();
+  await p.locator('footer [data-open-coverage]').click();
+  const mappingLink=p.locator('#modal-content a[href="/data/downloads/benchmark-points.csv"][download]');
+  await expect(mappingLink).toHaveCount(1);
+  const mappingRows=fs.readFileSync(path.join(root,'data/downloads/benchmark-points.csv'),'utf8').trimEnd().split('\n').length-1;
+  assert.equal(mappingRows,stats.benchmarkPoints);
+  await expect(mappingLink).toContainText(`mapping references (${mappingRows} rows)`);
+  const mappingEvent=p.waitForEvent('download');
+  await mappingLink.click();
+  const mappingDownload=await mappingEvent;
+  assert.equal(sha(fs.readFileSync(await mappingDownload.path())),receipt['data/downloads/benchmark-points.csv'].sha256,'the mapping download matches the pinned pack');
+  await p.keyboard.press('Escape');
+  ok('Coverage dialog exports the pinned mapping-reference file');
+
+  // 8. The standalone edition has no origin to serve files: the same dialog
+  // degrades to plain rows with a pointer at the upstream revision, while the
+  // blob-based chart export keeps working.
   if(process.env.STANDALONE_PATH){
     const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));
     await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.point');
@@ -120,8 +159,16 @@ try{
     assert.equal(await file.locator('#modal-content .download-row[href]').count(),0,'standalone rows must not be dead links');
     await expect(file.locator('#modal-content')).toContainText('standalone edition');
     await expect(file.locator('#modal-content')).toContainText(linkedAdopted.pricingCommit.slice(0,7));
+    const fileEvent=file.waitForEvent('download');
+    await file.locator('#chart-export-svg').click();
+    const fileSvg=fs.readFileSync(await (await fileEvent).path(),'utf8');
+    assert.ok(fileSvg.startsWith('<svg'),'the standalone chart still exports');
+    await file.keyboard.press('Escape');
+    await file.locator('[data-open-coverage]').click();
+    await expect(file.locator('#modal-content')).toContainText(`Mapping references (${mappingRows} rows) ship with the hosted edition.`);
+    assert.equal(await file.locator('#modal-content a[href="/data/downloads/benchmark-points.csv"]').count(),0);
     await file.keyboard.press('Escape');await file.close();
-    ok('Standalone file:// edition degrades the downloads dialog to non-link pointers');
+    ok('Standalone file:// edition degrades downloads but keeps chart export');
   }
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
   fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks,errors,receipt},null,2));

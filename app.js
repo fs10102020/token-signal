@@ -5,7 +5,11 @@ import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,a
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
-let barsLimit=5, highlightedKey=null,views=loadStore(localStorage),watchingView=false;
+let barsLimit=5, highlightedKey=null, views=loadStore(localStorage), watchingView=false;
+// Legend scoping: clicking a color-key entry filters the whole view to that
+// company or plan (upstream's legend click-to-filter). Transient on purpose —
+// the active-filter chip and a second click both clear it.
+let legendFilter=null;
 // Phase 4.5: lazily-loaded board configurations for the All-configurations view.
 // Module-cached so /data/board-configurations.json is fetched at most once.
 let boardConfigTable=null, boardConfigPromise=null;
@@ -120,6 +124,7 @@ const grade=p=>gradeOf(p.id);
 function confidenceCell(p){const value=confidenceOf(p,state);return{value,differs:!!value&&value!==p.confidence};}
 const planColor=p=>meta.categoricalColors?.['plan:'+planKey(p)]||stableColor(planKey(p),'plan');
 const companyColor=p=>meta.categoricalColors?.['company:'+p.company]||stableColor(p.company,'company');
+const legendFilterMatches=p=>!legendFilter||(legendFilter.attr==='data-key-plan'?planKey(p)===legendFilter.value:p.company===legendFilter.value);
 // Theme: device preference by default, persisted locally, never in share URLs.
 function initTheme(){
   const root=document.documentElement;
@@ -180,7 +185,8 @@ function announceResults(delay=0){
 }
 function render(){
   performance.mark('ts-render-start');
-  selection=selectRows(watchingView?all.filter(p=>views.watching.includes(p.id)):all,state);
+  const selectedPool=legendFilter?all.filter(legendFilterMatches):all;
+  selection=selectRows(watchingView?selectedPool.filter(p=>views.watching.includes(p.id)):selectedPool,state);
   // Phase 4.5: All-configurations view for board benchmarks. Best path untouched.
   if(state.configuration==='all'&&BOARD_BENCHMARKS[normalizeBenchmark(state.benchmark)]){
     if(boardConfigTable){
@@ -617,7 +623,11 @@ function highlightChart(item){
 function restoreChartHighlight(){
   const keys=$('#color-key-items');
   const active=state.chartColors==='company'&&highlightedKey?keys.querySelector(`[${highlightedKey.attr}="${CSS.escape(highlightedKey.value)}"]`):null;
-  $$('.key-item').forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
+  $$('.key-item').forEach(b=>{
+    const filtered=!!legendFilter&&((legendFilter.attr==='data-key-plan'&&b.dataset.keyPlan===legendFilter.value)||(legendFilter.attr==='data-key-company'&&b.dataset.keyCompany===legendFilter.value));
+    b.classList.toggle('active',filtered);
+    b.setAttribute('aria-pressed',String(b===active||filtered));
+  });
   highlightChart(active);
 }
 function renderBars(){
@@ -647,20 +657,35 @@ function renderBars(){
   $('.bars-footer').hidden=!(remaining>0||expanded);
 }
 // Header sort indicators: only the sorted column shows an arrow, the glyph
-// follows the real traversal direction, and aria-sort carries the same state
-// for screen readers — the arrows themselves stay decorative (aria-hidden).
-const SORT_INDICATORS={value:{column:'cost',arrow:'↑',direction:'ascending'},intelligence:{column:'score',arrow:'↓',direction:'descending'},monthly:{column:'fee',arrow:'↑',direction:'ascending'},allowance:{column:'allowance',arrow:'↓',direction:'descending'}};
+// follows the real traversal direction (`dir`, or the mode's natural direction
+// when unset), and aria-sort carries the same state for screen readers — the
+// arrows themselves stay decorative (aria-hidden).
+const SORT_COLUMN_MODES={score:'intelligence',fee:'monthly',cost:'value',allowance:'allowance'};
+const SORT_NATURAL={value:'asc',intelligence:'desc',monthly:'asc',allowance:'desc'};
+const SORT_MODE_COLUMNS={value:'cost',intelligence:'score',monthly:'fee',allowance:'allowance'};
 const SORT_COLUMN_IDS={score:'score-th',fee:'fee-th',cost:'cost-th',allowance:'allowance-th'};
+const effectiveDir=()=>state.dir||SORT_NATURAL[state.sort]||'asc';
 function syncSortIndicators(){
-  const active=SORT_INDICATORS[state.sort]||SORT_INDICATORS.value;
-  for(const arrow of $$('.sort-arrow')){
-    const on=arrow.dataset.sortArrow===active.column;
-    arrow.hidden=!on;arrow.textContent=on?active.arrow:'';
+  const column=SORT_MODE_COLUMNS[state.sort]||'cost';
+  const dir=effectiveDir(),arrow=dir==='asc'?'↑':'↓';
+  for(const el of $$('.sort-arrow')){
+    const on=el.dataset.sortArrow===column;
+    el.hidden=!on;el.textContent=on?arrow:'';
   }
-  for(const [column,id] of Object.entries(SORT_COLUMN_IDS)){
+  for(const [col,id] of Object.entries(SORT_COLUMN_IDS)){
     const th=document.getElementById(id);
-    if(th)th.setAttribute('aria-sort',column===active.column?active.direction:'none');
+    if(th)th.setAttribute('aria-sort',col===column?(dir==='asc'?'ascending':'descending'):'none');
   }
+}
+// A column-header click sorts by that column; clicking the active column flips
+// its direction (natural → opposite → natural), and the state stays shareable.
+function sortByColumn(column){
+  const mode=SORT_COLUMN_MODES[column];if(!mode)return;
+  const natural=SORT_NATURAL[mode];
+  let dir='';
+  if(state.sort===mode){const effective=effectiveDir();dir=effective===natural?(natural==='asc'?'desc':'asc'):'';}
+  apply({sort:mode,dir},false);
+  announceResults();
 }
 function renderTable(){
   performance.mark('ts-ranking-start');
@@ -859,6 +884,7 @@ function activeFilterChips(){
   if(state.unique)add('unique','Best per model');
   if(state.frontier)add('frontier','Frontier');
   if(state.feeBand!=='all')add('feeBand',`Fee ${feeBandLabel(state.feeBand)}`);
+  if(legendFilter)chips.push(`<button class="chip filter-chip" data-clear-legend>Only ${esc(legendFilter.label)} <span aria-hidden="true">×</span></button>`);
   return chips;
 }
 function showBudgets(){
@@ -1100,12 +1126,16 @@ function bind(){
   bindHorizontalPanners();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
   $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,[el.name]:value};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
-  $('#chart-colors').addEventListener('change',e=>apply({chartColors:e.target.value},false));
+  $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
   $('#chart-labels').addEventListener('change',e=>apply({labels:e.target.value},false));
   $('#expand-chart').addEventListener('click',()=>apply({expanded:!state.expanded},false));
-  $('#sort').addEventListener('change',e=>{apply({sort:e.target.value});announceResults();});
+  $('#sort').addEventListener('change',e=>{apply({sort:e.target.value,dir:''});announceResults();});
+  for(const th of $$('[data-sort-header]')){
+    th.addEventListener('click',e=>{if(e.target.closest('button,a'))return;sortByColumn(th.dataset.sortHeader);});
+    th.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('button,a'))return;e.preventDefault();sortByColumn(th.dataset.sortHeader);});
+  }
   $('#show-api').addEventListener('change',e=>apply({api:e.target.checked}));
-  $('#reset').onclick=$('#empty-reset').onclick=()=>{watchingView=false;barsLimit=5;apply({...defaults,benchmark:state.benchmark});announceResults();};
+  $('#reset').onclick=$('#empty-reset').onclick=()=>{watchingView=false;legendFilter=null;barsLimit=5;apply({...defaults,benchmark:state.benchmark});announceResults();};
   const syncFilterDisclosure=()=>$('#mobile-filter').setAttribute('aria-expanded',getComputedStyle($('#filters')).display!=='none');
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);
@@ -1188,6 +1218,9 @@ function bind(){
     if(b.dataset.resetSection){const patch=RESET_SECTIONS[b.dataset.resetSection];if(patch){apply({...patch});announceResults();}}
     if(b.dataset.copyRow){copyRow(b.dataset.copyRow);}
     if(b.dataset.clearFilter){const key=b.dataset.clearFilter;apply(key==='provider'?{provider:'all'}:{[key]:defaults[key]});announceResults();}
+    if(b.hasAttribute('data-clear-legend')){legendFilter=null;render();announceResults();}
+    if(b.id==='chart-export-png')exportChart('png');
+    if(b.id==='chart-export-svg')exportChart('svg');
     if(b.id==='compare-export')exportCompare();
     if(b.id==='share-filters')copyShareUrl(location.href,$('#share-status'));
     if(b.id==='share-watchlist')exportViews();
@@ -1271,8 +1304,8 @@ function bind(){
   keys.addEventListener('pointerleave',restoreChartHighlight);keys.addEventListener('focusout',restoreChartHighlight);
   keys.addEventListener('click',e=>{const item=e.target.closest('.key-item');if(!item)return;
     const attr=item.hasAttribute('data-key-plan')?'data-key-plan':'data-key-company',value=item.getAttribute(attr);
-    highlightedKey=highlightedKey?.attr===attr&&highlightedKey?.value===value?null:{attr,value};
-    restoreChartHighlight();
+    legendFilter=legendFilter?.attr===attr&&legendFilter?.value===value?null:{attr,value,label:item.textContent.trim()};
+    render();announceResults(0);
   });
   let resizeFrame;
   new ResizeObserver(()=>{
@@ -1348,7 +1381,11 @@ function showCoverage(){
   const b=normalizeBenchmark(state.benchmark);
   const matched=models.filter(p=>scoreOf(p,{benchmark:b})!=null).length;
   const binfo=benchmarkInfo(meta,b);
-  modal('Score coverage',`<h2>${matched} / ${models.length} model families matched</h2><p>${esc(binfo.label)}${binfo.date?` · ${esc(binfo.date)}`:''}. ≈ = inferred alias; * = AA estimate.</p><div class="coverage-list">${models.map(p=>{const sc=scoreOf(p,{benchmark:b});return `<div><button class="text-button" data-detail="${esc(p.id)}">${esc(p.display)}</button><strong>${sc==null?'—':(matchOf(p,{benchmark:b})==='alias'?'≈':'')+sc+(estimatedOf(p,{benchmark:b})?'*':'')}</strong><small>${esc(sc==null?noteOf(p,{benchmark:b}):variantOf(p,{benchmark:b}))}</small></div>`;}).join('')}</div><p><a href="/data/aa-catalogue.json" download>Download v4.3.2 catalogue</a> · <a href="/data/aa-catalogue-v4.3.json" download>Download v4.3 catalogue</a> · <a href="/data/aa-catalogue-v4.2.json" download>Download v4.2 catalogue</a></p>`);
+  // Mapping references: every (point, board) pair with a reviewed mapping —
+  // the same rows the generated benchmark-points.csv carries.
+  const mappingCount=all.reduce((n,p)=>n+Object.values(BOARD_BENCHMARKS).filter(cfg=>p[cfg.field+'Match']&&p[cfg.field+'Match']!=='unmatched').length,0);
+  const standalone=location.protocol==='file:';
+  modal('Score coverage',`<h2>${matched} / ${models.length} model families matched</h2><p>${esc(binfo.label)}${binfo.date?` · ${esc(binfo.date)}`:''}. ≈ = inferred alias; * = AA estimate.</p><div class="coverage-list">${models.map(p=>{const sc=scoreOf(p,{benchmark:b});return `<div><button class="text-button" data-detail="${esc(p.id)}">${esc(p.display)}</button><strong>${sc==null?'—':(matchOf(p,{benchmark:b})==='alias'?'≈':'')+sc+(estimatedOf(p,{benchmark:b})?'*':'')}</strong><small>${esc(sc==null?noteOf(p,{benchmark:b}):variantOf(p,{benchmark:b}))}</small></div>`;}).join('')}</div><p><a href="/data/aa-catalogue.json" download>Download v4.3.2 catalogue</a> · <a href="/data/aa-catalogue-v4.3.json" download>Download v4.3 catalogue</a> · <a href="/data/aa-catalogue-v4.2.json" download>Download v4.2 catalogue</a> · ${standalone?`Mapping references (${mappingCount} rows) ship with the hosted edition.`:`<a href="/data/downloads/benchmark-points.csv" download>Download mapping references (${mappingCount} rows)</a>`}</p>`);
 }
 const TERMS={
   effective:{title:'Effective cost',body:'Monthly fee divided by usable tokens, multiplied by one million. It puts plans with different allowances and prices on one comparable per-token basis. Metered API references are shown for comparison but are not subscription rankings.'},
@@ -1373,6 +1410,46 @@ const DOWNLOAD_PACK=[
   {file:'benchmark-configurations.csv',label:'benchmark-configurations.csv',desc:'Every scored configuration row with harness, effort, score interval, cost and source.'},
   {file:'adopted.json',label:'adopted.json',desc:'Per-point adoption records with English decision notes and evidence links, pinned to the upstream revision.'},
 ];
+// Chart export: the live scatter is serialized with its computed paint styles
+// inlined (CSS classes do not travel with a saved file), then optionally
+// rasterized through a canvas for PNG. Works in the standalone edition too.
+const EXPORT_STYLE_PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-opacity','font-size','font-family','font-weight','font-style','letter-spacing','text-anchor','opacity','shape-rendering'];
+function serializeChart(){
+  const svg=$('#scatter svg');if(!svg)return null;
+  const clone=svg.cloneNode(true);
+  const source=[svg,...svg.querySelectorAll('*')],target=[clone,...clone.querySelectorAll('*')];
+  source.forEach((el,index)=>{
+    const computed=getComputedStyle(el);
+    for(const prop of EXPORT_STYLE_PROPS){const value=computed.getPropertyValue(prop);if(value)target[index].style.setProperty(prop,value);}
+  });
+  const W=Math.max(1,svg.viewBox.baseVal.width||plot?.W||900),H=Math.max(1,svg.viewBox.baseVal.height||plot?.H||500);
+  const background=getComputedStyle($('#scatter')).backgroundColor;
+  clone.setAttribute('width',String(W));clone.setAttribute('height',String(H));
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const backdrop=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  backdrop.setAttribute('width',String(W));backdrop.setAttribute('height',String(H));
+  if(background&&background!=='rgba(0, 0, 0, 0)')backdrop.setAttribute('fill',background);
+  clone.insertBefore(backdrop,clone.firstChild);
+  return {markup:clone.outerHTML,W,H};
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function exportChart(format){
+  const serialized=serializeChart();
+  if(!serialized){toast('There is no chart to export in this view.');return;}
+  const name=`token-signal-chart-${normalizeBenchmark(state.benchmark)}.${format}`;
+  if(format==='svg'){downloadBlob(new Blob([serialized.markup],{type:'image/svg+xml;charset=utf-8'}),name);toast('Chart exported as SVG.');return;}
+  const source=new Blob([serialized.markup],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(source);
+  try{
+    const image=new Image();image.src=url;await image.decode();
+    const scale=2,canvas=document.createElement('canvas');
+    canvas.width=serialized.W*scale;canvas.height=serialized.H*scale;
+    const context=canvas.getContext('2d');context.scale(scale,scale);context.drawImage(image,0,0);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!png)throw new Error('PNG encoding failed');
+    downloadBlob(png,name);toast('Chart exported as PNG.');
+  }catch{toast('The chart could not be rasterized here; export SVG instead.');}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+}
 function showDownloads(){
   const standalone=location.protocol==='file:';
   const rows=DOWNLOAD_PACK.map(item=>standalone
@@ -1381,7 +1458,7 @@ function showDownloads(){
   const revision=meta?.commit?`${esc(meta.commit.slice(0,7))}`:'unknown';
   const provenance=meta?.commit?`Generated from the pinned pricing bundle (revision ${revision}, pricing ${esc(meta.pricingDate)}) and byte-verified before every release, so the downloads always match the loaded snapshot.`:'Generated from the pinned pricing bundle.';
   const offlineNote=!standalone&&!navigator.onLine?'You are offline; a download needs a connection. ':'';
-  modal('Downloads',`<h2>Complete source data</h2><p>${provenance}</p><div class="download-list">${rows}</div>${standalone?`<p class="muted-note">This standalone edition serves no files, so the pack is not downloadable here. The same records are published by the <a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">upstream repository</a> at revision ${revision}.</p>`:`<p class="muted-note">${offlineNote}The <a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">upstream repository</a> publishes the source records at revision ${revision}.</p>`}`);
+  modal('Downloads',`<h2>Complete source data</h2><p>${provenance}</p><div class="download-list">${rows}</div><h3>Current chart</h3><p class="muted-note">Exports the plotted selection with its colors and labels baked in; the floating hover labels are screen chrome and are not included.</p><div class="download-actions"><button class="button" type="button" id="chart-export-png">Chart · PNG</button><button class="button" type="button" id="chart-export-svg">Chart · SVG</button></div>${standalone?`<p class="muted-note">This standalone edition serves no files, so the pack is not downloadable here. The same records are published by the <a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">upstream repository</a> at revision ${revision}.</p>`:`<p class="muted-note">${offlineNote}The <a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">upstream repository</a> publishes the source records at revision ${revision}.</p>`}`);
 }
 
 // Floating statistics card: a PiP-style overlay on 4:3-or-wider viewports.

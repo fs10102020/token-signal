@@ -204,9 +204,22 @@ await p.locator('#price-min').fill('');await p.locator('#price-max').fill('');
 assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);ok('Invalid ranges explain the empty result and recover');
 await p.locator('#chart-colors').selectOption('company');await p.locator('#color-key summary').click();
 const colors=await p.locator('.key-item i').evaluateAll(els=>els.map(e=>e.style.background));assert.equal(new Set(colors).size,colors.length);
-await p.locator('.key-item').first().focus();assert.ok(await p.locator('.point-dimmed').count()>0);
+await p.locator(".key-item").first().focus();assert.ok(await p.locator(".point-dimmed").count()>0);
 await p.locator('.key-item').first().press('Enter');assert.equal(await p.locator('.key-item').first().getAttribute('aria-pressed'),'true');
-await p.locator('#chart-labels').focus();assert.ok(await p.locator('.point-dimmed').count()>0);ok('Distinct color key, keyboard and persistent highlight');
+await p.locator('#chart-labels').focus();
+assert.equal(await p.locator('.key-item').first().getAttribute('aria-pressed'),'true','the pressed entry survives focus leaving the key');
+assert.equal(await p.locator('#active-filters [data-clear-legend]').count(),1,'the legend filter persists until cleared');
+assert.equal(await p.locator('#ranking-body tr').first().locator('.model-sub').count(),1);
+const pressed=await p.locator('.key-item').first().evaluate(el=>el.dataset.keyPlan?{attr:'plan',value:el.dataset.keyPlan}:{attr:'company',value:el.dataset.keyCompany});
+if(pressed.attr==='plan'){
+  assert.ok((await p.locator('#ranking-body tr').first().locator('.model-link').getAttribute('data-detail')).startsWith(pressed.value),'rows stay scoped to the pressed plan');
+}else{
+  const plotted=await p.locator('#scatter .point').evaluateAll(els=>els.map(el=>el.dataset.company));
+  assert.ok(plotted.length>0&&plotted.every(v=>v===pressed.value),'the chart stays scoped to the pressed company');
+}
+await p.locator('#active-filters [data-clear-legend]').evaluate(el=>el.click());
+assert.equal(await p.locator('#active-filters [data-clear-legend]').count(),0);
+ok('Distinct color key, keyboard isolation and a persistent click filter');
 const overlap=p.locator('.point').filter({has:p.locator('title')});
 const pt=p.locator('.point[data-overlap]:not([data-overlap="1"])').first();await pt.focus();await pt.press('Enter');
 assert.match(await p.locator('#modal-content h2').textContent(),/overlapping/);assert.ok(await p.locator('.overlap-list button').count()>1);
@@ -322,16 +335,16 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
  }
 }ok('320–1440px: no page overflow, visible appearance, equal controls, nav breakpoint, filter disclosure');
 await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:out+'/zoom-text.png',fullPage:true});await p.evaluate(()=>document.documentElement.style.fontSize='');ok('200% text setting and zoom-equivalent narrow viewport');
-// Catalogue downloads moved into Score coverage and must stay reachable at every breakpoint.
+// Catalogue and mapping downloads live in Score coverage and must stay reachable at every breakpoint.
 for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
   await p.locator('.site-footer [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
   const links=p.locator('#modal a[download]');
-  assert.equal(await links.count(),3,'catalogue downloads missing at '+width+'px');
-  for(let i=0;i<3;i++)assert.ok(await links.nth(i).isVisible(),`catalogue download ${i} hidden at ${width}px`);
+  assert.equal(await links.count(),4,'coverage downloads missing at '+width+'px');
+  for(let i=0;i<4;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
   await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
-ok('Catalogue downloads reachable from Score coverage at 390–1440px');
+ok('Catalogue and mapping downloads reachable from Score coverage at 390–1440px');
 await p.setViewportSize({width:1440,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
 await p.locator('#bars-more').click();const snapshot=await p.locator('#ranking-body').textContent(),url=p.url();
 await p.route('https://api.github.com/**',route=>route.abort());await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);assert.equal(await p.locator('#ranking-body').textContent(),snapshot);assert.equal(p.url(),url);assert.equal(await p.locator('.bar-row').count(),10);assert.match(await p.locator('#toast').textContent(),/Could not refresh/);await p.unroute('https://api.github.com/**');ok('Network refresh failure preserves data, URL and allowance depth');

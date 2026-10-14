@@ -21,6 +21,7 @@ export const SUITES = [
   'check-downloads',
   'check-fee-bands',
   'check-evidence',
+  'check-ranking',
   'check-compact',
   'check-topbar-presets',
   'check-performance',

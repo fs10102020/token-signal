@@ -55,7 +55,11 @@ try{
  await p.locator('.point').first().focus();await p.keyboard.press('End');await expect(p.locator('.point').last()).toBeFocused();
  await p.keyboard.press('Home');await expect(p.locator('.point').first()).toBeFocused();await p.keyboard.press('Escape');
  await p.setViewportSize({width:1420,height:1000});await expect(p.locator('#chart-selection')).toContainText('Select a point');
- await p.keyboard.press('Space');await expect(p.locator('#chart-selection-detail')).toBeVisible();await p.keyboard.press('Tab');await expect(p.locator('#chart-selection-detail')).toBeFocused();
+ await p.keyboard.press('Space');await expect(p.locator('#chart-selection-detail')).toBeVisible();
+ // The unmatched disclosure sits between the plot and the fixed panel, so it
+ // is the first focus stop; the next Tab reaches the panel action.
+ await p.keyboard.press('Tab');await expect(p.locator('#unmatched-note>summary')).toBeFocused();
+ await p.keyboard.press('Tab');await expect(p.locator('#chart-selection-detail')).toBeFocused();
  ok('Toggle-free selection, empty-space clear, stable plot bounds and Home/End/Space/Tab support');
  await p.locator('#chart-selection-detail').click();
  // Space may have selected a covered point, which opens the chooser; steer to a

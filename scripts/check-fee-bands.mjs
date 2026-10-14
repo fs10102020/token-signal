@@ -99,6 +99,24 @@ try{
   assert.deepEqual(await titles(),expectedRows({...defaults,feeBand:'0-30',bars:'allowance'}).slice(0,5).map(x=>`${x.display} · ${x.plan}`));
   ok('Shared links and the allowance measure both keep the active band');
 
+  // 5. Fee chips right-align to the panel edge at desktop and phone widths:
+  // the trailing chip's right edge lands on the header's content edge (the
+  // same 16px inset the header reserves via its own padding, where the tabs
+  // end). The row container spans margin-to-margin, so the chip edge is the
+  // geometry an alignment declaration actually moves.
+  for (const w of [1440, 390]) {
+    await p.setViewportSize({width: w, height: 900});
+    await p.goto(base + '?bars=allowance');
+    await p.waitForSelector('.bar-row');
+    const g = await p.evaluate(() => {
+      const chips = [...document.querySelectorAll('.efficiency-panel .fee-bands .fee-band')].map(c => c.getBoundingClientRect().right);
+      const head = document.querySelector('.efficiency-panel .panel-header');
+      return {dr: Math.max(...chips), hr: head.getBoundingClientRect().right - parseFloat(getComputedStyle(head).paddingRight)};
+    });
+    assert.ok(Math.abs(g.dr - g.hr) <= 2, JSON.stringify({w, g}));
+  }
+  ok('Fee chips right-align to the panel edge at desktop and phone widths');
+
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));
   console.log(JSON.stringify({checks:checks.length,errors}));

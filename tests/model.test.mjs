@@ -150,6 +150,12 @@ test('invalid refresh payload cannot replace a working dataset',()=>{
   assert.throws(()=>validatePayload({...data,boards:{}}));
   assert.throws(()=>validateMeta({commit:'bad',pricingDate:'x'}));
 });
+test('unknown allowance confidence is rejected before adoption',()=>{
+  const row={...data.points[0],id:'confidence-probe',confidence:'guessed'};
+  assert.throws(()=>validatePayload({...data,points:[row]}),/allowance confidence/);
+  const ok=validatePayload({...data,points:[{...data.points[0],id:'confidence-probe-ok',confidence:'high'}]});
+  assert.equal(ok.points.length,1);
+});
 test('catalogue refresh retains archived maps and separates intelligence from coding',()=>{
   const models=[...new Map(all.map(p=>[p.model,p])).values()];
   assert.equal(Object.keys(meta.modelScores).length,47);

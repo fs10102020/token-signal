@@ -91,6 +91,7 @@ export function validatePayload(data){
     if(p.unmetered===true&&!unmetered)throw new Error('Invalid unmetered promotion');
     if(typeof p.id!=='string'||ids.has(p.id)||typeof p.model!=='string'||typeof p.plan!=='string'||typeof p.vendor!=='string'||!['subscription','metered'].includes(p.billing)||!(Number.isFinite(p.real_usd_per_mtok)&&(p.real_usd_per_mtok>0||unmetered)))throw new Error('Invalid pricing row');
     if(p.billing==='subscription'&&(!(Number.isFinite(p.price_usd)&&p.price_usd>0)||!(Number.isFinite(p.monthly_yi)&&p.monthly_yi>0)&&!unmetered))throw new Error('Invalid subscription allowance');
+    if(p.confidence!=null&&!['high','medium','low'].includes(p.confidence))throw new Error('Unknown allowance confidence; review before adoption');
     for(const key of ['aa_intelligence_index__score','aa_coding_agent_index__score'])if(p[key]!=null&&(!Number.isFinite(p[key])||p[key]<0||p[key]>100))throw new Error('Invalid benchmark score');
     ids.add(p.id);
   }return data;

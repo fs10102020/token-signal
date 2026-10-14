@@ -72,7 +72,10 @@ for model,match in target.items():
     archived=meta.get('modelScoresV43',{}).get(model,{})
     candidates=[match.get('logo'),archived.get('logo'),meta.get('companies',{}).get(fresh['company'],{}).get('logo')]
     logo=next((name for name in candidates if name and (root/'assets'/name).is_file()),None)
-    target[model]={**match,**fresh,'logo':logo}
+    # Re-stamp provenance at refresh time: these values were just re-verified
+    # against the live payload, so a refreshed mapping never keeps a stale
+    # verification date (single source for modelScoresV432 stamps).
+    target[model]={**match,**fresh,'logo':logo,'checkedAt':result['retrievedAt'][:10],'sourceCommit':meta.get('commit')}
 meta[target_key]=target
 if want=='4.3.2':
   meta['aaVersionV432']='4.3.2';meta['aaDateV432']=result['retrievedAt'][:10];meta['aaCatalogueV432Count']=len(records)

@@ -289,6 +289,23 @@ html[data-loading] .bars { min-height: 360px; }
 .ranking-table[data-hide-cost] th:nth-child(7),.ranking-table[data-hide-cost] td:nth-child(7),
 .ranking-table[data-hide-tokens] th:nth-child(8),.ranking-table[data-hide-tokens] td:nth-child(8) { display: none; }
 .chart-note { margin: 8px 16px 0; font-size: 11px; color: var(--muted); min-height: 1.4em; }
+/* Unmatched note as a disclosure: the summary keeps the reserved 1.4em line
+   (no layout shift) and an empty count hides it with visibility, matching the
+   sparse note's CLS-safe pattern. */
+.unmatched-fold>summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 4px; }
+.unmatched-fold>summary::-webkit-details-marker { display: none; }
+.unmatched-fold[data-count="0"]>summary { visibility: hidden; }
+.unmatched-caret { font-size: 9px; }
+.unmatched-fold[open] .unmatched-caret { transform: rotate(180deg); display: inline-block; }
+.unmatched-list { display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: 220px; overflow: auto; margin: 4px 0 0; overscroll-behavior: contain; }
+.unmatched-list .text-button { font-size: 11px; text-align: start; }
+/* Adoption-evidence block in the detail modal. */
+.evidence-box { display: grid; gap: 6px; margin: 8px 0; }
+.evidence-box>p { margin: 0; }
+.evidence-fold { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; background: var(--panel2); }
+.evidence-fold>summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.evidence-fold ul { margin: 6px 0 2px; padding-inline-start: 18px; display: grid; gap: 3px; }
+.evidence-fold a { overflow-wrap: anywhere; }
 /* The sparse-board note keeps its reserved line at all times: the empty state
    is hidden with `visibility` (layout box intact), so text arriving after the
    async data load can never shift the chart column below it. A `hidden`

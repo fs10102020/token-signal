@@ -1,4 +1,6 @@
-export const SOURCE_REPO = 'https://github.com/Fei2411/real-api-pricing';
+// Upstream repo links use the FeiZhuLulu owner name everywhere in this repo's
+// docs and CLI; GitHub redirects the renamed owner, so both spellings resolve.
+export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
 export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,

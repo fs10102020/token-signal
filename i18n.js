@@ -25,8 +25,37 @@ export function setLang(next) {
   return lang;
 }
 
+// Compiled-template cache: interpolate runs for every rendered variable
+// string (the chart resolves one label per point per render), so each
+// template is split once into literal/variable segments and rebuilt with
+// plain concatenation instead of a per-call regex. Semantics are unchanged:
+// unknown or null variables keep their literal {key} placeholder.
+const PARTS = new Map();
+function compileSegments(template) {
+  let seg = PARTS.get(template);
+  if (!seg) {
+    seg = [];
+    let last = 0;
+    template.replace(/\{(\w+)\}/g, (match, key, index) => { seg.push(template.slice(last, index), key); last = index + match.length; return match; });
+    seg.push(template.slice(last));
+    if (PARTS.size >= 4096) PARTS.clear();
+    PARTS.set(template, seg);
+  }
+  return seg;
+}
 export function interpolate(template, vars) {
-  return String(template).replace(/\{(\w+)\}/g, (match, key) => (vars && vars[key] != null ? String(vars[key]) : match));
+  const src = String(template);
+  if (!src.includes('{')) return src;
+  const seg = compileSegments(src);
+  let out = '';
+  for (let i = 0; i < seg.length; i += 2) {
+    out += seg[i];
+    const key = seg[i + 1];
+    if (key === undefined) break;
+    const value = vars ? vars[key] : undefined;
+    out += value != null ? String(value) : '{' + key + '}';
+  }
+  return out;
 }
 
 export function t(key, vars) {

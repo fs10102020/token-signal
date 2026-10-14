@@ -356,7 +356,7 @@ function renderScatter(){
   // The plot payload is cached so zoom/pan re-renders reuse it untouched.
   chartCtx={points,scored,binfo,scoreName};
   syncChartDomain(chartDomain(points));
-  drawChartPlot();
+  drawChartPlot(m);
   performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
 function scatterMetrics(){
@@ -427,15 +427,19 @@ function syncZoomUI(){
 }
 // Draws (or redraws) the plot from chartCtx + chartView: grid, annotations,
 // points, label layer and selection state all re-project on every view change.
-function drawChartPlot(){
+// `m` (scatterMetrics) is passed by renderScatter, which already measured the
+// box — re-reading clientWidth after its own style writes forced a second
+// full layout flush inside the measured chart render; zoom/pan callers omit
+// it and get a fresh measurement.
+function drawChartPlot(m=scatterMetrics()){
   const scatter=$('#scatter'),{points,scored,binfo,scoreName}=chartCtx;
   const focusedId=scatter.contains(document.activeElement)&&document.activeElement.dataset?.point?document.activeElement.dataset.point:null;
   const panelFocus=$('#chart-selection').contains(document.activeElement)?document.activeElement.id:null;
   const previousSelection=ix.selected;
   ix.geometry=null;plot=null;
-  const m=scatterMetrics();
   const {W,H,L,R,T,B,iw,ih}=m;
   const {x0,x1,y0,y1}=chartView,fit=isChartFit();
+  const scoreNameLower=scoreName.toLowerCase();
   const x=n=>L+(Math.log10(n)-x0)/(x1-x0)*iw,y=n=>T+ih-(n-y0)/(y1-y0)*ih;
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(t('chart.scatterAria',{label:binfo.label}))}" aria-describedby="chart-instructions"><defs><clipPath id="plot-clip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs><rect x="${L}" y="${T}" width="${iw}" height="${ih}" class="chart-glow"/>`;
   // Fit views keep the historical decade-only grid; a zoomed window falls
@@ -465,26 +469,34 @@ function drawChartPlot(){
     const p=group[0],xx=x(costOf(p,state)),yy=y(scoreOf(p,state)),api=p.billing==='metered',g=gradeOf(p.id);
     const col=api?'var(--api)':gradeColor(g);
     const r=api?5:6;
-    const label=t(group.length>1?'point.labelOverlap':'point.label',{display:p.display,plan:p.plan,scoreName:scoreName.toLowerCase(),score:scoreText(p),short:binfo.short,cost:precise(costOf(p,state)),count:group.length});
+    const members=group.map(q=>({plan:planKey(q),company:q.company}));
+    const label=t(group.length>1?'point.labelOverlap':'point.label',{display:p.display,plan:p.plan,scoreName:scoreNameLower,score:scoreText(p),short:binfo.short,cost:precise(costOf(p,state)),count:group.length});
     const gid='split-'+idx++;
     if(state.chartColors==='company')svg+=`<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0"><stop offset="50%" stop-color="${esc(companyColor(p))}"/><stop offset="50%" stop-color="${esc(planColor(p))}"/></linearGradient></defs>`;
     const fill=state.chartColors==='company'?`url(#${gid})`:col;
     const stroke=api?'var(--api-stroke)':state.chartColors==='company'?'var(--key-stroke)':col;
-    svg+=`<g class="plot-mark"><circle class="point" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" tabindex="${idx===1?'0':'-1'}" role="button" aria-label="${esc(label)}" aria-pressed="false" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home End Space Enter Escape" data-point="${esc(p.id)}" data-plan="${esc(planKey(p))}" data-company="${esc(p.company)}" data-overlap="${group.length}" data-members="${esc(JSON.stringify(group.map(q=>({plan:planKey(q),company:q.company}))))}"></circle>`;
+    svg+=`<g class="plot-mark"><circle class="point" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" tabindex="${idx===1?'0':'-1'}" role="button" aria-label="${esc(label)}" aria-pressed="false" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home End Space Enter Escape" data-point="${esc(p.id)}" data-plan="${esc(planKey(p))}" data-company="${esc(p.company)}" data-overlap="${group.length}" data-members="${esc(JSON.stringify(members))}"></circle>`;
     if(group.length>1)svg+=`<text x="${xx}" y="${yy+2.5}" class="overlap-count" text-anchor="middle" aria-hidden="true">${group.length}</text>`;
     svg+='</g>';
-    chartPoints.push({id:p.id,x:xx,y:yy,p,group,label,frontier:frontier.some(q=>group.some(g=>g.id===q.id))});
+    chartPoints.push({id:p.id,x:xx,y:yy,p,group,label,members,frontier:frontier.some(q=>group.some(g=>g.id===q.id))});
   }
   svg+='</g></svg>';
   scatter.innerHTML=svg+'<div class="label-layer" id="plot-labels" aria-hidden="true"></div><button class="icon-button" id="label-lock" type="button" aria-pressed="false" title="'+esc(t('chart.labelLock'))+'" aria-label="'+esc(t('chart.labelLock'))+'"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button>';
   plot={W,H,bounds:{x:L,y:T,w:iw,h:ih},dom:chartDom,points:chartPoints,byId:new Map(chartPoints.map(p=>[p.id,p]))};
-  for(const p of plot.points){p.el=scatter.querySelector(`[data-point="${CSS.escape(p.id)}"]`);p.mark=p.el.parentElement;}
+  const dotEls=new Map();
+  for(const el of scatter.querySelectorAll('.point'))dotEls.set(el.dataset.point,el);
+  // One traversal for every point: a per-point `[data-point="..."]` selector
+  // re-parses a fresh attribute selector string per dot and cost ~11ms cold
+  // at chart densities past 150 points (measured under the perf profile).
+  for(const p of plot.points){p.el=dotEls.get(p.id);p.mark=p.el.parentElement;}
   restoreChartHighlight();
   syncZoomUI();
   renderChartLabels();
   ix.selected=plot.points.find(p=>p.group.some(row=>row.id===previousSelection))?.id||null;
   ix.focused=plot.byId.has(ix.focused)?ix.focused:plot.points[0].id;
-  for(const p of plot.points)p.el.tabIndex=p.id===ix.focused?0:-1;
+  // Only touch dots whose tabIndex actually changes: attr writes on all ~200
+  // SVG circles dirtied style each render for 0-1 real changes.
+  for(const p of plot.points){const tab=p.id===ix.focused?0:-1;if(p.el.tabIndex!==tab)p.el.tabIndex=tab;}
   ix.hovered=null;renderChartSelection();
   ix.restoring=true;
   if(focusedId)(plot.byId.get(focusedId)?.el||$('#chart-labels')).focus({preventScroll:true});
@@ -741,8 +753,15 @@ function pointerPoint(event){
   return nearest;
 }
 function highlightChart(item){
+  if(!plot)return;
   const pk=item?.dataset.keyPlan,co=item?.dataset.keyCompany;
-  $$('#scatter .point').forEach(c=>{const matches=!item||JSON.parse(c.dataset.members).some(m=>(!pk||m.plan===pk)&&(!co||m.company===co));c.classList.toggle('point-dimmed',!matches);c.classList.toggle('point-highlighted',!!item&&matches);});
+  // Iterate the plot model (each point carries its parsed members) instead of
+  // re-querying every dot and re-parsing its data-members JSON per render.
+  for(const p of plot.points){
+    const matches=!item||p.members.some(m=>(!pk||m.plan===pk)&&(!co||m.company===co));
+    p.el.classList.toggle('point-dimmed',!matches);
+    p.el.classList.toggle('point-highlighted',!!item&&matches);
+  }
 }
 function restoreChartHighlight(){
   const keys=$('#color-key-items');
@@ -789,16 +808,26 @@ const SORT_NATURAL={value:'asc',intelligence:'desc',monthly:'asc',allowance:'des
 const SORT_MODE_COLUMNS={value:'cost',intelligence:'score',monthly:'fee',allowance:'allowance'};
 const SORT_COLUMN_IDS={score:'score-th',fee:'fee-th',cost:'cost-th',allowance:'allowance-th'};
 const effectiveDir=()=>state.dir||SORT_NATURAL[state.sort]||'asc';
+// The sort arrows and column headers are static markup, resolved once here
+// instead of re-queried every render pass.
+let sortIndicatorEls=null;
+function sortIndicatorCache(){
+  if(!sortIndicatorEls)sortIndicatorEls={arrows:$$('.sort-arrow'),ths:Object.entries(SORT_COLUMN_IDS).map(([col,id])=>[col,document.getElementById(id)])};
+  return sortIndicatorEls;
+}
 function syncSortIndicators(){
   const column=SORT_MODE_COLUMNS[state.sort]||'cost';
   const dir=effectiveDir(),arrow=dir==='asc'?'↑':'↓';
-  for(const el of $$('.sort-arrow')){
+  const {arrows,ths}=sortIndicatorCache();
+  for(const el of arrows){
     const on=el.dataset.sortArrow===column;
+    if(el.hidden===!on&&el.textContent===(on?arrow:''))continue;
     el.hidden=!on;el.textContent=on?arrow:'';
   }
-  for(const [col,id] of Object.entries(SORT_COLUMN_IDS)){
-    const th=document.getElementById(id);
-    if(th)th.setAttribute('aria-sort',col===column?(dir==='asc'?'ascending':'descending'):'none');
+  for(const [col,th] of ths){
+    if(!th)continue;
+    const next=col===column?(dir==='asc'?'ascending':'descending'):'none';
+    if(th.getAttribute('aria-sort')!==next)th.setAttribute('aria-sort',next);
   }
 }
 // A column-header click sorts by that column; clicking the active column flips
@@ -815,9 +844,17 @@ function renderTable(){
   performance.mark('ts-ranking-start');
   syncSortIndicators();
   const rows=selection.rows,slice=rows.slice((page-1)*pageSize,page*pageSize);
+  // Constant cell strings resolve once per render instead of once per cell
+  // (~7 dictionary hits per row for literals that never vary), and one onPlan
+  // interpolation per row replaces the four identical ones the row's aria
+  // labels used to make.
+  const perMonth=esc(t('stats.perMonth')),allowanceLabel=esc(t('row.allowanceLabel')),copyTitle=esc(t('row.copyTitle'));
+  const watchAddTitle=esc(t('row.watchAddTitle')),watchRemoveTitle=esc(t('row.watchRemoveTitle'));
+  const noScoreTitle=t('row.noScoreTitle'),estimatedSuffix=t('row.estimatedSuffix'),noFiniteRate=esc(t('row.noFiniteRate'));
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p),cid=canonicalId(p.id),watched=views.watching.includes(cid),conf=confidenceCell(p);
-    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||t('row.noScoreTitle')):variantOf(p,state)+(estimated(p)?t('row.estimatedSuffix'):''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:conf.value,allowance:p.confidence}))}"`:''}>${esc(conf.value)}${conf.differs?'†':''}</td><td><span class="money">${money(p.price_usd)}<small> ${esc(t('stats.perMonth'))}</small></span></td><td><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${esc(t('row.noFiniteRate'))}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${esc(t('row.allowanceLabel'))}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${esc(t('row.copyTitle'))}" aria-label="${esc(t('row.copyAria',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${esc(t(watched?'row.watchRemoveTitle':'row.watchAddTitle'))}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">${icon('chevron')}</button></div></td></tr>`;
+    const onPlan=t('row.onPlan',{model:p.display,plan:p.plan});
+    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:conf.value,allowance:p.confidence}))}"`:''}>${esc(conf.value)}${conf.differs?'†':''}</td><td><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;

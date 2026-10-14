@@ -509,6 +509,102 @@ try{
     assert.equal(d2.docked, 'left');
     assert.equal(Math.round(d2.top), Math.round(d.top - 96));
   });
+  await scenario('Undock emerges from the repositioned pill, not its pre-dock home', {}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    assert.equal(d0.docked, 'left');
+    await p.locator('#stats-dock').focus();
+    for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60); }
+    const d2 = await dockState(p);
+    assert.ok(d2.top - d0.top >= 120, JSON.stringify({d0, d2}));
+    const stored = JSON.parse(d2.stored);
+    await p.locator('#stats-dock').click(); await p.waitForTimeout(650);
+    const u = await dockState(p);
+    assert.equal(u.docked, null); assert.equal(u.animations, 0);
+    const pad = (u.height - 112) / 2;
+    assert.ok(Math.abs(u.top - (d2.top - pad)) <= 2, JSON.stringify({u, d2, pad}));
+    assert.ok(Math.abs(u.left - stored.restore.x) <= 2, JSON.stringify({u, stored}));
+    assert.ok(Math.abs(u.top - stored.restore.y) > 60, 'restore.y must not be the target: ' + JSON.stringify({u, stored}));
+  });
+  await scenario('Undock after a reload still emerges from the repositioned pill', {}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    assert.equal(d0.docked, 'left');
+    await p.locator('#stats-dock').focus();
+    for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60); }
+    const moved = await dockState(p);
+    assert.ok(moved.top - d0.top >= 120, JSON.stringify({d0, moved}));
+    await p.reload(); await p.waitForSelector('.bar-row');
+    const d2 = await dockState(p);
+    assert.equal(d2.docked, 'left');
+    assert.ok(Math.abs(d2.top - moved.top) <= 1.5, JSON.stringify({moved, d2}));
+    const stored = JSON.parse(d2.stored);
+    await p.locator('#stats-dock').click(); await p.waitForTimeout(650);
+    const u = await dockState(p);
+    assert.equal(u.docked, null); assert.equal(u.animations, 0);
+    const pad = (u.height - 112) / 2;
+    assert.ok(Math.abs(u.top - (d2.top - pad)) <= 2, JSON.stringify({u, d2, pad}));
+    assert.ok(Math.abs(u.left - stored.restore.x) <= 2, JSON.stringify({u, stored}));
+    assert.ok(Math.abs(u.top - stored.restore.y) > 60, 'restore.y must not be the target: ' + JSON.stringify({u, stored}));
+  });
+  await scenario('Reduced motion: the undock lands on the repositioned pill, instantly', {reducedMotion:'reduce'}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    assert.equal(d0.docked, 'left');
+    await p.locator('#stats-dock').focus();
+    for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60); }
+    const d2 = await dockState(p);
+    assert.ok(d2.top - d0.top >= 120, JSON.stringify({d0, d2}));
+    const stored = JSON.parse(d2.stored);
+    await p.locator('#stats-dock').click();
+    await p.waitForTimeout(30);
+    const u = await dockState(p);
+    assert.equal(u.docked, null); assert.equal(u.animations, 0);
+    const pad = (u.height - 112) / 2;
+    assert.ok(Math.abs(u.top - (d2.top - pad)) <= 2, JSON.stringify({u, d2, pad}));
+    assert.ok(Math.abs(u.left - stored.restore.x) <= 2, JSON.stringify({u, stored}));
+  });
+  await scenario('The undock slide stays on the repositioned pill line with no frame jumps', {}, async p => {
+    await dragIntoEdge(p, 'left', 300); await p.waitForTimeout(650);
+    const d0 = await dockState(p);
+    assert.equal(d0.docked, 'left');
+    await p.locator('#stats-dock').focus();
+    for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60); }
+    const d2 = await dockState(p);
+    assert.ok(d2.top - d0.top >= 120, JSON.stringify({d0, d2}));
+    // Per-frame trail, like the dock morph scenario above. The animations are
+    // pre-slowed on the undock click itself: the window bubble listener runs
+    // right after the dock's own click handler, in the same task that creates
+    // them, so no full-rate frame can slip in first.
+    await p.evaluate(() => {
+      window.__morphTrail = [];
+      const tick = () => {
+        const el = document.querySelector('#stats-shell');
+        if (el && window.__morphTrail.length < 400) { const r = el.getBoundingClientRect(); window.__morphTrail.push({t: performance.now(), x: r.x, y: r.y}); }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      window.addEventListener('click', () => { window.__releaseT = performance.now(); document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } }); }, { once: true });
+    });
+    await p.locator('#stats-dock').click();
+    await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } }); });
+    await p.waitForTimeout(2400);
+    const rects = await p.evaluate(() => window.__morphTrail.filter(f => f.t >= window.__releaseT));
+    const u = await dockState(p);
+    assert.equal(u.docked, null); assert.equal(u.animations, 0);
+    assert.ok(rects.length >= 20, 'trail too short: ' + rects.length);
+    const pad = (u.height - 112) / 2;
+    const yLine = d2.top - pad;
+    // The morph's own start offset is clamped (fullH < pillH here), so the slide
+    // begins on the pill-top line and eases onto the derived raw-pad line: pin both
+    // endpoints (the settle drift stays inside the per-frame continuity bound below).
+    const yStart = d2.top - Math.max(0, (u.height - 112) / 2);
+    assert.ok(Math.abs(rects[0].y - yStart) <= 2, 'first frame must sit on the slide-start line: ' + JSON.stringify({first: rects[0], yStart, d2, pad}));
+    assert.ok(Math.abs(rects[rects.length - 1].y - yLine) <= 2, 'last frame must reach the derived target: ' + JSON.stringify({last: rects[rects.length - 1], yLine, d2, pad}));
+    for (let i = 1; i < rects.length; i++) {
+      assert.ok(Math.abs(rects[i].y - rects[i - 1].y) <= 8, JSON.stringify({i, prev: rects[i - 1], cur: rects[i]}));
+    }
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

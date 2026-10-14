@@ -1829,6 +1829,13 @@ function bindFloatingStats(){
       card.w = pillWpx(); card.h = PILL_H; bounds = null;
       target = dockPos(side, first.height);
       card.w = w; card.h = h; bounds = null;
+    } else if (card.restore && first.width > 0) {
+      // Undock emerges from the repositioned pill: y is derived live from
+      // the pill rect (center-on-center via pad, so the slide's vertical
+      // component is zero); x keeps restore.x because the pill can never
+      // move horizontally (dockDrag is Y-only, x re-pinned per frame).
+      const pad = (card.h - first.height) / 2;
+      target = clamp({x: card.restore.x, y: first.y - pad});
     } else target = clamp(card.restore || defaultPos());
     if (animate) {
       const fullW = card.w, fullH = card.h;

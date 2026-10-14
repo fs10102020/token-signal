@@ -133,6 +133,18 @@ test('CSV carries board score interval, self-report flag and mapping confidence'
   assert.equal(qr[qh.indexOf('Self-reported')],'');
   assert.equal(qr[qh.indexOf('Mapping confidence')],all[0].confidence);
 });
+test('CSV exports Unmetered for unmetered promotions and keeps numeric rates otherwise',()=>{
+  const parse=l=>l.split('","').map((c,i,a)=>(i===0?c.replace(/^"/,''):i===a.length-1?c.replace(/"$/,''):c));
+  const unmetered=all.find(p=>p.unmetered);assert.ok(unmetered,'fixture includes the unmetered promotion');
+  const u=csvFor([unmetered],defaults,meta).split('\r\n');
+  const uh=parse(u[0]),ur=parse(u[1]);
+  assert.equal(ur[uh.indexOf('Effective USD per million tokens')],'Unmetered');
+  assert.equal(ur[uh.indexOf('Usable tokens at selected utilization')],'Unmetered');
+  const metered=all.find(p=>p.billing==='metered');
+  const m=csvFor([metered],defaults,meta).split('\r\n');
+  const mh=parse(m[0]),mr=parse(m[1]);
+  assert.match(mr[mh.indexOf('Effective USD per million tokens')],/^\d+\.\d{8}$/,'metered rows keep the numeric rate');
+});
 test('invalid refresh payload cannot replace a working dataset',()=>{
   assert.throws(()=>validatePayload({generatedAt:'today',points:[{id:'broken'}]}));assert.throws(()=>validatePayload({...data,points:[data.points[0],data.points[0]]}));
   assert.throws(()=>validatePayload({...data,boards:{}}));

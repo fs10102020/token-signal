@@ -177,6 +177,25 @@ await p.locator('#special').check();assert.equal(await p.locator('[data-preset=a
 await p.locator('#special').uncheck();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),true);
 await p.locator('#sort').selectOption('monthly');assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
 await p.locator('#sort').selectOption('value');ok('Current-offers chip tracks every control it would reset');
+{
+  // Arena boards have no high-score threshold; the chip must not mint an
+  // invalid "null" score floor, and threshold boards must keep applying it.
+  await p.goto(base+'?benchmark=board-code-arena');await p.waitForSelector('.bar-row');
+  const before=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);
+  await p.locator('[data-preset=intelligence]').click();
+  assert.equal(/scoreMin=/.test(new URL(p.url()).search),false,`URL must not carry a null score floor: ${p.url()}`);
+  await expect(p.locator('#filter-validation')).toBeEmpty();
+  const label=await p.locator('#page-label').textContent();
+  assert.ok(/of \d+ options/.test(label),`ranking still lists options (${label})`);
+  assert.equal(Number(label.match(/of (\d+) options/)[1]),before,'ranking unchanged on arena boards');
+  assert.equal(await p.locator('[data-preset=intelligence]').evaluate(el=>el.classList.contains('active')),false,'chip stays inactive without a threshold');
+  await p.goto(base+'?benchmark=aa-intelligence-4.3.2');await p.waitForSelector('.bar-row');
+  await p.locator('[data-preset=intelligence]').click();
+  assert.equal(await p.locator('#score-min').inputValue(),'45','threshold boards still fill the score floor');
+  assert.equal(await p.locator('[data-preset=intelligence]').evaluate(el=>el.classList.contains('active')),true,'chip active with a threshold');
+  await p.goto(base);await p.waitForSelector('.bar-row');
+  ok('High-score chip skips boards without a threshold and keeps working on reviewed benchmarks');
+}
 await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('5');
 await expect(p.locator('#page-label')).toContainText('0 matching options');
 assert.match(await p.locator('#empty-text').textContent(),/minimum must not exceed maximum/);

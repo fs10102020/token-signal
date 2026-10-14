@@ -226,7 +226,7 @@ function render(){
       ||(n==='budget20'&&String(state.priceMax)==='20'&&state.priceMin==='')
       ||(n==='premium'&&String(state.priceMin)==='100')
       ||(n==='intro'&&state.intro)
-      ||(n==='intelligence'&&String(state.scoreMin)===(String(benchmarkInfo(meta,state.benchmark).threshold)))
+      ||(n==='intelligence'&&benchmarkInfo(meta,state.benchmark).threshold!=null&&String(state.scoreMin)===(String(benchmarkInfo(meta,state.benchmark).threshold)))
       ||(n==='frontier'&&state.frontier));
     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
   });
@@ -872,7 +872,7 @@ function preset(name){
   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded};
   if(name==='budget20'){patch.priceMin='';patch.priceMax='20';}
   if(name==='premium'){patch.priceMin='100';patch.priceMax='';}
-  if(name==='intelligence')patch.scoreMin=String(benchmarkInfo(meta,state.benchmark).threshold);
+  if(name==='intelligence'){const threshold=benchmarkInfo(meta,state.benchmark).threshold;if(threshold!=null)patch.scoreMin=String(threshold);}
   if(name==='frontier')patch.frontier=true;
   barsLimit=5;apply(patch);announceResults();
 }

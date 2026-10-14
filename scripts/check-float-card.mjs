@@ -732,6 +732,17 @@ try{
     await p.waitForTimeout(700);
     const d=await dockState(p);
     assert.equal(d.docked,'left');assert.equal(d.animations,0);
+    // The promoted dock's inherited inline writes must not outlive the morph:
+    // undocking afterwards must restore clean, fully-visible content (without
+    // this, the seeded opacity/blur silently persist onto the undocked card —
+    // a deep tuck left it fully invisible).
+    await p.locator('#stats-dock').click();
+    await p.waitForTimeout(800);
+    const u=await p.evaluate(()=>{const st=document.querySelector('#stats'),shell=document.querySelector('#stats-shell');return{docked:document.documentElement.dataset.statsDocked||null,op:getComputedStyle(st).opacity,filter:getComputedStyle(st).filter,tucking:shell.classList.contains('tucking')};});
+    assert.equal(u.docked,null);
+    assert.ok(Math.abs(parseFloat(u.op)-1)<=0.02,'undocked content must be fully opaque after a promoted dock: '+JSON.stringify(u));
+    assert.equal(u.filter,'none','undocked content must be unblurred after a promoted dock: '+JSON.stringify(u));
+    assert.equal(u.tucking,false,'the tuck class must not outlive the morph: '+JSON.stringify(u));
   });
   await scenario('Reduced motion: the drag never tucks and the dock snaps from the release pose', {reducedMotion:'reduce'}, async p => {
     await parkAtLeftEdge(p);

@@ -1713,6 +1713,10 @@ function bindFloatingStats(){
     if (!card.morph) cardEl.style.willChange = '';
   };
   const morphCleanup=()=>{
+    // A promoted dock inherits the drag's tuck writes as its seed; they must
+    // not outlive the morph, or an undock would restore the content at the
+    // seeded opacity/blur (a deep tuck left the card fully invisible).
+    clearTuck();
     shell.classList.remove('morphing','morph-right');
     shell.style.willChange = '';
     cardEl.style.clipPath='';

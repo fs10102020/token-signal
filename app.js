@@ -1704,6 +1704,14 @@ function bindFloatingStats(){
   // screen edge - nothing is trimmed until it has actually exited the viewport
   // - and the content ramps into a blur. The chevron lives in a tab slot
   // pinned to the card's trailing edge, so it is revealed by the slide itself.
+  // Tuck reset: inline drag-time writes only (morph-owned state is
+  // morphCleanup's). Called from every path that can end a drag.
+  const clearTuck = () => {
+    cardEl.style.clipPath = '';
+    for (const el of [$('#stats'), handle]) if (el) { el.style.opacity = ''; el.style.filter = ''; }
+    shell.classList.remove('tucking');
+    if (!card.morph) cardEl.style.willChange = '';
+  };
   const morphCleanup=()=>{
     shell.classList.remove('morphing','morph-right');
     shell.style.willChange = '';
@@ -1727,7 +1735,7 @@ function bindFloatingStats(){
   const setDockedAttr=side=>{if(side)document.documentElement.dataset.statsDocked=side;else delete document.documentElement.dataset.statsDocked;};
   const setDockExpanded=expanded=>{if(dock)dock.setAttribute('aria-expanded',expanded?'true':'false');};
   const dockPos=(side,fromHeight)=>{const view=viewport();const offset=Number.isFinite(fromHeight)?(fromHeight-card.h)/2:0;const y=Math.min(limits().maxY,Math.max(MARGIN,card.y+offset));const x=side==='left'?0:Math.max(0,view.w-card.w-TAB_GUTTER);return {x,y};};
-  const settle=()=>{const c=clamp({x:card.x,y:card.y});cancel();place(c.x,c.y);card.vx=card.vy=0;save();};
+  const settle=()=>{clearTuck();const c=clamp({x:card.x,y:card.y});cancel();place(c.x,c.y);card.vx=card.vy=0;save();};
   const rubber=(distance,dimension)=>distance*dimension/(distance+dimension);
   const defaultPos=()=>{const b=limits();return {x:b.maxX,y:b.maxY};};
   const animate=now=>{
@@ -1808,6 +1816,11 @@ function bindFloatingStats(){
   const setDocked = (side, animateIt) => {
     stopMorph();
     const first = cardEl.getBoundingClientRect();
+    // Seeded promote: capture the live tuck writes before the class/attr swaps
+    // so the dock content animation starts where the drag left it.
+    const liveOp = parseFloat(getComputedStyle($('#stats')).opacity);
+    const liveFilter = getComputedStyle($('#stats')).filter;
+    const liveSeed = Number.isFinite(liveOp) && liveOp < 1;
     cancel(); cancelMove();
     shell.style.willChange = 'transform';
     card.vx = card.vy = 0;
@@ -1858,7 +1871,7 @@ function bindFloatingStats(){
       // as the card is back out; the tab slot fades in with the tuck and out
       // with the reveal, riding the card's trailing edge the whole way.
       const content=[$('#stats'),handle].filter(Boolean);
-      if(dir==='dock')for(const el of content)anims.push(el.animate([{opacity:1,filter:'blur(0px)'},{opacity:.5,filter:'blur(5px)',offset:.55},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS,easing:'ease-in',fill:'forwards'}));
+      if(dir==='dock')for(const el of content)anims.push(el.animate([{opacity:liveSeed?liveOp:1,filter:liveSeed&&liveFilter!=='none'?liveFilter:'blur(0px)'},{opacity:.5,filter:'blur(5px)',offset:.55},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS,easing:'ease-in',fill:'forwards'}));
       else for(const el of content)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.5,filter:'blur(5px)',offset:.45},{opacity:1,filter:'blur(0px)'}],{duration:Math.round(MORPH_MS*.82),delay:Math.round(MORPH_MS*.18),easing:'ease-out',fill:'backwards'}));
       if(dock)anims.push(dir==='dock'
         ?dock.animate([{opacity:0,offset:0},{opacity:0,offset:.35},{opacity:1,offset:1}],{duration:MORPH_MS,easing:'ease-in-out'})
@@ -1889,6 +1902,22 @@ function bindFloatingStats(){
     if(x<b.minX)x=b.minX-rubber(b.minX-x,view.w);else if(x>b.maxX)x=b.maxX+rubber(x-b.maxX,view.w);
     if(y<b.minY)y=b.minY-rubber(b.minY-y,view.h);else if(y>b.maxY)y=b.maxY+rubber(y-b.maxY,view.h);
     place(x,y);
+    // Live tuck: the clip window is a pure function of x (same formula as
+    // morphFrames), so it can never lead the slide. Reduced motion: inert.
+    if (!reduced.matches && !card.docked) {
+      const b2 = limits(), view2 = viewport();
+      const overlap = Math.max(b2.minX - x, x - b2.maxX);
+      if (overlap > 0) {
+        const L = x < b2.minX ? Math.min(card.w - pillWpx(), Math.max(-64, -x)) : -64;
+        const R = x > b2.maxX ? card.w - Math.min(card.w + 64, Math.max(pillWpx(), (view2.w - TAB_GUTTER) - x)) : -64;
+        cardEl.style.clipPath = `inset(-64px ${R.toFixed(2)}px -64px ${L.toFixed(2)}px round ${cachedRadius || (cachedRadius = cardRadius())}px)`;
+        const q = Math.min(1, Math.max(0, (overlap - DOCK_OVERLAP) / (Math.min(160, card.w * 0.25) - DOCK_OVERLAP)));
+        const sm = q * q * (3 - 2 * q);
+        for (const el of [$('#stats'), handle]) if (el) { el.style.opacity = String(1 - sm); el.style.filter = sm > 0 ? `blur(${(sm * MORPH_BLUR).toFixed(2)}px)` : ''; }
+        shell.classList.add('tucking');
+        cardEl.style.willChange = 'clip-path';
+      } else clearTuck();
+    } else clearTuck();
   };
   const onDown=e=>{
     if(!wide.matches||card.docked||e.button!==0||!e.isPrimary)return;
@@ -1935,7 +1964,7 @@ function bindFloatingStats(){
     card.drag=false;card.pointer=null;
     shell.classList.remove('dragging');
     if(handle.hasPointerCapture?.(e.pointerId))handle.releasePointerCapture(e.pointerId);
-    if(e.type==='pointercancel'){settle();return;}
+    if(e.type==='pointercancel'){clearTuck();settle();return;}
     fling();
     const side=dockSideFor();
     if(side){setDocked(side,!reduced.matches);return;}
@@ -1954,6 +1983,7 @@ function bindFloatingStats(){
       return;
     }
     if (handle.hasPointerCapture?.(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+    clearTuck();
     settle();
   };
   const syncBounds=()=>{
@@ -2031,7 +2061,7 @@ function bindFloatingStats(){
     document.documentElement.dataset.statsReady='1';
   };
   const deactivate=()=>{
-    stopMorph();cancelMove();cancel();
+    stopMorph();cancelMove();cancel();clearTuck();
     if(card.drag){
       const pointer=card.pointer;
       card.drag=false;card.pointer=null;card.dockDrag = false; card.dockMoved = false;shell.classList.remove('dragging', 'dock-dragging');
@@ -2078,6 +2108,7 @@ function bindFloatingStats(){
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)return;
     cancelMove();
+    if (card.drag) clearTuck(); // clear the tuck only; the drag itself stays live and re-applies on the next move.
     if (card.raf || card.morph) { stopMorph(); cancel(); const c = card.docked ? dockPos(card.docked) : clamp({x: card.x, y: card.y}); place(c.x, c.y); card.vx = card.vy = 0; }
   });
   if(wide.matches)activate();

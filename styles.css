@@ -778,6 +778,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   html[data-stats-docked] .stats-shell.morphing .stats-card { width: min(640px,calc(100vw - 24px)); height: auto; padding: 0 0 10px; }
   html[data-stats-docked] .stats-shell.morphing .stats-handle, html[data-stats-docked] .stats-shell.morphing .stats { opacity: 1; visibility: visible; }
   .stats-shell.morphing .stats-card, .stats-shell.morphing .stats-handle, .stats-shell.morphing .stats, .stats-shell.morphing .stats-dock { transition: none !important; }
+  .stats-shell.tucking .stats-card, .stats-shell.tucking .stats-handle, .stats-shell.tucking .stats, .stats-shell.tucking .stats-dock { transition: none !important; }
   .stats-shell.morph-right .stats-dock .icon { transform: scaleX(-1); }
 }
 @media (prefers-reduced-motion:reduce) {

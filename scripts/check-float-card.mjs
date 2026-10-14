@@ -605,6 +605,151 @@ try{
       assert.ok(Math.abs(rects[i].y - rects[i - 1].y) <= 8, JSON.stringify({i, prev: rects[i - 1], cur: rects[i]}));
     }
   });
+  // ---------------------------------------------------------------------------
+  // Phase 3: live progressive tuck. The plan's crossing draft assumed the card
+  // starts flush against the left edge; on a fresh load it rests bottom-right
+  // (x≈773, verified by probe) and 180px of leftward drag can never reach any
+  // edge, so parkAtLeftEdge restores the intended geometry — release stays
+  // inside the 24px commit, no dock — and every crossing assertion below is
+  // the draft's, verbatim.
+  async function parkAtLeftEdge(p){
+    const b=await pos(p),f=await handleCenter(p),offX=f.x-b.x;
+    await drag(p,f,{x:12+offX+1,y:f.y},{steps:16,delay:12,hold:250});
+    await stable(p);
+    const parked=await pos(p);
+    assert.ok(Math.abs(parked.x-13)<=1&&Math.abs(parked.y-b.y)<2,'park at the left edge failed: '+JSON.stringify(parked));
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.statsDocked||null),null,'parking must not dock');
+  }
+  const blurPx=s=>{const m=String(s).match(/blur\(([\d.]+)px\)/);return m?parseFloat(m[1]):NaN;};
+  await scenario('Dragging past the edge tucks live, with no release seam', {}, async p => {
+    await parkAtLeftEdge(p);
+    const from = await handleCenter(p);
+    await p.mouse.move(from.x, from.y); await p.mouse.down();
+    for (let i = 1; i <= 6; i++) { await p.mouse.move(from.x - i * 30, from.y); await p.waitForTimeout(16); }
+    // 180px past grab: overlap ≈ 180 - (startX margin) — assert live clip exists:
+    const live = await p.evaluate(() => ({
+      clip: document.querySelector('#stats-card').style.clipPath,
+      filter: getComputedStyle(document.querySelector('#stats')).filter,
+    }));
+    assert.match(live.clip, /inset\(/, 'no live tuck during drag: ' + JSON.stringify(live));
+    const m = live.clip.match(/inset\((-?[\d.]+)px/);
+    assert.ok(m && Math.abs(parseFloat(m[1]) - (-64)) < 0.01, JSON.stringify(live));
+    const trail = [];
+    for (let i = 0; i < 4; i++) {
+      trail.push(await p.evaluate(() => {
+        const r = document.querySelector('#stats-shell').getBoundingClientRect();
+        return {x: r.x, clip: document.querySelector('#stats-card').style.clipPath};
+      }));
+      await p.mouse.move(from.x - 180 - i * 10, from.y); await p.waitForTimeout(16);
+    }
+    const L = s => parseFloat(s.clip.split(' ').pop().replace('px)', ''));
+    for (let i = 1; i < trail.length; i++) {
+      assert.ok(Math.abs(L(trail[i]) - L(trail[i - 1])) <= 12, JSON.stringify({trail, i}));
+    }
+    await p.mouse.up(); await p.waitForTimeout(650);
+    const d = await dockState(p);
+    assert.equal(d.docked, 'left'); assert.equal(d.animations, 0);
+  });
+  await scenario('A sub-threshold edge brush tucks live and releases clean without docking', {}, async p => {
+    await parkAtLeftEdge(p);
+    const from=await handleCenter(p);
+    await p.mouse.move(from.x,from.y); await p.mouse.down();
+    // ~10px of the card past the left viewport edge: past the edge, under the 24px commit.
+    for(let i=1;i<=5;i++){await p.mouse.move(from.x-24*i/5,from.y);await p.waitForTimeout(16);}
+    await p.waitForTimeout(80);
+    const brush=await p.evaluate(()=>{const card=document.querySelector('#stats-card');const r=card.getBoundingClientRect();return{clip:card.style.clipPath,x:r.x,tucking:document.querySelector('#stats-shell').classList.contains('tucking')};});
+    assert.match(brush.clip,/inset\(/,'no live tuck on a sub-threshold brush: '+JSON.stringify(brush));
+    const lm=brush.clip.match(/inset\(-?[\d.]+px -?[\d.]+px -?[\d.]+px (-?[\d.]+)px/);
+    assert.ok(lm&&Math.abs(parseFloat(lm[1])-(-brush.x))<=1.5,JSON.stringify({brush,lm}));
+    assert.ok(brush.x<=-4&&brush.x>-24,'the brush must sit past the edge but under the commit: '+JSON.stringify(brush));
+    assert.equal(brush.tucking,true,'the brush must engage the transition-suppression class: '+JSON.stringify(brush));
+    await p.mouse.up();
+    await p.waitForTimeout(1300);
+    const fin=await dockState(p);
+    assert.equal(fin.docked,null,'a sub-threshold brush must not dock: '+JSON.stringify(fin));
+    const after=await p.evaluate(()=>({clip:document.querySelector('#stats-card').style.clipPath,tucking:document.querySelector('#stats-shell').classList.contains('tucking')}));
+    assert.equal(after.clip,'','the drag-time tuck must clear once settled: '+JSON.stringify(after));
+    assert.equal(after.tucking,false,'the tucking class must clear once settled');
+    assert.equal(fin.animations,0);
+  });
+  await scenario('A double-cross docks on the release pose only and the tuck tracks live', {}, async p => {
+    await parkAtLeftEdge(p);
+    const from=await handleCenter(p);
+    await p.mouse.move(from.x,from.y); await p.mouse.down();
+    // Cross the 24px commit, come back inside, cross again: only the release pose may dock.
+    await p.mouse.move(from.x-55,from.y); await p.waitForTimeout(120);
+    await p.mouse.move(from.x+40,from.y); await p.waitForTimeout(120);
+    const back=await p.evaluate(()=>({clip:document.querySelector('#stats-card').style.clipPath,x:document.querySelector('#stats-card').getBoundingClientRect().x}));
+    assert.ok(back.x>=40,'the come-back move must land well inside: '+JSON.stringify(back));
+    assert.equal(back.clip,'','the tuck must clear the moment the card is back inside: '+JSON.stringify(back));
+    await p.mouse.move(from.x-55,from.y); await p.waitForTimeout(120);
+    const crossed=await p.evaluate(()=>({clip:document.querySelector('#stats-card').style.clipPath,x:document.querySelector('#stats-card').getBoundingClientRect().x}));
+    assert.ok(crossed.x<=-30,'the second crossing must pass the commit: '+JSON.stringify(crossed));
+    assert.match(crossed.clip,/inset\(/,'crossing again must re-tuck live: '+JSON.stringify(crossed));
+    await p.mouse.up(); await p.waitForTimeout(650);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left','the release pose docks: '+JSON.stringify(d));
+    assert.equal(d.animations,0);
+  });
+  await scenario('The dock morph promotes the live tuck (clip and content keyframes seeded)', {}, async p => {
+    await parkAtLeftEdge(p);
+    const from=await handleCenter(p);
+    // Pre-slow on the docking pointerup itself (bubble phase, same task that
+    // creates the morph), mirroring the dock-morph frame-trail scenario above.
+    await p.evaluate(() => {
+      window.__seed = null;
+      window.addEventListener('pointerup', () => {
+        const cardEl = document.querySelector('#stats-card');
+        const st = document.querySelector('#stats');
+        window.__seed = {clip: cardEl.style.clipPath, op: st.style.opacity, filter: st.style.filter, compOp: getComputedStyle(st).opacity, compFilter: getComputedStyle(st).filter};
+        document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } });
+      }, { once: true });
+    });
+    await p.mouse.move(from.x,from.y); await p.mouse.down();
+    for (let i=1;i<=5;i++){await p.mouse.move(from.x-65*i/5,from.y);await p.waitForTimeout(16);}
+    await p.waitForTimeout(80);
+    // Transition suppression must make the inline write the computed value at once.
+    const live=await p.evaluate(()=>{const st=document.querySelector('#stats');return{op:st.style.opacity,compOp:getComputedStyle(st).opacity,filter:st.style.filter,compFilter:getComputedStyle(st).filter};});
+    assert.ok(Math.abs(parseFloat(live.compOp)-parseFloat(live.op))<=0.005,'computed must equal the live write under suppression: '+JSON.stringify(live));
+    assert.ok(Math.abs(blurPx(live.compFilter)-blurPx(live.filter))<=0.05,JSON.stringify(live));
+    await p.mouse.up();
+    await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } }); });
+    const got=await p.evaluate(()=>{
+      const nums=s=>(String(s).match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+      const card=document.querySelector('#stats-card'),st=document.querySelector('#stats');
+      const all=document.getAnimations().map(a=>({target:a.effect&&a.effect.target,kf:a.effect?a.effect.getKeyframes():[]}));
+      const clip=all.find(a=>a.target===card&&a.kf.length&&a.kf[0].clipPath!=null);
+      const content=all.find(a=>a.target===st&&a.kf.length&&a.kf[0].opacity!=null);
+      return{seed:window.__seed,kf0nums:clip?nums(clip.kf[0].clipPath):[],kfClip:clip?clip.kf[0].clipPath:null,op:content?content.kf[0].opacity:null,filter:content?content.kf[0].filter:null};
+    });
+    assert.ok(got.seed&&got.seed.clip,'no live tuck at release: '+JSON.stringify(got));
+    assert.ok(got.kfClip,'no clip keyframes on the promote: '+JSON.stringify(got));
+    const seedNums=(String(got.seed.clip).match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+    for(let i=0;i<Math.min(4,got.kf0nums.length,seedNums.length);i++)assert.ok(Math.abs(got.kf0nums[i]-seedNums[i])<=1,`clip inset #${i}: ${got.kf0nums[i]} vs ${seedNums[i]} `+JSON.stringify(got));
+    assert.ok(Math.abs(parseFloat(got.op)-parseFloat(got.seed.op))<=0.05,'content opacity keyframe must seed from the live tuck: '+JSON.stringify(got));
+    assert.ok(Math.abs(blurPx(String(got.filter))-blurPx(got.seed.filter))<=0.05,'content blur keyframe must seed from the live tuck: '+JSON.stringify(got));
+    await p.evaluate(()=>{document.getAnimations().forEach(a=>{try{a.playbackRate=1;}catch{}});});
+    await p.waitForTimeout(700);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left');assert.equal(d.animations,0);
+  });
+  await scenario('Reduced motion: the drag never tucks and the dock snaps from the release pose', {reducedMotion:'reduce'}, async p => {
+    await parkAtLeftEdge(p);
+    const from=await handleCenter(p);
+    await p.mouse.move(from.x,from.y); await p.mouse.down();
+    for(let i=1;i<=6;i++){await p.mouse.move(from.x-i*30,from.y);await p.waitForTimeout(16);}
+    await p.waitForTimeout(80);
+    const live=await p.evaluate(()=>{const card=document.querySelector('#stats-card');const st=document.querySelector('#stats');return{clip:card.style.clipPath,x:card.getBoundingClientRect().x,tucking:document.querySelector('#stats-shell').classList.contains('tucking'),op:st.style.opacity,filter:st.style.filter};});
+    assert.ok(live.x<=-24,'the drag must be past the commit for this guard to mean anything: '+JSON.stringify(live));
+    assert.equal(live.clip,'','reduced motion must never tuck: '+JSON.stringify(live));
+    assert.equal(live.tucking,false,'reduced motion must not engage the tuck class: '+JSON.stringify(live));
+    assert.equal(live.op,'');assert.equal(live.filter,'');
+    await p.mouse.up(); await p.waitForTimeout(120);
+    const d=await dockState(p);
+    assert.equal(d.docked,'left','the release pose still docks: '+JSON.stringify(d));
+    assert.equal(d.animations,0,'reduced motion docks without an animation: '+JSON.stringify(d));
+    assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5,JSON.stringify(d));
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

@@ -204,6 +204,12 @@ try{
     assert.match(snapshots.chart,/Selected chart option/);
     assert.match(snapshots.ranking,/- table/);
     assert.match(snapshots.ranking,/button "Details for /);
+    // Sort direction is carried by aria-sort; the ↑/↓ glyphs must never leak
+    // into a column header's accessible name.
+    assert.equal(await p.getByRole('columnheader',{name:/[↑↓]/}).count(),0,'column headers must not announce an arrow');
+    assert.equal(await p.locator('#cost-th').getAttribute('aria-sort'),'ascending','default value sort is ascending on cost');
+    assert.equal(await p.locator('#score-th').getAttribute('aria-sort'),'none','unsorted columns are not sorted');
+    assert.equal(await p.locator('[data-sort-arrow="cost"]').getAttribute('aria-hidden'),'true','sort arrows stay decorative');
     assert.match(snapshots.tray,/button "Remove /);
     assert.match(snapshots.compareDialog,/- heading "Compare options"/);
   });

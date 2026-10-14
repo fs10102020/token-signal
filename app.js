@@ -603,8 +603,25 @@ function renderBars(){
   collapse.hidden=!expanded;
   $('.bars-footer').hidden=!(remaining>0||expanded);
 }
+// Header sort indicators: only the sorted column shows an arrow, the glyph
+// follows the real traversal direction, and aria-sort carries the same state
+// for screen readers — the arrows themselves stay decorative (aria-hidden).
+const SORT_INDICATORS={value:{column:'cost',arrow:'↑',direction:'ascending'},intelligence:{column:'score',arrow:'↓',direction:'descending'},monthly:{column:'fee',arrow:'↑',direction:'ascending'},allowance:{column:'allowance',arrow:'↓',direction:'descending'}};
+const SORT_COLUMN_IDS={score:'score-th',fee:'fee-th',cost:'cost-th',allowance:'allowance-th'};
+function syncSortIndicators(){
+  const active=SORT_INDICATORS[state.sort]||SORT_INDICATORS.value;
+  for(const arrow of $$('.sort-arrow')){
+    const on=arrow.dataset.sortArrow===active.column;
+    arrow.hidden=!on;arrow.textContent=on?active.arrow:'';
+  }
+  for(const [column,id] of Object.entries(SORT_COLUMN_IDS)){
+    const th=document.getElementById(id);
+    if(th)th.setAttribute('aria-sort',column===active.column?active.direction:'none');
+  }
+}
 function renderTable(){
   performance.mark('ts-ranking-start');
+  syncSortIndicators();
   const rows=selection.rows,slice=rows.slice((page-1)*pageSize,page*pageSize);
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p);

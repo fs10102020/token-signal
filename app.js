@@ -282,10 +282,12 @@ function renderScatter(){
   $('#unmatched-note').textContent=_unmatched?`${_unmatched} point${_unmatched===1?'':'s'} without a matching score — no score is inferred.`:'';
   // Sparse-board coverage: how many snapshot options carry a score on the
   // selected upstream board, so dashes read as coverage gaps, not breakage.
+  // Never toggle `hidden` here: the empty note keeps its reserved chart-note
+  // line from first paint (styles.css hides the empty state with visibility),
+  // so gaining or losing text cannot shift the chart column and its CLS stays 0.
   const sparse=$('#sparse-note');
   if(sparse){
     const show=!!BOARD_BENCHMARKS[binfo.key]&&Number.isFinite(binfo.count)&&binfo.count<data.points.length;
-    sparse.hidden=!show;
     sparse.textContent=show?`${binfo.count} of ${data.points.length} options scored on ${binfo.label}.`:'';
   }
   const keyEl=$('#color-key'), itemsEl=$('#color-key-items');

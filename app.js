@@ -1862,20 +1862,27 @@ function bindFloatingStats(){
       const x0 = side ? card.x : (dockSide === 'left' ? first.x + pillW - fullW : first.x), y0 = side ? card.y : first.y - pad;
       const x1 = side ? (dockSide === 'left' ? target.x + pillW - fullW : target.x) : target.x;
       const y1 = side ? target.y - pad : target.y;
+      // Capped scale-down (measured 2026-10-14): a short remaining span spends
+      // most of the full duration in a sub-2px/frame crawl (233ms at a 20px
+      // release, 329ms at 10px; full 430-477px flights crawl only 67ms), so the
+      // one shared morph duration follows the remaining span, floored at 180ms
+      // (180-320 stays inside the :425 <= 340 bound; single end time kept).
+      const remaining = Math.abs(x1 - x0);
+      const dur = Math.max(180, Math.min(MORPH_MS, Math.round(MORPH_MS * remaining / 576)));
       const frames=morphFrames(dockSide,fullW,pad,pillW,r,x0,x1,viewport().w,dir);
       const anims=[
-        shell.animate([{transform:`translate3d(${x0}px,${y0}px,0)`},{transform:`translate3d(${x1}px,${y1}px,0)`}],{duration:MORPH_MS,easing:EASE_MORPH}),
-        cardEl.animate(frames,{duration:MORPH_MS})
+        shell.animate([{transform:`translate3d(${x0}px,${y0}px,0)`},{transform:`translate3d(${x1}px,${y1}px,0)`}],{duration:dur,easing:EASE_MORPH}),
+        cardEl.animate(frames,{duration:dur})
       ];
       // Content melts behind the window on the way in, and materialises only
       // as the card is back out; the tab slot fades in with the tuck and out
       // with the reveal, riding the card's trailing edge the whole way.
       const content=[$('#stats'),handle].filter(Boolean);
-      if(dir==='dock')for(const el of content)anims.push(el.animate([{opacity:liveSeed?liveOp:1,filter:liveSeed&&liveFilter!=='none'?liveFilter:'blur(0px)'},{opacity:.5,filter:'blur(5px)',offset:.55},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:MORPH_MS,easing:'ease-in',fill:'forwards'}));
-      else for(const el of content)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.5,filter:'blur(5px)',offset:.45},{opacity:1,filter:'blur(0px)'}],{duration:Math.round(MORPH_MS*.82),delay:Math.round(MORPH_MS*.18),easing:'ease-out',fill:'backwards'}));
+      if(dir==='dock')for(const el of content)anims.push(el.animate([{opacity:liveSeed?liveOp:1,filter:liveSeed&&liveFilter!=='none'?liveFilter:'blur(0px)'},{opacity:.5,filter:'blur(5px)',offset:.55},{opacity:0,filter:`blur(${MORPH_BLUR}px)`}],{duration:dur,easing:'ease-in',fill:'forwards'}));
+      else for(const el of content)anims.push(el.animate([{opacity:0,filter:`blur(${MORPH_BLUR}px)`},{opacity:.5,filter:'blur(5px)',offset:.45},{opacity:1,filter:'blur(0px)'}],{duration:Math.round(dur*.82),delay:Math.round(dur*.18),easing:'ease-out',fill:'backwards'}));
       if(dock)anims.push(dir==='dock'
-        ?dock.animate([{opacity:0,offset:0},{opacity:0,offset:.35},{opacity:1,offset:1}],{duration:MORPH_MS,easing:'ease-in-out'})
-        :dock.animate([{opacity:1,offset:0},{opacity:0,offset:.4}],{duration:Math.round(MORPH_MS*.8),easing:'ease-out'}));
+        ?dock.animate([{opacity:0,offset:0},{opacity:0,offset:.35},{opacity:1,offset:1}],{duration:dur,easing:'ease-in-out'})
+        :dock.animate([{opacity:1,offset:0},{opacity:0,offset:.4}],{duration:Math.round(dur*.8),easing:'ease-out'}));
       card.morph={anims,side,target,done:false};
       Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
       return;

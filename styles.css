@@ -304,8 +304,10 @@ html[data-loading] .bars { min-height: 360px; }
 .unmatched-fold[open] .unmatched-caret { transform: rotate(180deg); display: inline-block; }
 .unmatched-list { display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: 220px; overflow: auto; margin: 4px 0 0; overscroll-behavior: contain; }
 .unmatched-list .text-button { font-size: 11px; text-align: start; }
-/* Adoption-evidence block in the detail modal. */
-.evidence-box { display: grid; gap: 6px; margin: 8px 0; }
+/* Adoption-evidence block in the detail modal. Long evidence URLs must wrap
+   (overflow-wrap:anywhere also shrinks min-content) or the grid column would
+   overflow the dialog on phones. */
+.evidence-box { display: grid; gap: 6px; margin: 8px 0; overflow-wrap: anywhere; }
 .evidence-box>p { margin: 0; }
 .evidence-fold { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; background: var(--panel2); }
 .evidence-fold>summary { cursor: pointer; color: var(--muted); font-size: 12px; }

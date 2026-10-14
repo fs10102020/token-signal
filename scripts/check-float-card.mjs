@@ -440,6 +440,39 @@ try{
     const u=await dockState(p);
     assert.equal(u.docked,null);assert.equal(u.animations,0);assert.ok(Math.abs(u.width-640)<=1,JSON.stringify(u));
   });
+  await scenario('The dock morph starts where the drag released, with no frame jumps', {}, async p => {
+    const from = await handleCenter(p);
+    // Sample per frame, not with 50ms polls: the 8px bound is a per-frame
+    // continuity bound, and a 0.15x-slowed frame moves ~2.4px (50ms of a real
+    // morph moves ~15px even slowed, so polling could never be green). The
+    // animations are pre-slowed on the release itself (bubble phase, same task
+    // that creates them), so no full-rate frame can slip in first.
+    await p.evaluate(() => {
+      window.__morphTrail = [];
+      const tick = () => {
+        const el = document.querySelector('#stats-shell');
+        if (el && window.__morphTrail.length < 400) { const r = el.getBoundingClientRect(); window.__morphTrail.push({t: performance.now(), x: r.x, y: r.y}); }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      window.addEventListener('pointerup', () => { window.__releaseT = performance.now(); document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } }); }, {once: true});
+    });
+    await p.mouse.move(from.x, from.y); await p.mouse.down();
+    for (let i = 1; i <= 12; i++) { await p.mouse.move(from.x - i * 130, from.y - 2); await p.waitForTimeout(10); }
+    const released = await pos(p);
+    await p.mouse.up();
+    await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.playbackRate = 0.15; } catch { } }); });
+    await p.waitForTimeout(400);
+    const rects = await p.evaluate(() => window.__morphTrail.filter(f => f.t >= window.__releaseT - 4).slice(0, 8));
+    assert.ok(Math.abs(rects[0].x - released.x) <= 2 && Math.abs(rects[0].y - released.y) <= 2, JSON.stringify({released, first: rects[0]}));
+    for (let i = 1; i < rects.length; i++) {
+      assert.ok(Math.abs(rects[i].x - rects[i - 1].x) <= 8 && Math.abs(rects[i].y - rects[i - 1].y) <= 8, JSON.stringify({i, prev: rects[i - 1], cur: rects[i]}));
+    }
+    await p.waitForTimeout(2500);
+    const d = await dockState(p);
+    assert.equal(d.docked, 'left');
+    assert.equal(d.animations, 0);
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

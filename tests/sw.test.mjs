@@ -15,6 +15,14 @@ const RELEASE_FILES = [
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
+  '/data/downloads/adopted.json',
+];
+// The generated download CSVs stay out of the release cache on purpose: they
+// are large raw exports for explicit user downloads, never needed offline.
+const DOWNLOAD_EXPORTS = [
+  '/data/downloads/points.csv',
+  '/data/downloads/benchmark-points.csv',
+  '/data/downloads/benchmark-configurations.csv',
 ];
 
 function response(body, ok = true) {
@@ -147,4 +155,42 @@ test('a failed background refresh keeps the cached response', async () => {
   assert.equal((await event.responded).body, 'cached-app');
   await Promise.all(waits);
   assert.equal(h.stores.get(CACHE).get('/app.js').body, 'cached-app');
+});
+
+test('install precaches the evidence bundle but not the download exports', async () => {
+  const h = harness();
+  const waits = [];
+  h.handlers.install({ waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  const precached = h.events.addAll[0].paths;
+  assert.ok(precached.includes('/data/downloads/adopted.json'));
+  for (const file of DOWNLOAD_EXPORTS) {
+    assert.ok(!precached.includes(file), `${file} must not be precached`);
+    assert.ok(!h.stores.get(CACHE).has(file), `${file} must not be in the release cache`);
+  }
+});
+
+test('the evidence bundle revalidates in the background like shell files', async () => {
+  const h = harness({
+    seed: { [CACHE]: { '/data/downloads/adopted.json': response('cached-evidence') } },
+    network: () => response('fresh-evidence'),
+  });
+  const { event, waits } = fetchEvent('https://token-signal.test/data/downloads/adopted.json');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'cached-evidence', 'the cached bundle is served first');
+  assert.equal(waits.length, 1, 'the evidence bundle revalidates because it is outside the data-hash cache id');
+  await Promise.all(waits);
+  assert.equal(h.stores.get(CACHE).get('/data/downloads/adopted.json').body, 'fresh-evidence');
+});
+
+test('download exports fall through to the network and are never stored', async () => {
+  const h = harness({ network: url => response('net:' + url.split('/').pop()) });
+  for (const file of DOWNLOAD_EXPORTS) {
+    const { event, waits } = fetchEvent('https://token-signal.test' + file);
+    h.handlers.fetch(event);
+    assert.equal((await event.responded).body, 'net:' + file.split('/').pop());
+    assert.equal(waits.length, 0, `${file} must not be revalidated into the cache`);
+    assert.equal(h.stores.get(CACHE).has(file), false, `${file} must never be cached`);
+  }
+  assert.deepEqual(h.fetches.filter(f => f.url.includes('/data/downloads/')).map(f => f.cache), [undefined, undefined, undefined]);
 });

@@ -18,6 +18,7 @@ export const SUITES = [
   'check-redesign',
   'check-polish',
   'check-data-refresh',
+  'check-downloads',
   'check-compact',
   'check-topbar-presets',
   'check-performance',

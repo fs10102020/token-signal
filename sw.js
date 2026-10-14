@@ -3,17 +3,25 @@
 // previous cache is only removed after the new service worker activates.
 // Shell files (HTML/CSS/JS/icons) revalidate in the background so a release
 // that only changes runtime code still reaches returning clients.
+//
+// Downloads: the evidence bundle (adopted.json) is precached because the
+// detail modal reads it offline; it sits outside the data-hash cache name, so
+// it revalidates in the background like shell files. The generated *.csv
+// exports stay out of the cache entirely - they are large raw downloads for
+// explicit user requests, never needed offline.
 const PREFIX = 'token-signal-';
+const EVIDENCE_BUNDLE = '/data/downloads/adopted.json';
 const RELEASE_FILES = [
   '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js', '/providers.js',
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
+  EVIDENCE_BUNDLE,
 ];
 const CACHEABLE = new Set(RELEASE_FILES);
 // Data files only change alongside the hash-derived cache name; the rest of the
 // release can change with identical data, so those are revalidated on load.
-const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/')));
+const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/') || path === EVIDENCE_BUNDLE));
 let release = null;
 
 async function releaseId() {

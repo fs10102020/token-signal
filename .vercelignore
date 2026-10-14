@@ -15,6 +15,8 @@
 !/vercel.json
 !/assets
 !/data
+!/data/downloads
 /data/snapshots
 /data/UPSTREAM-LICENSE
 /data/UPSTREAM-SOURCES.md
+/data/vendor

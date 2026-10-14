@@ -1785,17 +1785,16 @@ function bindFloatingStats(){
   // window that sweeps ahead of the slide is what painted stray slabs mid-
   // morph). Every other margin stays 64px wide for the whole flight: the card
   // keeps its shadow uncut, so no faint straight edges ever flash across it.
-  // The top/bottom pair only closes by the seat amount (pad), which is zero
-  // unless the card is taller than the tab band; both directions share the
-  // exact same mapping.
+  // The top/bottom pair holds the bleed while flying and closes by the seat
+  // amount (pad) only at the park (pv >= 0.85); pad == 0 stays -64. Both
+  // directions share the exact same mapping.
   const morphFrames=(side,fullW,pad,destW,r,x0,x1,viewW,dir)=>{
     const frames=[];
     for(let i=0;i<=20;i++){
       const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
       const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
-      // Bleed (-64) while flying, exactly pad at pv = 1: the window converges to the
-      // true pill band instead of never trimming vertically.
-      const tb = (-64 + (64 + pad) * pv).toFixed(2);
+      // Bleed is held while flying and converges only at the park (pv >= 0.85); pad == 0 keeps the shipped constant -64.
+      const tb = pad === 0 ? '-64' : (-64 + (64 + pad) * smooth(Math.max(0, (pv - .85) / .15))).toFixed(2);
       const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
       const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-TAB_GUTTER)-x));
       frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
@@ -2028,7 +2027,7 @@ function bindFloatingStats(){
     stopMorph();cancelMove();cancel();
     if(card.drag){
       const pointer=card.pointer;
-      card.drag=false;card.pointer=null;shell.classList.remove('dragging');
+      card.drag=false;card.pointer=null;card.dockDrag = false; card.dockMoved = false;shell.classList.remove('dragging', 'dock-dragging');
       if (pointer != null) {
         if (handle.hasPointerCapture?.(pointer)) handle.releasePointerCapture(pointer);
         if (dock && dock.hasPointerCapture?.(pointer)) dock.releasePointerCapture(pointer);

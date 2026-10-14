@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "releasedAt": "2026-10-14T08:25:59.182Z",
+  "deploymentId": "dpl_7zWXWgMsNiJ2JWhjDqYL95gaEQmQ",
+  "immutableUrl": "https://token-signal-oucb7ajek-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "previousDeployment": "dpl_EWvwziduuGftj9wM73pWUJ8zkJaG",
+  "head": "02b650f4f3911891badd3355cf092325ae1fea6a",
+  "dirty": false,
+  "files": 47,
+  "candidate": {
+    "deployFiles": 47,
+    "publicFiles": 46,
+    "fileMatches": 46,
+    "fileChecks": 46,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 6,
+    "suitePass": 0,
+    "suiteFail": 0
+  },
+  "production": {
+    "deployFiles": 47,
+    "publicFiles": 46,
+    "fileMatches": 92,
+    "fileChecks": 92,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 12,
+    "suitePass": 0,
+    "suiteFail": 0
+  }
+}

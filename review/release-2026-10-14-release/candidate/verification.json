@@ -1,0 +1,73 @@
+{
+  "checkedAt": "2026-10-14T08:25:31.434Z",
+  "base": null,
+  "extraHosts": [],
+  "candidate": "https://token-signal-oucb7ajek-fspersonal.vercel.app",
+  "files": {
+    "candidate": {
+      "host": "https://token-signal-oucb7ajek-fspersonal.vercel.app",
+      "ok": 46,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal-oucb7ajek-fspersonal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal-oucb7ajek-fspersonal.vercel.app": {
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains"
+    }
+  },
+  "compression": {
+    "https://token-signal-oucb7ajek-fspersonal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 71059,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-oucb7ajek-fspersonal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 151401,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-oucb7ajek-fspersonal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3197374,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [],
+  "integrity": {
+    "candidate": {
+      "files": 6,
+      "checked": 6,
+      "generatedAt": "2026-10-14T03:41:46.125Z"
+    }
+  },
+  "totals": {
+    "deployFiles": 47,
+    "publicFiles": 46,
+    "fileMatches": 46,
+    "fileChecks": 46,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 6,
+    "suitePass": 0,
+    "suiteFail": 0
+  },
+  "failures": [],
+  "ok": true
+}

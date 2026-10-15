@@ -1,0 +1,19 @@
+PASS Page header keeps title left and actions right; presets align to the graph edge
+PASS Side-by-side panel headers share one height with aligned title and control centerlines
+PASS Corner radius tokens apply consistently across surfaces and controls
+PASS Ranking header keeps the sort beside the title and the value legend right-aligned
+PASS Interactive controls share the documented families and size floors
+PASS Desktop footer has one line; every link and selector remains usable on phones
+PASS Empty and unscored-only selections report a missing best score explicitly
+PASS Rejected fourth comparison does not claim the option was added
+PASS Unmetered-only allowance panel explains why its matching offer has no bar
+PASS Pressed state is exposed for allowance modes and quick-view presets
+PASS Keyboard focus in ranking stays above both mobile overlays
+PASS Every benchmark label fits the desktop sidebar and mobile filter panel
+PASS Theme changes paint controls in the new palette without an intermediate transition
+PASS Comparison limit feedback is visible inside the open detail dialog
+PASS Comparison checkbox padding is clickable and removal targets are large enough
+PASS Long mobile dialogs keep Close visible without covering status feedback
+PASS Scrolled dialog header covers content at desktop and phone widths
+PASS Text-spacing and RTL stress preserve ranking values, controls and local scrolling
+PASS Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable

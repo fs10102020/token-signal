@@ -279,6 +279,8 @@ try{
     await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
     await openMenu();
     await expect(p.locator('input[name="rank-density"][value="comfortable"]')).toBeChecked();
+    const density=await p.evaluate(()=>[...document.querySelectorAll('.view-menu-panel input[name="rank-density"]')].map(el=>{const r=el.getBoundingClientRect(),t=el.closest('.check-label').querySelector('span').getBoundingClientRect();return{dy:(r.top+r.height/2)-((t.top+t.bottom)/2),h:r.height};}));
+    assert.ok(density.every(d=>Math.abs(d.dy)<=3&&d.h<=24),'density radios centered on their labels: '+JSON.stringify(density));
     assert.ok((await p.locator('#ranking-body tr').first().boundingBox()).height>compactHeight+6);
     assert.equal(await table.locator('thead th').first().evaluate(el=>getComputedStyle(el).position),'sticky');
     await p.locator('#view-menu>summary').click();
@@ -342,14 +344,15 @@ try{
         const card=document.querySelector('.ranking-panel').getBoundingClientRect();
         const panel=document.querySelector('.view-menu-panel').getBoundingClientRect();
         const trigger=document.querySelector('#view-menu>summary').getBoundingClientRect();
-        const labels=[...document.querySelectorAll('.view-menu-panel .check-label span')].map(el=>el.getBoundingClientRect());
-        const density=[...document.querySelectorAll('.view-menu-panel input[name="rank-density"]')].map(el=>{const r=el.getBoundingClientRect(),t=el.closest('.check-label').querySelector('span').getBoundingClientRect();return{dy:(r.top+r.height/2)-((t.top+t.bottom)/2),h:r.height};});
-        return {card,panel,trigger,labelLefts:labels.map(r=>r.left),density};
+        // Hidden options (density on phones) render zero rects: measure only
+        // rendered labels, floored below so an all-hidden panel cannot pass.
+        const labels=[...document.querySelectorAll('.view-menu-panel .check-label span')].filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
+        return {card,panel,trigger,labelLefts:labels.map(r=>r.left)};
       });
       assert.ok(m.panel.left>=m.card.left-1&&m.panel.right<=m.card.right+1,JSON.stringify({width,panel:m.panel,card:m.card}));
+      assert.ok(m.labelLefts.length>=4,'menu keeps its rendered labels: '+JSON.stringify({width,labelLefts:m.labelLefts}));
       assert.ok(m.labelLefts.every(x=>x>=m.panel.left+8),JSON.stringify({width,labelLefts:m.labelLefts,panel:m.panel}));
       assert.ok(m.panel.top>=m.trigger.bottom-1,'menu opens below its header trigger: '+JSON.stringify({width,panel:m.panel,trigger:m.trigger}));
-      assert.ok(m.density.every(d=>Math.abs(d.dy)<=3&&d.h<=24),'density radios centered on their labels: '+JSON.stringify({width,density:m.density}));
       await p.keyboard.press('Escape');
     }
   });

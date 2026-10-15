@@ -286,6 +286,7 @@ html[data-loading] .bars { min-height: 360px; }
 .view-menu>summary { list-style: none; cursor: pointer; }
 .view-menu>summary::-webkit-details-marker { display: none; }
 .view-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); display: grid; gap: 2px; }
+.view-menu-density { display: grid; gap: 2px; }
 .view-menu-head { margin: 6px 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
 .view-menu-panel .check-label { font-size: 12px; min-height: 32px; }
 .term { border: 1px solid var(--line); background: none; color: var(--muted); font-size: 10px; line-height: 1; min-width: 15px; min-height: 15px; display: inline-grid; place-items: center; border-radius: 50%; padding: 0; vertical-align: middle; position: relative; }
@@ -649,6 +650,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table td:nth-child(1) { position: absolute; right: 4px; top: 8px; width: auto; }
   .ranking-table td:nth-child(2) { display: none; }
   .ranking-table td:nth-child(9) { display: none; }
+  .view-menu-density { display: none; }
   .ranking-table td:nth-child(3) { grid-column: 1/-1; padding-right: 36px !important; }
   .ranking-table td:nth-child(4):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "INTELLIGENCE"; }
   .ranking-table td:nth-child(5):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "CONFIDENCE"; }
@@ -658,7 +660,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   @container ranking (max-width:16em) {
     .ranking-table tr { grid-template-columns: minmax(0,1fr); }
   }
-  .model-name { font-size: 14px; }
+  .model-name { font-size: 14px; } /* keep 14px: must match comfortable-density :331 or out-specify it */
   .model-sub { font-size: 11px; }
   .score-pill { font-size: 13px; }
   .money { font-size: 12px; }

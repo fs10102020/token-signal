@@ -244,6 +244,16 @@ try{
       assert.ok(m.tab.width<m.header.width*.6,JSON.stringify({width,m}));
     }
   });
+  await check('Phone card layout hides the density option that cannot apply',async p=>{
+    // Density does nothing to card-layout rows, so the option is not shown.
+    await p.setViewportSize({width:390,height:844});
+    await p.goto(base);await p.waitForSelector('.bar-row');
+    await p.locator('#view-menu>summary').scrollIntoViewIfNeeded();
+    await p.locator('#view-menu>summary').click();
+    await expect(p.locator('.view-menu-panel')).toBeVisible();
+    await expect(p.locator('.view-menu-density')).toHaveCount(1);
+    await expect(p.locator('input[name="rank-density"]').first()).toBeHidden();
+  });
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
     await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
     await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');

@@ -297,6 +297,7 @@ html[data-loading] .bars { min-height: 360px; }
 .ranking-table[data-hide-fee] th:nth-child(6),.ranking-table[data-hide-fee] td:nth-child(6),
 .ranking-table[data-hide-cost] th:nth-child(7),.ranking-table[data-hide-cost] td:nth-child(7),
 .ranking-table[data-hide-tokens] th:nth-child(8),.ranking-table[data-hide-tokens] td:nth-child(8) { display: none; }
+.ranking-table[data-hide-confidence] th:nth-child(5),.ranking-table[data-hide-confidence] td:nth-child(5) { display: none; }
 .chart-note { margin: 8px 16px 0; font-size: 11px; color: var(--muted); min-height: 1.4em; }
 /* Sortable ranking headers: the whole cell is the control (so the dense
    header keeps its height), with keyboard support and a visible cursor. */

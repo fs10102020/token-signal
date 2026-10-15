@@ -288,6 +288,24 @@ try{
     assert.equal(copied.length,1,JSON.stringify(copied));
     assert.match(copied[0],/ \| /);assert.match(copied[0],/\/mo/);
     await openMenu();await p.locator('input[name="rank-density"][value="compact"]').check();
+    await openMenu();
+    await p.locator('[data-column="confidence"]').uncheck();
+    await expect(table.locator('thead th').nth(4)).toBeHidden();
+    await expect(p.locator('#ranking-body tr').first().locator('td').nth(4)).toBeHidden();
+    await openMenu();
+    await p.locator('[data-column="confidence"]').check();
+    await expect(table.locator('thead th').nth(4)).toBeVisible();
+    await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
+    await openMenu();
+    await expect(p.locator('[data-column="confidence"]')).toBeChecked();
+    // Old payloads without the key must ride the default (visible). Score hidden
+    // proves the seed took effect:
+    await p.evaluate(()=>localStorage.setItem('ts-ranking-view',JSON.stringify({columns:{score:false},density:'compact'})));
+    await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
+    await openMenu();
+    await expect(table.locator('thead th').nth(3)).toBeHidden();
+    await expect(p.locator('[data-column="confidence"]')).toBeChecked();
+    await expect(table.locator('thead th').nth(4)).toBeVisible();
   });
   await check('Sharing stays honest about watchlists and oversized links',async p=>{
     await p.locator('#ranking-body .watch-toggle').first().click();

@@ -94,11 +94,11 @@ function initLanguage(){
   document.documentElement.lang=getLang();
   const select=$('#lang-mode');if(select)select.value=getLang();
 }
-let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
+let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true,confidence:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
 function saveRankingView(){try{localStorage.setItem('ts-ranking-view',JSON.stringify(rankingView));}catch{}}
 function applyRankingView(){
   const table=$('.ranking-table');
-  for(const key of ['score','fee','cost','tokens'])table.toggleAttribute('data-hide-'+key,!rankingView.columns[key]);
+  for(const key of ['score','fee','cost','tokens','confidence'])table.toggleAttribute('data-hide-'+key,!rankingView.columns[key]);
   table.dataset.density=rankingView.density;
   for(const input of $$('[data-column]'))input.checked=!!rankingView.columns[input.dataset.column];
   for(const input of $$('input[name="rank-density"]'))input.checked=rankingView.density===input.value;

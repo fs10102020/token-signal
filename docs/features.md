@@ -68,7 +68,7 @@ most once and only when needed.
 ## Ranking view options
 
 The View menu above the table controls which metric columns are visible
-(score, fee, cost, tokens) and whether rows use the Compact or Comfortable
+(score, confidence, fee, cost, tokens) and whether rows use the Compact or Comfortable
 density. These preferences stay on the device. The filtered CSV export always
 contains every column regardless of what is hidden. Desktop headers stay
 sticky while scrolling, and every row has a Copy action.

@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - pip-docked-reposition (2026-10-14)
+## Current production release - pip-undock-tuck-feealign (2026-10-15)
+
+Deployment `dpl_JBJTUbKqoyxkSoakupmqkWvCkYhS`, immutable URL https://token-signal-33wztefrh-fspersonal.vercel.app, promoted over `dpl_976ygkweaAvKGtaqVF27sUCoc8iP`. Source `7060d7a`; 47 frozen files, 7071258 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-15-pip-undock-tuck-feealign/release-report.md) and [the receipt](review/release-2026-10-15-pip-undock-tuck-feealign/release.json).
+
+## Previous production release - pip-docked-reposition (2026-10-14)
 
 Deployment `dpl_976ygkweaAvKGtaqVF27sUCoc8iP`, immutable URL https://token-signal-8lid0zek6-fspersonal.vercel.app, promoted over `dpl_7zWXWgMsNiJ2JWhjDqYL95gaEQmQ`. Source `cee3786`; 47 frozen files, 7067436 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks, plus 78 targeted suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-14-pip-docked-reposition/targeted-remote/)). See [the release report](review/release-2026-10-14-pip-docked-reposition/release-report.md) and [the receipt](review/release-2026-10-14-pip-docked-reposition/release.json).
 

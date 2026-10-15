@@ -664,6 +664,13 @@ try{
     assert.ok(brush.x<=-4&&brush.x>-24,'the brush must sit past the edge but under the commit: '+JSON.stringify(brush));
     assert.equal(brush.tucking,true,'the brush must engage the transition-suppression class: '+JSON.stringify(brush));
     await p.mouse.up();
+    // The non-dock release must drop the drag-time tuck at once: the spring
+    // rebound only re-places the card, so a frozen clip would ride the whole
+    // settle and the leftover trim would flash back into view as the card
+    // returns. Asserts the very next task after pointerup, before any settle.
+    const release=await p.evaluate(()=>({clip:document.querySelector('#stats-card').style.clipPath,tucking:document.querySelector('#stats-shell').classList.contains('tucking')}));
+    assert.equal(release.clip,'','the non-dock release must clear the live tuck immediately: '+JSON.stringify(release));
+    assert.equal(release.tucking,false,'the tucking class must clear on release: '+JSON.stringify(release));
     await p.waitForTimeout(1300);
     const fin=await dockState(p);
     assert.equal(fin.docked,null,'a sub-threshold brush must not dock: '+JSON.stringify(fin));

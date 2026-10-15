@@ -1891,6 +1891,7 @@ function bindFloatingStats(){
       Promise.allSettled(anims.map(a=>a.finished)).then(finishMorph);
       return;
     }
+    clearTuck();
     place(target.x,target.y);
     if(!side)card.restore=null;
     measure();setDockExpanded(!card.docked);save();
@@ -1979,6 +1980,11 @@ function bindFloatingStats(){
     fling();
     const side=dockSideFor();
     if(side){setDocked(side,!reduced.matches);return;}
+    // The spring rebound re-places the card only, so a leftover drag clip
+    // would stay frozen for the whole settle (and the trim would flash back
+    // into view as the card returns). At release any trim is already
+    // off-screen, so dropping it now is invisible.
+    clearTuck();
     if(reduced.matches)settle();else launch();
   };
   const onLostCapture = e => {
@@ -2018,7 +2024,7 @@ function bindFloatingStats(){
   }
   handle.addEventListener('keydown',e=>{
     if(!wide.matches)return;
-    if(e.key==='Home'){e.preventDefault();if(card.docked)setDocked(null,false);cancel();const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();return;}
+    if(e.key==='Home'){e.preventDefault();if(card.docked)setDocked(null,false);else clearTuck();cancel();const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();return;}
     if(e.key==='End'){e.preventDefault();if(card.docked)return;const view=viewport();setDocked(card.x+card.w/2<view.w/2?'left':'right',!reduced.matches);if(dock)dock.focus({preventScroll:true});return;}
     if(card.docked)return;
     const step=e.shiftKey?96:32;
@@ -2120,7 +2126,7 @@ function bindFloatingStats(){
     if(!document.hidden)return;
     cancelMove();
     if (card.drag) clearTuck(); // clear the tuck only; the drag itself stays live and re-applies on the next move.
-    if (card.raf || card.morph) { stopMorph(); cancel(); const c = card.docked ? dockPos(card.docked) : clamp({x: card.x, y: card.y}); place(c.x, c.y); card.vx = card.vy = 0; }
+    if (card.raf || card.morph) { stopMorph(); cancel(); clearTuck(); const c = card.docked ? dockPos(card.docked) : clamp({x: card.x, y: card.y}); place(c.x, c.y); card.vx = card.vy = 0; }
   });
   if(wide.matches)activate();
 }

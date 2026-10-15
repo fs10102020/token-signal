@@ -182,29 +182,27 @@ try{
     await p.locator('[data-bars="allowance"]').click();
     await expect(p.locator('[data-bars="efficiency"]')).toHaveAttribute('aria-pressed','false');
     await expect(p.locator('[data-bars="allowance"]')).toHaveAttribute('aria-pressed','true');
-    // The allowance tab shows exactly one label per viewport: full name on
-    // desktop, short name on phones (a dead nested media query once showed both).
-    const tabText=await p.locator('[data-bars="allowance"]').evaluate(el=>{
-      const vis=s=>{const n=el.querySelector(s);return n&&getComputedStyle(n).display!=='none';};
-      const visText=[...el.querySelectorAll('.short,.long')].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.textContent).join('');
-      return{text:visText,short:vis('.short'),long:vis('.long')};
-    });
-    assert.equal(tabText.text,'Monthly Allowance',JSON.stringify(tabText));
-    assert.equal(tabText.short,false,JSON.stringify(tabText));
-    assert.equal(tabText.long,true,JSON.stringify(tabText));
+    // The measure switch uses the same short labels at every width now: the
+    // old .short/.long viewport swap died with the unboxed restyle.
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per $1');
+    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Allowance');
     await p.setViewportSize({width:390,height:844});
-    const phoneTab=await p.locator('[data-bars="allowance"]').evaluate(el=>{
-      const vis=s=>{const n=el.querySelector(s);return n&&getComputedStyle(n).display!=='none';};
-      const visText=[...el.querySelectorAll('.short,.long')].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.textContent).join('');
-      return{text:visText,short:vis('.short'),long:vis('.long')};
-    });
-    assert.equal(phoneTab.text,'Allowance',JSON.stringify(phoneTab));
-    assert.equal(phoneTab.short,true,JSON.stringify(phoneTab));
-    assert.equal(phoneTab.long,false,JSON.stringify(phoneTab));
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per $1');
+    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Allowance');
     await p.setViewportSize({width:1920,height:1000});
     await p.locator('[data-preset="budget20"]').click();
     await expect(p.locator('[data-preset="budget20"]')).toHaveAttribute('aria-pressed','true');
     await expect(p.locator('[data-preset="all"]')).toHaveAttribute('aria-pressed','false');
+  });
+  await check('Measure switch is unboxed and uses short labels at every width',async p=>{
+    // Measure switch shares the fee-chip visual language: no boxed container,
+    // short labels at every width.
+    await p.setViewportSize({width:1440,height:900});
+    await p.goto(base);await p.waitForSelector('.bar-row');
+    const tabsBorder=await p.locator('.efficiency-panel .chart-tabs').evaluate(el=>getComputedStyle(el).borderTopWidth);
+    assert.equal(tabsBorder,'0px','chart-tabs container must be unboxed: '+tabsBorder);
+    await expect(p.locator('.efficiency-panel [data-bars="efficiency"]')).toHaveText('Per $1');
+    await expect(p.locator('.efficiency-panel [data-bars="allowance"]')).toHaveText('Allowance');
   });
   await check('Keyboard focus in ranking stays above both mobile overlays',async p=>{
     await p.setViewportSize({width:390,height:844});

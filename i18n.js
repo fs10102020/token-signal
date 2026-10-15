@@ -271,9 +271,8 @@ export const messages = {
     // Allowance panel
     'allowance.title': 'Token allowance',
     'allowance.tabsAria': 'Token allowance measure',
-    'allowance.tab.tokens': 'Tokens / $1',
-    'allowance.tab.short': 'Allowance',
-    'allowance.tab.long': 'Monthly Allowance',
+    'allowance.tab.tokens': 'Per $1',
+    'allowance.tab.allowance': 'Allowance',
     'feeband.aria': 'Monthly fee band',
     'bars.noteEfficiency': 'All token types per $1 · at {usage}% usage',
     'bars.noteAllowance': 'Monthly tokens · source-defined pools · at {usage}% usage',
@@ -991,9 +990,8 @@ export const messages = {
 
     'allowance.title': 'Token 额度',
     'allowance.tabsAria': 'Token 额度指标',
-    'allowance.tab.tokens': '每 $1 Tokens',
-    'allowance.tab.short': '额度',
-    'allowance.tab.long': '每月额度',
+    'allowance.tab.tokens': '每 $1',
+    'allowance.tab.allowance': '每月额度',
     'feeband.aria': '月度费用区间',
     'bars.noteEfficiency': '全部 token 类型每 $1 · 按 {usage}% 使用率',
     'bars.noteAllowance': '每月 tokens · 来源定义额度池 · 按 {usage}% 使用率',

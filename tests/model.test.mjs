@@ -498,8 +498,14 @@ test('language state round-trips the URL, normalizes aliases and rejects unknown
 test('currency labels never leak null, NaN or Infinity',()=>{
   for(const bad of [null,undefined,NaN,Infinity,-Infinity,''])assert.equal(precise(bad),'—');
   for(const bad of [null,undefined,'',NaN,Infinity,-Infinity])assert.equal(usdLabel(bad),'—');
+  for(const bad of [null,undefined,'',NaN,Infinity,-Infinity])assert.equal(money(bad),'—');
   assert.equal(precise(0.0006),'$0.00060');
   assert.equal(precise(0),'$0.00000');
   assert.equal(usdLabel(39),'39');
+  assert.equal(money(39),'$39');
+  assert.equal(money(0),'$0');
+  assert.equal(money(39.5),'$39.50');
+  assert.equal(money(1234.5),'$1,234.50');
+  assert.equal(money(39,'0'),'$39');
   assert.ok(!/NaN|Infinity/.test(csvFor(all.slice(0,3),defaults,meta)));
 });

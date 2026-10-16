@@ -73,7 +73,7 @@ export function benchmarkInfo(meta,b){
 }
 // Centralized English formatting for USD labels outside the compact money() helper.
 export const usdLabel = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
-export const money = (n, digits=2) => n == null ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
+export const money = (n, digits=2) => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
 export const precise = n => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toFixed(5);
 export const tokens = n => tokensFor(n,getLang());
 export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

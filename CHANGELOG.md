@@ -2,6 +2,17 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-10-16 — verify duration budgets now fail the run
+
+- `scripts/verify.mjs` folds duration-budget breaches into its final exit
+  code: a suite over 300s or a total over 12 minutes exits non-zero. Before,
+  a breach only set `process.exitCode`, which the explicit
+  `process.exit(ok ? 0 : 1)` discarded — the 2026-10-15 pip-undock-tuck-feealign
+  local verification ran 789.1s (`qa/2026-10-15T00-38-00-431Z/summary.json`,
+  24/24 suites green) and still exited 0.
+- Suites over 150s keep their report line and stay non-fatal; `npm run release`
+  aborts on the non-zero exit as it already does for any failed verify.
+
 ## 2026-10-13 — upstream leaderboard boards and custom relay providers (shipped)
 
 - Benchmark selector gains an "Upstream leaderboards" group: 8 boards

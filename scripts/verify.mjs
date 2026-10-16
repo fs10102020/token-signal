@@ -53,14 +53,17 @@ fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({
   results,
 }, null, 2));
 
-// Soft duration budgets: flag suites over 150s, fail hard over 300s or a
-// 12-minute total so creeping runtimes are noticed without flaky failures.
+// Duration budgets: suites over 150s are flagged, and a suite over 300s or a
+// 12-minute total fails the run so creeping runtimes are noticed without
+// flaky per-check failures. Breaches fold into `ok` below: process.exitCode
+// set here would be silently discarded by the explicit process.exit.
 const slow = results.filter(r => r.durationMs > 150000);
 for (const result of slow) console.log(`slow suite: ${result.suite} took ${(result.durationMs / 1000).toFixed(1)}s (budget 150s)`);
 const totalMs = Date.now() - started;
-if (totalMs > 720000) { console.error(`verify exceeded the 12-minute budget (${(totalMs / 1000).toFixed(1)}s)`); process.exitCode = 1; }
-if (results.some(r => r.durationMs > 300000)) { console.error('a suite exceeded the 300s hard budget'); process.exitCode = 1; }
+let budgetBreach = false;
+if (totalMs > 720000) { console.error(`verify exceeded the 12-minute budget (${(totalMs / 1000).toFixed(1)}s)`); budgetBreach = true; }
+if (results.some(r => r.durationMs > 300000)) { console.error('a suite exceeded the 300s hard budget'); budgetBreach = true; }
 
-const ok = printResults(results);
+const ok = printResults(results) && !budgetBreach;
 console.log(`artifacts: ${outDir}`);
 process.exit(ok ? 0 : 1);

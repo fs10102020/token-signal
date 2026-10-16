@@ -138,7 +138,24 @@ export function validateMeta(meta){
     if(r.version!==version||r.score!=null&&(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/agents\/coding-agents/.test(r.source||'')))throw new Error('Invalid coding benchmark mapping');
   }
   for(const offer of Object.values(meta.offerTerms||{}))if(offer.billingCycle==='annual'&&(!(Number.isFinite(offer.upfrontPrice)&&offer.upfrontPrice>0)||typeof offer.upfrontCurrency!=='string'||!/^[A-Z]{3}$/.test(offer.upfrontCurrency)))throw new Error('Invalid annual prepayment metadata');
+  const audit=meta.pricingAudit;
+  if(!audit||typeof audit!=='object')throw new Error('Invalid pricing audit metadata');
+  if(!validDate(audit.checkedAt))throw new Error('Invalid pricing audit review date');
+  for(const key of ['source','globalSource'])if(typeof audit[key]!=='string'||!/^https:\/\/[^\s"'<>]+$/.test(audit[key]))throw new Error('Invalid pricing audit source URL');
+  if(typeof audit.glm!=='string'||!audit.glm.trim())throw new Error('Invalid pricing audit eligibility note');
+  if(audit.historyStatus!=null&&typeof audit.historyStatus!=='string')throw new Error('Invalid pricing audit history status');
+  if(audit.historyCommits!=null&&(!Array.isArray(audit.historyCommits)||audit.historyCommits.some(c=>typeof c!=='string'||!/^[a-f0-9]{40}$/.test(c))))throw new Error('Invalid pricing audit history commits');
   return meta;
+}
+// Render-safe view of meta.pricingAudit for the detail and pricing dialogs.
+// The committed bundle carries the block (validateMeta enforces its shape),
+// but rendering must also survive a refreshed or tampered snapshot: a missing
+// or hostile block yields an em-dash review date, no GLM eligibility note and
+// inert links instead of a TypeError or an unescaped href value.
+export function pricingAuditFor(meta){
+  const audit=meta?.pricingAudit;
+  const link=url=>typeof url==='string'&&/^https:\/\/[^\s"'<>]+$/.test(url)?url:'#';
+  return {checkedAt:typeof audit?.checkedAt==='string'&&audit.checkedAt?audit.checkedAt:'—',source:link(audit?.source),globalSource:link(audit?.globalSource),glm:typeof audit?.glm==='string'?audit.glm:''};
 }
 export function normalize(data,meta){
   validateMeta(meta);

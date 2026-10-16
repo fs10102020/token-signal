@@ -121,6 +121,24 @@ try{
     await flaky.close();
   }
   ok('A transient data failure offers an in-place retry that recovers the ranking');
+  // M2 regression: the integrity hash must cover the bytes that render, so each
+  // bundled data file is fetched exactly once per cold load (hash the buffer).
+  {
+    const cold=await browser.newContext({viewport:{width:1440,height:1000}});
+    const cp=await cold.newPage();cp.on('pageerror',()=>{});
+    const counts={points:0,meta:0};
+    cp.on('request',r=>{
+      const pathname=new URL(r.url()).pathname;
+      if(pathname==='/data/points.json')counts.points++;
+      if(pathname==='/data/meta.json')counts.meta++;
+    });
+    await cp.goto(base);
+    await cp.locator('.bar-row').first().waitFor({timeout:30000});
+    assert.equal(counts.points,1,`points.json fetched ${counts.points} times per cold load (want 1)`);
+    assert.equal(counts.meta,1,`meta.json fetched ${counts.meta} times per cold load (want 1)`);
+    await cold.close();
+  }
+  ok('Bundled points and meta are fetched exactly once per cold load');
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party assets');
   await fs.writeFile(path.join(out,'results.json'),JSON.stringify({base,checks,errors,detailCases:added.length,responsiveCases:8},null,2));
 }finally{await browser.close();}

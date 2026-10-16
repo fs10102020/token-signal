@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
 const all=normalize(data,meta);
@@ -265,6 +265,32 @@ test('MiniMax annual fees disclose prepayment and never fabricate introductory o
     const bad=structuredClone(meta);Object.assign(bad.offerTerms[annual[0].id],patch);
     assert.throws(()=>validateMeta(bad),/prepayment/);
   }
+});
+
+test('pricing audit metadata is required, dated, and link-constrained',()=>{
+  const alter=edit=>{const bad=structuredClone(meta);edit(bad.pricingAudit);return bad;};
+  assert.equal(validateMeta(structuredClone(meta)).pricingAudit.checkedAt,'2026-09-24');
+  assert.throws(()=>validateMeta({...structuredClone(meta),pricingAudit:undefined}),/pricing audit/);
+  for(const checkedAt of ['','yesterday','2026-9-4',20260924])assert.throws(()=>validateMeta(alter(a=>{a.checkedAt=checkedAt;})),/review date/,`checkedAt ${checkedAt}`);
+  for(const source of ['http://docs.z.ai/devpack/overview','javascript:alert(1)','https://docs.z.ai/a b','','docs.z.ai',42])assert.throws(()=>validateMeta(alter(a=>{a.source=source;})),/source URL/,`source ${source}`);
+  assert.throws(()=>validateMeta(alter(a=>{a.globalSource='https://x" onmouseover="alert(1)';})),/source URL/);
+  for(const glm of ['','   ',42,null])assert.throws(()=>validateMeta(alter(a=>{a.glm=glm;})),/eligibility note/,`glm ${glm}`);
+  assert.throws(()=>validateMeta(alter(a=>{a.historyStatus=7;})),/history status/);
+  assert.throws(()=>validateMeta(alter(a=>{a.historyCommits=['nope'];})),/history commits/);
+  // The refresh path (app.js) spreads the committed audit block and must keep passing.
+  validateMeta({...structuredClone(meta),commit:'a'.repeat(40),pricingDate:'2026-10-12',retrievedAt:new Date().toISOString()});
+});
+
+test('pricingAuditFor degrades a missing or hostile audit block without throwing',()=>{
+  const shipped=pricingAuditFor(meta);
+  assert.equal(shipped.checkedAt,'2026-09-24');
+  assert.equal(shipped.source,'https://docs.z.ai/devpack/notice/usage-revision');
+  assert.equal(shipped.globalSource,'https://docs.z.ai/devpack/overview');
+  assert.ok(shipped.glm.startsWith('Legacy GLM plans'));
+  assert.deepEqual(pricingAuditFor({}),{checkedAt:'—',source:'#',globalSource:'#',glm:''});
+  assert.deepEqual(pricingAuditFor(),{checkedAt:'—',source:'#',globalSource:'#',glm:''});
+  assert.deepEqual(pricingAuditFor({pricingAudit:{checkedAt:20260924,source:'javascript:alert(1)',globalSource:'https://x" onmouseover="alert(1)',glm:null}}),{checkedAt:'—',source:'#',globalSource:'#',glm:''});
+  assert.deepEqual(pricingAuditFor({pricingAudit:'tampered'}),{checkedAt:'—',source:'#',globalSource:'#',glm:''});
 });
 
 test('workload and evidence provenance survive selection and CSV with unknown tiers rejected',()=>{

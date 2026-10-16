@@ -1,5 +1,5 @@
 import {t,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
@@ -137,7 +137,10 @@ const benchmarkName=()=>benchmarkLabel(state,meta);
 // Kind-aware score noun: coding/agentic/arena boards and reviewed intelligence
 // versions each name the score column, chart axis and detail stats.
 const scoreLabel=kind=>t(kind==='coding'?'scoreLabel.coding':kind==='agentic'?'scoreLabel.agentic':kind==='arena'?'scoreLabel.arena':'scoreLabel.intelligence');
-const scenarioLocal=id=>getLang()==='zh-CN'?({offpeak:t('scenario.offpeak'),peak:t('scenario.peak'),midpoint:t('scenario.midpoint'),all:t('scenario.all')}[id]||id):id;
+// Scenario ids are state (URLs, saved views, CSV); every user-visible label
+// routes through the dictionary in all twelve locales, raw id as the fallback.
+const SCENARIO_IDS=['offpeak','peak','midpoint','all'];
+const scenarioLocal=id=>SCENARIO_IDS.includes(id)?t('scenario.'+id):id;
 const scoreTermKey=kind=>kind==='coding'?'term.scoreCoding':kind==='agentic'?'term.scoreAgentic':kind==='arena'?'term.scoreArena':'term.scoreIntelligence';
 const scoreTitleKey=kind=>kind==='coding'?'th.scoreCoding':kind==='agentic'?'th.scoreAgentic':kind==='arena'?'th.scoreArena':'th.scoreIntelligence';
 const SCORE_ATTR={intelligence:'INTELLIGENCE',coding:'CODING SCORE',agentic:'AGENTIC SCORE',arena:'ARENA SCORE'};
@@ -889,7 +892,7 @@ function syncComparison(){
 }
 function toggleCompare(id){if(chosen.has(id))chosen.delete(id);else if(chosen.size<3)chosen.add(id);else toast(t('compare.max'));syncComparison();}
 function detailNotes(p){
-  const notes=[workloadBasis(p)];
+  const notes=[workloadBasis(p)],audit=pricingAuditFor(meta);
   if(p.data_date)notes.push(t('note.evidence',{date:p.data_date,kind:p.data_date_kind||t('note.kindDefault'),from:p.data_date_from?t('note.evidenceFrom',{source:p.data_date_from}):''}));
   if(p.plan_en)notes.push(t('note.chinaPair'));
   if(p.offer?.billingCycle==='annual')notes.push(t('note.annualPrepay',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)}));
@@ -899,7 +902,7 @@ function detailNotes(p){
   if(p.vendor==='Devin'&&p.model==='gpt-6-astra')notes.push(t('note.devinMax'));
   if(p.model==='omen-alpha')notes.push(t('note.omen'));
   if(p.model.includes('contributor'))notes.push(t('note.contributor'));
-  if(p.vendor==='GLM')notes.push(meta.pricingAudit.glm);
+  if(p.vendor==='GLM'&&audit.glm)notes.push(audit.glm);
   if(p.futureByName||p.future)notes.push(t(isFutureActive(p)?'note.futurePermanent':'note.futureActive'));
   if(p.existing)notes.push(t('note.existing'));
   if(p.historical)notes.push(t('note.historical'));
@@ -910,7 +913,7 @@ function detailNotes(p){
   if(p.vendor==='Kimi')notes.push(p.model==='kimi-k2.7-code'?t('note.kimiK27'):t('note.kimiK3'));
   if(p.id.startsWith('stepfun_'))notes.push(t('note.stepfun'));
   if(p.id.startsWith('mimo_token_'))notes.push(p.id.includes('_night::')?t('note.mimoNight'):t('note.mimoDay'));
-  if(p.vendor==='GLM')notes.push(t('note.glmScenario',{scenario:p.scenario||'midpoint'}));
+  if(p.vendor==='GLM')notes.push(t('note.glmScenario',{scenario:scenarioLocal(p.scenario||'midpoint')}));
   if(p.vendor==='OpenCode')notes.push(t('note.opencode'));
   if(p.vendor==='MiniMax')notes.push(t('note.minimax'));
   if(p.vendor==='xAI'||p.vendor==='SpaceXAI')notes.push(t('note.xai'));
@@ -984,7 +987,7 @@ function showCompare(){
   const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const row=(title,fn,best)=>`<tr><td>${title}</td>${ps.map(p=>`<td class="${best?.(p)?'best-cell':''}">${fn(p)}</td>`).join('')}</tr>`;
-  modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(p.scenario)}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(p.confidence))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario||'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
+  modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(p.confidence))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
 }
 function showMethod(){
   const b432=meta.benchmarks?.['aa-intelligence-4.3.2'], b43=meta.benchmarks?.['aa-intelligence-4.3'], b42=meta.benchmarks?.['aa-intelligence-4.2'];
@@ -1154,7 +1157,7 @@ function viewSummary(f){
   if(f.q)parts.push(t('filter.q',{q:f.q}));if(f.priceMax!=='')parts.push(t('views.summaryPriceMax',{value:f.priceMax}));if(f.priceMin!=='')parts.push(t('views.summaryPriceMin',{value:f.priceMin}));
   if(f.scoreMin!=='')parts.push(t('views.summaryScoreMin',{value:f.scoreMin}));if(f.scoreMax!=='')parts.push(t('views.summaryScoreMax',{value:f.scoreMax}));
   if(f.feeBand&&f.feeBand!=='all')parts.push(t('views.summaryFee',{band:feeBandLabel(f.feeBand)}));
-  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:f.confidence}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:f.scenario}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
+  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:f.confidence}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLocal(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
   return parts.join(' · ')||t('views.default');
 }
 function showViews(){
@@ -1247,20 +1250,31 @@ function importProvidersFile(file){
 // Hidden-scrollbar strips stay mouse-operable on desktop: a vertical wheel pans
 // horizontally while the strip can move (then the page scrolls on), and a
 // fine-pointer drag pans directly. Touch and pen keep their native scrolling.
+// Positions normalize to inline-start space: dir=rtl strips scroll in negative
+// scrollLeft coordinates, so the raw value cannot tell where the strip's start
+// is. Panning, the wheel clamp and the edge masks all go through pos; a wheel
+// write the engine refuses (the fractional end of an rtl strip) leaves the
+// event to the page, as at the ltr end. The drag writes raw scrollLeft, where
+// the update stays direction-neutral (the strip follows the pointer either way
+// under CSSOM's negative-RTL scroll model).
 function bindHorizontalPanners(){
   for(const el of $$('.quick-views,.active-filters,.value-legend')){
     const overflows=()=>el.scrollWidth>el.clientWidth+1;
-    const syncEdges=()=>{el.classList.toggle('can-left',el.scrollLeft>1);el.classList.toggle('can-right',el.scrollLeft+el.clientWidth<el.scrollWidth-1);};
+    const rtl=()=>document.documentElement.dir==='rtl';
+    const readPos=()=>{const s=el.scrollLeft;return rtl()?-s:s;};
+    const writePos=p=>{el.scrollLeft=rtl()?-p:p;};
+    const syncEdges=()=>{const max=el.scrollWidth-el.clientWidth,pos=readPos();el.classList.toggle('can-left',rtl()?pos<max-1:pos>1);el.classList.toggle('can-right',rtl()?pos>1:pos<max-1);};
     el.addEventListener('scroll',syncEdges,{passive:true});
     if('ResizeObserver' in window)new ResizeObserver(syncEdges).observe(el);
     new MutationObserver(()=>requestAnimationFrame(syncEdges)).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
     requestAnimationFrame(syncEdges);
     el.addEventListener('wheel',e=>{
       if(!overflows()||e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
-      const max=el.scrollWidth-el.clientWidth;
-      const next=Math.max(0,Math.min(max,el.scrollLeft+e.deltaY));
-      if(next===el.scrollLeft)return;
-      el.scrollLeft=next;
+      const max=el.scrollWidth-el.clientWidth,pos=readPos();
+      const next=Math.max(0,Math.min(max,pos+e.deltaY));
+      if(next===pos)return;
+      writePos(next);
+      if(readPos()===pos)return;
       e.preventDefault();
     },{passive:false});
     let drag=null;
@@ -1533,10 +1547,11 @@ function bind(){
   window.addEventListener('scroll',()=>{ix.geometry=null;},{passive:true,capture:true});
   window.addEventListener('popstate',()=>{state=stateFromURL(location.search);syncLanguage();syncForm();page=1;barsLimit=5;render();});
 }
-// Bundled-data integrity: hash the fetched points/meta against the sidecar
-// manifest before the first render. The hosted edition must match; the
+// Bundled-data integrity: hash the payloads init already fetched against the
+// sidecar manifest before the first render, so the verified bytes are exactly
+// the bytes that parse and render. The hosted edition must match; the
 // standalone edition has no sidecar and skips the check.
-async function verifyIntegrity(){
+async function verifyIntegrity(fetched){
   let manifest=null;
   try{
     const response=await fetch('/data/integrity.json',{cache:'no-store'});
@@ -1546,9 +1561,9 @@ async function verifyIntegrity(){
   const hex=async bytes=>{const digest=await crypto.subtle.digest('SHA-256',bytes);return[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');};
   for(const path of ['data/points.json','data/meta.json']){
     const expected=manifest.files[path];if(!expected)continue;
-    const response=await fetch('/'+path,{cache:'no-store'});
-    if(!response.ok)throw Object.assign(new Error(t('load.integrityRead')),{integrity:true});
-    if(await hex(await response.arrayBuffer())!==expected)throw Object.assign(new Error(t('load.integrity',{path})),{integrity:true});
+    const buffer=fetched?.[path];
+    if(!buffer)throw Object.assign(new Error(t('load.integrityRead')),{integrity:true});
+    if(await hex(buffer)!==expected)throw Object.assign(new Error(t('load.integrity',{path})),{integrity:true});
   }
   integrity={generatedAt:manifest.generatedAt||null,points:(manifest.files['data/points.json']||'').slice(0,12),meta:(manifest.files['data/meta.json']||'').slice(0,12)};
   return integrity;
@@ -1564,8 +1579,12 @@ async function init(){
     $('#ranking-body')?.setAttribute('aria-busy','true');$('#scatter')?.setAttribute('aria-busy','true');
     const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);
     if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');
-    [data,meta]=await Promise.all(responses.map(r=>r.json()));
-    await verifyIntegrity();
+    // One read per file: these same bytes are hashed for integrity and parsed
+    // for the render, so the check covers exactly what the page shows.
+    const [pointsBytes,metaBytes]=await Promise.all(responses.map(r=>r.arrayBuffer()));
+    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes});
+    const decode=new TextDecoder();
+    data=JSON.parse(decode.decode(pointsBytes));meta=JSON.parse(decode.decode(metaBytes));
     validateMeta(meta);validatePayload(data);
     rebuildAll();
     populateProviders();
@@ -1612,7 +1631,8 @@ function TERMS(){return Object.fromEntries(['effective','score','allowance','fro
 function showTerm(key){const entry=TERMS()[key];if(!entry)return;modal(t('footer.glossary'),`<h2>${esc(entry.title)}</h2><p>${esc(entry.body)}</p><p><button class="text-button" data-open-glossary>${esc(t('glossary.allTerms'))} ${icon('arrow','mini')}</button></p>`);}
 function showGlossary(){modal(t('footer.glossary'),`<h2>${esc(t('footer.glossary'))}</h2><div class="method-grid">${Object.entries(TERMS()).map(([key,entry])=>`<div class="method-box"><h3>${esc(entry.title)}</h3><p>${esc(entry.body)}</p></div>`).join('')}</div>`);}
 function showPricing(){
-  modal(t('pricing.title'),`<h2>${t('pricing.heading')}</h2><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:meta.pricingAudit.checkedAt}))}</p><h3>${esc(t('pricing.glmTitle'))}</h3><p>${t('pricing.glmBody',{legacy:meta.pricingAudit.source,global:meta.pricingAudit.globalSource})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h3>${esc(t('pricing.billingTitle'))}</h3><p>${esc(t('pricing.billingBody'))}</p><h3>${esc(t('pricing.otherTitle'))}</h3><p>${esc(t('pricing.otherBody'))}</p>`);
+  const audit=pricingAuditFor(meta);
+  modal(t('pricing.title'),`<h2>${esc(t('pricing.heading'))}</h2><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h3>${esc(t('pricing.glmTitle'))}</h3><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h3>${esc(t('pricing.billingTitle'))}</h3><p>${esc(t('pricing.billingBody'))}</p><h3>${esc(t('pricing.otherTitle'))}</h3><p>${esc(t('pricing.otherBody'))}</p>`);
 }
 // The pinned generated downloads pack. Generated by scripts/generate-downloads.mjs
 // from the same bundle this page reads, so a download always matches the loaded

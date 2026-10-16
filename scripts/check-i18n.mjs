@@ -3,7 +3,9 @@
 // are present with an identical key set, every data-i18n hook on the page
 // resolves to a key that exists in EVERY locale, zh mode renders Chinese on
 // every surface (incl. 亿/万 token units and CN plan names), ar/ur flip the
-// document to RTL, and nothing breaks the phone layout at 390px.
+// document to RTL and keep their Tier-1 mirrored geometry (glyph gutters,
+// chevrons, menus, direction-aware strip panning, the ltr-pinned plot), and
+// nothing breaks the phone layout at 390px.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {messages, LANGS} from '../i18n.js';
@@ -164,6 +166,108 @@ try{
     await p.waitForFunction(()=>document.documentElement.lang==='de');
     assert.notEqual(await p.locator('html').getAttribute('dir'),'rtl','an LTR locale must not render rtl');
     assert.match(await p.locator('#lang-mode option:checked').textContent(),/Deutsch/,'picker shows the endonym');
+  });
+
+  // 6. ar/ur mirror the Tier-1 chrome: glyph gutters ride the inline-start edge,
+  //    pagination chevrons flip, the view-menu opens fully on-screen, the hero
+  //    toolbar keeps clear of the rtl-start title, and the phone card mirrors
+  //    its compare box to the inline-start half.
+  await check('ar/ur mirror glyph gutters, chevrons, view-menu and heading chrome',async p=>{
+    const glyphSide=()=>p.evaluate(()=>{const i=document.querySelector('.search-field>.icon').getBoundingClientRect(),s=document.querySelector('#search').getBoundingClientRect();return i.x+i.width/2<s.x+s.width/2?'left':'right';});
+    assert.equal(await glyphSide(),'left','en places the search glyph on the inline-start (left) edge');
+    for(const code of ['ar','ur']){
+      await p.goto(`${base}?lang=${code}`);await p.waitForSelector('.bar-row');
+      await p.waitForFunction(c=>document.documentElement.lang===c,code);
+      assert.equal(await p.locator('html').getAttribute('dir'),'rtl',`${code} flips the document to rtl`);
+      assert.equal(await glyphSide(),'right',`${code} search glyph rides the inline-start (right) edge`);
+      const chev=await p.evaluate(()=>{const t=id=>getComputedStyle(document.querySelector(id+' .icon')).transform,x=id=>document.querySelector(id).getBoundingClientRect().x;return{prevT:t('#prev'),nextT:t('#next'),prevX:x('#prev'),nextX:x('#next')};});
+      assert.equal(chev.prevT,'none',`${code} #prev chevron unflips for rtl: ${chev.prevT}`);
+      assert.notEqual(chev.nextT,'none',`${code} #next chevron flips for rtl: ${chev.nextT}`);
+      assert.ok(chev.prevX>chev.nextX,`${code} pagination order mirrors (prev inline-start of next): ${JSON.stringify(chev)}`);
+      await p.locator('#view-menu summary').click();
+      await p.waitForSelector('#view-menu[open]');
+      const vm=await p.evaluate(()=>{const r=document.querySelector('.view-menu-panel').getBoundingClientRect();return{x:+r.x.toFixed(1),right:+r.right.toFixed(1),vw:innerWidth};});
+      assert.ok(vm.x>=-0.5&&vm.right<=vm.vw+0.5,`${code} view-menu panel opens fully on-screen: ${JSON.stringify(vm)}`);
+      await p.locator('#view-menu summary').click();
+      await p.waitForFunction(()=>!document.querySelector('#view-menu').open);
+      const head=await p.evaluate(()=>{const h=document.querySelector('.section-heading h1')?.getBoundingClientRect(),t=document.querySelector('.section-heading .toolbar')?.getBoundingClientRect();if(!h||!t)return null;return{overlap:!(h.right<=t.left||t.right<=h.left||h.bottom<=t.top||t.bottom<=h.top)};});
+      assert.notEqual(head,null,`${code} hero toolbar renders at 1440`);
+      assert.ok(!head.overlap,`${code} hero toolbar stays clear of the title: ${JSON.stringify(head)}`);
+      await p.setViewportSize({width:390,height:844});
+      const phone=await p.evaluate(()=>{const row=document.querySelector('#ranking-body tr').getBoundingClientRect(),box=document.querySelector('#ranking-body td:nth-child(1)').getBoundingClientRect();return{doc:document.documentElement.scrollWidth,vw:innerWidth,boxMid:box.x+box.width/2,rowMid:row.x+row.width/2};});
+      assert.ok(phone.doc<=phone.vw+1,`${code} no horizontal overflow at 390: ${JSON.stringify(phone)}`);
+      assert.ok(phone.boxMid<phone.rowMid,`${code} phone card compare box mirrors to the inline-start half: ${JSON.stringify(phone)}`);
+      await p.setViewportSize({width:1440,height:1000});
+    }
+  });
+
+  // 7. Strip panning is direction-aware: the wheel advances toward the
+  //    inline-end from either edge state, the edge masks track the inline
+  //    edges, and a drag keeps the strip under the pointer in rtl like ltr.
+  await check('ar/ur strip panning is direction-aware with matching edge masks',async p=>{
+    for(const code of ['ar','ur']){
+      await p.goto(`${base}?lang=${code}`);await p.waitForSelector('.bar-row');
+      const pan=await p.evaluate(async ()=>{
+        const raf=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const qv=document.querySelector('.quick-views');
+        if(qv.scrollWidth<=qv.clientWidth+2){const f=qv.children[0];for(let i=0;i<16;i++)qv.append(f.cloneNode(true));}
+        await raf();
+        const max=qv.scrollWidth-qv.clientWidth;
+        const fire=d=>qv.dispatchEvent(new WheelEvent('wheel',{deltaY:d,bubbles:true,cancelable:true}));
+        const classes=()=>({left:qv.classList.contains('can-left'),right:qv.classList.contains('can-right')});
+        qv.scrollLeft=0;await raf();
+        const atStart=classes();
+        const prevented=fire(150)===false;await raf();
+        const afterDown={sl:+qv.scrollLeft.toFixed(1),moved:qv.scrollLeft<=-149};
+        const mid=classes();
+        qv.scrollLeft=-max;await raf();
+        const atEnd=classes();
+        const preventedAtEnd=fire(150)===false;await raf();
+        const endHeld=qv.scrollLeft<=-(max-1);
+        qv.scrollLeft=0;await raf();
+        return {max,atStart,prevented,afterDown,mid,atEnd,preventedAtEnd,endHeld};
+      });
+      assert.ok(pan.max>150,`${code} strip overflows for the pan probe: ${JSON.stringify(pan)}`);
+      assert.equal(pan.atStart.left,true,`${code} start fades toward the inline-end (more content lies there): ${JSON.stringify(pan)}`);
+      assert.equal(pan.atStart.right,false,`${code} start keeps the reached edge clean: ${JSON.stringify(pan)}`);
+      assert.ok(pan.afterDown.moved,`${code} wheel-down pans toward the inline-end: ${JSON.stringify(pan)}`);
+      assert.equal(pan.prevented,true,`${code} the wheel is consumed while the strip moves: ${JSON.stringify(pan)}`);
+      assert.equal(pan.mid.left,true,`${code} mid-scroll keeps the inline-end fade: ${JSON.stringify(pan)}`);
+      assert.equal(pan.mid.right,true,`${code} mid-scroll fades the start edge too: ${JSON.stringify(pan)}`);
+      assert.equal(pan.atEnd.left,false,`${code} the inline-end fade clears at the end: ${JSON.stringify(pan)}`);
+      assert.equal(pan.atEnd.right,true,`${code} the start-edge fade stays at the end: ${JSON.stringify(pan)}`);
+      assert.equal(pan.preventedAtEnd,false,`${code} wheel at the end falls through to the page: ${JSON.stringify(pan)}`);
+      assert.ok(pan.endHeld,`${code} wheel at the end does not jump the strip: ${JSON.stringify(pan)}`);
+      await p.locator('.quick-views').scrollIntoViewIfNeeded();
+      await p.evaluate(()=>{document.querySelector('.quick-views').scrollLeft=-100;});
+      const box=await p.locator('.quick-views').boundingBox();
+      assert.ok(box&&box.x>=0&&box.y>=0&&box.y+box.height<=1000,`${code} drag probe starts inside the viewport: ${JSON.stringify(box)}`);
+      const cx=box.x+box.width/2,cy=box.y+box.height/2;
+      await p.mouse.move(cx,cy);await p.mouse.down();
+      await p.mouse.move(cx+40,cy,{steps:8});
+      const dragged=await p.evaluate(()=>document.querySelector('.quick-views').scrollLeft);
+      await p.mouse.up();
+      assert.ok(dragged<=-138&&dragged>=-142,`${code} drag pulls the strip with the pointer (want -140): ${dragged}`);
+    }
+  });
+
+  // 8. The plot stays LTR-pinned: its SVG text anchors keep the ltr geometry
+  //    (en control included) instead of inheriting the rtl base direction.
+  await check('ar/ur keep the ltr-pinned plot with stable svg text geometry',async p=>{
+    const plotGeom=()=>p.evaluate(()=>{
+      const svg=document.querySelector('#scatter>svg');
+      const sc=document.querySelector('#scatter').getBoundingClientRect(),sr=svg.getBoundingClientRect();
+      const devs=[...svg.querySelectorAll('text')].map(t=>{const b=t.getBoundingClientRect(),xa=parseFloat(t.getAttribute('x')),a=t.getAttribute('text-anchor')||'start';const dev=(a==='start'?b.x:a==='end'?b.x+b.width:b.x+b.width/2)-sr.x-xa;return{txt:t.textContent.slice(0,22),a,dev:+dev.toFixed(1),outLeft:b.x<sc.x-1,outRight:b.x+b.width>sc.x+sc.width+1};});
+      return{scatterDir:getComputedStyle(document.querySelector('#scatter')).direction,svgDir:getComputedStyle(svg).direction,devs};
+    });
+    const verify=async code=>{const g=await plotGeom();assert.equal(g.scatterDir,'ltr',`${code} scatter region stays ltr: ${g.scatterDir}`);assert.equal(g.svgDir,'ltr',`${code} plot svg stays ltr: ${g.svgDir}`);for(const d of g.devs){assert.ok(Math.abs(d.dev)<=2,`${code} svg text anchor holds (${d.txt} [${d.a}] dev ${d.dev})`);assert.ok(!d.outLeft&&!d.outRight,`${code} svg text stays inside the scatter (${d.txt})`);}};
+    await p.waitForFunction(()=>document.querySelectorAll('#scatter>svg text').length>3);
+    await verify('en');
+    for(const code of ['ar','ur']){
+      await p.goto(`${base}?lang=${code}`);await p.waitForSelector('.bar-row');
+      await p.waitForFunction(()=>document.querySelectorAll('#scatter>svg text').length>3);
+      await verify(code);
+    }
   });
 
   assert.deepEqual(errors,[]);

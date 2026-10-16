@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
 import {RTL_LANGS} from '../i18n.js';
 import {messages} from '../i18n.js';
+import {escapeHTML as esc} from '../model.js';
 
 // The shipped locale set. Every locale must carry the identical key set with
 // non-empty strings, the same {placeholder} names and the same inline HTML
@@ -34,6 +35,24 @@ test('every locale carries the same key set, non-empty strings, placeholders and
       assert.equal(htmlTags(dict[key]), htmlTags(messages.en[key]), `${locale}.${key} inline HTML differs from en`);
     }
   }
+});
+
+test('pricing dialog copy is esc()-clean: plain-text heading, fixed escaped glmBody variables', () => {
+  for (const locale of SHIPPED_LANGS) {
+    const heading = messages[locale]['pricing.heading'];
+    assert.ok(!/&(?:amp|lt|gt|quot|apos|#\d+);/.test(heading), `${locale}.pricing.heading must be plain text: the call site escapes it`);
+  }
+  assert.equal(messages.en['pricing.heading'], 'Prices & eligibility');
+  for (const locale of SHIPPED_LANGS) {
+    assert.equal(placeholders(messages[locale]['pricing.glmBody']), 'global,legacy', `${locale}.pricing.glmBody variables must stay fixed so the call site escapes each one`);
+  }
+  setLang('en');
+  // The call site renders esc(t('pricing.heading')) and esc()'d variables inside
+  // the glmBody anchor template: entities in the source would double-encode, and
+  // an unescaped variable could break out of the href attribute.
+  assert.equal(esc(t('pricing.heading')), 'Prices &amp; eligibility');
+  const fragment = t('pricing.glmBody', {legacy: esc('https://docs.z.ai/x" onmouseover="alert(1)'), global: esc('https://docs.z.ai/devpack/overview')});
+  assert.match(fragment, /href="https:\/\/docs\.z\.ai\/x&quot; onmouseover=&quot;alert\(1\)"/, 'escaped sources cannot break out of the href attribute');
 });
 
 test('t() interpolates {name} values, falls back to en, and returns the key for unknowns', () => {

@@ -1,4 +1,4 @@
-import {t,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY} from './i18n.js';
+import {t,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
@@ -74,6 +74,11 @@ function refreshCustomPoints(){
 // lang attribute, the document title and every rendered string follow.
 function readStoredLang(){try{return validLang(localStorage.getItem(LANG_KEY));}catch{return null;}}
 function writeStoredLang(value){try{localStorage.setItem(LANG_KEY,value);}catch{}}
+// The html lang/dir attributes follow the active locale. ar and ur render
+// right-to-left; every other locale stays ltr. The chart axis arrow and the
+// left/right color-key wording keep their written directions by design (they
+// read as "company / plan" labels, not as layout directions).
+function applyDocumentLang(){const active=getLang();document.documentElement.lang=active;document.documentElement.dir=RTL_LANGS.includes(active)?'rtl':'ltr';}
 function syncLanguage(){
   const target=validLang(state.lang)||'en';
   if(target===getLang())return;
@@ -91,7 +96,7 @@ function initLanguage(){
   setLang(validLang(state.lang)||'en');
   writeStoredLang(getLang());
   applyTranslations(document);
-  document.documentElement.lang=getLang();
+  applyDocumentLang();
   const select=$('#lang-mode');if(select)select.value=getLang();
 }
 let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true,confidence:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
@@ -194,7 +199,7 @@ function toast(text){
 }
 function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
-function syncForm(){document.documentElement.lang=getLang();const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+function syncForm(){applyDocumentLang();const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...patch};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}

@@ -1,8 +1,9 @@
-// i18n regressions: the EN/zh-CN toggle flips the document language (persisted
-// through localStorage and the ?lang= URL state), every data-i18n hook on the
-// page resolves to a key that exists in BOTH locales, zh mode renders Chinese
-// on every surface (incl. 亿/万 token units and CN plan names) and nothing
-// breaks the phone layout at 390px.
+// i18n regressions: the language picker flips the document language (persisted
+// through localStorage and the ?lang= URL state), all twelve shipped locales
+// are present with an identical key set, every data-i18n hook on the page
+// resolves to a key that exists in EVERY locale, zh mode renders Chinese on
+// every surface (incl. 亿/万 token units and CN plan names), ar/ur flip the
+// document to RTL, and nothing breaks the phone layout at 390px.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {messages, LANGS} from '../i18n.js';
@@ -12,6 +13,9 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-i18n';fs.mkdirSync(out,{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],errors=[],failures=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
+// The shipped locale set: every entry must exist in the dictionary with an
+// identical key set, and LANGS must carry exactly these locales.
+const REQUIRED_LANGS=['en','zh-CN','es','hi','ar','bn','pt-BR','ru','ur','id','de','ja'];
 const enKeys=Object.keys(messages.en);
 async function check(name,run){
   const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
@@ -26,9 +30,11 @@ const zh=p=>p.locator('#lang-mode').selectOption('zh-CN');
 const hasCJK=s=>/[\u4e00-\u9fff]/.test(s||'');
 
 try{
-  // 1. Dictionary integrity + every hook on the page resolves in both locales.
-  await check('every dictionary key carries both locales and every page hook resolves',async p=>{
-    for(const locale of LANGS){
+  // 1. Dictionary integrity + every hook on the page resolves in every locale.
+  await check('all twelve locales carry identical key sets and every page hook resolves',async p=>{
+    assert.deepEqual([...LANGS].sort(),[...REQUIRED_LANGS].sort(),'LANGS carries exactly the shipped locale set');
+    for(const locale of REQUIRED_LANGS){
+      assert.ok(messages[locale],`${locale} dictionary is missing`);
       assert.deepEqual(Object.keys(messages[locale]).sort(),[...enKeys].sort(),`${locale} key parity`);
       for(const key of enKeys)assert.ok(messages[locale][key].length,`${locale}.${key} is empty`);
     }
@@ -142,6 +148,22 @@ try{
     await p.waitForFunction(()=>document.documentElement.lang==='en');
     const label=await p.locator('#ranking-body tr').first().locator('td:nth-child(4)').evaluate(el=>getComputedStyle(el,'::before').content);
     assert.ok(label.includes('INTELLIGENCE'),`en label restored: ${label}`);
+  });
+
+  // 5. RTL locales flip the document direction; an LTR locale does not stay rtl.
+  await check('ar and ur flip the document to rtl and LTR locales stay ltr',async p=>{
+    assert.equal(await p.locator('#lang-mode option[value="ar"]').count(),1,'the ar picker option exists');
+    assert.equal(await p.locator('#lang-mode option[value="ur"]').count(),1,'the ur picker option exists');
+    for(const code of ['ar','ur']){
+      await p.locator('#lang-mode').selectOption(code);
+      await p.waitForFunction(c=>document.documentElement.lang===c,code);
+      assert.equal(await p.locator('html').getAttribute('dir'),'rtl',`${code} sets dir=rtl`);
+      assert.ok(/[\u0600-\u06ff]/.test(await p.locator('.site-footer').textContent()),`${code} renders its own script`);
+    }
+    await p.locator('#lang-mode').selectOption('de');
+    await p.waitForFunction(()=>document.documentElement.lang==='de');
+    assert.notEqual(await p.locator('html').getAttribute('dir'),'rtl','an LTR locale must not render rtl');
+    assert.match(await p.locator('#lang-mode option:checked').textContent(),/Deutsch/,'picker shows the endonym');
   });
 
   assert.deepEqual(errors,[]);

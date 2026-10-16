@@ -3,15 +3,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
+import {RTL_LANGS} from '../i18n.js';
 import {messages} from '../i18n.js';
 
-test('both locales carry exactly the same key set and non-empty strings', () => {
+// The shipped locale set. Every locale must carry the identical key set with
+// non-empty strings, the same {placeholder} names and the same inline HTML
+// tags as en (the suites interpolate and inject these values directly).
+const SHIPPED_LANGS = ['en','zh-CN','es','hi','ar','bn','pt-BR','ru','ur','id','de','ja'];
+const placeholders = value => [...String(value).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
+const htmlTags = value => [...String(value).matchAll(/<\/?([a-z]+)[^>]*>/gi)].map(m => m[1].toLowerCase()).sort().join(',');
+
+test('LANGS ships exactly the twelve supported locales', () => {
+  assert.deepEqual(LANGS, SHIPPED_LANGS);
+});
+
+test('ar and ur are the right-to-left locales', () => {
+  assert.deepEqual(RTL_LANGS, ['ar', 'ur']);
+  for (const code of RTL_LANGS) assert.ok(LANGS.includes(code), `${code} is a shipped locale`);
+});
+
+test('every locale carries the same key set, non-empty strings, placeholders and inline HTML', () => {
   const en = Object.keys(messages.en).sort();
-  const zh = Object.keys(messages['zh-CN']).sort();
-  assert.deepEqual(zh, en, 'zh-CN keys must match en keys');
-  for (const key of en) {
-    assert.ok(typeof messages.en[key] === 'string' && messages.en[key].length, `en.${key} is empty`);
-    assert.ok(typeof messages['zh-CN'][key] === 'string' && messages['zh-CN'][key].length, `zh-CN.${key} is empty`);
+  for (const locale of SHIPPED_LANGS) {
+    const dict = messages[locale];
+    assert.ok(dict, `${locale} dictionary is missing`);
+    assert.deepEqual(Object.keys(dict).sort(), en, `${locale} keys must match en keys`);
+    for (const key of en) {
+      assert.ok(typeof dict[key] === 'string' && dict[key].length, `${locale}.${key} is empty`);
+      assert.equal(placeholders(dict[key]), placeholders(messages.en[key]), `${locale}.${key} placeholders differ from en`);
+      assert.equal(htmlTags(dict[key]), htmlTags(messages.en[key]), `${locale}.${key} inline HTML differs from en`);
+    }
   }
 });
 
@@ -29,14 +50,18 @@ test('setLang accepts only supported locales and normalizes aliases', () => {
   assert.equal(validLang('zh-CN'), 'zh-CN');
   assert.equal(validLang('zh'), 'zh-CN');
   assert.equal(validLang('zh-cn'), 'zh-CN');
+  assert.equal(validLang('zh-hans'), 'zh-CN');
   assert.equal(validLang('fr'), null);
   assert.equal(validLang(''), null);
+  for (const code of ['es', 'hi', 'ar', 'bn', 'ru', 'ur', 'id', 'de', 'ja']) assert.equal(validLang(code), code, `${code} is a supported locale`);
+  assert.equal(validLang('pt'), 'pt-BR');
+  assert.equal(validLang('pt-br'), 'pt-BR');
+  assert.equal(validLang('PT-BR'), 'pt-BR');
   setLang('fr');
   assert.equal(getLang(), DEFAULT_LANG);
   setLang('zh');
   assert.equal(getLang(), 'zh-CN');
   setLang('en');
-  assert.deepEqual(LANGS, ['en', 'zh-CN']);
   assert.equal(LANG_KEY, 'ts-lang');
 });
 

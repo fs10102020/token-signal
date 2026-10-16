@@ -536,6 +536,13 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   /* Expanded chart: the toolbar joins the row. Keep the header column gap (16px) as the separation, never less than 2px. */
   .explorer:has(.chart-grid.chart-expanded) .section-heading .toolbar { position: static; top: auto; transform: none; max-width: none; }
   .explorer:has(.chart-grid.chart-expanded) .section-heading .quick-views { margin-inline-end: 0; }
+  /* Wide single-row footer: the language select sizes to its widest endonym
+     (Bahasa Indonesia), so the row needs the tighter inset and gaps to keep
+     every link and selector on one line. The row is centered, so unwrapped
+     content does not move as the symmetric inset shrinks. */
+  .site-footer { padding-inline: 1.5%; gap: 4px 10px; }
+  .site-footer .appearance { gap: 8px 10px; }
+  .site-footer .footer-grid p { gap: 0 8px; }
 }
 @media (max-width:87em) {
   .section-heading>div:first-child { flex: 1 1 0; }
@@ -579,7 +586,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .site-footer { padding-inline: 4%; }
   .brand { font-size: 14px; }
   .appearance { grid-column: 1/-1; width: 100%; gap: 12px; }
-  .appearance-select { flex: 0 1 auto; font-size: 11px; display: flex; gap: 6px; }
+  .appearance-select { flex: 0 1 auto; font-size: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
   .appearance-select select { flex: 0 1 auto; width: auto; padding: 2px 3px; min-height: var(--control); }
   .explorer { padding-top: 12px; }
   .section-heading h1 { font-size: 20px; }

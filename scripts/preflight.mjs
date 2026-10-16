@@ -23,7 +23,7 @@ const run = (label, command, args, options = {}) => {
 };
 
 // 1. Syntax of every runtime and script file.
-const syntaxFiles = ['app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js'];
+const syntaxFiles = ['app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'providers.js', 'sw.js'];
 const walkScripts = dir => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
@@ -73,7 +73,7 @@ try {
 // 5. Whitespace: git's own check plus a scan of shipped text files.
 run('git diff --check', 'git', ['diff', '--check']);
 run('git diff --cached --check', 'git', ['diff', '--cached', '--check']);
-const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
+const textFiles = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'providers.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
 for (const file of textFiles) {
   if (!fs.existsSync(path.join(root, file))) continue;
   const text = fs.readFileSync(path.join(root, file), 'utf8');
@@ -86,7 +86,7 @@ for (const file of textFiles) {
 try {
   const deployed = deriveDeployFiles(root);
   const present = new Set(deployed);
-  const required = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json'];
+  const required = ['index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json', 'data/downloads/adopted.json'];
   const missing = required.filter(file => !present.has(file));
   if (missing.length) failures.push(`deploy allowlist is missing: ${missing.join(', ')}`);
   const forbidden = ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];

@@ -4,7 +4,7 @@ Production: https://token-signal-fspersonal.vercel.app and https://token-signal.
 
 ## Current production release - ranking-options-measure (2026-10-16)
 
-Deployment `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`, immutable URL https://token-signal-7yema0ro6-fspersonal.vercel.app, promoted over `dpl_JBJTUbKqoyxkSoakupmqkWvCkYhS`. Source `458b30d`; 47 frozen files, 7070973 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-16-ranking-options-measure/release-report.md) and [the receipt](review/release-2026-10-16-ranking-options-measure/release.json).
+Deployment `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`, immutable URL https://token-signal-7yema0ro6-fspersonal.vercel.app, promoted over `dpl_JBJTUbKqoyxkSoakupmqkWvCkYhS`. Source `458b30d`; 47 frozen files, 7070973 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks, plus 81 targeted suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-ranking-options-measure/targeted-remote/)). See [the release report](review/release-2026-10-16-ranking-options-measure/release-report.md) and [the receipt](review/release-2026-10-16-ranking-options-measure/release.json).
 
 ## Previous production release - pip-undock-tuck-feealign (2026-10-15)
 

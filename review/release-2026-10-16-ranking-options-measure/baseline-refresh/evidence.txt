@@ -1,0 +1,134 @@
+Baseline-refresh evidence - measure-switch restyle baselines (commit 458b30d)
+Generated: 2026-10-16T04:36:10Z
+Decoder: copied verbatim from scripts/check-screenshots.mjs (changed = per-channel delta > 8, strong = delta > 32; pass thresholds changed <= 1440 / strong <= 144 of 1440000).
+
+== 1. Localization (old ce62fa1 baselines vs committed baselines) ==
+$ node localize.mjs
+
+=== ranking-dark-1440 (1440x1000) ===
+changed(>8)=7872 (0.5467%) strong(>32)=1576 (0.1094%)
+changed bbox: x[1149..1350] y[77..122]
+strong  bbox: x[1149..1350] y[77..122]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+  changed rows (y10-bin:count): 70:594 80:1705 90:1628 100:1646 110:1705 120:594
+
+=== ranking-light-1440 (1440x1000) ===
+changed(>8)=9036 (0.6275%) strong(>32)=1418 (0.0985%)
+changed bbox: x[1149..1350] y[77..122]
+strong  bbox: x[1149..1350] y[77..122]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+  changed rows (y10-bin:count): 70:594 80:1975 90:1950 100:1948 110:1975 120:594
+
+=== ranking-dark-390 (390x844) ===
+changed(>8)=0 (0.0000%) strong(>32)=0 (0.0000%)
+changed bbox: x[-..-] y[-..-]
+strong  bbox: x[-..-] y[-..-]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+
+=== detail-dark-1440 (1440x1000) ===
+changed(>8)=2652 (0.1842%) strong(>32)=27 (0.0019%)
+changed bbox: x[1154..1288] y[76..109]
+strong  bbox: x[1168..1178] y[92..94]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+  changed rows (y10-bin:count): 70:243 80:747 90:1061 100:601
+
+=== compare-dark-1440 (1440x1000) ===
+changed(>8)=0 (0.0000%) strong(>32)=0 (0.0000%)
+changed bbox: x[-..-] y[-..-]
+strong  bbox: x[-..-] y[-..-]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+
+=== views-dark-1440 (1440x1000) ===
+changed(>8)=2435 (0.1691%) strong(>32)=40 (0.0028%)
+changed bbox: x[1154..1288] y[86..114]
+strong  bbox: x[1166..1178] y[98..102]
+OUTSIDE intended region x[1149..1350] y[76..122]: changed=0 strong=0
+  changed rows (y10-bin:count): 80:243 90:955 100:993 110:244
+
+== 2. Provenance ==
+-- old-baselines scratch copy vs git show ce62fa1:review/screenshots/*
+  ranking-dark-1440: OK (both sha256 e5af45705d91d080a394b54343a933d202163207e9f32f4187a22bd178998af3)
+  ranking-light-1440: OK (both sha256 a484eb038877a32cc7723f99e4aeb23d020ff45e41cc87e04d02ad09871934a2)
+  detail-dark-1440: OK (both sha256 77782a8f724cf9e7b88b5411afbc75c4a9d83fc3ce8d0d65e905bb36a9d41cf1)
+  views-dark-1440: OK (both sha256 366e28f6f78d564f6b561abc4af83fd2eaa9971513c1d2d70f3ba14caec68804)
+  ranking-dark-390: OK (both sha256 34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039)
+  compare-dark-1440: OK (both sha256 09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f)
+-- refresh capture set (qa-update) vs committed baselines
+  ranking-dark-1440: byte-identical
+  ranking-light-1440: byte-identical
+  detail-dark-1440: byte-identical
+  views-dark-1440: byte-identical
+  ranking-dark-390: byte-identical
+  compare-dark-1440: byte-identical
+
+== 3. sha256 - pre-refresh (ce62fa1) vs committed ==
+  ranking-dark-1440
+    old: e5af45705d91d080a394b54343a933d202163207e9f32f4187a22bd178998af3
+    new: e8a127af2297a60cfdfe7a3baec0ae84e936655308cc4baa086a6fe1bc8ea0d2
+  ranking-light-1440
+    old: a484eb038877a32cc7723f99e4aeb23d020ff45e41cc87e04d02ad09871934a2
+    new: f48cdcdb28acebc2fde3fe94ba6fb78b9969f14e04c5bec2f6209eec3b771ce6
+  detail-dark-1440
+    old: 77782a8f724cf9e7b88b5411afbc75c4a9d83fc3ce8d0d65e905bb36a9d41cf1
+    new: f3aada3f600354ccbb74781faca4a8c92c5e7385085325c21a9ee73fb4e37c8e
+  views-dark-1440
+    old: 366e28f6f78d564f6b561abc4af83fd2eaa9971513c1d2d70f3ba14caec68804
+    new: bb5ca7696045df247810d3a5dcbda4c3e56d36599f0013f2188212f6e4d2edd5
+  ranking-dark-390
+    old: 34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039
+    new: 34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039
+  compare-dark-1440
+    old: 09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f
+    new: 09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f
+
+== 4. Byte-stable confirmation sets (sha256 must equal the committed baseline) ==
+  ranking-dark-1440
+    baseline:            e8a127af2297a60cfdfe7a3baec0ae84e936655308cc4baa086a6fe1bc8ea0d2
+    qa-run2 (18:53):     e8a127af2297a60cfdfe7a3baec0ae84e936655308cc4baa086a6fe1bc8ea0d2
+    qa/23-02-11 captures: e8a127af2297a60cfdfe7a3baec0ae84e936655308cc4baa086a6fe1bc8ea0d2
+  ranking-light-1440
+    baseline:            f48cdcdb28acebc2fde3fe94ba6fb78b9969f14e04c5bec2f6209eec3b771ce6
+    qa-run2 (18:53):     f48cdcdb28acebc2fde3fe94ba6fb78b9969f14e04c5bec2f6209eec3b771ce6
+    qa/23-02-11 captures: f48cdcdb28acebc2fde3fe94ba6fb78b9969f14e04c5bec2f6209eec3b771ce6
+  detail-dark-1440
+    baseline:            f3aada3f600354ccbb74781faca4a8c92c5e7385085325c21a9ee73fb4e37c8e
+    qa-run2 (18:53):     f3aada3f600354ccbb74781faca4a8c92c5e7385085325c21a9ee73fb4e37c8e
+    qa/23-02-11 captures: f3aada3f600354ccbb74781faca4a8c92c5e7385085325c21a9ee73fb4e37c8e
+  views-dark-1440
+    baseline:            bb5ca7696045df247810d3a5dcbda4c3e56d36599f0013f2188212f6e4d2edd5
+    qa-run2 (18:53):     bb5ca7696045df247810d3a5dcbda4c3e56d36599f0013f2188212f6e4d2edd5
+    qa/23-02-11 captures: bb5ca7696045df247810d3a5dcbda4c3e56d36599f0013f2188212f6e4d2edd5
+  ranking-dark-390
+    baseline:            34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039
+    qa-run2 (18:53):     34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039
+    qa/23-02-11 captures: 34aaae01b504d563f41c3c145af69a17a23f1f77429149c3d99efc8ec09ee039
+  compare-dark-1440
+    baseline:            09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f
+    qa-run2 (18:53):     09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f
+    qa/23-02-11 captures: 09717dcb960838857a0ecab647d930c85787419f748ab5775b05bf14e5b3dd3f
+
+== 5. Logo-strip variants vs committed ranking-dark-1440 baseline ==
+$ node strip-check.mjs review/screenshots/ranking-dark-1440.png <variants>
+/home/frontstreet/.hermes/cache/scratch/ts-baseline-refresh/qa-run1/ranking-dark-1440.png: changed=12 strong=0 maxDelta=27 bbox x[398..401] y[882..982]
+/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/qa/2026-10-15T23-17-00-715Z/check-screenshots/ranking-dark-1440.png: changed=12 strong=0 maxDelta=27 bbox x[398..401] y[882..982]
+/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/qa/2026-10-15T23-32-44-313Z/check-screenshots/ranking-dark-1440.png: changed=12 strong=0 maxDelta=27 bbox x[398..401] y[882..982]
+
+== 6. check-motion-performance throttled samples (taskMs; per-sample budget 200) ==
+  /home/frontstreet/.hermes/cache/scratch/ts-baseline-refresh/qa-motion-solo1/motion.json:
+    throttled=[197, 207.6, 193.7]
+    normal=[80.4, 100.1, 144.4]
+  /home/frontstreet/.hermes/cache/scratch/ts-baseline-refresh/qa-motion-solo2-scoped/motion.json:
+    throttled=[181.3, 181.1, 180.2]
+    normal=[75.7, 130.4, 92.9]
+  /home/frontstreet/.hermes/cache/scratch/ts-baseline-refresh/qa-motion-solo3-scoped/motion.json:
+    throttled=[166.7, 160.3, 166.6]
+    normal=[87.5, 118.2, 91.7]
+  /home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/qa/2026-10-15T23-02-11-760Z/check-motion-performance/motion.json:
+    throttled=[185.3, 194.2, 211.3]
+    normal=[119.2, 104.8, 88.4]
+  /home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/qa/2026-10-15T23-17-00-715Z/check-motion-performance/motion.json:
+    throttled=[185.5, 196.4, 203.6]
+    normal=[73.7, 100.1, 125.4]
+  /home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/qa/2026-10-15T23-32-44-313Z/check-motion-performance/motion.json:
+    throttled=[178, 160.7, 159.3]
+    normal=[104.3, 71.9, 82.3]

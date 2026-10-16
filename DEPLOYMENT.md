@@ -4,7 +4,7 @@ Production: https://token-signal-fspersonal.vercel.app and https://token-signal.
 
 ## Current production release - i18n-ten-locales (2026-10-16)
 
-Deployment `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`, immutable URL https://token-signal-d0lp2znux-fspersonal.vercel.app, promoted over `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`. Source `0698f00`; 47 frozen files, 7685102 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks. See [the release report](review/release-2026-10-16-i18n-ten-locales/release-report.md) and [the receipt](review/release-2026-10-16-i18n-ten-locales/release.json).
+Deployment `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`, immutable URL https://token-signal-d0lp2znux-fspersonal.vercel.app, promoted over `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`. Source `0698f00`; 47 frozen files, 7685102 bytes. Candidate proof 46/46 file matches and 0 suite checks; production proof 92/92 file matches and 0 suite checks across both aliases, with 0 exclusion leaks, plus 121 targeted suite checks — check-i18n, check-browser, check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-i18n-ten-locales/targeted-remote/)). See [the release report](review/release-2026-10-16-i18n-ten-locales/release-report.md) and [the receipt](review/release-2026-10-16-i18n-ten-locales/release.json).
 
 ## Previous production release - ranking-options-measure (2026-10-16)
 

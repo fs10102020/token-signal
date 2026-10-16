@@ -1,0 +1,6 @@
+PASS all twelve locales carry identical key sets and every page hook resolves
+PASS toggle flips html lang, persists and round-trips through ?lang=
+PASS zh mode renders Chinese on every surface with 亿/万 token units
+PASS zh mode keeps the 390px layout intact
+PASS ar and ur flip the document to rtl and LTR locales stay ltr
+{"checks":5,"failures":0,"errors":0}

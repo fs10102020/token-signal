@@ -1,21 +1,26 @@
 // Card-motion diagnostic: dock/undock frame timing, main-thread and layout
 // cost, interruptions and idle activity at normal and 4x CPU speed, three
 // samples per scenario. Records a baseline and flags median regressions above
-// 20%.
+// 20%. A missing baseline is a hard error unless the run passes --init-baseline;
+// --update-baseline deliberately re-pins an existing baseline.
 //
-//   env TEST_URL=http://127.0.0.1:3000 node scripts/check-motion-performance.mjs
+//   env TEST_URL=http://127.0.0.1:3000 node scripts/check-motion-performance.mjs [--init-baseline] [--update-baseline]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from 'playwright';
-import {repoRoot, stamp} from './lib/qa.mjs';
+import {repoRoot, stamp, baselineMode, failMissingBaselines} from './lib/qa.mjs';
 
 const root = repoRoot();
+const argv = process.argv.slice(2);
 const base = process.env.TEST_URL || 'http://127.0.0.1:3000';
+const baselinePath = path.join(root, 'review', 'motion-baseline.json');
+// Fail closed: a check run never creates a missing baseline.
+const mode = baselineMode(fs.existsSync(baselinePath), argv);
+if (mode === 'missing') failMissingBaselines([baselinePath], { root, suite: 'check-motion-performance', initCommand: 'node scripts/check-motion-performance.mjs --init-baseline' });
+const previous = mode === 'init' ? null : JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
 const out = process.env.QA_OUTPUT || path.join(root, 'qa', `motion-${stamp()}`);
 fs.mkdirSync(out, { recursive: true });
-const baselinePath = path.join(root, 'review', 'motion-baseline.json');
-const previous = fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, 'utf8')) : null;
 const profile = { cpuThrottling: 4, morphBudgetMs: 300, settleBudgetMs: 600, frameBudgetMs: 50, longTaskBudgetMs: 200 };
 const failures = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
@@ -133,9 +138,9 @@ if (previous) {
   if (regressions.length) failures.push(`motion regressions over 20%: ${regressions.join(', ')}`);
   console.log(regressions.length ? `regressions: ${regressions.join(', ')}` : 'no median regressions over 20%');
 } else {
-  console.log('no previous motion baseline; recording one');
+  console.log('no previous motion baseline; initializing it (--init-baseline)');
 }
 fs.writeFileSync(path.join(out, 'motion.json'), JSON.stringify(report, null, 2));
-if (!previous || process.argv.includes('--update-baseline')) fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
+if (mode === 'init' || mode === 'update') fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
 assert.deepEqual(failures, []);
 console.log('MOTION OK');

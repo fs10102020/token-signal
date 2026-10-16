@@ -1,21 +1,19 @@
 // Screenshot baselines: renders a fixed matrix and byte-compares each capture
-// with review/screenshots. Run `npm run screenshots` to refresh baselines.
+// with review/screenshots. `npm run screenshots` re-pins existing baselines; a
+// missing baseline fails the run unless it is created deliberately with
+// --init-baseline (a check run never creates its own baselines).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {chromium} from 'playwright';
-import {repoRoot} from './lib/qa.mjs';
+import {repoRoot, baselineMode, failMissingBaselines} from './lib/qa.mjs';
 
 const root = repoRoot();
 const base = process.env.TEST_URL || 'http://127.0.0.1:3001';
-const out = process.env.QA_OUTPUT || path.join(root, 'qa', 'screenshots');
-fs.mkdirSync(out, { recursive: true });
+const argv = process.argv.slice(2);
 const baselineDir = path.join(root, 'review', 'screenshots');
-const update = process.argv.includes('--update-baseline');
-fs.mkdirSync(baselineDir, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
-const failures = [];
+const out = process.env.QA_OUTPUT || path.join(root, 'qa', 'screenshots');
 
 const openViews = async p => { await p.locator('#views').click(); await p.locator('#modal').waitFor({ state: 'visible' }); };
 const openDetail = async p => {
@@ -43,6 +41,18 @@ const scenarios = [
   { name: 'views-dark-1440', width: 1440, height: 1000, theme: 'dark', accent: 'lime', setup: openViews },
 ];
 
+// Fail closed: a check run never creates a missing baseline. --init-baseline is
+// the only flag that authorizes creating one; --update-baseline re-pins
+// existing baselines but never creates.
+const missing = scenarios
+  .map(s => path.join(baselineDir, `${s.name}.png`))
+  .filter(file => baselineMode(fs.existsSync(file), argv) === 'missing');
+if (missing.length) failMissingBaselines(missing, { root, suite: 'check-screenshots', initCommand: 'node scripts/check-screenshots.mjs --init-baseline' });
+
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+const failures = [];
+
 for (const scenario of scenarios) {
   const context = await browser.newContext({ viewport: { width: scenario.width, height: scenario.height }, colorScheme: scenario.theme, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const p = await context.newPage();
@@ -59,9 +69,11 @@ for (const scenario of scenarios) {
     await p.screenshot({ path: shot });
     const target = path.join(baselineDir, `${scenario.name}.png`);
     const bytes = fs.readFileSync(shot);
-    if (update || !fs.existsSync(target)) {
+    const mode = baselineMode(fs.existsSync(target), argv);
+    if (mode === 'init' || mode === 'update') {
+      fs.mkdirSync(baselineDir, { recursive: true });
       fs.writeFileSync(target, bytes);
-      console.log(update ? `PASS ${scenario.name}: baseline updated` : `PASS ${scenario.name}: baseline created (${bytes.length} bytes)`);
+      console.log(mode === 'update' ? `PASS ${scenario.name}: baseline updated` : `PASS ${scenario.name}: baseline created (${bytes.length} bytes)`);
       continue;
     }
     const baseline = fs.readFileSync(target);

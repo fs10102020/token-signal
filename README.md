@@ -22,7 +22,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites]` | Remote parity, root/index equality, exclusion probes, headers and compression. Adds runtime suites with `--suites`. Never uploads. |
 | `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed. |
 | `npm run test:coverage` | Unit tests with a Node coverage report (model/views/parser). |
-| `npm run screenshots` | Refresh the committed screenshot baselines. |
+| `npm run screenshots` | Refresh the committed screenshot baselines (existing files only; a missing baseline is fail-closed and requires `node scripts/check-screenshots.mjs --init-baseline`). |
 | `npm run icons` | Regenerate the PWA icons and OG image. |
 | `npm run data:diff` | Dry-run report for the upstream pricing snapshot. |
 | `npm run data:adopt -- --commit <40-hex> --write` | Adopt exactly one reviewed revision through validation (new offers still need reviewed terms). |
@@ -69,7 +69,7 @@ A responsive explorer with filters, an intelligence-vs-cost scatter chart (stati
 
 ## Verification
 
-`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 17 serial browser suites (about 189 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`.
+`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 17 serial browser suites (about 189 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`. Baselines are fail-closed: the performance, motion and screenshot suites exit 1 on a missing baseline (they never create one) and must be initialized deliberately with `--init-baseline`.
 
 ## Current release
 

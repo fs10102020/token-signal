@@ -79,6 +79,33 @@ export function stamp() {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }
 
+// Baseline write policy for the timing and screenshot gates. A check run must
+// never create a missing baseline: silently recording one turns a lost
+// baseline file into a green gate that pins whatever the current build
+// happens to measure. `--init-baseline` is the only flag that authorizes
+// creating a missing baseline; `--update-baseline` deliberately re-pins an
+// existing baseline and never creates one.
+export function baselineMode(exists, argv = process.argv.slice(2)) {
+  if (!exists) return argv.includes('--init-baseline') ? 'init' : 'missing';
+  return argv.includes('--update-baseline') ? 'update' : 'compare';
+}
+
+// Fail closed (exit 1, nothing written) when requested baselines are missing.
+// Writes to fd 2 synchronously: console.error through a pipe can be truncated
+// by the immediate process.exit.
+export function failMissingBaselines(missing, { root, suite, initCommand }) {
+  if (!missing.length) return;
+  const plural = missing.length > 1;
+  const files = missing.map(file => (root ? path.relative(root, file) : file));
+  const lines = [
+    `${suite}: missing baseline${plural ? 's' : ''}: ${files.join(', ')}`,
+    `${suite}: a check run never creates its own baseline${plural ? 's' : ''} (that would silently re-pin the gate); initialize ${plural ? 'them' : 'it'} deliberately with:`,
+    `  ${initCommand}`,
+  ];
+  fs.writeSync(2, `${lines.join('\n')}\n`);
+  process.exit(1);
+}
+
 export function runSuite(suite, { root, url, outDir, extraEnv = {}, timeoutMs = 900000 }) {
   return new Promise(resolve => {
     const logFile = path.join(outDir, `${suite}.log`);

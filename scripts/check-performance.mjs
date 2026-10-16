@@ -2,24 +2,27 @@
 // 1.6 Mbps down / 750 Kbps up and 150ms latency, with compressed transfer via a
 // gzip-negotiating local server. Three cold-load samples, compressed-size
 // budgets, render timings, DOM nodes and regression checks against the
-// committed baseline.
+// committed baseline. A missing baseline is a hard error unless the run passes
+// --init-baseline; --update-baseline deliberately re-pins an existing baseline.
 //
-//   env TEST_URL=... node scripts/check-performance.mjs [--update-baseline]
+//   env TEST_URL=... node scripts/check-performance.mjs [--init-baseline] [--update-baseline]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {chromium} from 'playwright';
-import {repoRoot, stamp} from './lib/qa.mjs';
+import {repoRoot, stamp, baselineMode, failMissingBaselines} from './lib/qa.mjs';
 import {startGzipServer} from './lib/static-gzip-server.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
-const updateBaseline = argv.includes('--update-baseline');
+const baselinePath = path.join(root, 'review', 'performance-baseline.json');
+// Fail closed: a check run never creates a missing baseline.
+const mode = baselineMode(fs.existsSync(baselinePath), argv);
+if (mode === 'missing') failMissingBaselines([baselinePath], { root, suite: 'check-performance', initCommand: 'node scripts/check-performance.mjs --init-baseline' });
+const previous = mode === 'init' ? null : JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
 const out = process.env.QA_OUTPUT || path.join(root, 'qa', `performance-${stamp()}`);
 fs.mkdirSync(out, { recursive: true });
-const baselinePath = path.join(root, 'review', 'performance-baseline.json');
-const previous = fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, 'utf8')) : null;
 
 const profile = { cpuThrottling: 4, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750, latencyMs: 150 };
 const budgets = { codeGzipBytes: 250000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, chartMs: 100, rankingMs: 50, domNodes: 3000 };
@@ -123,10 +126,10 @@ if (previous) {
   report.regressions = regressions;
   console.log(regressions.length ? `regressions: ${regressions.join(', ')}` : 'no median regressions over 20%');
 } else {
-  console.log('no previous baseline; recording one');
+  console.log('no previous baseline; initializing it (--init-baseline)');
 }
 fs.writeFileSync(path.join(out, 'performance.json'), JSON.stringify(report, null, 2));
-if (!previous || updateBaseline) fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
+if (mode === 'init' || mode === 'update') fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
 assert.deepEqual(errors, []);
 assert.deepEqual(failures, []);
 console.log('PERFORMANCE OK');

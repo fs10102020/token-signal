@@ -59,6 +59,7 @@ The `scripts/check-*.mjs` suites encode the approved layout and behavior; keep t
 - Saved views and the watchlist are device-local (`ts-views`, version 1) and never enter share URLs; imports are validated before storage is replaced. Sharing writes `v=1` links; links over 8,000 characters fall back to a view-file export.
 - Service worker: cache name derives from the data hashes; the whole release installs before activation; shell files revalidate in the background; never register a worker in the standalone edition.
 - Screenshot baselines live in `review/screenshots`; refresh only with `npm run screenshots` after an intentional UI change. Selecting or clearing chart content must not shift the plot.
+- Timing and screenshot baselines (`review/performance-baseline.json`, `review/motion-baseline.json`, `review/screenshots/`) are fail-closed: a check run never creates a missing baseline — it exits 1 and names the file — so a lost baseline cannot silently re-pin the gate. Create a missing baseline deliberately with `--init-baseline`; `--update-baseline` re-pins an existing one and never creates.
 
 ## Local validation
 

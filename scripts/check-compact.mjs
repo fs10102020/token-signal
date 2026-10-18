@@ -32,6 +32,39 @@ try{
       assert.ok(geometry.title.left-geometry.header.left<=17&&geometry.header.right-geometry.controls.right<=17,JSON.stringify({header,geometry}));
     }
   });
+  await check('Toolbar actions keep the chip-scale face, intrinsic width and control floors',async p=>{
+    for(const width of [320,390,760,820,1100,1250,1440,1920]){
+      await p.setViewportSize({width,height:1000});
+      const m=await p.evaluate(()=>{
+        const el=document.querySelector('.section-heading'),toolbar=el.querySelector('.toolbar'),hr=el.getBoundingClientRect(),tr=toolbar.getBoundingClientRect();
+        const buttons=[...toolbar.querySelectorAll('.button')].map(b=>{
+          const cs=getComputedStyle(b),r=b.getBoundingClientRect(),span=b.querySelector('span'),icon=b.querySelector('.icon').getBoundingClientRect();
+          const content=span.getBoundingClientRect().width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
+          return {text:b.textContent.trim(),w:r.width,h:r.height,top:r.top,font:cs.fontSize,radius:cs.borderRadius,content,clip:span.scrollWidth>span.clientWidth+1};
+        });
+        return {buttons,rightInset:hr.right-tr.right};
+      });
+      const floor=width<=760?44:40;
+      assert.ok(m.buttons.every(b=>b.h>=floor-0.5),`${width}px toolbar below the control floor ${JSON.stringify({width,m})}`);
+      assert.ok(m.buttons.every(b=>Math.abs(b.w-b.content)<=3),`${width}px toolbar is not intrinsic ${JSON.stringify({width,m})}`);
+      assert.ok(m.buttons.every(b=>!b.clip),`${width}px toolbar label clips ${JSON.stringify({width,m})}`);
+      assert.ok(m.buttons.every(b=>b.radius==='4px'&&b.font===(width<=360?'10px':'11px')),`${width}px toolbar is not chip-scale ${JSON.stringify({width,m})}`);
+      assert.ok(m.rightInset<=17,`${width}px toolbar no longer right-aligns to the header ${JSON.stringify({width,m})}`);
+      assert.ok(new Set(m.buttons.map(b=>Math.round(b.w))).size>1,`${width}px toolbar still uses equal tracks ${JSON.stringify({width,m})}`);
+      if(width>=820)assert.ok(m.buttons.every(b=>Math.abs(b.top-m.buttons[0].top)<=1),`${width}px toolbar chips wrap with room to spare ${JSON.stringify({width,m})}`);
+    }
+    await p.setViewportSize({width:1440,height:1000});
+    await p.locator('.toolbar .button').first().hover();
+    const hover=await p.locator('.toolbar .button').first().evaluate(el=>{
+      const cs=getComputedStyle(el),probe=document.createElement('i');
+      probe.style.color='var(--accent)';document.body.append(probe);const accent=getComputedStyle(probe).color;probe.remove();
+      const line=document.createElement('i');line.style.color='var(--line)';document.body.append(line);const lineColor=getComputedStyle(line).color;line.remove();
+      return {color:cs.color,background:cs.backgroundColor,border:cs.borderTopColor,accent,line:lineColor};
+    });
+    assert.equal(hover.color,hover.accent,`toolbar hover should use accent text: ${JSON.stringify(hover)}`);
+    assert.equal(hover.background,'rgba(0, 0, 0, 0)',`toolbar hover should not add a fill: ${JSON.stringify(hover)}`);
+    assert.equal(hover.border,hover.line,`toolbar hover should keep the resting line border: ${JSON.stringify(hover)}`);
+  });
   await check('Allowance rows keep a compact natural rhythm beside either chart size',async p=>{
     for(const expanded of [false,true]){
       if(expanded)await p.locator('#expand-chart').click();

@@ -12,7 +12,7 @@
 const PREFIX = 'token-signal-';
 const EVIDENCE_BUNDLE = '/data/downloads/adopted.json';
 const RELEASE_FILES = [
-  '/index.html', '/styles.css', '/app.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
+  '/index.html', '/styles.css', '/app.js', '/app-core.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
@@ -73,8 +73,12 @@ self.addEventListener('fetch', event => {
     // Cached response first: shell files refresh in the background so a
     // runtime-only release (same data hashes, same cache) reaches returning
     // clients on the next load; data files only change with a new cache id.
+    // `no-cache` revalidates against the HTTP cache (Vercel answers 304 when
+    // the URL is unchanged), so a revisit costs a conditional request instead
+    // of re-downloading the whole shell (~208 KB brotli); `reload` bypassed
+    // the HTTP cache and paid that transfer on every load.
     if (SHELL.has(path)) {
-      const refresh = fetch(request, { cache: 'reload' })
+      const refresh = fetch(request, { cache: 'no-cache' })
         .then(response => response.ok ? cache.put(path, response.clone()) : undefined)
         .catch(() => {});
       event.waitUntil(refresh);

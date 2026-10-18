@@ -35,8 +35,8 @@ def resub_once(text, pattern, new, what, flags=0):
 # never be matched mid-line, e.g. 'There is no chart to export in this view.'
 EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
 IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
-EXPORTS_EXPECTED = {'i18n.js': 16, 'model.js': 54, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app.js': 0}
-IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 0, 'app.js': 5}
+EXPORTS_EXPECTED = {'i18n.js': 16, 'model.js': 54, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 12, 'app.js': 0}
+IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 0, 'app-core.js': 2, 'app.js': 6}
 # English copy that the old mid-line `\bexport ` strip corrupted. If a future
 # strip eats them again the build stops instead of shipping broken strings.
 I18N_PROSE = [
@@ -84,6 +84,7 @@ def build():
     chart = strip_module_syntax('chart.js', (root / 'chart.js').read_text())
     views = strip_module_syntax('views.js', (root / 'views.js').read_text())
     providers = strip_module_syntax('providers.js', (root / 'providers.js').read_text())
+    appcore = strip_module_syntax('app-core.js', (root / 'app-core.js').read_text())
     app = strip_module_syntax('app.js', (root / 'app.js').read_text())
     # app.js imports `escapeHTML as esc`; after stripping the import, keep the local alias.
     app = 'const esc=escapeHTML;\n' + app
@@ -139,7 +140,7 @@ def build():
     html = resub_once(html, r'<link rel="apple-touch-icon"[^>]*>', '', 'apple-touch-icon removal')
     html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
     html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
-    bundle = escape_inline_text('\n'.join([i18n, core, chart, views, providers, app]), 'script')
+    bundle = escape_inline_text('\n'.join([i18n, core, chart, views, providers, appcore, app]), 'script')
     for needle in I18N_PROSE:
         assert needle in bundle, f'i18n prose lost during embedding: {needle!r}'
     html = sub_once(html, '<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + bundle + '</script>', 'module embedding')

@@ -16,7 +16,8 @@
     "release": "node scripts/release.mjs",
     "data:diff": "node scripts/update-pricing.mjs --commit main",
     "data:adopt": "node scripts/update-pricing.mjs --write",
-    "test:coverage": "node --test --experimental-test-coverage tests/",
+    "test:coverage": "node scripts/coverage.mjs",
+    "hooks": "git config core.hooksPath .githooks",
     "screenshots": "node scripts/check-screenshots.mjs --update-baseline",
     "icons": "python3 scripts/make-icons.py"
   },

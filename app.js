@@ -1,8 +1,9 @@
 import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel} from './model.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
-import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
+import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom} from './app-core.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
@@ -77,12 +78,20 @@ function writeStoredLang(value){try{localStorage.setItem(LANG_KEY,value);}catch{
 // The html lang/dir attributes follow the active locale. ar and ur render
 // right-to-left; every other locale stays ltr. The chart axis arrow and the
 // left/right color-key wording keep their written directions by design (they
-// read as "company / plan" labels, not as layout directions).
-function applyDocumentLang(){const active=getLang();document.documentElement.lang=active;document.documentElement.dir=RTL_LANGS.includes(active)?'rtl':'ltr';}
+// read as "company / plan" labels, not as layout directions). Write each
+// attribute only when it differs: repeated calls on the boot/popstate paths
+// must not re-write html attributes, since each write invalidates selector and
+// style work for the whole document for no visible change.
+function applyDocumentLang(){
+  const active=getLang(),dir=RTL_LANGS.includes(active)?'rtl':'ltr',root=document.documentElement;
+  if(root.lang!==active)root.lang=active;
+  if(root.dir!==dir)root.dir=dir;
+}
 function syncLanguage(){
   const target=validLang(state.lang)||'en';
   if(target===getLang())return;
   setLang(target);
+  applyDocumentLang();
   writeStoredLang(target);
   applyTranslations(document);
   rebuildAll();
@@ -119,7 +128,7 @@ let resultsTimer;
 let plot=null;
 // Chart view window: {x0,x1} in log10 cost, {y0,y1} in score. Equals the data
 // domain at fit; kept across re-renders while the domain is unchanged.
-let chartCtx=null,chartDom=null,chartView=null,panGesture=null,panEndedAt=0,wheelZoom=null,wheelFrame=0;
+let chartCtx=null,chartDom=null,chartView=null,panGesture=null,panEndedAt=0,panFrame=0,panPending=null,wheelZoom=null,wheelFrame=0;
 // Point selection is transient and never enters the share URL.
 const ix={hovered:null,selected:null,focused:null,restoring:false,raf:0,pointer:null,geometry:null};
 const pageSize=12;
@@ -162,19 +171,14 @@ const estimated=p=>estimatedOf(p,state);
 // enter `all`; actions resolve them to the base offer and saved state
 // (watchlist, comparison, grades) canonicalizes to the base id so every
 // lookup, filter and persisted record stays valid.
-function canonicalId(id){
-  if(all.some(x=>x.id===id))return id;
-  const cut=String(id).lastIndexOf('::');
-  if(cut>0&&all.some(x=>x.id===String(id).slice(0,cut)))return String(id).slice(0,cut);
-  return id;
-}
-function rowFor(id){return selection.rows.find(x=>x.id===id)||all.find(x=>x.id===id)||selection.rows.find(x=>x.id===canonicalId(id))||all.find(x=>x.id===canonicalId(id))||null;}
-function gradeOf(id){const direct=selection.grades.get(id);if(direct)return direct;return selection.grades.get(canonicalId(id))||'okay';}
+function canonicalId(id){return canonicalIdOf(id,all);}
+function rowFor(id){return rowForOf(id,selection.rows,all);}
+function gradeOf(id){return gradeFor(id,selection.grades,all);}
 const grade=p=>gradeOf(p.id);
 // Confidence column: boards display score-mapping confidence while the
 // confidence filter applies allowance confidence; † marks a value where the
 // two disagree (documented in the glossary).
-function confidenceCell(p){const value=confidenceOf(p,state);return{value,differs:!!value&&value!==p.confidence};}
+function confidenceCell(p){return confidenceCellFor(p,state);}
 const planColor=p=>meta.categoricalColors?.['plan:'+planKey(p)]||stableColor(planKey(p),'plan');
 const companyColor=p=>meta.categoricalColors?.['company:'+p.company]||stableColor(p.company,'company');
 const legendFilterMatches=p=>!legendFilter||(legendFilter.attr==='data-key-plan'?planKey(p)===legendFilter.value:p.company===legendFilter.value);
@@ -215,11 +219,11 @@ function toast(text){
 }
 function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
-function syncForm(){applyDocumentLang();const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...patch};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
-function barsSignature(){return JSON.stringify([state.q,state.benchmark,state.scoreMin,state.scoreMax,state.priceMin,state.priceMax,state.provider,state.usage,state.confidence,state.unscored,state.special,state.unique,state.frontier,state.intro,state.scenario,state.bars,state.feeBand]);}
+function barsSignature(){return barsSignatureOf(state);}
 function describeWith(el,id,active){
   const ids=new Set((el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));
   if(active)ids.add(id);else ids.delete(id);
@@ -321,6 +325,9 @@ function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing===
 function renderScatter(){
   performance.mark('ts-chart-start');
   cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;ix.geometry=null;
+  // A pending pan frame would project the previous view onto the new plot.
+  if(panFrame)cancelAnimationFrame(panFrame);
+  panFrame=0;panPending=null;
   plot=null;
   const scatter=$('#scatter');
   const focusedId=scatter.contains(document.activeElement)?document.activeElement.dataset.point:null;
@@ -389,29 +396,17 @@ function scatterMetrics(){
   return{W,H,L,R,T,B,iw,ih};
 }
 function chartDomain(points){
-  const costs=points.map(p=>costOf(p,state)),scores=points.map(p=>scoreOf(p,state));
-  let x0=Math.floor(Math.log10(Math.min(...costs))),x1=Math.ceil(Math.log10(Math.max(...costs)));if(x0===x1)x1++;
-  const _ax=axisFor(scores);
-  return{x0,x1,y0:_ax.ymin,y1:_ax.ymax,step:_ax.step};
+  return chartDomainFor(points.map(p=>costOf(p,state)),points.map(p=>scoreOf(p,state)));
 }
 // The zoom/pan window survives a re-render that keeps the data domain (resize,
 // expand); a changed domain — new filter, board or data — refits the view.
 function syncChartDomain(dom){
-  const same=chartDom&&chartDom.x0===dom.x0&&chartDom.x1===dom.x1&&chartDom.y0===dom.y0&&chartDom.y1===dom.y1;
+  chartView=chartViewFor(dom,chartDom,chartView);
   chartDom=dom;
-  if(!same||!chartView)chartView={x0:dom.x0,x1:dom.x1,y0:dom.y0,y1:dom.y1};
 }
-function isChartFit(){
-  return !!chartView&&!!chartDom&&Math.abs(chartView.x0-chartDom.x0)<1e-9&&Math.abs(chartView.x1-chartDom.x1)<1e-9&&Math.abs(chartView.y0-chartDom.y0)<1e-9&&Math.abs(chartView.y1-chartDom.y1)<1e-9;
-}
-function minChartSpan(dom){
-  return{x:Math.min(dom.x1-dom.x0,Math.max(0.15,(dom.x1-dom.x0)/64)),y:Math.min(dom.y1-dom.y0,Math.max(5,(dom.y1-dom.y0)/64))};
-}
-function isChartMaxZoom(){
-  if(!chartView||!chartDom)return true;
-  const min=minChartSpan(chartDom);
-  return chartView.x1-chartView.x0<=min.x*1.000001&&chartView.y1-chartView.y0<=min.y*1.000001;
-}
+function isChartFit(){return chartIsFit(chartView,chartDom);}
+function minChartSpan(dom){return minChartSpanFor(dom);}
+function isChartMaxZoom(){return chartIsMaxZoom(chartView,chartDom);}
 // px/py are scatter-local CSS pixels and stay pinned to the same value while
 // the window scales by `factor` (<1 zooms in); the window never leaves the
 // data domain and never shrinks past the per-axis minimum span.
@@ -561,17 +556,25 @@ function renderFrontierChips(scatterEl,layer){
   const placed=layoutLabels(points,plot.bounds,{width:118,height:26,gap:6});
   const base=scatterEl.getBoundingClientRect(),m=svg.getScreenCTM();
   const to=(x,y)=>({x:m.a*x+m.c*y+m.e-base.left,y:m.b*x+m.d*y+m.f-base.top});
-  const lines=[];
-  for(const b of placed){
-    const name=b.p.display,label=name.length>24?name.slice(0,23)+'…':name;
-    const p0=to(b.x,b.y);
+  // Build and append every chip before reading any of their boxes: the old
+  // append -> getBoundingClientRect loop forced a full layout flush per chip
+  // (3 chips meant 3 extra document layouts on every frontier render; measured
+  // at +4 layouts / +80ms layout time per toggled render under 4x CPU).
+  const chips=[];
+  for(const {x,y,p} of placed){
+    const name=p.display,label=name.length>24?name.slice(0,23)+'…':name;
+    const p0=to(x,y);
     const chip=document.createElement('div');
     chip.className='model-chip frontier-label';chip.textContent=label;chip.title=name;
     chip.style.transform=`translate(${p0.x.toFixed(1)}px,${p0.y.toFixed(1)}px)`;
     chip.style.maxWidth='118px';
-    layer.append(chip);
+    chips.push({chip,p0,id:p.id});
+  }
+  layer.append(...chips.map(c=>c.chip));
+  const lines=[];
+  for(const {chip,p0,id} of chips){
     const cr=chip.getBoundingClientRect(),cl={x:cr.left-base.left,y:cr.top-base.top,w:cr.width,h:cr.height};
-    const pt=src.get(b.id),pp=to(pt.x,pt.y);
+    const pt=src.get(id),pp=to(pt.x,pt.y);
     const ax=Math.min(Math.max(pp.x,cl.x),cl.x+cl.w),ay=Math.min(Math.max(pp.y,cl.y),cl.y+cl.h);
     if(Math.hypot(ax-pp.x,ay-pp.y)>10)lines.push(`<path class="label-line frontier-link" d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${pp.x.toFixed(1)} ${pp.y.toFixed(1)}"/>`);
   }
@@ -1483,11 +1486,27 @@ function bind(){
       panGesture.moved=true;scatter.classList.add('panning');
       try{scatter.setPointerCapture(panGesture.id);}catch{}
     }
-    panChart(dx,dy,panGesture.view);
+    // Coalesce to one plot rebuild per frame: a high-rate mouse fires several
+    // pointermoves per frame, and each draw rebuilds the whole SVG + labels
+    // (~44ms per rebuild under the 4x CPU profile; 118 rebuilds for 120 moves
+    // before). The latest displacement wins, so the pan stays 1:1.
+    panPending={dx,dy,view:panGesture.view};
+    if(panFrame)return;
+    panFrame=requestAnimationFrame(()=>{
+      panFrame=0;
+      const next=panPending;panPending=null;
+      if(next&&plot)panChart(next.dx,next.dy,next.view);
+    });
   });
+  const flushPanFrame=()=>{
+    if(panFrame)cancelAnimationFrame(panFrame);
+    panFrame=0;
+    const next=panPending;panPending=null;
+    if(next&&plot)panChart(next.dx,next.dy,next.view);
+  };
   const endPanGesture=e=>{
     if(!panGesture||panGesture.id!==e.pointerId)return;
-    if(panGesture.moved)panEndedAt=performance.now();
+    if(panGesture.moved){flushPanFrame();panEndedAt=performance.now();}
     panGesture=null;scatter.classList.remove('panning');
     try{scatter.releasePointerCapture(e.pointerId);}catch{}
   };

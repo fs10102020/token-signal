@@ -219,6 +219,29 @@ try{
     ok('Mouse drag pans the plot and its trailing click keeps the selection');
   }
   {
+    // rAF coalescing contract: a high-rate mouse delivers several pointermoves
+    // per frame, so one JS task of 40 moves must rebuild the SVG once, not 40
+    // times. This is the measured fix behind Q7's 118 rebuilds / 120 moves.
+    await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
+    await p.locator('#zoom-in').click();
+    const box=await p.locator('#scatter').boundingBox();
+    await p.mouse.move(box.x+box.width*.55,box.y+box.height*.45);
+    await p.mouse.down();
+    const rebuilds=await p.evaluate(async ({x,y})=>{
+      const scatter=document.querySelector('#scatter');
+      let svgs=0;
+      const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeName?.toLowerCase()==='svg')svgs+=1;});
+      observer.observe(scatter,{childList:true});
+      for(let i=1;i<=40;i++)scatter.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:1,pointerType:'mouse',buttons:1,clientX:x-i*2,clientY:y+i*.5}));
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      observer.disconnect();
+      return svgs;
+    },{x:box.x+box.width*.55,y:box.y+box.height*.45});
+    await p.mouse.up();
+    assert.ok(rebuilds<10,`40 same-task pointermoves rebuilt the plot ${rebuilds} times; expected rAF coalescing`);
+    ok('Same-task pan pointermoves coalesce to one plot rebuild per frame');
+  }
+  {
     await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
     await p.selectOption('#chart-labels','frontier');
     await expect(p.locator('.frontier-label').first()).toBeVisible();

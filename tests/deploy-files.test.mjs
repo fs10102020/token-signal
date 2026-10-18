@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deployRules, isDeployedPath, deriveDeployFiles } from '../scripts/lib/deploy-files.mjs';
+import { deployRules, isDeployedPath, deriveDeployFiles, publicFiles, sha256Map } from '../scripts/lib/deploy-files.mjs';
 
 const root = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 
@@ -91,11 +91,30 @@ test('deriveDeployFiles walks the allowlist only, skipping git, vercel, node_mod
   }
 });
 
+test('publicFiles drops Vercel control files from the public-content proof', () => {
+  assert.deepEqual(
+    publicFiles(['.vercelignore', 'vercel.json', 'package.json', 'index.html', 'assets/og.png', 'data/points.json']),
+    ['index.html', 'assets/og.png', 'data/points.json'],
+  );
+});
+
+test('sha256Map hashes exactly the requested files', () => {
+  const dir = fixture({ 'a.txt': 'x\n', 'nested/b.txt': 'y\n', 'ignored.txt': 'z\n' });
+  try {
+    assert.deepEqual(sha256Map(dir, ['a.txt', 'nested/b.txt']), {
+      'a.txt': '73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac',
+      'nested/b.txt': '3bb2abb69ebb27fbfe63c7639624c6ec5e331b841a5bc8c3ebc10b9285e90877',
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the repository deploy set carries every required runtime and data file, and nothing internal', () => {
   const deployed = deriveDeployFiles(root);
   const present = new Set(deployed);
   const required = [
-    'index.html', 'app.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css',
+    'index.html', 'app.js', 'app-core.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css',
     'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json',
     'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png',
     'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json',

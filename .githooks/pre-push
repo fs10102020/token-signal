@@ -1,0 +1,23 @@
+#!/bin/sh
+# Committed pre-push gate: every push runs the same fast local gate as
+# `npm run preflight` (syntax, unit tests with advisory coverage, data,
+# integrity, whitespace and the deploy allowlist). Enable it once per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# A bypass must be deliberate and named in the push/report; never bypass a
+# release push.
+set -eu
+
+if [ "${SKIP_PREFLIGHT:-}" = "1" ]; then
+  echo "pre-push: SKIP_PREFLIGHT=1 — preflight skipped deliberately" >&2
+  exit 0
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "pre-push: npm is not available; cannot run preflight" >&2
+  exit 1
+fi
+
+echo "pre-push: running npm run preflight (set SKIP_PREFLIGHT=1 to bypass)" >&2
+exec npm run preflight --silent

@@ -122,6 +122,39 @@ test('phone card labels resolve from data-card-label, never CSS literals', () =>
   assert.ok(!/html\[lang="zh-CN"\][^\n]*td:nth-child\([4-7]\):before/.test(css), 'no per-locale phone label overrides remain');
 });
 
+test('first-paint shell copy is dictionary-backed, including the active-filter group name', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const tag = id => {
+    const match = html.match(new RegExp(`<[^>]+\\bid="${id}"[^>]*>`));
+    assert.ok(match, `#${id} is present in the static shell`);
+    return match[0];
+  };
+  const attr = (markup, name) => {
+    const match = markup.match(new RegExp(`(?:^|\\s)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}="([^"]*)"`));
+    return match ? match[1] : null;
+  };
+  // The ranking group is named for assistive tech from the dictionary, not a
+  // hard-coded English label.
+  const active = tag('active-filters');
+  assert.equal(attr(active, 'data-i18n-aria-label'), 'filter.activeAria');
+  assert.equal(attr(active, 'aria-label'), messages.en['filter.activeAria']);
+  // Both loading placeholders that paint before render are hooked, so a stored
+  // non-English locale translates them during init/module boot.
+  for (const [id, key] of [['page-label', 'load.loading'], ['mobile-summary-line', 'summary.loading']]) {
+    const markup = tag(id);
+    assert.equal(attr(markup, 'data-i18n'), key, `#${id} must carry its dictionary hook`);
+    assert.equal(attr(markup, 'aria-label'), null, `#${id} label comes from its text, not an aria-label`);
+  }
+  assert.equal(html.match(/<span id="page-label"[^>]*>([^<]*)<\/span>/)?.[1], 'Loading…');
+  assert.equal(html.match(/<span id="mobile-summary-line"[^>]*>([^<]*)<\/span>/)?.[1], 'Loading…');
+  // Every shipped locale translates both shell strings.
+  for (const locale of SHIPPED_LANGS) {
+    for (const key of ['filter.activeAria', 'summary.loading']) {
+      assert.ok(messages[locale][key].length, `${locale}.${key} is empty`);
+    }
+  }
+});
+
 test('pricing dialog copy is esc()-clean: plain-text heading, fixed escaped glmBody variables', () => {
   for (const locale of SHIPPED_LANGS) {
     const heading = messages[locale]['pricing.heading'];

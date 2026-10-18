@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; implementation pending
+Accepted; Report-Only implemented 2026-10-18
 
 ## Date
 
@@ -55,8 +55,12 @@ Also:
   silently reversed: a new ADR must supersede this one before an enforcing
   policy ships.
 
-Implementation is pending at this revision: `vercel.json` does not yet send a
-CSP and still carries `interest-cohort=()`.
+Implementation shipped in code on 2026-10-18: `vercel.json` sends the policy
+as `Content-Security-Policy-Report-Only`, `Permissions-Policy` no longer
+carries `interest-cohort=()`, and `scripts/verify-production.mjs` asserts the
+complete header set through `scripts/lib/headers.mjs`. `tests/headers.test.mjs`
+pins the bootstrap hash to `index.html`, so an edited inline script without a
+matching header update fails preflight.
 
 ## Alternatives Considered
 
@@ -89,3 +93,20 @@ static-host policy.
   a broken first paint.
 - Moving from Report-Only to enforcement is a separate decision with its own
   ADR, evidence cycle and release note. It is not an automatic follow-up.
+
+## Follow-on
+
+Enforcement is not started. Before a superseding ADR may flip the header to
+enforcing, all of the following must hold:
+
+- At least one full release cycle under Report-Only with no unexpected
+  violations in the suite console logs.
+- A re-audit of the inline theme bootstrap and the runtime-written inline
+  styles, including recomputing the bootstrap hash from the then-current
+  `index.html`.
+- A deliberate supersession of the project's earlier "never enforce CSP on this
+  markup" position — the enforcing policy is a new decision, not a silent
+  status change.
+- A policy-surface audit. The baseline has no explicit `manifest-src`; confirm
+  the web app manifest fetch under the policy and add `manifest-src 'self'`
+  (or an explicit equivalent) if a browser reports it.

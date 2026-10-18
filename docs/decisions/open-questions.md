@@ -10,7 +10,7 @@ ADR; this page is the ledger for the rest.
 | Move the Token allowance measure switch into the Filters drawer? | No. Restyle it in place as fee-chip-style segment chips; the relocate path remains viable only with the four fixes listed in the ADR. | Resolved 2026-10-15 | [ADR-0001](0001-restyle-measure-switch-in-place.md) |
 | Resurrect `?labels=all` as the floating-labels share value? | No. `?labels=all` and `?labels=nearby` stay legacy values that migrate to `off`; the floating mode is shared as `?labels=floating`. | Resolved 2026-10-10 | This page |
 | Keep the raw upstream AA Intelligence board alongside the reviewed AA versions? | Yes. Both remain selectable, labelled by group and never merged or fuzzy-matched. | Resolved in the 2026-10-13 boards-and-providers release | This page |
-| CSP: enforce now, accept the risk, or Report-Only first? | Report-Only first; enforcement only after a clean violation-free cycle and a deliberate re-audit. | Decided 2026-10-16; implementation pending | [ADR-0006](0006-csp-report-only.md) |
+| CSP: enforce now, accept the risk, or Report-Only first? | Report-Only first; enforcement only after a clean violation-free cycle and a deliberate re-audit. | Implemented 2026-10-18; enforcement follow-on pending | [ADR-0006](0006-csp-report-only.md) |
 
 ## `?labels=all`
 

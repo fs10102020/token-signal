@@ -63,11 +63,21 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .section-heading>div:first-child { flex: 1 1 352px; min-width: 0; max-width: 100%; }
 .section-heading h1 { overflow-wrap: anywhere; }
 .eligibility-summary { font-size: 12px; color: var(--muted); margin-top: 9px; max-width: 620px; }
-.toolbar { flex: 1 1 352px; gap: 8px; width: max-content; max-width: 100%; margin-inline-start: auto; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
-.toolbar .button { min-height: var(--control); padding: 7px 10px; font-size: 12px; width: 100%; min-width: 92px; }
+/* Toolbar actions borrow the dense fee-chip face — intrinsic width, xs
+   radius, 11px type, 2px/8px padding — while staying buttons (line border,
+   accent-text hover, no selected state) and keeping the --control floor
+   (40px fine / 44px coarse). The phone chart-header 32px exception does not
+   apply here. Intentional pixels for the U3 pass are confined to the
+   .section-heading .toolbar region of the six screenshot baselines that
+   render the explorer header (ranking/detail/compare/views dark-1440,
+   ranking-light-1440, ranking-dark-390); next baseline-refresh phase re-pins
+   those regions. */
+.toolbar { flex: 1 1 352px; gap: 6px; width: max-content; max-width: 100%; margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.toolbar .button { min-height: var(--control); padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-xs); background: none; color: var(--muted); flex: 0 0 auto; }
+.toolbar .button:hover { background: none; border-color: var(--line); color: var(--accent); }
 .toolbar .button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Refresh keeps its label while loading; the icon spins instead, so the
-   button box (and every sibling track) never changes size. */
+   button box (and the whole chip row) never changes size. */
 #refresh.is-busy .icon { animation: ts-spin 1s linear infinite; }
 @keyframes ts-spin { to { transform: rotate(1turn); } }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); font-size: 12px; font-weight: 550; transition: background .15s,border-color .15s; min-height: var(--control); }
@@ -473,7 +483,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .overlap-list small { display: block; color: var(--muted); font-size: 11px; }
 .share-input { width: 100%; font: 12px var(--mono); }
 .toast { position: fixed; z-index: 100; bottom: 25px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 13px 20px; background: var(--text); color: var(--bg); border-radius: var(--radius-md); font-size: 12px; box-shadow: var(--shadow); }
-.toolbar .button.small { min-height: var(--control); }
+.toolbar .button.small { min-height: var(--control); padding: 2px 8px; }
 .chart-grid.chart-expanded { grid-template-columns: minmax(0,1fr); }
 .chart-expanded .efficiency-panel { width: 100%; }
 .scatter-panel .panel-header { align-items: center; }
@@ -547,7 +557,11 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .section-heading .quick-views { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; margin-inline-start: auto; margin-inline-end: var(--graph-inset); scrollbar-width: none; }
   .section-heading .quick-views>:first-child { margin-inline-start: auto; }
   .section-heading .quick-views::-webkit-scrollbar { display: none; }
-  .section-heading .toolbar { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); max-width: calc(var(--graph-inset) - var(--layout-gap)); }
+  .section-heading .toolbar { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); max-width: calc(var(--graph-inset) - var(--layout-gap)); flex-wrap: nowrap; }
+  /* Enlarged text can exceed the absolute row's max-width; let the chips
+     shrink into their ellipsis instead of wrapping into a second line that
+     would spill above and below the single-row header. */
+  .section-heading .toolbar .button { flex: 0 1 auto; }
   /* Expanded chart: the toolbar joins the row. Keep the header column gap (16px) as the separation, never less than 2px. */
   .explorer:has(.chart-grid.chart-expanded) .section-heading .toolbar { position: static; top: auto; transform: none; max-width: none; }
   .explorer:has(.chart-grid.chart-expanded) .section-heading .quick-views { margin-inline-end: 0; }
@@ -606,8 +620,8 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .explorer { padding-top: 12px; }
   .section-heading h1 { font-size: 20px; }
   .eligibility-summary { font-size: 11px; line-height: 1.7; margin-top: 8px; }
-  .toolbar { margin-top: 0; gap: 7px; width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .toolbar .button { min-height: var(--control); font-size: 11px; padding: 8px 4px; gap: 5px; width: 100%; min-width: 0; }
+  .toolbar { margin-top: 0; gap: 6px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .toolbar .button { min-height: var(--control); font-size: 11px; padding: 2px 8px; gap: 5px; width: auto; min-width: 0; }
   .toolbar .icon { width: 15px; }
   .quick-views { gap: 7px; }
   .chip { font-size: 11px; padding: 7px 10px; }
@@ -725,7 +739,8 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .scatter-panel .panel-header h2>.icon { display: none; }
 }
 @media (max-width:360px) {
-  .toolbar .button { font-size: 10px; gap: 4px; }
+  .toolbar { gap: 5px; }
+  .toolbar .button.small { font-size: 10px; gap: 4px; padding: 2px 7px; }
   .toolbar .icon { width: 13px; }
   .section-heading h1 { font-size: 20px; }
   /* The title line cannot fit the sort beside it here; stack a full-width

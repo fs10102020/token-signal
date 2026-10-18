@@ -17,11 +17,12 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | Command | Behavior |
 | --- | --- |
 | `npm run dev` | Serve the static site on a local port. |
-| `npm run preflight` | Syntax, unit tests, data/metadata/integrity validation, whitespace and deploy-allowlist checks. Never deploys. |
+| `npm run preflight` | Syntax, unit tests with an advisory coverage report, data/metadata/integrity validation, whitespace and deploy-allowlist checks. Never deploys. |
+| `npm run hooks` | Point Git at the committed `.githooks/`; the pre-push hook runs `npm run preflight`. |
 | `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites\|--targeted]` | Remote parity, root/index equality, exclusion probes, headers and compression. `--suites` adds the full runtime matrix; `--targeted` adds the curated remote set (including `check-views`, which owns the confidence-toggle and density paths). Never uploads. |
 | `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed; `--targeted` runs the curated remote set instead of the full matrix, `--no-suites` skips remote suites. |
-| `npm run test:coverage` | Unit tests with a Node coverage report (model/views/parser). |
+| `npm run test:coverage` | Unit tests with a Node coverage report; enforces the recorded 99.46% line / 85.90% branch floors for the unit-tested runtime modules. |
 | `npm run screenshots` | Refresh the committed screenshot baselines (existing files only; a missing baseline is fail-closed and requires `node scripts/check-screenshots.mjs --init-baseline`). |
 | `npm run icons` | Regenerate the PWA icons and OG image. |
 | `npm run data:diff` | Dry-run report for the upstream pricing snapshot. |
@@ -78,7 +79,6 @@ A responsive explorer with filters, an intelligence-vs-cost scatter chart (stati
 
 ## Pending work
 
-- Explorer top toolbar (Filters / Views / Share / Refresh): apply the compact control treatment for consistency with the documented control families. Confirmed by the user on 2026-10-07 as the intended "buttons" from the 2026-10-05 phone review — the shipped chart-header fix covered the chart option boxes and expand button instead. Not started.
 - Accepted i18n limitation: hi, bn, ar and ur render through the platform's system-font fallback. No webfont subsets are bundled; this is the status quo for the dependency-free runtime, not a regression, and bundling Devanagari/Bengali/Arabic faces stays out of scope.
 - Accepted i18n limitation: de and ru text overflow is not reproduced or chased through screenshots; verification is delegated to the T1 locale-geometry extension (same-row/wrap assertions in the worst-case locales instead of en-only width pins).
 - Accepted i18n limitation: USD values render in en-US notation (period decimal, comma grouping) in every locale, and CSV/CLI exports stay canonical. Revisit only with the S8 `Intl` formatting pass.

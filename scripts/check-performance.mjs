@@ -30,7 +30,7 @@ const out = process.env.QA_OUTPUT || path.join(root, 'qa', `performance-${stamp(
 fs.mkdirSync(out, { recursive: true });
 
 const profile = { cpuThrottling: 4, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750, latencyMs: 150 };
-const budgets = { codeGzipBytes: 300000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, chartMs: 100, rankingMs: 50, domNodes: 3000 };
+const budgets = { codeGzipBytes: 300000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, navMs: 7000, inpMs: 400, chartMs: 100, expandChartMs: 200, rankingMs: 50, domNodes: 3000 };
 // Each pin records why its number is what it is. The committed baseline must
 // carry the same text (checked below in compare mode): changing a budget
 // without a reason is a silent weakening, not a deliberate re-pin.
@@ -39,7 +39,10 @@ const budgetRationale = {
   dataGzipBytes: 'data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.',
   lcpMs: 'The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.',
   cls: '0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.',
+  navMs: 'Time to content is measured in-page as performance.now() at the first ranking row (navigation start to usable content). The committed samples were re-expressed as in-page content times (median ~4.46 s) by removing the fixed 600 ms settle wait; the i18n wave added ~21% to this path, so it is budgeted here. 7,000 ms is the outer ceiling; the 20% median-regression rule (threshold ~5.35 s from the 4.46 s pin) is the real drift detector.',
+  inpMs: 'INP is the worst interaction duration from the Event Timing API across the scripted workload (search, metric toggle, expand, point selection) under the pinned 4x CPU profile. A run with chart back at its own pin (57 ms) still measured 312 ms, because the interaction includes style, layout and paint after the click; 400 ms leaves ~28% headroom. Above the 200 ms Core Web Vitals good ceiling because the profile deliberately throttles CPU 4x on a shared host; loaded-host samples inflate with every other timing metric (816 ms when LCP/chart were also 1.5-3x their pins), so like every timing budget here it assumes a cool host.',
   chartMs: 'A full chart render at the pinned profile measured ~52 ms. 100 ms leaves roughly 2x for data and feature growth.',
+  expandChartMs: 'The expand path re-renders the whole plot at 500 px (vs 410 px) and measured 103-162 ms in a pinned-profile probe, so it is deliberately budgeted separately instead of hiding behind the cheaper initial/search chart reads. A loaded-host suite run hit 219 ms while LCP and chart were also 1.5-3x their pins; 200 ms sits above the probe band (a cool-host expand around 120 ms leaves ~65% headroom) and still catches a 2x expand regression.',
   rankingMs: 'A ranking re-render measured ~14 ms. 50 ms leaves roughly 3.5x for extra rows and columns.',
   domNodes: 'The default page rendered ~1,588 nodes. 3,000 leaves ~90% growth room for new controls while still catching a render loop or an unpaginated table.',
 };
@@ -89,10 +92,24 @@ const measure = async (throttle, run) => {
     await cdp.send('Network.emulateNetworkConditions', { offline: false, downloadThroughput: profile.downloadBytesPerSecond, uploadThroughput: profile.uploadBytesPerSecond, latency: profile.latencyMs });
   }
   await p.addInitScript(() => {
-    window.__perf = { lcp: 0, cls: 0, longTasks: [] };
+    const eventTiming = !!PerformanceObserver.supportedEntryTypes?.includes('event');
+    window.__perf = { lcp: 0, cls: 0, longTasks: [], inpMs: 0, interactionEvents: 0, eventTiming };
     new PerformanceObserver(list => { for (const entry of list.getEntries()) window.__perf.lcp = Math.max(window.__perf.lcp, entry.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true });
     new PerformanceObserver(list => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__perf.cls += entry.value; }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver(list => { for (const entry of list.getEntries()) window.__perf.longTasks.push(entry.duration); }).observe({ type: 'longtask', buffered: true });
+    // Event Timing: a small workload has fewer than 50 interactions, so the
+    // worst interaction duration is the honest INP here (the 98th percentile
+    // of one interaction is itself). interactionId 0 entries are hover/move
+    // events, which INP excludes.
+    if (eventTiming) {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (!entry.interactionId) continue;
+          window.__perf.interactionEvents += 1;
+          if (entry.duration > window.__perf.inpMs) window.__perf.inpMs = entry.duration;
+        }
+      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+    }
   });
   const result = await run(p);
   await context.close();
@@ -103,12 +120,15 @@ const measure = async (throttle, run) => {
 const coldLoads = [];
 for (let i = 0; i < 3; i++) {
   coldLoads.push(await measure(true, async p => {
-    const started = Date.now();
     await p.goto(base);
     await p.waitForSelector('.bar-row');
+    // Time to content on the page clock: navigation start to the first
+    // usable ranking row. (The old Node wall-clock also included the fixed
+    // 600 ms settle wait below, diluting every nav measurement by 600 ms.)
+    const navMs = await p.evaluate(() => Math.round(performance.now()));
     await p.waitForTimeout(600);
     const perf = await p.evaluate(() => ({ ...window.__perf }));
-    return { navMs: Date.now() - started, lcpMs: Math.round(perf.lcp), cls: +perf.cls.toFixed(4) };
+    return { navMs, lcpMs: Math.round(perf.lcp), cls: +perf.cls.toFixed(4) };
   }));
 }
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
@@ -130,29 +150,38 @@ const interaction = await measure(true, async p => {
   await p.locator('#search').fill(''); await p.waitForTimeout(300);
   await p.locator('[data-bars=allowance]').click(); await p.waitForTimeout(200);
   await p.locator('#expand-chart').click(); await p.waitForTimeout(250);
+  // The expand path re-renders the plot at the larger height; record it
+  // separately instead of letting the cheapest initial/search renders stand
+  // in for every chart render.
+  const expanded = await read();
   await p.locator('#expand-chart').click(); await p.waitForTimeout(200);
   await p.locator('.point').first().click(); await p.waitForTimeout(200);
   const domNodes = await p.evaluate(() => document.querySelectorAll('*').length);
-  const longTasks = await p.evaluate(() => window.__perf.longTasks);
-  return { initial, search, domNodes, longTasks };
+  const perf = await p.evaluate(() => ({ inpMs: Math.round(window.__perf.inpMs), interactionEvents: window.__perf.interactionEvents, eventTiming: window.__perf.eventTiming, longTasks: window.__perf.longTasks }));
+  return { initial, search, expanded, domNodes, ...perf };
 });
-console.log(`render: ranking ${interaction.initial.ranking.toFixed(1)}ms, chart ${interaction.initial.chart.toFixed(1)}ms; DOM ${interaction.domNodes} nodes`);
+console.log(`render: ranking ${interaction.initial.ranking.toFixed(1)}ms, chart ${interaction.initial.chart.toFixed(1)}ms, expand ${interaction.expanded.chart.toFixed(1)}ms; INP ${interaction.inpMs}ms over ${interaction.interactionEvents} interaction events; DOM ${interaction.domNodes} nodes`);
 if (median([interaction.initial.ranking, interaction.search.ranking]) > budgets.rankingMs) failures.push(`ranking render ${Math.max(interaction.initial.ranking, interaction.search.ranking).toFixed(1)}ms exceeds ${budgets.rankingMs}ms`);
 if (Math.max(interaction.initial.chart, interaction.search.chart) > budgets.chartMs) failures.push(`chart render ${Math.max(interaction.initial.chart, interaction.search.chart).toFixed(1)}ms exceeds ${budgets.chartMs}ms`);
+if (interaction.expanded.chart > budgets.expandChartMs) failures.push(`expanded chart render ${interaction.expanded.chart.toFixed(1)}ms exceeds ${budgets.expandChartMs}ms`);
+else if (interaction.expanded.chart > budgets.chartMs) console.log(`note: expand-path chart render ${interaction.expanded.chart.toFixed(1)}ms is over the base ${budgets.chartMs}ms chart budget but inside its own ${budgets.expandChartMs}ms budget`);
+if (interaction.eventTiming && !interaction.interactionEvents) failures.push('INP observer recorded no interaction events; the interaction budget would pass vacuously');
+else if (interaction.inpMs > budgets.inpMs) failures.push(`INP ${interaction.inpMs}ms exceeds ${budgets.inpMs}ms`);
 if (interaction.domNodes > budgets.domNodes) failures.push(`${interaction.domNodes} DOM nodes exceed ${budgets.domNodes}`);
 
 await browser.close();
 server.close();
 
 // 4. Baseline comparison: flag median regressions above 20%.
-const medians = { lcpMs: median(lcp), cls: median(cls), chartMs: +Math.max(interaction.initial.chart, interaction.search.chart).toFixed(2), rankingMs: +Math.max(interaction.initial.ranking, interaction.search.ranking).toFixed(2), domNodes: interaction.domNodes };
-const ranges = { lcpMs: [Math.min(...lcp), Math.max(...lcp)], cls: [Math.min(...cls), Math.max(...cls)] };
+const nav = coldLoads.map(s => s.navMs);
+const medians = { lcpMs: median(lcp), cls: median(cls), navMs: median(nav), inpMs: interaction.inpMs, chartMs: +Math.max(interaction.initial.chart, interaction.search.chart).toFixed(2), expandChartMs: +interaction.expanded.chart.toFixed(2), rankingMs: +Math.max(interaction.initial.ranking, interaction.search.ranking).toFixed(2), domNodes: interaction.domNodes };
+const ranges = { lcpMs: [Math.min(...lcp), Math.max(...lcp)], cls: [Math.min(...cls), Math.max(...cls)], navMs: [Math.min(...nav), Math.max(...nav)] };
 const report = { recordedAt: new Date().toISOString(), profile, budgets, budgetRationale, codeFiles, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
 if (previous) {
   const regressions = [];
   // Noise floors keep sub-millisecond render jitter from tripping the 20% rule.
-  const floors = { lcpMs: 100, chartMs: 5, rankingMs: 5 };
-  for (const key of ['lcpMs', 'chartMs', 'rankingMs']) {
+  const floors = { lcpMs: 100, navMs: 100, chartMs: 5, rankingMs: 5 };
+  for (const key of ['lcpMs', 'navMs', 'chartMs', 'rankingMs']) {
     const before = previous.medians?.[key], after = medians[key];
     if (Number.isFinite(before) && before > 0 && (after - before) >= floors[key] && (after - before) / before > 0.2) regressions.push(`${key} ${before} -> ${after}`);
   }

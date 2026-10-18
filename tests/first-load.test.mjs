@@ -11,9 +11,9 @@ import {fileURLToPath} from 'node:url';
 import {codeFileDrift, firstLoadCodeFiles, releaseCodeFiles} from '../scripts/lib/first-load.mjs';
 
 const root = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
-const EXPECTED = ['app.js', 'chart.js', 'i18n.js', 'index.html', 'model.js', 'providers.js', 'styles.css', 'views.js'];
+const EXPECTED = ['app-core.js', 'app.js', 'chart.js', 'i18n.js', 'index.html', 'model.js', 'providers.js', 'styles.css', 'views.js'];
 
-test('the shipped first-load graph is the full eight-file code set', () => {
+test('the shipped first-load graph is the full nine-file code set', () => {
   assert.deepEqual(firstLoadCodeFiles(root), EXPECTED);
 });
 

@@ -54,8 +54,21 @@ ok('Unmetered promotion remains visible but is unranked against finite token rat
   assert.notEqual(grade.actual,grade.accentColor,`model name must not use the accent: ${JSON.stringify(grade)}`);
   ok('Model names keep the value-grade colors; the effective cost stays plain');
 }
-const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));
-assert.deepEqual(dims[0],dims[1]);assert.deepEqual(dims[1],dims[2]);assert.equal(dims[0][1],40);ok('Equal 40px desktop toolbar buttons');
+const toolbar=await p.locator('.section-heading').evaluate(el=>{
+  const buttons=[...el.querySelectorAll('.toolbar .button')].map(b=>{
+    const cs=getComputedStyle(b),r=b.getBoundingClientRect(),span=b.querySelector('span').getBoundingClientRect(),icon=b.querySelector('.icon').getBoundingClientRect();
+    const content=span.width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
+    return {text:b.textContent.trim(),width:r.width,height:r.height,content,padding:cs.padding,radius:cs.borderRadius};
+  });
+  return {buttons,rightInset:el.getBoundingClientRect().right-el.querySelector('.toolbar').getBoundingClientRect().right};
+});
+assert.equal(toolbar.buttons.length,4,JSON.stringify(toolbar));
+assert.ok(toolbar.buttons.every(b=>b.height===40),`toolbar chips keep the 40px desktop floor: ${JSON.stringify(toolbar)}`);
+assert.ok(toolbar.buttons.every(b=>Math.abs(b.width-b.content)<=3),`toolbar chips are intrinsically sized: ${JSON.stringify(toolbar)}`);
+assert.ok(new Set(toolbar.buttons.map(b=>Math.round(b.width))).size>1,`toolbar chips no longer share stretched 1fr tracks: ${JSON.stringify(toolbar)}`);
+assert.ok(toolbar.buttons.every(b=>b.padding==='2px 8px'&&b.radius==='4px'),JSON.stringify(toolbar));
+assert.ok(toolbar.rightInset<=17,JSON.stringify(toolbar));
+ok('Toolbar chips are intrinsic, chip-scale and keep the 40px desktop floor');
 // Footer groups form centered rows; navigation and appearance stay reachable.
 for(const width of [320,390,760,820,950,1100,1250,1440,1920]){
   await p.setViewportSize({width,height:1000});
@@ -326,14 +339,23 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
  await p.setViewportSize({width,height:900});await p.waitForTimeout(250);
  assert.ok(await p.locator('#theme-mode').isVisible());
  const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false,'overflow at '+width);
- const dims=await p.locator('.toolbar .button').evaluateAll(els=>els.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]));assert.ok(Math.max(...dims.map(x=>x[0]))-Math.min(...dims.map(x=>x[0]))<1);assert.ok(dims.every(x=>x[1]>=(width<=760?44:40)));
+ const chips=await p.locator('.section-heading').evaluate(el=>{
+  const toolbar=el.querySelector('.toolbar'),tr=toolbar.getBoundingClientRect();
+  return {rightInset:el.getBoundingClientRect().right-tr.right,buttons:[...toolbar.querySelectorAll('.button')].map(b=>{
+   const cs=getComputedStyle(b),r=b.getBoundingClientRect(),span=b.querySelector('span').getBoundingClientRect(),icon=b.querySelector('.icon').getBoundingClientRect();
+   return {w:r.width,h:r.height,content:span.width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)};
+  })};
+ });
+ assert.ok(chips.buttons.every(x=>x.h>=(width<=760?44:40)),`${width}px toolbar chips below the control floor: ${JSON.stringify({width,chips})}`);
+ assert.ok(chips.buttons.every(x=>Math.abs(x.w-x.content)<=3),`${width}px toolbar chips are not intrinsically sized: ${JSON.stringify({width,chips})}`);
+ assert.ok(chips.rightInset<=17,`${width}px toolbar no longer right-aligns to the header: ${JSON.stringify({width,chips})}`);
  assert.ok(await p.locator('.site-nav').isVisible(),'footer navigation at '+width);
  if(width===768){const layout=await p.evaluate(()=>{const c=document.querySelector('.scatter-panel').getBoundingClientRect(),b=document.querySelector('.efficiency-panel').getBoundingClientRect();return{chartWidth:c.width,barsBelow:b.top>=c.bottom}});assert.ok(layout.chartWidth>650&&layout.barsBelow,'tablet chart should use full width');}
  await p.screenshot({path:out+`/light-${width}.png`,fullPage:true});
  if(width<760){
   await p.locator('#mobile-filter').click();assert.ok(await p.locator('#filters').isVisible());await p.locator('#mobile-filter').click();assert.ok(!await p.locator('#filters').isVisible());
  }
-}ok('320–1440px: no page overflow, visible appearance, equal controls, nav breakpoint, filter disclosure');
+}ok('320–1440px: no page overflow, visible appearance, chip-scale toolbar, nav breakpoint, filter disclosure');
 await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:out+'/zoom-text.png',fullPage:true});await p.evaluate(()=>document.documentElement.style.fontSize='');ok('200% text setting and zoom-equivalent narrow viewport');
 // Catalogue and mapping downloads live in Score coverage and must stay reachable at every breakpoint.
 for(const width of [390,768,1024,1440]){

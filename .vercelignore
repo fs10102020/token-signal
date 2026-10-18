@@ -2,6 +2,7 @@
 # Deploy only the static site and Vercel configuration, including uncommitted files.
 !/index.html
 !/app.js
+!/app-core.js
 !/model.js
 !/i18n.js
 !/chart.js

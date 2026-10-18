@@ -97,6 +97,13 @@ try{
     await p.locator('#mobile-filter').click();
     await p.waitForTimeout(200);
     await axeRun(p,'mobile filters');
+    // The active-filter strip is one named group once it holds a chip, so its
+    // controls are announced together; the name comes from the dictionary.
+    await p.locator('[data-budget="20"]').click();
+    await p.waitForSelector('#active-filters .filter-chip');
+    assert.equal(await p.getByRole('group',{name:'Active filters'}).count(),1,'the active-filter strip is a named group');
+    await p.locator('#active-filters [data-clear-filter="priceMax"]').click();
+    assert.equal(await p.locator('#active-filters .filter-chip').count(),0,'the probe chip clears');
     await p.setViewportSize({width:1440,height:1000});
     await p.locator('#expand-chart').click();await p.waitForTimeout(250);await axeRun(p,'expanded chart');
     await p.locator('#expand-chart').click();await p.waitForTimeout(150);

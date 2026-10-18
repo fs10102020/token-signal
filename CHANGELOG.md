@@ -2,6 +2,23 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-10-18 — coverage ratchet and pre-push gate
+
+- `npm run test:coverage` enforces the recorded 99.46% line / 85.90% branch
+  floors for the unit-tested runtime modules (`*.js`); `npm run preflight` runs the
+  same measurement with `--advisory`, so a coverage dip is reported on every
+  push without blocking unrelated work.
+- `npm run hooks` points Git at the committed `.githooks/`; its `pre-push`
+  hook runs `npm run preflight`. A bypass must be deliberate via
+  `SKIP_PREFLIGHT=1` and named in the report.
+- `tests/suites.test.mjs` keeps `SUITES` and `scripts/check-*.mjs` in lockstep.
+  The orphan `check-chart-performance.mjs` diagnostic is deleted: it had no
+  assertions, was never in `SUITES`, and ran 24 ten-second workloads that no
+  gate consumed.
+- Pipeline tests now cover `scripts/lib/qa.mjs` (ports, server wait/start, the
+  exclusive lock, per-suite spawn/log counting and results printing) and the
+  remaining `deploy-files` helpers (`publicFiles`, `sha256Map`).
+
 ## 2026-10-17 — targeted remote receipts record what actually ran
 
 - `scripts/lib/qa.mjs` now owns the remote suite sets. `TARGETED_REMOTE_SUITES`

@@ -70,6 +70,19 @@ try{
     // No hook may still render its own key text (a missing translation).
     const leaked=await p.evaluate(()=>[...document.querySelectorAll('[data-i18n]')].filter(el=>el.textContent===el.dataset.i18n).map(el=>el.dataset.i18n));
     assert.deepEqual(leaked,[],'no element may render its raw i18n key');
+    // The active-filter group and both pre-render loading placeholders are
+    // dictionary-backed, so a stored non-English locale localizes them during
+    // boot instead of leaving first-paint English behind.
+    const shell=await p.evaluate(()=>({
+      activeLabel:document.querySelector('#active-filters')?.getAttribute('aria-label'),
+      activeHook:document.querySelector('#active-filters')?.getAttribute('data-i18n-aria-label'),
+      pageHook:document.querySelector('#page-label')?.getAttribute('data-i18n'),
+      mobileHook:document.querySelector('#mobile-summary-line')?.getAttribute('data-i18n')
+    }));
+    assert.equal(shell.activeHook,'filter.activeAria','the active-filter group name has a dictionary hook');
+    assert.equal(shell.activeLabel,messages.en['filter.activeAria'],'the active-filter group is named in en');
+    assert.equal(shell.pageHook,'load.loading','the pagination loading label has a dictionary hook');
+    assert.equal(shell.mobileHook,'summary.loading','the mobile summary loading label has a dictionary hook');
   });
 
   // 2. Toggle flips htmlLang + document title, persists to localStorage and the URL, and round-trips.
@@ -141,6 +154,7 @@ try{
     // Empty state follows the locale.
     await p.goto(`${base}?lang=zh-CN&priceMin=59999`);await p.waitForSelector('#empty-state:not([hidden])');
     assert.match(await p.locator('#empty-text').textContent(),/[\u4e00-\u9fff]/,'empty-state copy zh');
+    assert.equal(await p.locator('#active-filters').getAttribute('aria-label'),messages['zh-CN']['filter.activeAria'],'active-filter group name zh');
     // Announcement region speaks the locale (it stays silent until an interaction by design).
     await p.goto(`${base}?lang=zh-CN`);await p.waitForSelector('.bar-row');
     await p.locator('#sort').selectOption('monthly');
@@ -328,6 +342,31 @@ try{
       await p.waitForFunction(()=>document.querySelectorAll('#scatter>svg text').length>3);
       await verify(code);
     }
+  });
+
+  // 9. The active-filter group name follows every shipped dictionary, and
+  //    routine filter interactions never rewrite html lang/dir (the document
+  //    attributes change once per locale switch, not once per interaction).
+  await check('active-filter label follows all twelve locales without doc-lang churn',async p=>{
+    assert.equal(await p.locator('#active-filters').getAttribute('aria-label'),messages.en['filter.activeAria'],'en active-filter label');
+    for(const locale of REQUIRED_LANGS){
+      await p.locator('#lang-mode').selectOption(locale);
+      await p.waitForFunction(code=>document.documentElement.lang===code,locale);
+      assert.equal(await p.locator('#active-filters').getAttribute('aria-label'),messages[locale]['filter.activeAria'],`${locale} active-filter label`);
+    }
+    await p.locator('#lang-mode').selectOption('en');
+    await p.waitForFunction(()=>document.documentElement.lang==='en');
+    const mutations=await p.evaluate(async()=>{
+      const root=document.documentElement;
+      let records=0;
+      const observer=new MutationObserver(rs=>{records+=rs.length;});
+      observer.observe(root,{attributes:true,attributeFilter:['lang','dir']});
+      document.querySelector('[data-budget="20"]').click();
+      await new Promise(resolve=>setTimeout(resolve,60));
+      observer.disconnect();
+      return records;
+    });
+    assert.equal(mutations,0,'a filter interaction must not rewrite html lang/dir');
   });
 
   assert.deepEqual(errors,[]);

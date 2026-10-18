@@ -40,6 +40,19 @@ test('toggleWatch adds, removes and never duplicates ids',()=>{
   assert.deepEqual(store.watching,['b']);
 });
 
+test('toggleWatch caps the watchlist at 200 ids and ignores the overflow',()=>{
+  const watching=Array.from({length:200},(_,i)=>'id-'+i);
+  const full={...emptyStore(),watching};
+  const capped=toggleWatch(full,'id-200');
+  assert.equal(capped.watching.length,200);
+  assert.deepEqual(capped.watching,watching);
+  assert.equal(capped.watching.includes('id-200'),false);
+  const almost={...full,watching:watching.slice(0,199)};
+  const grown=toggleWatch(almost,'id-199');
+  assert.equal(grown.watching.length,200);
+  assert.equal(grown.watching.at(-1),'id-199');
+});
+
 test('saveStore and loadStore round-trip through storage and ignore corruption',()=>{
   const storage=fakeStorage();
   // Timestamps are millisecond-dependent; compare stored content, not the stamp.

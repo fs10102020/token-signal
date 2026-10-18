@@ -78,7 +78,7 @@ try{
         panel:present('.panel'),filters:present('.filters'),dialog:probe('dialog'),
         button:probe('button','button'),input:probe('input'),select:probe('select'),chip:probe('span','chip'),brand:present('.brand-mark'),provider:present('.provider-mark'),
         tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
-        scorePill:present('.score-pill'),badge:probe('span','badge'),tabButton:present('.chart-tabs button'),feeBand:present('.fee-band'),keyItem:probe('span','key-item'),
+        scorePill:present('.score-pill'),badge:probe('span','badge'),tabButton:present('.chart-tabs button'),feeBand:present('.fee-band'),toolbarButton:present('.toolbar .button'),keyItem:probe('span','key-item'),
         micro:probe('span','micro-badge'),flag:probe('span','row-flag'),barTrack:present('.bar-track'),barFill:present('.bar-fill'),
         budgetTabs:present('.budget-presets'),budgetButton:present('.budget-presets button'),
       };
@@ -86,7 +86,7 @@ try{
     for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.lg,key);
     for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection'])assert.equal(radius[key],radius.md,key);
     for(const key of ['scorePill','badge','keyItem','budgetTabs'])assert.equal(radius[key],radius.sm,key);
-    for(const key of ['tabButton','feeBand','micro','flag','budgetButton'])assert.equal(radius[key],radius.xs,key);
+    for(const key of ['tabButton','feeBand','toolbarButton','micro','flag','budgetButton'])assert.equal(radius[key],radius.xs,key);
     for(const key of ['barTrack','barFill'])assert.equal(radius[key],radius.pill,key);
     const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
     const raw=[...css.matchAll(/border-radius:[^;}]*/g)].map(m=>m[0]).filter(r=>/[0-9]+px/.test(r));
@@ -253,12 +253,15 @@ try{
   });
   await check('Theme changes paint controls in the new palette without an intermediate transition',async p=>{
     const result=await p.evaluate(()=>{
-      const select=document.querySelector('#theme-mode'),button=document.querySelector('#share');
+      const select=document.querySelector('#theme-mode'),chip=document.querySelector('.quick-views .chip:not(.active)'),toolbar=document.querySelector('#share');
       select.value='light';select.dispatchEvent(new Event('change',{bubbles:true}));
       select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));
-      return {background:getComputedStyle(button).backgroundColor,animations:button.getAnimations().length};
+      return {background:getComputedStyle(chip).backgroundColor,toolbarBackground:getComputedStyle(toolbar).backgroundColor,animations:chip.getAnimations().length+toolbar.getAnimations().length};
     });
+    // The toolbar chips are transparent by design; sample a panel-filled chip
+    // for the theme repaint and pin the toolbar's transparent resting face.
     assert.equal(result.background,'rgb(20, 27, 37)');
+    assert.equal(result.toolbarBackground,'rgba(0, 0, 0, 0)');
     assert.equal(result.animations,0);
   });
   await check('Comparison limit feedback is visible inside the open detail dialog',async p=>{

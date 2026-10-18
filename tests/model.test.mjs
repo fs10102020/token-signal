@@ -96,6 +96,25 @@ test('eligibility, confidence and unique-model filters operate together',()=>{
 test('equal token costs receive the same value grade',()=>{
   const {rows,grades}=selectRows(all,defaults);const p=rows.find(p=>p.id==='chatgpt_plus::gpt-5.6-luna'),q=rows.find(p=>p.id==='chatgpt_pro_5x::gpt-5.6-luna');assert.equal(grades.get(p.id),grades.get(q.id));
 });
+test('value grade keeps the Okay/Poor boundary inclusive at two-thirds',()=>{
+  const base={billing:'subscription',unmetered:false,display:'x',plan:'p',vendor:'v',company:'c',confidence:'high',scenario:'midpoint',real_usd_per_mtok:null,v432Score:50,offer:{classification:'standard',eligibility:[]}};
+  const mk=(id,cost)=>({...base,id,model:id,price_usd:10,allowance:10*1e6/cost});
+  // Four distinct costs put the third row exactly on frac=2/3; it stays Okay.
+  const {rows,grades}=selectRows([mk('g0',1),mk('g1',2),mk('g2',3),mk('g3',4)],{...defaults,sort:'value'});
+  assert.deepEqual(rows.map(p=>p.id),['g0','g1','g2','g3']);
+  assert.deepEqual(rows.map(p=>grades.get(p.id)),['great','great','okay','poor']);
+});
+test('unique-model dedupe applies the 1e-10 tie-break epsilon before replacing',()=>{
+  const base={billing:'subscription',unmetered:false,display:'x',plan:'p',vendor:'v',company:'c',confidence:'high',scenario:'midpoint',real_usd_per_mtok:null,v432Score:50,offer:{classification:'standard',eligibility:[]}};
+  const mk=(id,price,cost)=>({...base,id,model:'m',price_usd:price,allowance:price*1e6/cost});
+  const incumbent=mk('incumbent',100,1);
+  // 5e-11 costlier but cheaper per month: inside epsilon it is a tie and is not displaced by noise.
+  assert.deepEqual(selectRows([mk('lower-price',50,1.00000000005),incumbent],{...defaults,unique:true}).rows.map(p=>p.id),['lower-price']);
+  // A saving larger than epsilon wins even at a higher monthly price.
+  assert.deepEqual(selectRows([incumbent,mk('cheaper-cost',500,0.9999999998)],{...defaults,unique:true}).rows.map(p=>p.id),['cheaper-cost']);
+  // Exactly equal costs break the tie on the lower monthly price.
+  assert.deepEqual(selectRows([incumbent,mk('tie',50,1)],{...defaults,unique:true}).rows.map(p=>p.id),['tie']);
+});
 test('share links round-trip every control and ignore invalid enumerations',()=>{
   const s={...defaults,q:'Kimi & GLM',benchmark:'aa-intelligence-4.1.1',usage:23,priceMin:'10',priceMax:'50',scoreMin:'40',unscored:false,unique:true,sort:'allowance',api:true,scenario:'all',intro:false};assert.deepEqual(stateFromURL(queryFor(s)),s);
   const invalid=stateFromURL('?usage=-50&benchmark=bogus&sort=wrong');assert.equal(invalid.usage,1);assert.equal(invalid.benchmark,'aa-intelligence-4.3.2');assert.equal(invalid.sort,'value');

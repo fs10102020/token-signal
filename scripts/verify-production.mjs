@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles, listRepoFiles, publicFiles } from './lib/deploy-files.mjs';
+import { bootstrapHash, expectedHeaders, headerFailures } from './lib/headers.mjs';
 import { REMOTE_SUITES, TARGETED_REMOTE_SUITES, acquireLock, printResults, repoRoot, runSuite, stamp } from './lib/qa.mjs';
 
 const root = repoRoot();
@@ -44,6 +45,16 @@ const publicSet = publicFiles(deploySet);
 const localHash = file => sha256(fs.readFileSync(path.join(root, file)));
 const failures = [];
 const evidence = { checkedAt: new Date().toISOString(), base, extraHosts, candidate: candidate || null, suiteMode, suiteSet, files: {}, exclusions: {}, headers: {}, compression: {}, suites: [] };
+
+// The expected set derives from the local index.html bootstrap hash, so an
+// edited bootstrap without a matching vercel.json update fails here instead of
+// deploying a stale-hash policy.
+let headerContract = null;
+try {
+  headerContract = expectedHeaders(bootstrapHash(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
+} catch (error) {
+  failures.push(`security headers: ${error.message}`);
+}
 
 async function fetchBytes(url) {
   const response = await fetch(url, { redirect: 'follow' });
@@ -125,11 +136,18 @@ async function checkHeadersAndCompression(host) {
   const rootResponse = await fetch(`${host}/`, { redirect: 'follow' });
   await rootResponse.arrayBuffer();
   const headers = rootResponse.headers;
-  const nosniff = headers.get('x-content-type-options');
-  const referrer = headers.get('referrer-policy');
-  evidence.headers[host] = { nosniff, referrer, hsts: headers.get('strict-transport-security') };
-  if (nosniff !== 'nosniff') failures.push(`${host}: missing X-Content-Type-Options: nosniff`);
-  if (referrer !== 'strict-origin-when-cross-origin') failures.push(`${host}: missing Referrer-Policy: strict-origin-when-cross-origin`);
+  evidence.headers[host] = {
+    cspReportOnly: headers.get('content-security-policy-report-only'),
+    csp: headers.get('content-security-policy'),
+    nosniff: headers.get('x-content-type-options'),
+    referrer: headers.get('referrer-policy'),
+    hsts: headers.get('strict-transport-security'),
+    xFrameOptions: headers.get('x-frame-options'),
+    permissionsPolicy: headers.get('permissions-policy'),
+  };
+  if (headerContract) {
+    for (const failure of headerFailures(headers, headerContract)) failures.push(`${host}: ${failure}`);
+  }
 
   for (const file of ['styles.css', 'app.js', 'data/points.json']) {
     const response = await fetch(`${host}/${file}`, { headers: { 'accept-encoding': 'br, gzip' }, redirect: 'follow' });

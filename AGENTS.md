@@ -57,10 +57,11 @@ The `scripts/check-*.mjs` suites encode the approved layout and behavior; keep t
 
   | Role | Controls | Hover | Selected |
   | --- | --- | --- | --- |
+  | Action | explorer toolbar (`.toolbar .button`: Filters / Views / Share / Refresh) | Accent text only over the resting line border | None — these are one-shot actions, not toggles |
   | Toggle | quick views and active filters (`.chip`), watch toggle, label lock, colour-key toggles (`.key-item`) | Accent outline and/or accent text, optionally over `--tint` | Accent outline (full or the soft mix used by plot chrome) and/or accent text; the outline is the on/off signal |
   | Segment | measure switch (`.chart-tabs button`), fee bands (`.fee-band`), budget presets (`.budget-presets button`) | Accent text only | `--tint` fill + 600 text with a transparent border; the fill is the one-of-N signal |
 
-  Segment chips share `--radius-xs`, one hover/active rule and the `--control` floor (40/44); toggle chips keep their own radii and dense sizes. Hover must not add an accent border to a segment chip: its selected state drops the border, so that would invert emphasis exactly when the chip is chosen.
+  Segment chips share `--radius-xs`, one hover/active rule and the `--control` floor (40/44); toolbar actions borrow that chip-scale face (intrinsic width, `--radius-xs`, 11px, 2px/8px padding) but keep button semantics — line border at rest, accent text hover, no selected state. Toggle chips keep their own radii and dense sizes. Hover must not add an accent border to a segment chip: its selected state drops the border, so that would invert emphasis exactly when the chip is chosen.
 - Hidden-scrollbar strips (`.quick-views`, `.active-filters`, `.value-legend`) stay mouse-operable: wheel/drag pan while they overflow, edge fades mark overflow, touch/pen keep native panning.
 - Footer: one compact desktop row in document flow (brand, navigation, appearance, sources); catalogue downloads live in the Score coverage modal.
 - Saved views and the watchlist are device-local (`ts-views`, version 1) and never enter share URLs; imports are validated before storage is replaced. Sharing writes `v=1` links; links over 8,000 characters fall back to a view-file export.
@@ -76,7 +77,9 @@ No package installation or build is required to serve the site:
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-- `npm run preflight` covers syntax, unit tests, data/metadata/integrity validation, whitespace and the deploy-allowlist check.
+- `npm run preflight` covers syntax, unit tests with an advisory coverage report, data/metadata/integrity validation, whitespace and the deploy-allowlist check.
+- `npm run test:coverage` enforces the recorded 99.46% line / 85.90% branch floors for the unit-tested runtime modules; preflight runs the same measurement with `--advisory`, so only a direct coverage run fails the ratchet.
+- `npm run hooks` points Git at the committed `.githooks/`; the pre-push hook runs `npm run preflight`. Bypass a push only deliberately with `SKIP_PREFLIGHT=1` and say so in the report; never bypass a release push.
 - `npm run verify` rebuilds the standalone and runs the 24 browser suites serially under an exclusive lock; artifacts land in `qa/`.
 - Run browser suites serially on this host. Use the existing Playwright installation and `/usr/bin/chromium`; `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` accept alternate locations. Give individual runs a fresh `QA_OUTPUT` outside the public package.
 - `TEST_URL` selects a local or deployed target; `LIVE_REFRESH=1` exercises the real upstream refresh separately from mocked failure paths.

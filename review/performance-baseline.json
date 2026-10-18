@@ -11,7 +11,10 @@
     "dataGzipBytes": 1200000,
     "lcpMs": 2500,
     "cls": 0.05,
+    "navMs": 7000,
+    "inpMs": 400,
     "chartMs": 100,
+    "expandChartMs": 200,
     "rankingMs": 50,
     "domNodes": 3000
   },
@@ -20,7 +23,10 @@
     "dataGzipBytes": "data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.",
     "lcpMs": "The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.",
     "cls": "0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.",
+    "navMs": "Time to content is measured in-page as performance.now() at the first ranking row (navigation start to usable content). The committed samples were re-expressed as in-page content times (median ~4.46 s) by removing the fixed 600 ms settle wait; the i18n wave added ~21% to this path, so it is budgeted here. 7,000 ms is the outer ceiling; the 20% median-regression rule (threshold ~5.35 s from the 4.46 s pin) is the real drift detector.",
+    "inpMs": "INP is the worst interaction duration from the Event Timing API across the scripted workload (search, metric toggle, expand, point selection) under the pinned 4x CPU profile. A run with chart back at its own pin (57 ms) still measured 312 ms, because the interaction includes style, layout and paint after the click; 400 ms leaves ~28% headroom. Above the 200 ms Core Web Vitals good ceiling because the profile deliberately throttles CPU 4x on a shared host; loaded-host samples inflate with every other timing metric (816 ms when LCP/chart were also 1.5-3x their pins), so like every timing budget here it assumes a cool host.",
     "chartMs": "A full chart render at the pinned profile measured ~52 ms. 100 ms leaves roughly 2x for data and feature growth.",
+    "expandChartMs": "The expand path re-renders the whole plot at 500 px (vs 410 px) and measured 103-162 ms in a pinned-profile probe, so it is deliberately budgeted separately instead of hiding behind the cheaper initial/search chart reads. A loaded-host suite run hit 219 ms while LCP and chart were also 1.5-3x their pins; 200 ms sits above the probe band (a cool-host expand around 120 ms leaves ~65% headroom) and still catches a 2x expand regression.",
     "rankingMs": "A ranking re-render measured ~14 ms. 50 ms leaves roughly 3.5x for extra rows and columns.",
     "domNodes": "The default page rendered ~1,588 nodes. 3,000 leaves ~90% growth room for new controls while still catching a render loop or an unpaginated table."
   },
@@ -41,17 +47,17 @@
   "samples": {
     "coldLoads": [
       {
-        "navMs": 5059,
+        "navMs": 4459,
         "lcpMs": 856,
         "cls": 0.0236
       },
       {
-        "navMs": 4987,
+        "navMs": 4387,
         "lcpMs": 828,
         "cls": 0.0236
       },
       {
-        "navMs": 5075,
+        "navMs": 4475,
         "lcpMs": 804,
         "cls": 0.0236
       }
@@ -62,7 +68,8 @@
     "cls": 0.0236,
     "chartMs": 52.3,
     "rankingMs": 14.1,
-    "domNodes": 1588
+    "domNodes": 1588,
+    "navMs": 4459
   },
   "ranges": {
     "lcpMs": [
@@ -72,6 +79,10 @@
     "cls": [
       0.0236,
       0.0236
+    ],
+    "navMs": [
+      4387,
+      4475
     ]
   },
   "longTasks": [

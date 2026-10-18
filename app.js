@@ -143,7 +143,20 @@ const SCENARIO_IDS=['offpeak','peak','midpoint','all'];
 const scenarioLocal=id=>SCENARIO_IDS.includes(id)?t('scenario.'+id):id;
 const scoreTermKey=kind=>kind==='coding'?'term.scoreCoding':kind==='agentic'?'term.scoreAgentic':kind==='arena'?'term.scoreArena':'term.scoreIntelligence';
 const scoreTitleKey=kind=>kind==='coding'?'th.scoreCoding':kind==='agentic'?'th.scoreAgentic':kind==='arena'?'th.scoreArena':'th.scoreIntelligence';
-const SCORE_ATTR={intelligence:'INTELLIGENCE',coding:'CODING SCORE',agentic:'AGENTIC SCORE',arena:'ARENA SCORE'};
+// Phone card labels ride the row markup so styles.css can resolve them with
+// attr(data-card-label) instead of hardcoding English strings per column. The
+// score noun follows the active benchmark kind; the other names are the
+// dictionary's column labels. English keeps its historical short fee/cost
+// labels ("MONTHLY", "USD / 1M") so the English phone layout is unchanged.
+function cardLabels(kind){
+  const en=getLang()==='en';
+  return{
+    score:scoreLabel(kind).toUpperCase(),
+    confidence:t('th.confidence'),
+    fee:en?'MONTHLY':t('th.fee'),
+    cost:en?'USD / 1M':t('th.cost')
+  };
+}
 const estimated=p=>estimatedOf(p,state);
 // All-configurations rows mint "<base>::<configuration_id>" ids that never
 // enter `all`; actions resolve them to the base offer and saved state
@@ -324,7 +337,6 @@ function renderScatter(){
   $('#chart-title').textContent=t('chart.title',{score:scoreName});
   const scoreUpper=t(scoreTitleKey(binfo.kind));
   $('#score-column').textContent=scoreUpper;
-  $('.ranking-table').dataset.scoreLabel=SCORE_ATTR[binfo.kind]||'INTELLIGENCE';
   const scoreTerm=$('#score-column-term');
   if(scoreTerm)scoreTerm.setAttribute('aria-label',t(scoreTermKey(binfo.kind)));
   const scored=selection.rows.filter(p=>scoreOf(p,state)!=null&&costOf(p,state)>0),apis=state.api?getApiRows():[],points=[...scored,...apis];
@@ -863,10 +875,11 @@ function renderTable(){
   const perMonth=esc(t('stats.perMonth')),allowanceLabel=esc(t('row.allowanceLabel')),copyTitle=esc(t('row.copyTitle'));
   const watchAddTitle=esc(t('row.watchAddTitle')),watchRemoveTitle=esc(t('row.watchRemoveTitle'));
   const noScoreTitle=t('row.noScoreTitle'),estimatedSuffix=t('row.estimatedSuffix'),noFiniteRate=esc(t('row.noFiniteRate'));
+  const cards=cardLabels(benchmarkInfo(meta,normalizeBenchmark(state.benchmark)).kind);
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p),cid=canonicalId(p.id),watched=views.watching.includes(cid),conf=confidenceCell(p);
     const onPlan=t('row.onPlan',{model:p.display,plan:p.plan});
-    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:confidenceLevelLabel(conf.value),allowance:confidenceLevelLabel(p.confidence)}))}"`:''}>${esc(confidenceLevelLabel(conf.value))}${conf.differs?'†':''}</td><td><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
+    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td data-card-label="${esc(cards.score)}"><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col" data-card-label="${esc(cards.confidence)}"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:confidenceLevelLabel(conf.value),allowance:confidenceLevelLabel(p.confidence)}))}"`:''}>${esc(confidenceLevelLabel(conf.value))}${conf.differs?'†':''}</td><td data-card-label="${esc(cards.fee)}"><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td data-card-label="${esc(cards.cost)}"><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;

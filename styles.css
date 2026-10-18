@@ -180,7 +180,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .overlap-list i { width: 12px; height: 12px; border: 1px solid var(--muted); border-radius: var(--radius-xs); display: inline-block; flex-shrink: 0; }
 .key-item:hover { border-color: var(--accent); background: var(--tint); }
 .key-item[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
-.chart-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: auto; max-width: 100%; justify-content: flex-end; background: none; border: none; padding: 0; border-radius: var(--radius-sm); }
+.chart-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: auto; max-width: 100%; justify-content: flex-end; background: none; border: none; padding: 0; }
 /* Segment-role chips: the measure switch, fee bands and budget presets share
    one tint-fill selected state and one colour-only hover. Hover must not add
    an accent border: the active rule would drop it, inverting emphasis exactly
@@ -666,10 +666,10 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table td:nth-child(9) { display: none; }
   .view-menu-density { display: none; }
   .ranking-table td:nth-child(3) { grid-column: 1/-1; padding-inline-end: 36px !important; }
-  .ranking-table td:nth-child(4):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "INTELLIGENCE"; }
-  .ranking-table td:nth-child(5):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "CONFIDENCE"; }
-  .ranking-table td:nth-child(6):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "MONTHLY"; }
-  .ranking-table td:nth-child(7):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: "USD / 1M"; }
+  .ranking-table td:nth-child(4):before,
+  .ranking-table td:nth-child(5):before,
+  .ranking-table td:nth-child(6):before,
+  .ranking-table td:nth-child(7):before { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; content: attr(data-card-label); }
   .allowance-label { display: block; font: 9px var(--mono); color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
   @container ranking (max-width:16em) {
     .ranking-table tr { grid-template-columns: minmax(0,1fr); }
@@ -708,19 +708,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-controls select { width: 4.6em; max-width: 4.6em; padding: 2px 3px; min-height: 32px; font-size: 14px !important; }
   #expand-chart { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 6px; }
   #expand-chart .icon { width: 15px; height: 15px; }
-  /* The hidden thead's score label is re-rendered per row; follow the board kind. */
-  .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "CODING SCORE"; }
-  .ranking-table[data-score-label="AGENTIC SCORE"] td:nth-child(4):before { content: "AGENTIC SCORE"; }
-  .ranking-table[data-score-label="ARENA SCORE"] td:nth-child(4):before { content: "ARENA SCORE"; }
-  /* zh mode swaps the per-column card labels. The table keeps its EN-keyed
-     data-score-label attribute so the base rules above stay locale-free. */
-  html[lang="zh-CN"] .ranking-table td:nth-child(4):before { content: "智能指数"; }
-  html[lang="zh-CN"] .ranking-table[data-score-label="CODING SCORE"] td:nth-child(4):before { content: "编程得分"; }
-  html[lang="zh-CN"] .ranking-table[data-score-label="AGENTIC SCORE"] td:nth-child(4):before { content: "智能体得分"; }
-  html[lang="zh-CN"] .ranking-table[data-score-label="ARENA SCORE"] td:nth-child(4):before { content: "竞技场得分"; }
-  html[lang="zh-CN"] .ranking-table td:nth-child(5):before { content: "置信度"; }
-  html[lang="zh-CN"] .ranking-table td:nth-child(6):before { content: "月费"; }
-  html[lang="zh-CN"] .ranking-table td:nth-child(7):before { content: "USD / 1M"; }
+  /* The hidden thead's score label is re-rendered per row from data-card-label,
+     which follows the board kind and the active locale — no CSS content
+     literals or locale overrides are needed here. */
   .efficiency-panel { align-self: auto; }
   .chart-selection { justify-content: center; text-align: center; grid-template-columns: minmax(0,1fr); min-height: 152px; margin-inline: 16px; }
   .chart-selection-metrics { justify-content: center; }

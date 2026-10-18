@@ -1,4 +1,4 @@
-// Fee-band allowance views: the $0–30 / >$30–$100 / >$100–$300 selector on
+// Fee-band allowance views: the $0–$30 / >$30–$100 / >$100–$300 selector on
 // the allowance panel filters exactly per upstream's allowance-fee-bands
 // config, with inclusive lower/top edges, and the undivided view restores the
 // full list. Boundary membership is asserted both as pure model math and
@@ -61,7 +61,9 @@ try{
   assert.equal(await p.locator('[data-fee-band]').first().textContent(),'All fees');
   for(const band of ['0-30','30-100','100-300']){
     const spec=FEE_BANDS.find(b=>b.id===band);
-    assert.match(await p.locator(`[data-fee-band="${band}"]`).textContent(),new RegExp(spec.label.replace(/[$–>]/g,ch=>`\\${ch}`)),`${band} chip label`);
+    const chip=(await p.locator(`[data-fee-band="${band}"]`).textContent()).trim();
+    assert.equal(chip,spec.label,`${band} chip label`);
+    assert.equal(chip.startsWith('>'),band!=='0-30',`${band} keeps the > prefix on open-low bands only`);
   }
   ok('Selector renders four options with the undivided view active by default');
 
@@ -74,9 +76,10 @@ try{
     assert.equal(shown.length,Math.min(5,expected.length),`${band} bar count`);
     assert.deepEqual(shown,expected.slice(0,5).map(x=>`${x.display} · ${x.plan}`),`${band} bars follow the band-filtered ranking`);
     assert.ok(!shown.some(t=>{const fee=Number((all.find(x=>`${x.display} · ${x.plan}`===t)||{}).price_usd);return !inFeeBand(fee,band)}),`${band} never shows a fee outside the band`);
-    await expect(p.locator('#bar-note')).toContainText(band==='0-30'?'$0–30':`>$${band.split('-')[0]}`);
+    await expect(p.locator('#bar-note')).toContainText(band==='0-30'?'$0–$30':`>$${band.split('-')[0]}`);
     assert.match(p.url(),new RegExp(`feeBand=${band}`),'the active band is shareable');
   }
+  assert.match(await p.locator('#bar-note').textContent(),/\$300/,'the band note states that fees above $300 are unbanded');
   ok('Every band filters the allowance list to its inclusive fee range and notes it');
 
   // 3. The undivided option restores the full ranking, and a band with no
@@ -87,7 +90,7 @@ try{
   assert.ok(await p.locator('[data-fee-band="all"]').getAttribute('aria-pressed')==='true');
   await p.goto(base+'?feeBand=100-300&priceMax=30');
   await expect(p.locator('[data-fee-band="100-300"]')).toHaveAttribute('aria-pressed','true');
-  await expect(p.locator('#bars')).toContainText('>$100–$300');
+  await expect(p.locator('#bars')).toContainText(FEE_BANDS.find(b=>b.id==='100-300').label);
   ok('Undivided restores the full list and an empty band explains itself');
 
   // 4. A direct link with the band set lands on the filtered panel; the

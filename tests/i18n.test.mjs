@@ -2,6 +2,7 @@
 // plan-name map and the yi-unit token formatting. These run DOM-free.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
 import {RTL_LANGS} from '../i18n.js';
 import {messages} from '../i18n.js';
@@ -110,6 +111,15 @@ test('confidenceLevelLabel localizes known levels and falls back to imported-vie
   assert.equal(confidenceLevelLabel('high'), messages['zh-CN']['confidence.level.high']);
   assert.equal(confidenceLevelLabel('legacy-import'), 'legacy-import');
   setLang('en');
+});
+
+test('phone card labels resolve from data-card-label, never CSS literals', () => {
+  const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /content: attr\(data-card-label\)/, 'the phone card :before rules read data-card-label');
+  for (const literal of ['INTELLIGENCE', 'CONFIDENCE', 'MONTHLY', 'USD / 1M']) {
+    assert.ok(!css.split('\n').some(line => line.includes(`content: "${literal}"`)), `styles.css must not hardcode ${literal}`);
+  }
+  assert.ok(!/html\[lang="zh-CN"\][^\n]*td:nth-child\([4-7]\):before/.test(css), 'no per-locale phone label overrides remain');
 });
 
 test('pricing dialog copy is esc()-clean: plain-text heading, fixed escaped glmBody variables', () => {

@@ -78,14 +78,14 @@ try{
         panel:present('.panel'),filters:present('.filters'),dialog:probe('dialog'),
         button:probe('button','button'),input:probe('input'),select:probe('select'),chip:probe('span','chip'),brand:present('.brand-mark'),provider:present('.provider-mark'),
         tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
-        scorePill:present('.score-pill'),badge:probe('span','badge'),tabs:present('.chart-tabs'),tabButton:present('.chart-tabs button'),feeBand:present('.fee-band'),keyItem:probe('span','key-item'),
+        scorePill:present('.score-pill'),badge:probe('span','badge'),tabButton:present('.chart-tabs button'),feeBand:present('.fee-band'),keyItem:probe('span','key-item'),
         micro:probe('span','micro-badge'),flag:probe('span','row-flag'),barTrack:present('.bar-track'),barFill:present('.bar-fill'),
         budgetTabs:present('.budget-presets'),budgetButton:present('.budget-presets button'),
       };
     });
     for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.lg,key);
     for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection'])assert.equal(radius[key],radius.md,key);
-    for(const key of ['scorePill','badge','tabs','keyItem','budgetTabs'])assert.equal(radius[key],radius.sm,key);
+    for(const key of ['scorePill','badge','keyItem','budgetTabs'])assert.equal(radius[key],radius.sm,key);
     for(const key of ['tabButton','feeBand','micro','flag','budgetButton'])assert.equal(radius[key],radius.xs,key);
     for(const key of ['barTrack','barFill'])assert.equal(radius[key],radius.pill,key);
     const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
@@ -196,13 +196,21 @@ try{
   });
   await check('Measure switch is unboxed and uses short labels at every width',async p=>{
     // Measure switch shares the fee-chip visual language: no boxed container,
-    // short labels at every width.
-    await p.setViewportSize({width:1440,height:900});
-    await p.goto(base);await p.waitForSelector('.bar-row');
-    const tabsBorder=await p.locator('.efficiency-panel .chart-tabs').evaluate(el=>getComputedStyle(el).borderTopWidth);
-    assert.equal(tabsBorder,'0px','chart-tabs container must be unboxed: '+tabsBorder);
-    await expect(p.locator('.efficiency-panel [data-bars="efficiency"]')).toHaveText('Per $1');
-    await expect(p.locator('.efficiency-panel [data-bars="allowance"]')).toHaveText('Allowance');
+    // short labels at every width. A transparent, borderless, shadowless
+    // container is the whole contract — pin every side, not just top.
+    for(const width of [1440,390]){
+      await p.setViewportSize({width,height:900});
+      await p.goto(base);await p.waitForSelector('.bar-row');
+      const tabs=await p.locator('.efficiency-panel .chart-tabs').evaluate(el=>{
+        const s=getComputedStyle(el);
+        return{borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],background:s.backgroundColor,shadow:s.boxShadow};
+      });
+      assert.deepEqual(tabs.borders,['0px','0px','0px','0px'],`chart-tabs container must be unboxed at ${width}px: ${JSON.stringify(tabs)}`);
+      assert.equal(tabs.background,'rgba(0, 0, 0, 0)',`chart-tabs container must stay transparent at ${width}px: ${JSON.stringify(tabs)}`);
+      assert.equal(tabs.shadow,'none',`chart-tabs container must have no shadow at ${width}px: ${JSON.stringify(tabs)}`);
+      await expect(p.locator('.efficiency-panel [data-bars="efficiency"]')).toHaveText('Per $1');
+      await expect(p.locator('.efficiency-panel [data-bars="allowance"]')).toHaveText('Allowance');
+    }
   });
   await check('Keyboard focus in ranking stays above both mobile overlays',async p=>{
     await p.setViewportSize({width:390,height:844});

@@ -6,7 +6,8 @@
 // every surface (incl. 亿/万 token units and CN plan names), ar/ur flip the
 // document to RTL and keep their Tier-1 mirrored geometry (glyph gutters,
 // chevrons, menus, direction-aware strip panning, the ltr-pinned plot), and
-// nothing breaks the phone layout at 390px.
+// all twelve locales keep their dictionary-driven phone card labels and
+// geometry at 390px (including a de coding-board probe).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {messages, LANGS} from '../i18n.js';
@@ -33,6 +34,16 @@ async function check(name,run){
 }
 const zh=p=>p.locator('#lang-mode').selectOption('zh-CN');
 const hasCJK=s=>/[\u4e00-\u9fff]/.test(s||'');
+// The four phone-card labels a ranking row must carry for a locale. The score
+// noun is dictionary text rendered uppercase to match the desktop header; the
+// fee/cost labels keep the short historical English strings.
+const cardLabel=(locale,n)=>{
+  const dict=messages[locale];
+  if(n===4)return dict['scoreLabel.intelligence'].toUpperCase();
+  if(n===5)return dict['th.confidence'];
+  if(n===6)return locale==='en'?'MONTHLY':dict['th.fee'];
+  return locale==='en'?'USD / 1M':dict['th.cost'];
+};
 
 try{
   // 1. Dictionary integrity + every hook on the page resolves in every locale.
@@ -137,25 +148,68 @@ try{
     assert.ok(/[\u4e00-\u9fff]/.test(await p.locator('#page-label').textContent()),'page label zh');
   });
 
-  // 4. Phone layout in zh mode: no horizontal breakage, all regions live at 390px.
-  await check('zh mode keeps the 390px layout intact',async p=>{
-    await zh(p);await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
-    for(const width of [390,760]){
-      await p.setViewportSize({width,height:844});
-      const overflow=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,view:innerWidth}));
-      assert.ok(overflow.doc<=overflow.view+1,`horizontal overflow at ${width}px: ${JSON.stringify(overflow)}`);
-      assert.equal(await p.locator('.ranking-heading h2').isVisible(),true);
-      assert.equal(await p.locator('#ranking-body tr').first().isVisible(),true);
-      const label=await p.locator('#ranking-body tr').first().locator('td:nth-child(4)').evaluate(el=>getComputedStyle(el,'::before').content);
-      assert.ok(/智能指数|编程得分|智能体得分|竞技场得分/.test(label),`mobile score label zh: ${label}`);
-    }
+  // 4. Phone cards at 390px: every shipped locale renders its own four :before
+  //    labels with no horizontal breakage, and switching locales restores the
+  //    English labels. (zh at 760px keeps the old tablet-edge guarantee.)
+  await check('all twelve locales keep the 390px phone card labels and geometry',async p=>{
     await p.setViewportSize({width:390,height:844});
-    const lang=await p.locator('#lang-mode');
-    await lang.scrollIntoViewIfNeeded();
-    await lang.selectOption('en');
+    for(const locale of REQUIRED_LANGS){
+      await p.locator('#lang-mode').selectOption(locale);
+      await p.waitForFunction(l=>document.documentElement.lang===l,locale);
+      await p.waitForSelector('#ranking-body tr');
+      assert.equal(await p.locator('.ranking-heading h2').isVisible(),true,`${locale}: ranking heading visible at 390px`);
+      assert.equal(await p.locator('#ranking-body tr').first().isVisible(),true,`${locale}: first ranking row visible at 390px`);
+      const view=await p.evaluate(()=>{
+        const row=document.querySelector('#ranking-body tr');
+        return{
+          doc:document.documentElement.scrollWidth,vw:innerWidth,
+          cells:[4,5,6,7].map(n=>{
+            const td=row.querySelector(`td:nth-child(${n})`),r=td.getBoundingClientRect();
+            return{n,label:getComputedStyle(td,'::before').content,left:r.left,right:r.right,scroll:td.scrollWidth,client:td.clientWidth};
+          })
+        };
+      });
+      assert.ok(view.doc<=view.vw+1,`${locale}: horizontal overflow at 390px: ${JSON.stringify(view)}`);
+      assert.equal(view.cells.length,4,`${locale}: four phone card labels`);
+      for(const cell of view.cells){
+        const want=cardLabel(locale,cell.n);
+        assert.ok(cell.label.includes(want),`${locale} td${cell.n} label "${cell.label}" must be "${want}"`);
+        assert.ok(cell.left>=-0.5&&cell.right<=view.vw+0.5,`${locale} td${cell.n} stays inside the viewport: ${JSON.stringify(cell)}`);
+        assert.ok(cell.scroll<=cell.client+1,`${locale} td${cell.n} content fits its cell: ${JSON.stringify(cell)}`);
+      }
+    }
+    await p.locator('#lang-mode').selectOption('zh-CN');
+    await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
+    await p.setViewportSize({width:760,height:844});
+    const zhView=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,vw:innerWidth,label:getComputedStyle(document.querySelector('#ranking-body tr td:nth-child(4)'),'::before').content}));
+    assert.ok(zhView.doc<=zhView.vw+1,`zh 760px overflow: ${JSON.stringify(zhView)}`);
+    assert.ok(zhView.label.includes(cardLabel('zh-CN',4)),`zh 760px score label: ${zhView.label}`);
+    await p.setViewportSize({width:390,height:844});
+    await p.locator('#lang-mode').scrollIntoViewIfNeeded();
+    await p.locator('#lang-mode').selectOption('en');
     await p.waitForFunction(()=>document.documentElement.lang==='en');
-    const label=await p.locator('#ranking-body tr').first().locator('td:nth-child(4)').evaluate(el=>getComputedStyle(el,'::before').content);
-    assert.ok(label.includes('INTELLIGENCE'),`en label restored: ${label}`);
+    const enLabel=await p.evaluate(()=>getComputedStyle(document.querySelector('#ranking-body tr td:nth-child(4)'),'::before').content);
+    assert.ok(enLabel.includes('INTELLIGENCE'),`en label restored: ${enLabel}`);
+  });
+
+  // 4b. The de coding board probe: a non-default score kind in a non-English
+  //     locale keeps its own dictionary label and still fits the phone card.
+  await check('de coding board labels its phone card from the German dictionary',async p=>{
+    await p.goto(`${base}?lang=de&benchmark=board-aa-coding-agent`);
+    await p.waitForFunction(()=>document.documentElement.lang==='de');
+    await p.waitForSelector('#ranking-body tr');
+    await p.setViewportSize({width:390,height:844});
+    const probe=await p.evaluate(()=>{
+      const row=document.querySelector('#ranking-body tr'),td=row.querySelector('td:nth-child(4)'),r=td.getBoundingClientRect();
+      return{attr:td.getAttribute('data-card-label'),label:getComputedStyle(td,'::before').content,doc:document.documentElement.scrollWidth,vw:innerWidth,left:r.left,right:r.right,scroll:td.scrollWidth,client:td.clientWidth,header:document.querySelector('#score-column').textContent};
+    });
+    const want=messages.de['scoreLabel.coding'].toUpperCase();
+    assert.equal(probe.attr,want,`de coding board data-card-label: ${JSON.stringify(probe)}`);
+    assert.ok(probe.label.includes(want),`de coding board :before label: ${JSON.stringify(probe)}`);
+    assert.equal(probe.header,messages.de['th.scoreCoding'],'de coding board desktop header');
+    assert.ok(probe.doc<=probe.vw+1,`de coding board horizontal overflow: ${JSON.stringify(probe)}`);
+    assert.ok(probe.left>=-0.5&&probe.right<=probe.vw+0.5,`de coding board label cell stays inside the viewport: ${JSON.stringify(probe)}`);
+    assert.ok(probe.scroll<=probe.client+1,`de coding board label fits its cell: ${JSON.stringify(probe)}`);
   });
 
   // 5. RTL locales flip the document direction; an LTR locale does not stay rtl.

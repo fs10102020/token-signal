@@ -7,7 +7,7 @@ export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scor
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
 // and 'all' is the undivided view. Fees above $300 belong to no band.
 export const FEE_BANDS = [
-  {id:'0-30',min:0,max:30,minInclusive:true,maxInclusive:true,label:'$0–30'},
+  {id:'0-30',min:0,max:30,minInclusive:true,maxInclusive:true,label:'$0–$30'},
   {id:'30-100',min:30,max:100,minInclusive:false,maxInclusive:true,label:'>$30–$100'},
   {id:'100-300',min:100,max:300,minInclusive:false,maxInclusive:true,label:'>$100–$300'},
 ];

@@ -2,7 +2,7 @@
 // The stored record is {version:2, views:[{id,name,filters,createdAt}],
 // watching:[offerIds], budgets:[...], updatedAt}. Version-1 records are read
 // through the migration below instead of being discarded.
-import {defaults} from './model.js';
+import {defaults,normalizeFilterValues} from './model.js';
 import {t} from './i18n.js';
 
 export const VIEWS_KEY = 'ts-views';
@@ -22,7 +22,8 @@ export function makeId() {
 }
 
 // Keep only known, correctly typed filter keys; drop anything else an import
-// or an older build may carry.
+// or an older build may carry, then run the shared model.js migration so
+// retired enums (labels `all`/`nearby`) never enter a saved view.
 export function sanitizeFilters(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -41,7 +42,7 @@ export function sanitizeFilters(raw) {
       out[key] = String(val);
     }
   }
-  return out;
+  return normalizeFilterValues(out);
 }
 
 // Version ladder. Each readable older version gets an explicit transform into

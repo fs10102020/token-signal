@@ -100,5 +100,6 @@ to revisit with a dedicated formatting pass.
 - RTL support covers the Tier-1 defect classes (logical properties, mirrored
   chrome, direction-aware panning). Full mirrored-affordance polish remains a
   documented follow-on.
-- A dedicated `docs/i18n.md` is still a follow-up; this ADR is the architecture
-  reference until it exists.
+- A dedicated `docs/i18n.md` documents the runtime contract, the dictionary
+  workflow (`scripts/i18n-tool.mjs`) and the accepted gaps; this ADR remains the
+  architecture decision.

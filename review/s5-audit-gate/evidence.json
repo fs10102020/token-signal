@@ -1,0 +1,63 @@
+{
+  "base": "9d22a7c906c4e8eb15aaf4e44183db86a8b31528",
+  "generatedAt": "2026-10-18T03:20:14-04:00",
+  "host": "Linux x64, Node 26.11.1, npm 12.2.1, glibc",
+  "audit": {
+    "current": {
+      "vercel": "59.26.0",
+      "vulnerablePackages": 35,
+      "advisoryRecords": 42,
+      "severity": { "critical": 1, "high": 19, "moderate": 17, "low": 5 }
+    },
+    "candidate": {
+      "vercel": "64.5.0",
+      "vulnerablePackages": 33,
+      "advisoryRecords": 38,
+      "severity": { "critical": 1, "high": 16, "moderate": 17, "low": 4 },
+      "removedAdvisories": [
+        "GHSA-vpq2-c234-7xj6 @tootallnate/once",
+        "GHSA-83g3-92jg-28cx tar",
+        "GHSA-qffp-2rhf-9h96 tar",
+        "GHSA-9ppj-qmqm-q256 tar"
+      ],
+      "addedAdvisories": [],
+      "remainingCritical": "GHSA-23hp-3jrh-7fpw tar 7.5.11 via @vercel/container"
+    },
+    "candidateWithTarOverride": {
+      "vercel": "64.5.0",
+      "overrides": { "tar": "7.5.22" },
+      "vulnerablePackages": 32,
+      "advisoryRecords": 32,
+      "severity": { "critical": 0, "high": 14, "moderate": 14, "low": 4 }
+    },
+    "currentWithTarOverride": {
+      "vercel": "59.26.0",
+      "overrides": { "tar": "7.5.22" },
+      "vulnerablePackages": 34,
+      "advisoryRecords": 33,
+      "severity": { "critical": 0, "high": 14, "moderate": 14, "low": 5 }
+    },
+    "productionTree": {
+      "vulnerablePackages": 0,
+      "note": "npm audit --omit=dev: metadata.dependencies.prod=1 (the workspace root only)"
+    }
+  },
+  "dryRunParity": {
+    "fileCount": 48,
+    "totalSize": 7728086,
+    "filesArraySha256": "fe2892bfd579641ecdad3346d48e167d8184ff59bd8e8a9fa9e478a59341f84d",
+    "identicalBetweenVersions": true
+  },
+  "inspectParity": {
+    "keys": ["id", "name", "url", "target", "readyState", "createdAt", "duration", "buildMachine", "aliases", "builds", "contextName"],
+    "identicalBetweenVersions": true,
+    "resolvedProject": "fspersonal"
+  },
+  "commands": {
+    "currentAudit": "npm audit --json",
+    "candidateAudit": "cd <scratch>/vercel-64.5.0 && npm audit --json",
+    "candidateInstall": "npm install --ignore-scripts vercel@64.5.0",
+    "dryRun": "vercel deploy --dry --format=json --non-interactive",
+    "inspect": "vercel inspect https://token-signal.vercel.app --format=json --non-interactive"
+  }
+}

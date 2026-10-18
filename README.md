@@ -23,6 +23,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites\|--targeted]` | Remote parity, root/index equality, exclusion probes, headers and compression. `--suites` adds the full runtime matrix; `--targeted` adds the curated remote set (including `check-views`, which owns the confidence-toggle and density paths). Never uploads. |
 | `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed; `--targeted` runs the curated remote set instead of the full matrix, `--no-suites` skips remote suites. |
 | `npm run test:coverage` | Unit tests with a Node coverage report; enforces the recorded 99.46% line / 85.90% branch floors for the unit-tested runtime modules. |
+| `npm run i18n:check` | DOM-free locale contract: identical key sets, placeholders, inline HTML, Russian Few forms and picker autonyms. |
+| `npm run i18n:stats` | First-load and per-locale dictionary payload (raw and gzip). |
 | `npm run screenshots` | Refresh the committed screenshot baselines (existing files only; a missing baseline is fail-closed and requires `node scripts/check-screenshots.mjs --init-baseline`). |
 | `npm run icons` | Regenerate the PWA icons and OG image. |
 | `npm run data:diff` | Dry-run report for the upstream pricing snapshot. |
@@ -37,10 +39,12 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `index.html` | Page structure, controls, dialogs and accessible markup |
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating statistics card |
+| `app-core.js` | Pure chart/ranking helpers extracted from the explorer (unit-tested) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
 | `i18n.js` | Runtime locale dictionary, interpolation, plurals and number/token formatting (12 locales, RTL) |
 | `views.js` | Saved views and watchlist logic (pure helpers) |
+| `providers.js` | Device-local provider-file import, validation and merge |
 | `sw.js` | Offline release cache (hosted edition only) |
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
 | `data/points.json` | Adopted upstream pricing snapshot |
@@ -51,7 +55,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `tests/` | Node unit tests (model, views, chart, catalogue, service worker) |
 | `review/` | Release receipts, review evidence and screenshot baselines |
 
-The runtime is dependency-free: `index.html`, `styles.css`, five ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
+The runtime is dependency-free: `index.html`, `styles.css`, seven ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
 
 ## Data
 
@@ -86,9 +90,12 @@ A responsive explorer with filters, an intelligence-vs-cost scatter chart (stati
 ## Documentation
 
 - `docs/features.md`, `docs/keyboard.md`, `docs/privacy.md`, `docs/accessibility.md` — feature, keyboard, privacy and accessibility documentation
+- `docs/i18n.md` — locale contract, dictionary workflow and the i18n tooling
+- `docs/plans/` — committed plan index and the plan template; `review/plans/` holds review and spike plans
 - `docs/decisions/` — dated architecture decision records and resolved open questions
 - `docs/data-update.md` — the pricing and catalogue adoption runbook
 - `docs/conventions.md` — the English summary of the upstream computation conventions and the data import contract
+- `tasks/todo.md` — short open-items register
 - `AGENTS.md` — working guide for agents operating this repository
 - `DEPLOYMENT.md` — current release, release procedure and the receipts index
 - `CHANGELOG.md` — feature history

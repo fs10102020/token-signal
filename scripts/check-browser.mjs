@@ -268,15 +268,55 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   await p.keyboard.press('Escape');
   ok('Comparison states export CSV and glossary terms open definitions');
 {
-  // Print output keeps the ranking and drops interactive chrome.
+  // Print output is a first-class light-paper surface: dark-theme tokens must
+  // reset to ink on paper, @page must carry margins, and paper width must not
+  // turn the ranking into phone cards. A real page.pdf() run proves the whole
+  // engine path without adding a PDF library at runtime or test time.
+  const viewport=p.viewportSize();
+  await p.setViewportSize({width:700,height:1000});
   await p.emulateMedia({media:'print'});
+  const print=await p.evaluate(()=>{
+    const root=getComputedStyle(document.documentElement),body=getComputedStyle(document.body);
+    const table=document.querySelector('.ranking-table'),head=table.querySelector('thead'),row=table.querySelector('tbody tr');
+    const rgb=v=>(String(v).match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+    const lum=v=>rgb(v).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+    const pageRule=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}).find(r=>r.constructor.name==='CSSPageRule');
+    return{bodyBg:body.backgroundColor,bodyInk:lum(body.color),panelBg:getComputedStyle(document.querySelector('.ranking-panel')).backgroundColor,
+      tableDisplay:getComputedStyle(table).display,theadDisplay:getComputedStyle(head).display,rowDisplay:getComputedStyle(row).display,
+      theadHeight:head.getBoundingClientRect().height,chartDisplay:getComputedStyle(document.querySelector('.chart-grid')).display,
+      pageMargin:pageRule?pageRule.style.margin:'',colorScheme:root.colorScheme,adjust:root.printColorAdjust||root.webkitPrintColorAdjust,
+      overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  assert.equal(print.bodyBg,'rgb(255, 255, 255)',JSON.stringify(print));
+  assert.ok(print.bodyInk<0.2,`print ink stays dark on paper: ${JSON.stringify(print)}`);
+  assert.equal(print.panelBg,'rgb(255, 255, 255)',JSON.stringify(print));
+  assert.equal(print.tableDisplay,'table',JSON.stringify(print));
+  assert.equal(print.theadDisplay,'table-header-group',JSON.stringify(print));
+  assert.equal(print.rowDisplay,'table-row',JSON.stringify(print));
+  assert.ok(print.theadHeight>0,'print keeps the ranking header');
+  assert.equal(print.chartDisplay,'block',JSON.stringify(print));
+  assert.match(print.pageMargin,/12mm/,JSON.stringify(print));
+  assert.equal(print.colorScheme,'light',JSON.stringify(print));
+  assert.equal(print.adjust,'exact',JSON.stringify(print));
+  assert.equal(print.overflow,false,JSON.stringify(print));
   assert.equal(await p.locator('.toolbar').first().isVisible(),false);
   assert.equal(await p.locator('.quick-views').isVisible(),false);
   assert.equal(await p.locator('.stats-shell').isVisible(),false);
   assert.equal(await p.locator('.site-footer').isVisible(),false);
+  assert.equal(await p.locator('.filters').isVisible(),false);
   assert.ok(await p.locator('.ranking-table').isVisible());
+  const pdfPath=out+'/print-probe.pdf';
+  const pdf=await p.pdf({path:pdfPath,format:'A4',printBackground:true,preferCSSPageSize:true});
+  assert.equal(pdf.subarray(0,5).toString('latin1'),'%PDF-');
+  assert.ok(pdf.length>20000,`print PDF is unexpectedly small: ${pdf.length}`);
+  const raw=pdf.toString('latin1');
+  assert.ok((raw.match(/\/Type\s*\/Page\b/g)||[]).length>0,'print PDF contains pages');
+  const box=raw.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);
+  assert.ok(box,'print PDF records a page box');
+  assert.ok(Math.abs(Number(box[1])-595.92)<2&&Math.abs(Number(box[2])-842.88)<2,`print PDF is A4: ${box[0]}`);
   await p.emulateMedia({media:'screen'});
-  ok('Print styles hide interactive chrome and keep the ranking table');
+  await p.setViewportSize(viewport);
+  ok('Print resets dark tokens to ink-safe paper, keeps table semantics at paper width and produces an A4 PDF');
 }
 }
 await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);

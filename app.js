@@ -1,9 +1,9 @@
 import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel} from './model.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
-import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom} from './app-core.js';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf} from './app-core.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
@@ -148,8 +148,7 @@ const benchmarkName=()=>benchmarkLabel(state,meta);
 const scoreLabel=kind=>t(kind==='coding'?'scoreLabel.coding':kind==='agentic'?'scoreLabel.agentic':kind==='arena'?'scoreLabel.arena':'scoreLabel.intelligence');
 // Scenario ids are state (URLs, saved views, CSV); every user-visible label
 // routes through the dictionary in all twelve locales, raw id as the fallback.
-const SCENARIO_IDS=['offpeak','peak','midpoint','all'];
-const scenarioLocal=id=>SCENARIO_IDS.includes(id)?t('scenario.'+id):id;
+const scenarioLocal=scenarioLabelOf;
 const scoreTermKey=kind=>kind==='coding'?'term.scoreCoding':kind==='agentic'?'term.scoreAgentic':kind==='arena'?'term.scoreArena':'term.scoreIntelligence';
 const scoreTitleKey=kind=>kind==='coding'?'th.scoreCoding':kind==='agentic'?'th.scoreAgentic':kind==='arena'?'th.scoreArena':'th.scoreIntelligence';
 // Phone card labels ride the row markup so styles.css can resolve them with
@@ -222,7 +221,7 @@ function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.g
 function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
-function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...patch};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
+function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...normalizeFilterValues(patch)};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
 function barsSignature(){return barsSignatureOf(state);}
 function describeWith(el,id,active){
   const ids=new Set((el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));
@@ -1172,14 +1171,7 @@ function setWatching(id){
   render();
   if(watchingView)announceResults(0);
 }
-function viewSummary(f){
-  const parts=[];
-  if(f.q)parts.push(t('filter.q',{q:f.q}));if(f.priceMax!=='')parts.push(t('views.summaryPriceMax',{value:f.priceMax}));if(f.priceMin!=='')parts.push(t('views.summaryPriceMin',{value:f.priceMin}));
-  if(f.scoreMin!=='')parts.push(t('views.summaryScoreMin',{value:f.scoreMin}));if(f.scoreMax!=='')parts.push(t('views.summaryScoreMax',{value:f.scoreMax}));
-  if(f.feeBand&&f.feeBand!=='all')parts.push(t('views.summaryFee',{band:feeBandLabel(f.feeBand)}));
-  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:confidenceLevelLabel(f.confidence)}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLocal(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
-  return parts.join(' · ')||t('views.default');
-}
+function viewSummary(f){return viewSummaryOf(f);}
 function showViews(){
   const list=views.views.map(v=>`<div class="view-row"><div><button class="text-button" data-apply-view="${esc(v.id)}">${esc(v.name)}</button><small class="view-summary">${esc(viewSummary(v.filters))}</small></div><button class="icon-button" data-delete-view="${esc(v.id)}" aria-label="${esc(t('views.deleteAria',{name:v.name}))}">${icon('close')}</button></div>`).join('');
   modal(t('views.title'),`<h2>${esc(t('views.title'))}</h2><p>${esc(t('views.intro'))}</p>${views.views.length?`<div class="view-list">${list}</div>`:`<p class="muted-note">${esc(t('views.empty'))}</p>`}<form id="save-view-form" class="view-save"><label for="view-name">${esc(t('views.nameLabel'))}</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="${esc(t('views.namePlaceholder'))}"><button class="button primary" type="submit">${esc(t('views.save'))}</button></span></form><div class="view-actions"><button class="button" id="export-views">${esc(t('views.export'))}</button><label class="button" for="import-views">${esc(t('views.import'))}<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">${esc(t('views.clearAll'))}</button></div><p class="view-status" id="view-status" role="status"></p>`);
@@ -1328,7 +1320,7 @@ function bindHorizontalPanners(){
 function bind(){
   bindHorizontalPanners();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
-  $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,[el.name]:value};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
+  $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,...normalizeFilterValues({[el.name]:value})};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
   $('#lang-mode')?.addEventListener('change',e=>{apply({lang:e.target.value});announceResults(0);});
   $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
   $('#chart-labels').addEventListener('change',e=>apply({labels:e.target.value},false));

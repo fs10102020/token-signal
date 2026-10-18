@@ -14,6 +14,7 @@ rejected, and what it costs to reverse.
 | [ADR-0004](0004-runtime-i18n.md) | Runtime i18n: twelve locales in one dictionary module | Accepted | 2026-10-14 to 2026-10-16 |
 | [ADR-0005](0005-privacy-no-telemetry.md) | Privacy: no telemetry, no third-party calls on load, device-local only | Accepted | 2026-09-08 |
 | [ADR-0006](0006-csp-report-only.md) | CSP Report-Only first; enforce only after a clean cycle | Accepted; Report-Only implemented 2026-10-18 | 2026-10-16 |
+| [ADR-0009](0009-print-and-document-exports.md) | Print CSS is the document-export surface; generated Office artifacts deferred | Accepted; print slice implemented 2026-10-18 | 2026-10-18 |
 
 Resolved planning questions that did not need their own ADR are recorded in
 [open-questions.md](open-questions.md).
@@ -29,8 +30,9 @@ Resolved planning questions that did not need their own ADR are recorded in
 - When a decision changes, write a new ADR that supersedes the old one and
   update the old record's status. Do not rewrite history.
 - Record the decision and its costs, not a transcript. Plans are working
-  documents and may live outside version control; an ADR is the durable
-  record.
+  documents committed in `docs/plans/` or `review/plans/` (see
+  [`docs/plans/README.md`](../plans/README.md)); an ADR is the durable record of
+  the decision those plans produced.
 - Architecture-level choices that need an ADR: a runtime dependency or build
   step, the deployment path, data or format contracts, the i18n and
   accessibility model, security headers, privacy and telemetry, and

@@ -12,6 +12,50 @@ export const FEE_BANDS = [
   {id:'100-300',min:100,max:300,minInclusive:false,maxInclusive:true,label:'>$100–$300'},
 ];
 export const feeBandIds = ['all',...FEE_BANDS.map(b=>b.id)];
+export const MAX_Q_LENGTH = 200;
+// One shared sanitizer for full or partial filter objects. URLs, stored views
+// and imported view files all pass through it, so retired enum values cannot
+// reach `state` through a path that skipped stateFromURL (a saved
+// `labels:nearby` used to blank the select and keep writing the stale value
+// back into the address bar). Unknown enum values fall back to defaults, the
+// legacy `benchmark=current` alias resolves to v4.2, and `q` is capped.
+const FILTER_ENUMS = {
+  chartColors: ['value','company'],
+  labels: ['off','frontier','floating'],
+  sort: ['value','monthly','intelligence','allowance'],
+  dir: ['','asc','desc'],
+  confidence: ['all','medium','high'],
+  bars: ['allowance','efficiency'],
+  scenario: ['midpoint','peak','offpeak','all'],
+  configuration: ['best','all'],
+};
+function normalizeProviderFilter(value){
+  if(typeof value!=='string'||!value||value==='all')return defaults.provider;
+  const names=[...new Set(value.split(',').map(v=>v.trim()).filter(v=>v&&v!=='all'))];
+  return names.length?names.join(','):defaults.provider;
+}
+export function normalizeFilterValues(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+  const out={};
+  for(const key of Object.keys(defaults)){
+    if(!Object.prototype.hasOwnProperty.call(raw,key))continue;
+    const value=raw[key];
+    if(value==null)continue;
+    if(key==='q'){out.q=String(value).slice(0,MAX_Q_LENGTH);continue;}
+    if(key==='usage'){out.usage=Math.max(1,Math.min(100,Math.round(Number(value)||100)));continue;}
+    if(key==='provider'){out.provider=normalizeProviderFilter(value);continue;}
+    if(key==='benchmark'){out.benchmark=normalizeBenchmark(value==='current'?'aa-intelligence-4.2':value);continue;}
+    if(key==='lang'){out.lang=validLang(value)||defaults.lang;continue;}
+    if(key==='feeBand'){out.feeBand=feeBandIds.includes(value)?value:defaults.feeBand;continue;}
+    if(key in FILTER_ENUMS){
+      const migrated=key==='labels'&&(value==='all'||value==='nearby')?'off':value;
+      out[key]=FILTER_ENUMS[key].includes(migrated)?migrated:defaults[key];
+      continue;
+    }
+    out[key]=value;
+  }
+  return out;
+}
 export function inFeeBand(fee,band){
   if(band==null||band==='all')return true;
   const spec=FEE_BANDS.find(b=>b.id===band);
@@ -403,19 +447,7 @@ export function stateFromURL(search){
     }
     if(!params.has(key))continue;
     const val=params.get(key);s[key]=typeof defaults[key]==='boolean'?parseBooleanParam(val,defaults[key]):typeof defaults[key]==='number'?Number(val):val;}
-  s.usage=Math.max(1,Math.min(100,Math.round(Number(s.usage)||100)));
-  // Legacy migration: current -> v42 (preserves old shared views on v4.2 scale).
-  if(params.has('benchmark')&&params.get('benchmark')==='current')s.benchmark='aa-intelligence-4.2';
-  s.benchmark=normalizeBenchmark(s.benchmark);
-  s.lang=validLang(s.lang)||defaults.lang;
-  if(!['value','company'].includes(s.chartColors))s.chartColors='value';
-  if(s.labels==='all'||s.labels==='nearby')s.labels='off';
-  if(!['off','frontier','floating'].includes(s.labels))s.labels=defaults.labels;
-  if(!['value','monthly','intelligence','allowance'].includes(s.sort))s.sort='value';if(!['','asc','desc'].includes(s.dir))s.dir='';if(!['all','medium','high'].includes(s.confidence))s.confidence='all';if(!['allowance','efficiency'].includes(s.bars))s.bars='efficiency';
-  if(!feeBandIds.includes(s.feeBand))s.feeBand='all';
-  if(!['midpoint','peak','offpeak','all'].includes(s.scenario))s.scenario='midpoint';
-  if(!['best','all'].includes(s.configuration))s.configuration='best';
-  return s;
+  return normalizeFilterValues(s);
 }
 export function queryFor(s){
   const params=new URLSearchParams();params.set('v','1');

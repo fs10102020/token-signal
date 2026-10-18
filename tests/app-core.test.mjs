@@ -3,7 +3,7 @@
 // the selection, signature and chart-domain contracts directly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,sameChartDomain,fitChartView,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom} from '../app-core.js';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,sameChartDomain,fitChartView,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf} from '../app-core.js';
 import {defaults} from '../model.js';
 import {axisFor} from '../chart.js';
 
@@ -98,4 +98,15 @@ test('chart fit and max-zoom read the view against the data domain', () => {
   assert.equal(chartIsMaxZoom({x0:0,x1:1,y0:0,y1:10},zoomDom),true);
   assert.equal(chartIsMaxZoom({x0:0,x1:1.000002,y0:0,y1:10},zoomDom),false);
   assert.equal(chartIsMaxZoom(null,zoomDom),true,'no view means the reset control is disabled, as before');
+});
+
+test('viewSummaryOf survives partial and nullish imported filters',()=>{
+  assert.equal(viewSummaryOf(null),'Default filters');
+  assert.equal(viewSummaryOf({priceMax:'50'}),'≤$50');
+  assert.equal(viewSummaryOf({scoreMin:null,scoreMax:undefined,provider:null,confidence:null,scenario:undefined,usage:null,unscored:undefined,q:null}),'Default filters');
+  assert.equal(viewSummaryOf({unscored:false}),'scored only');
+  assert.equal(viewSummaryOf({q:'Step',priceMax:'50',frontier:true,confidence:'high',usage:40}),'“Step” · ≤$50 · frontier · high confidence · 40% usage');
+  assert.equal(viewSummaryOf({scenario:'peak'}),'Peak scenario');
+  assert.equal(scenarioLabelOf('peak'),'Peak');
+  assert.equal(scenarioLabelOf('raw-id'),'raw-id');
 });

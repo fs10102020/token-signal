@@ -5,6 +5,7 @@ Working guide for the repository rooted here. The user's current instructions ov
 ## Start here
 
 - Read `README.md` for the product and data model, `DEPLOYMENT.md` for the current release and receipt index, and `docs/` for feature, privacy, keyboard, accessibility and data-update documentation.
+- Before planning new work, read `docs/plans/README.md` and the backlog it indexes; start from `docs/plans/template.md`. Check `tasks/todo.md` for what is already in flight.
 - Check the branch and `git status --short` before editing. This checkout can contain uncommitted or untracked work; preserve it and never reset, clean or overwrite unrelated changes.
 - Prefer small changes compatible with the static application. Do not add a framework, build system, runtime dependency or global tool installation without a concrete need.
 - Make the requested change first; add a focused regression for a demonstrated defect; complete the relevant checks; then report. State material assumptions and distinguish local validation from production verification.
@@ -17,9 +18,12 @@ Working guide for the repository rooted here. The user's current instructions ov
 | `index.html` | Page structure, controls, dialogs and accessible markup |
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating card |
+| `app-core.js` | Pure helpers extracted from the explorer (unit-tested) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
+| `i18n.js` | Twelve-locale dictionary, interpolation, plurals, DOM hooks and document language/direction |
 | `views.js` | Saved views and watchlist (pure helpers) |
+| `providers.js` | Device-local provider-file import, validation and merge |
 | `sw.js` | Offline release cache (hosted edition only) |
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
 | `data/points.json` | Adopted upstream pricing snapshot |
@@ -29,8 +33,19 @@ Working guide for the repository rooted here. The user's current instructions ov
 | `scripts/` | Preflight/verify/release pipeline, data tooling and browser check suites |
 | `tests/` | Node unit tests |
 | `review/` | Release receipts, review evidence and screenshot baselines |
+| `docs/plans/`, `review/plans/` | Committed plans, the plan template and the plan index |
+| `tasks/todo.md` | Short open-items register; detail lives in a plan |
 
 Serve this directory, not its parent. `../token-signal.html` is a separate standalone build, not the Vercel deployment source.
+
+## Plans and task tracking
+
+- Committed plans live in `docs/plans/` (product, feature and architecture) and `review/plans/` (review, spike and implementation evidence). `.hermes/plans/` is disposable scratch: gitignored, pruned, and never the only copy. Promote a plan before implementation starts.
+- Start from `docs/plans/template.md`. Required sections: **Scope** (in and out), **Dependencies**, **Checkpoint** (the go/no-go gate before coding) and **Acceptance** (observable criteria with commands and expected results). Then tasks, verification, risks/rollback and a status log.
+- Name plans `YYYY-MM-DD-slug.md`; open with `Status:` and `Base:`; update the status log as work lands. Add the plan to the index in `docs/plans/README.md`.
+- `tasks/todo.md` is the short open-items register: in flight, waiting on a decision, next. Do not duplicate a plan's task table there.
+- A plan that changes runtime behavior, data or a contract is committed before the code lands. A docs-only plan may land with its change.
+- Raw review inputs and machine-local transcripts are not plans; cite their conclusions from the committed record instead of committing the transcript.
 
 ## Data and economics invariants
 
@@ -85,9 +100,30 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - Run browser suites serially on this host. Use the existing Playwright installation and `/usr/bin/chromium`; `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` accept alternate locations. Give individual runs a fresh `QA_OUTPUT` outside the public package.
 - `TEST_URL` selects a local or deployed target; `LIVE_REFRESH=1` exercises the real upstream refresh separately from mocked failure paths.
 - Rebuild the standalone (`python3 scripts/build-standalone.py`) after any HTML/CSS/JS/data/asset change and check it in the general and chart suites.
+- Adding a runtime file is a six-place change: the `.vercelignore` allowlist, the `sw.js` `RELEASE_FILES` list, the standalone build's file set, the pinned `RELEASE_FILES` in `tests/sw.test.mjs`, the syntax/required/text lists in `scripts/preflight.mjs`, and `codeFiles` in `scripts/check-performance.mjs`. Nothing cross-checks the last two, so an omission passes silently. Prefer extending an existing module.
+- i18n dictionary changes: edit English first, then run `npm run i18n:check` and `node --test tests/i18n.test.mjs`. `npm run i18n:stats` reports the payload; reviewed locale JSON merges with `node scripts/i18n-tool.mjs merge <locale> <file.json> --write`. Full workflow: `docs/i18n.md`.
 - For UI defects, reproduce the reported viewport/scroll state, add a regression that fails before the fix, and measure at desktop, tablet, 320/390px and enlarged text. Do not weaken assertions.
-- Documentation-only changes need link/path/command checks and `git diff --check`, not another full browser run.
+- Documentation-only changes need link/path/command checks (including relative Markdown links resolving) and `git diff --check`, not another full browser run.
 - Stop only servers/processes you started for the task.
+
+## Flakes, timing gates and baselines
+
+A flake is a diagnosis, not a first guess. Browser suites share one checkout and one host; a second `verify`, `release`, probe server or screenshot run alongside them is itself a failure source. `qa/verify.lock` refuses a duplicate run; never remove the lock while a live process holds it.
+
+Treat a red as an infrastructure flake only when all of these hold:
+
+1. `qa/<stamp>/summary.json` shows no real failing assertion: read the per-suite `code`, `crashed` and the suite log, not just the headline counts. A suite reported `FAIL` with zero recorded checks crashed on an uncaught throw.
+2. The same suite passes solo with the tree untouched and a fresh `QA_OUTPUT`, one suite at a time.
+3. For timing or motion reds, the same suite fails on a pristine-HEAD worktree (`git worktree add --detach <dir> <head>` plus a symlinked `node_modules`) or the recorded host load explains it. If HEAD is green and the branch fails solo on a cool host, the cost is real: profile before re-pinning anything.
+
+A deterministic value repeated exactly (the same CLS decimal, the same geometry), an exception with a real cause, or an assertion that fails on rendered content is not a flake. Fix the code or the test; never weaken the assertion.
+
+- Timing suites measure cold renders under ambient load. Check `uptime` and the run's recorded load first. Do not trust `check-performance` or `check-motion-performance` during a parallel fan-out; let the host cool (cap the wait at 120s) or run the timing command under `systemd-run --user --scope --quiet -p CPUWeight=600 --`.
+- The motion suite checks a per-sample 200ms main-thread budget, so one loaded sample can red while medians are green. Re-run solo, then scoped; do not edit the budget to clear a loaded host.
+- Re-pin a baseline (`review/performance-baseline.json`, `review/motion-baseline.json`, `review/screenshots/`) only after the pristine worktree proves the old value cannot pass, and only with a per-metric justification in the commit. Baselines are fail-closed: create a missing one deliberately with `--init-baseline`; `--update-baseline` never creates. A check run must never re-baseline as a side effect.
+- Screenshot refreshes require the localization proof: changed-pixel bounding box confined to the intended region, plus two byte-stable re-runs. Unrelated pixel churn stops the refresh.
+- Clean up only what you started: a stale lock after a confirmed-dead pid, orphaned suite servers, and your own scratch directories. Never kill another agent's probe server to reclaim a port.
+- Preserve evidence before scratch is pruned: copy the suite log and `summary.json` into the receipt or plan record. A green rerun does not replace the failing run's log.
 
 ## Deployment and proof
 

@@ -141,5 +141,26 @@ pricing refresh is disabled and the cached snapshot is used.
 
 ## Print
 
-The print stylesheet keeps the ranking and comparison tables and drops
-toolbars, the floating statistics card, the footer and row controls.
+Printing is a supported output surface, not a screenshot of the dark UI. A
+print-only token reset maps the active theme and all five accents to ink-safe
+values (`#111` text, white surfaces, darkened semantic grades), `@page` supplies
+12/10/14 mm paper margins, and `print-color-adjust: exact` keeps data-bearing
+fills such as grade dots and allowance bars visible. Paper width would otherwise
+match the 760px phone breakpoint, so print forces the ranking back to table
+semantics with a repeating header. Toolbars, filters, the floating statistics
+card, chart controls, the footer and row controls are dropped.
+`scripts/check-browser.mjs` covers the result, including a real Chromium
+`page.pdf()` probe that asserts an A4 PDF with a page box.
+
+## Document exports
+
+There is no generated PDF, Word, PowerPoint or Excel artifact, and no runtime
+export button for them: print is the PDF surface, and CSV/SVG/JSON are the
+downloaded data surfaces. If a Word edition of Methodology and Glossary is ever
+added to the release pack, build it at release time only and repack it
+deterministically — fixed ZIP entry order, fixed timestamp (for example
+1980-01-01), normalized core properties and fixed compression — because raw
+`python-docx` output embeds the build clock and is not byte-reproducible; verify
+two builds are identical. Keep xlsx out: CSV is the canonical tabular export.
+Neither `python-docx` nor LibreOffice (`soffice`) may become a preflight, test
+or runtime requirement.

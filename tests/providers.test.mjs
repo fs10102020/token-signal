@@ -75,3 +75,40 @@ test('providerPoints produce metered points reusing known model identity', () =>
   assert.equal(pts[0].billing, 'metered');
   assert.ok(pts[0].id.startsWith('custom::'));
 });
+test('provider ids are constrained to unique short slugs', () => {
+  const out = sanitizeProviders([
+    { id:'bad id!', name:'Space' },
+    { id:'x'.repeat(41), name:'Long' },
+    { id:'dup', name:'First' },
+    { id:'dup', name:'Second' },
+    { id:42, name:'Numeric' },
+  ]);
+  assert.equal(out.length, 5);
+  for (const p of out) assert.match(p.id, /^[A-Za-z0-9_-]{1,40}$/);
+  assert.equal(new Set(out.map(p => p.id)).size, 5);
+  assert.equal(out[2].id, 'dup');
+  assert.notEqual(out[3].id, 'dup');
+  assert.deepEqual(sanitizeProviders([
+    { id:'bad id!', name:'Space' },
+    { id:'x'.repeat(41), name:'Long' },
+    { id:'dup', name:'First' },
+    { id:'dup', name:'Second' },
+    { id:42, name:'Numeric' },
+  ]), out, 'repaired ids stay stable across loads so edit/delete lookups keep working');
+});
+test('provider rates keep only finite non-negative in-range numbers', () => {
+  const [p] = sanitizeProviders([{ id:'r', name:'Relay', models:[
+    { name:'Negative', input:-1, output:Infinity, cache:1e999 },
+    { name:'Strings', input:'2.5', output:'', cache:'0' },
+    { name:'Over', input:1000001, output:1000000, cache:0 },
+    { name:'Booleans', input:true, output:null, cache:false },
+  ] }]);
+  assert.deepEqual(p.models.map(m => [m.input, m.output, m.cache]), [
+    [0, 0, 0],
+    [2.5, 0, 0],
+    [0, 1000000, 0],
+    [0, 0, 0],
+  ]);
+  const pts = providerPoints([{ id:'r', name:'Relay', models:[{ name:'Negative', input:-5, output:Infinity }] }]);
+  assert.deepEqual(pts[0].custom, { input:0, output:0, cache:0 });
+});

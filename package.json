@@ -17,6 +17,8 @@
     "data:diff": "node scripts/update-pricing.mjs --commit main",
     "data:adopt": "node scripts/update-pricing.mjs --write",
     "test:coverage": "node scripts/coverage.mjs",
+    "i18n:check": "node scripts/i18n-tool.mjs check",
+    "i18n:stats": "node scripts/i18n-tool.mjs stats",
     "hooks": "git config core.hooksPath .githooks",
     "screenshots": "node scripts/check-screenshots.mjs --update-baseline",
     "icons": "python3 scripts/make-icons.py"

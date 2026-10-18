@@ -5,15 +5,41 @@ import {t} from './i18n.js';
 
 const KEY='ts-providers';
 const VERSION=1;
-
+// Imported files are untrusted data. IDs must be short slugs (they become
+// point-id segments and DOM dataset values), duplicates would make edit/delete
+// targets ambiguous, and rates must be finite non-negative USD per million
+// tokens: `Number(x)||0` used to let negative, Infinity and 1e999 values
+// through into prices and the chart.
+const MAX_PROVIDER_ID=40;
+const MAX_RATE=1000000;
+const PROVIDER_ID=/^[A-Za-z0-9_-]+$/;
+// Invalid or duplicate stored ids are repaired deterministically from the
+// provider name, so editing/deleting keeps working across reloads (a random
+// replacement would change on every load and the data-* lookup would miss).
+function derivedId(name, used){
+  const base=String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32)||'provider';
+  let id=base,n=2;
+  while(used.has(id))id=(base+'-'+n++).slice(0,MAX_PROVIDER_ID);
+  return id;
+}
+function rate(value){
+  const n=typeof value==='number'?value:typeof value==='string'&&value.trim()!==''?Number(value):NaN;
+  return Number.isFinite(n)&&n>=0&&n<=MAX_RATE?n:0;
+}
 export function sanitizeProviders(list){
   if(!Array.isArray(list))return [];
-  return list.filter(p=>p&&typeof p.name==='string'&&p.name.trim()).map(p=>({
-    id:String(p.id||(crypto.randomUUID?crypto.randomUUID():'id-'+Math.random().toString(36).slice(2)+Date.now().toString(36))).slice(0,80),
-    name:p.name.trim().slice(0,80),
-    models:(Array.isArray(p.models)?p.models:[]).filter(m=>m&&typeof m.name==='string'&&m.name.trim())
-      .map(m=>({name:m.name.trim().slice(0,80),input:Number(m.input)||0,output:Number(m.output)||0,cache:Number(m.cache)||0})),
-  }));
+  const used=new Set();
+  return list.filter(p=>p&&typeof p.name==='string'&&p.name.trim()).map(p=>{
+    let id=typeof p.id==='string'?p.id.trim():'';
+    if(!PROVIDER_ID.test(id)||id.length>MAX_PROVIDER_ID||used.has(id))id=derivedId(p.name.trim(),used);
+    used.add(id);
+    return {
+      id,
+      name:p.name.trim().slice(0,80),
+      models:(Array.isArray(p.models)?p.models:[]).filter(m=>m&&typeof m.name==='string'&&m.name.trim())
+        .map(m=>({name:m.name.trim().slice(0,80),input:rate(m.input),output:rate(m.output),cache:rate(m.cache)})),
+    };
+  });
 }
 
 // An imported provider is usable only when it is an object, carries a name and

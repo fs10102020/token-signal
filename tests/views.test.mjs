@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyStore,sanitizeFilters,sanitizeStore,loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,setBudgets,BUDGET_DEFAULTS,VIEWS_KEY,VIEWS_VERSION} from '../views.js';
+import {defaults,queryFor} from '../model.js';
 
 const fakeStorage=()=>{const map=new Map();return{getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
 
@@ -113,4 +114,21 @@ test('budget presets are validated and stored with the record',()=>{
   assert.deepEqual(setBudgets(emptyStore(),[0,40,99]).budgets,BUDGET_DEFAULTS);
   assert.deepEqual(setBudgets(emptyStore(),[15,40]).budgets,BUDGET_DEFAULTS);
   assert.deepEqual(sanitizeStore({version:1,views:[],watching:[],budgets:[5,6,7]}).budgets,[5,6,7]);
+});
+
+test('stored and imported view filters go through the model.js enum migration',()=>{
+  const long='x'.repeat(500);
+  const clean=sanitizeFilters({labels:'nearby',benchmark:'current',chartColors:'neon',sort:'bogus',q:long});
+  assert.equal(clean.labels,'off');
+  assert.equal(clean.benchmark,'aa-intelligence-4.2');
+  assert.equal(clean.chartColors,'value');
+  assert.equal(clean.sort,'value');
+  assert.equal(clean.q.length,200);
+  const legacy=sanitizeStore({version:1,views:[{name:'Stored',filters:{labels:'all',benchmark:'current'}}],watching:[]});
+  assert.deepEqual(legacy.views[0].filters,{labels:'off',benchmark:'aa-intelligence-4.2'});
+  const {store}=parseImport(JSON.stringify({version:1,views:[{name:'Imported',filters:{labels:'nearby'}}],watching:[]}));
+  assert.equal(store.views[0].filters.labels,'off');
+  const applied={...defaults,...sanitizeFilters({labels:'nearby'})};
+  assert.equal(applied.labels,'off');
+  assert.equal(new URLSearchParams(queryFor(applied)).has('labels'),false,'the stale label mode must not be written back to the URL');
 });

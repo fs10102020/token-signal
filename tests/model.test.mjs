@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,parseBooleanParam,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,parseBooleanParam,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money,normalizeFilterValues} from '../model.js';
 import {setLang} from '../i18n.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
@@ -599,4 +599,17 @@ test('adopted offer-term evidence cites the canonical upstream owner',()=>{
     assert.ok(!term.source.includes('FeiZhuLulu'),`${id} still cites the retired FeiZhuLulu redirect`);
   }
   assert.equal(JSON.stringify(meta).includes('FeiZhuLulu'),false,'metadata must cite the canonical owner everywhere');
+});
+
+test('shared filter normalizer migrates retired enums, clamps ranges and caps q',()=>{
+  const long='x'.repeat(500);
+  const out=normalizeFilterValues({labels:'nearby',benchmark:'current',q:long,chartColors:'neon',sort:'sideways',provider:'OpenAI, OpenAI, StepFun',usage:500,evil:'drop'});
+  assert.deepEqual(out,{q:'x'.repeat(200),benchmark:'aa-intelligence-4.2',provider:'OpenAI,StepFun',usage:100,chartColors:'value',sort:'value',labels:'off'});
+  assert.deepEqual(normalizeFilterValues({labels:'all'}),{labels:'off'});
+  assert.deepEqual(normalizeFilterValues({labels:'floating',benchmark:'v43',feeBand:'30-100',scenario:'peak',configuration:'all',dir:'desc',confidence:'high',bars:'allowance',lang:'de'}),{
+    labels:'floating',benchmark:'aa-intelligence-4.3',feeBand:'30-100',scenario:'peak',configuration:'all',dir:'desc',confidence:'high',bars:'allowance',lang:'de',
+  });
+  assert.deepEqual(normalizeFilterValues({q:null,labels:undefined,usage:null}),{});
+  assert.deepEqual(normalizeFilterValues(null),{});
+  assert.equal(stateFromURL('?q='+encodeURIComponent(long)).q.length,200,'URL search is capped too');
 });

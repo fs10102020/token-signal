@@ -1,7 +1,8 @@
 // Pure helpers extracted from app.js so the parts that do not touch the DOM
 // can be unit tested. app.js keeps thin wrappers that pass its module-level
 // `state`, `selection` and `all` bindings, so the render path is unchanged.
-import {confidenceOf} from './model.js';
+import {defaults,confidenceOf,feeBandLabel,confidenceLevelLabel,normalizeFilterValues} from './model.js';
+import {t} from './i18n.js';
 import {axisFor} from './chart.js';
 
 // Every control that changes the ranked set or the selected measure changes
@@ -81,4 +82,24 @@ export function chartIsMaxZoom(view, dom){
   if(!view||!dom)return true;
   const min=minChartSpanFor(dom);
   return view.x1-view.x0<=min.x*1.000001&&view.y1-view.y0<=min.y*1.000001;
+}
+
+// Scenario ids are state (URLs, saved views, CSV); every user-visible label
+// routes through the dictionary in all twelve locales, raw id as the fallback.
+const SCENARIO_IDS=['offpeak','peak','midpoint','all'];
+export const scenarioLabelOf=id=>SCENARIO_IDS.includes(id)?t('scenario.'+id):id;
+
+// Summarise stored view filters. Saved records from this build carry every
+// key, but imported files may be partial and older/hand-written records can
+// contain nullish values: start from defaults and ignore null/undefined so a
+// missing price, provider or boolean never renders as `undefined`, a raw
+// placeholder or the wrong "scored only" chip.
+export function viewSummaryOf(raw){
+  const f={...defaults,...normalizeFilterValues(raw)};
+  const parts=[];
+  if(f.q)parts.push(t('filter.q',{q:String(f.q)}));if(f.priceMax!=='')parts.push(t('views.summaryPriceMax',{value:f.priceMax}));if(f.priceMin!=='')parts.push(t('views.summaryPriceMin',{value:f.priceMin}));
+  if(f.scoreMin!=='')parts.push(t('views.summaryScoreMin',{value:f.scoreMin}));if(f.scoreMax!=='')parts.push(t('views.summaryScoreMax',{value:f.scoreMax}));
+  if(f.feeBand&&f.feeBand!=='all')parts.push(t('views.summaryFee',{band:feeBandLabel(f.feeBand)}));
+  if(f.provider!=='all')parts.push(String(f.provider));if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:confidenceLevelLabel(f.confidence)}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLabelOf(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
+  return parts.join(' · ')||t('views.default');
 }

@@ -4,51 +4,157 @@ import base64
 import mimetypes
 import pathlib
 import re
+import sys
 
 root = pathlib.Path(__file__).resolve().parents[1]
-html = (root / 'index.html').read_text()
-css = (root / 'styles.css').read_text()
-i18n = re.sub(r'\bexport ', '', (root / 'i18n.js').read_text())
-core = re.sub(r'\bexport ', '', (root / 'model.js').read_text())
-core = re.sub(r'^import .*?;\n', '', core, flags=re.M)
-chart = re.sub(r'\bexport ', '', (root / 'chart.js').read_text())
-views = re.sub(r'\bexport ', '', (root / 'views.js').read_text())
-views = re.sub(r'^import .*?;\n', '', views, flags=re.M)
-providers = re.sub(r'\bexport ', '', (root / 'providers.js').read_text())
-app = (root / 'app.js').read_text()
-app = re.sub(r'^import .*?;\n', '', app, flags=re.M)
-# app.js imports `escapeHTML as esc`; after stripping the import, keep the local alias.
-app = 'const esc=escapeHTML;\n' + app
-start = "const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);"
-assert start in app, 'init fetch block changed; update standalone embedding'
-replacement = "data=JSON.parse(document.getElementById('embedded-points').textContent);meta=JSON.parse(document.getElementById('embedded-meta').textContent);if(false){"
-app = app.replace(start, replacement)
-# Close the disabled network block: replace the two lines following the fetch with a no-op close.
-app = app.replace("if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');", "if(false){}")
-app = app.replace("[data,meta]=await Promise.all(responses.map(r=>r.json()));", "}")
-app = app.replace("async function share(){const url=location.href;", "async function share(){if(location.protocol==='file:'){toast(t('share.standalone'));return;}const url=location.href;")
-app = app.replace("history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);", "try{history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}catch{}")
-# Appearance persistence may be unavailable on file://; model/theme code already guards localStorage.
-assets={p.name:'data:'+str(mimetypes.guess_type(p.name)[0])+';base64,'+base64.b64encode(p.read_bytes()).decode() for p in (root/'assets').iterdir()}
-app='const assetMap='+json.dumps(assets)+';\n'+app
-app=app.replace('src="/assets/${esc(p.logo)}"', 'src="${assetMap[p.logo]}"')
-for cat_file, dl in [('data/aa-catalogue.json','aa-catalogue.json'),('data/aa-catalogue-v4.3.json','aa-catalogue-v4.3.json'),('data/aa-catalogue-v4.2.json','aa-catalogue-v4.2.json')]:
-  p=root/cat_file
-  if p.exists():
-    catalogue='data:application/json;base64,'+base64.b64encode(p.read_bytes()).decode()
-    html=html.replace(f'href="/{cat_file}" download',f'href="{catalogue}" download="{dl}"')
-    app=app.replace(f'href="/{cat_file}" download',f'href="{catalogue}" download="{dl}"')
-embedded = ''
-for name in ['points', 'meta']:
-    payload = json.dumps(json.loads((root / f'data/{name}.json').read_text()), ensure_ascii=True).replace('<', '\\u003c')
-    embedded += f'<script type="application/json" id="embedded-{name}">{payload}</script>'
-favicon = 'data:image/svg+xml,' + __import__('urllib.parse', fromlist=['quote']).quote((root / 'favicon.svg').read_text())
-html = re.sub(r'<link rel="manifest"[^>]*>', '', html)
-html = re.sub(r'<link rel="apple-touch-icon"[^>]*>', '', html)
-html = html.replace('/favicon.svg', favicon)
-html = html.replace('<link rel="stylesheet" href="/styles.css">', '<style>' + css + '</style>')
-html = html.replace('<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + i18n + '\n' + core + '\n' + chart + '\n' + views + '\n' + providers + '\n' + app + '</script>')
-html = html.replace('href="/"', 'href="#"')
-dest = root.parent / 'token-signal.html'
-dest.write_text(html)
-print(dest)
+
+# --- loud transformations -------------------------------------------------
+# History: bare str.replace()/re.sub() calls in this build failed silently.
+# The share() file:// guard never fired (anchor drifted: `async function
+# share(){const url=...` no longer existed) and the `\bexport ` strip rewrote
+# prose inside translation strings (share.watchTitle / share.standalone /
+# toast.chartNone / toast.chartRaster in i18n.js). Every transformation below
+# now goes through an assertion instead of a silent no-op.
+
+
+def sub_once(text, old, new, what):
+    """Replace exactly one occurrence, failing loudly if the anchor moved."""
+    n = text.count(old)
+    assert n == 1, f'sub_once[{what}]: expected exactly 1 anchor, found {n}: {old[:100]!r}'
+    return text.replace(old, new)
+
+
+def resub_once(text, pattern, new, what, flags=0):
+    """re.sub that must match exactly once."""
+    text2, n = re.subn(pattern, new, text, flags=flags)
+    assert n == 1, f'resub_once[{what}]: expected exactly 1 match, found {n}: {pattern!r}'
+    return text2
+
+
+# `export` is module syntax only at column 0 in front of a declaration; it must
+# never be matched mid-line, e.g. 'There is no chart to export in this view.'
+EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
+IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
+EXPORTS_EXPECTED = {'i18n.js': 16, 'model.js': 54, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app.js': 0}
+IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 0, 'app.js': 5}
+# English copy that the old mid-line `\bexport ` strip corrupted. If a future
+# strip eats them again the build stops instead of shipping broken strings.
+I18N_PROSE = [
+    "'share.watchTitle': 'Share filters or export the watchlist'",
+    'Use CSV export to share these results.',
+    "'toast.chartNone': 'There is no chart to export in this view.'",
+    'rasterized here; export SVG instead.',
+]
+
+
+def strip_module_syntax(name, js):
+    """Remove top-level ESM syntax only; everything else must survive byte-for-byte."""
+    assert not re.search(r'^export(?! )', js, re.M), f'{name}: unhandled export form (export{{ / export*); extend the stripper'
+    js, n_exports = EXPORT_STMT.subn('', js)
+    assert n_exports == EXPORTS_EXPECTED[name], f'{name}: stripped {n_exports} export statements, expected {EXPORTS_EXPECTED[name]}'
+    js, n_imports = IMPORT_STMT.subn('', js)
+    assert n_imports == IMPORTS_EXPECTED[name], f'{name}: stripped {n_imports} import lines, expected {IMPORTS_EXPECTED[name]}'
+    for m in re.finditer(r'\bexport ', js):
+        assert m.start() != js.rfind('\n', 0, m.start()) + 1, f'{name}: a top-level "export " survived the strip'
+    return js
+
+
+def escape_inline_text(text, tag):
+    """Make text safe to inline inside <script>/<style>.
+
+    A raw '</script' (or '</style') would close the element early and split the
+    bundle; '<\\/' is byte-identical to '</' at runtime in JS strings,
+    templates, regexes and comments, and resolves the same way in CSS. '<!--'
+    would additionally flip the parser into script-data-escaped state.
+    """
+    out = re.sub(rf'</{tag}', lambda m: '<\\' + m.group(0)[1:], text, flags=re.I)
+    out = re.sub(r'<!--', lambda m: '<\\!--', out)
+    assert f'</{tag}' not in out.lower(), f'inline </{tag} escape failed'
+    assert '<!--' not in out, 'inline <!-- escape failed'
+    return out
+
+
+def build():
+    html = (root / 'index.html').read_text()
+    css = (root / 'styles.css').read_text()
+    i18n = strip_module_syntax('i18n.js', (root / 'i18n.js').read_text())
+    for needle in I18N_PROSE:
+        assert needle in i18n, f'i18n prose corrupted by export strip: {needle!r}'
+    core = strip_module_syntax('model.js', (root / 'model.js').read_text())
+    chart = strip_module_syntax('chart.js', (root / 'chart.js').read_text())
+    views = strip_module_syntax('views.js', (root / 'views.js').read_text())
+    providers = strip_module_syntax('providers.js', (root / 'providers.js').read_text())
+    app = strip_module_syntax('app.js', (root / 'app.js').read_text())
+    # app.js imports `escapeHTML as esc`; after stripping the import, keep the local alias.
+    app = 'const esc=escapeHTML;\n' + app
+    # The M2 hosted init reads each file once, verifies those bytes against
+    # /data/integrity.json, then parses them. Standalone has neither an origin
+    # nor a sidecar manifest, so the whole fetch/verify/decode block collapses
+    # to parsing the embedded payloads directly. There is deliberately no
+    # `if(false)` wrapper left behind: the block is replaced, not disabled.
+    host_init = (
+        "    const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);\n"
+        "    if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');\n"
+        "    // One read per file: these same bytes are hashed for integrity and parsed\n"
+        "    // for the render, so the check covers exactly what the page shows.\n"
+        "    const [pointsBytes,metaBytes]=await Promise.all(responses.map(r=>r.arrayBuffer()));\n"
+        "    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes});\n"
+        "    const decode=new TextDecoder();\n"
+        "    data=JSON.parse(decode.decode(pointsBytes));meta=JSON.parse(decode.decode(metaBytes));"
+    )
+    inline_init = (
+        "    // Standalone: the snapshot ships inline; there is no sidecar integrity\n"
+        "    // manifest to verify, so parse the embedded payloads directly.\n"
+        "    data=JSON.parse(document.getElementById('embedded-points').textContent);meta=JSON.parse(document.getElementById('embedded-meta').textContent);"
+    )
+    app = sub_once(app, host_init, inline_init, 'embedded data init (M2 fetch-once block)')
+    # file:// share guard: target the real declaration (`function share(){` + newline + 2-space indent).
+    app = sub_once(app, 'function share(){\n  const url=location.href;',
+                   "function share(){\n  if(location.protocol==='file:'){toast(t('share.standalone'));return;}\n  const url=location.href;",
+                   'share() file:// guard')
+    app = sub_once(app, "history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);",
+                   "try{history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}catch{}",
+                   'replaceState guard')
+    # Appearance persistence may be unavailable on file://; model/theme code already guards localStorage.
+    assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir()}
+    app = 'const assetMap=' + json.dumps(assets) + ';\n' + app
+    app = sub_once(app, 'src="/assets/${esc(p.logo)}"', 'src="${assetMap[p.logo]}"', 'asset map swap')
+    for cat_file, dl in [('data/aa-catalogue.json', 'aa-catalogue.json'), ('data/aa-catalogue-v4.3.json', 'aa-catalogue-v4.3.json'), ('data/aa-catalogue-v4.2.json', 'aa-catalogue-v4.2.json')]:
+        p = root / cat_file
+        if p.exists():
+            catalogue = 'data:application/json;base64,' + base64.b64encode(p.read_bytes()).decode()
+            # index.html currently links catalogues only through app.js templates.
+            n = html.count(f'href="/{cat_file}" download')
+            assert n <= 1, f'catalogue anchor appears {n}x in index.html'
+            if n == 1:
+                html = sub_once(html, f'href="/{cat_file}" download', f'href="{catalogue}" download="{dl}"', f'catalogue embed {dl} (html)')
+            app = sub_once(app, f'href="/{cat_file}" download', f'href="{catalogue}" download="{dl}"', f'catalogue embed {dl} (app)')
+    embedded = ''
+    for name in ['points', 'meta']:
+        payload = json.dumps(json.loads((root / f'data/{name}.json').read_text()), ensure_ascii=True).replace('<', '\\u003c')
+        assert '<' not in payload, f'embedded {name} payload must not contain a raw <'
+        embedded += f'<script type="application/json" id="embedded-{name}">{payload}</script>'
+    favicon = 'data:image/svg+xml,' + __import__('urllib.parse', fromlist=['quote']).quote((root / 'favicon.svg').read_text())
+    html = resub_once(html, r'<link rel="manifest"[^>]*>', '', 'manifest link removal')
+    html = resub_once(html, r'<link rel="apple-touch-icon"[^>]*>', '', 'apple-touch-icon removal')
+    html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
+    html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
+    bundle = escape_inline_text('\n'.join([i18n, core, chart, views, providers, app]), 'script')
+    for needle in I18N_PROSE:
+        assert needle in bundle, f'i18n prose lost during embedding: {needle!r}'
+    html = sub_once(html, '<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + bundle + '</script>', 'module embedding')
+    html = sub_once(html, 'href="/"', 'href="#"', 'internal home link')
+    opens, closes = html.lower().count('<script'), html.lower().count('</script')
+    assert opens == closes == 5, f'script tag balance broken: {opens} opens / {closes} closes'
+    return html
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    dest = pathlib.Path(argv[0]) if argv else root.parent / 'token-signal.html'
+    dest.write_text(build())
+    print(dest)
+
+
+if __name__ == '__main__':
+    main()

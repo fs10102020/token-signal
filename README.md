@@ -78,6 +78,9 @@ boards-and-providers (2026-10-13), deployment `dpl_EWvwziduuGftj9wM73pWUJ8zkJaG`
 ## Pending work
 
 - Explorer top toolbar (Filters / Views / Share / Refresh): apply the compact control treatment for consistency with the documented control families. Confirmed by the user on 2026-10-07 as the intended "buttons" from the 2026-10-05 phone review — the shipped chart-header fix covered the chart option boxes and expand button instead. Not started.
+- Accepted i18n limitation: hi, bn, ar and ur render through the platform's system-font fallback. No webfont subsets are bundled; this is the status quo for the dependency-free runtime, not a regression, and bundling Devanagari/Bengali/Arabic faces stays out of scope.
+- Accepted i18n limitation: de and ru text overflow is not reproduced or chased through screenshots; verification is delegated to the T1 locale-geometry extension (same-row/wrap assertions in the worst-case locales instead of en-only width pins).
+- Accepted i18n limitation: USD values render in en-US notation (period decimal, comma grouping) in every locale, and CSV/CLI exports stay canonical. Revisit only with the S8 `Intl` formatting pass.
 
 ## Documentation
 

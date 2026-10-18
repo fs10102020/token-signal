@@ -1,6 +1,7 @@
 // i18n regressions: the language picker flips the document language (persisted
 // through localStorage and the ?lang= URL state), all twelve shipped locales
-// are present with an identical key set, every data-i18n hook on the page
+// are present with an identical base key set (ru additionally carries the
+// `*Few` plural forms), every data-i18n hook on the page
 // resolves to a key that exists in EVERY locale, zh mode renders Chinese on
 // every surface (incl. 亿/万 token units and CN plan names), ar/ur flip the
 // document to RTL and keep their Tier-1 mirrored geometry (glyph gutters,
@@ -16,9 +17,11 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(
 const checks=[],errors=[],failures=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
 // The shipped locale set: every entry must exist in the dictionary with an
-// identical key set, and LANGS must carry exactly these locales.
+// identical base key set (plus the ru-only `*Few` plural forms), and LANGS must
+// carry exactly these locales.
 const REQUIRED_LANGS=['en','zh-CN','es','hi','ar','bn','pt-BR','ru','ur','id','de','ja'];
 const enKeys=Object.keys(messages.en);
+const baseKeys=enKeys.filter(key=>!key.endsWith('Few'));
 async function check(name,run){
   const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
   const p=await context.newPage();
@@ -37,8 +40,11 @@ try{
     assert.deepEqual([...LANGS].sort(),[...REQUIRED_LANGS].sort(),'LANGS carries exactly the shipped locale set');
     for(const locale of REQUIRED_LANGS){
       assert.ok(messages[locale],`${locale} dictionary is missing`);
-      assert.deepEqual(Object.keys(messages[locale]).sort(),[...enKeys].sort(),`${locale} key parity`);
-      for(const key of enKeys)assert.ok(messages[locale][key].length,`${locale}.${key} is empty`);
+      const localeKeys=Object.keys(messages[locale]);
+      assert.deepEqual(localeKeys.filter(key=>!key.endsWith('Few')).sort(),[...baseKeys].sort(),`${locale} key parity`);
+      if(locale==='ru')for(const key of enKeys.filter(key=>key.endsWith('Plural')))assert.ok(messages.ru[key.slice(0,-'Plural'.length)+'Few'],`ru ${key} needs a Few form`);
+      else assert.deepEqual(localeKeys.filter(key=>key.endsWith('Few')),[],`${locale} carries no ru-only Few keys`);
+      for(const key of baseKeys)assert.ok(messages[locale][key].length,`${locale}.${key} is empty`);
     }
     const hooks=await p.evaluate(()=>{
       const out=[];

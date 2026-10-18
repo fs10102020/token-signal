@@ -1,5 +1,5 @@
-import {t,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
-import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel} from './model.js';
+import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
+import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,confidenceOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,axisFor,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
@@ -218,7 +218,7 @@ function announceResults(delay=0){
   resultsTimer=setTimeout(()=>{
     if(rangeError(state))return;
     const count=selection.rows.length,sort=$('#sort').selectedOptions[0].textContent;
-    const summary=count?t(count===1?'announce.results':'announce.resultsPlural',{count,from:(page-1)*pageSize+1,to:Math.min(page*pageSize,count),sort}):t('announce.none');
+    const summary=count?tCount('announce.results',count,{count,from:(page-1)*pageSize+1,to:Math.min(page*pageSize,count),sort}):t('announce.none');
     const status=$('#results-status');
     if(status.textContent!==summary)status.textContent=summary;
   },delay);
@@ -246,7 +246,7 @@ function render(){
   const rows=selection.rows;
   const staleWatch=watchingView?views.watching.filter(id=>!all.some(p=>p.id===id)).length:0;
   const watchNote=$('#watch-note');
-  if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch===1?t('watch.noteOne'):staleWatch>1?t('watch.noteMany',{count:staleWatch}):'';}
+  if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch>0?tCount('watch.note',staleWatch,{count:staleWatch}):'';}
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
   const rc=$('#result-count');if(rc)rc.textContent=rows.length;
   $('#usage-output').textContent=state.usage+'%';
@@ -297,7 +297,7 @@ function renderStats(){
 }
 function renderMobileSummary(){
   const rows=selection.rows, cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
-  $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> ${t(rows.length===1?'summary.count':'summary.countPlural')} <span>${t('summary.from',{cost:cheapest?precise(costOf(cheapest,state)):'—'})}</span>`;
+  $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> ${tCount('summary.count',rows.length)} <span>${t('summary.from',{cost:cheapest?precise(costOf(cheapest,state)):'—'})}</span>`;
   $('#mobile-summary-details').innerHTML=$('#stats').innerHTML;
 }
 function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
@@ -333,7 +333,7 @@ function renderScatter(){
     unmatchedFold.dataset.count=String(_unmatched);
     unmatchedFold.open=false;
     const summary=$('#unmatched-summary');
-    if(summary)summary.textContent=_unmatched?t(_unmatched===1?'chart.unmatchedSummary':'chart.unmatchedSummaryPlural',{count:_unmatched}):'';
+    if(summary)summary.textContent=_unmatched?tCount('chart.unmatchedSummary',_unmatched,{count:_unmatched}):'';
     const list=$('#unmatched-list');if(list)list.innerHTML='';
   }
   // Sparse-board coverage: how many snapshot options carry a score on the
@@ -478,7 +478,7 @@ function drawChartPlot(m=scatterMetrics()){
     const col=api?'var(--api)':gradeColor(g);
     const r=api?5:6;
     const members=group.map(q=>({plan:planKey(q),company:q.company}));
-    const label=t(group.length>1?'point.labelOverlap':'point.label',{display:p.display,plan:p.plan,scoreName:scoreNameLower,score:scoreText(p),short:binfo.short,cost:precise(costOf(p,state)),count:group.length});
+    const label=tCount(group.length>1?'point.labelOverlap':'point.label',group.length,{display:p.display,plan:p.plan,scoreName:scoreNameLower,score:scoreText(p),short:binfo.short,cost:precise(costOf(p,state)),count:group.length});
     const gid='split-'+idx++;
     if(state.chartColors==='company')svg+=`<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0"><stop offset="50%" stop-color="${esc(companyColor(p))}"/><stop offset="50%" stop-color="${esc(planColor(p))}"/></linearGradient></defs>`;
     const fill=state.chartColors==='company'?`url(#${gid})`:col;
@@ -735,7 +735,7 @@ function renderChartSelection(){
   point.el.classList.add('point-selected');point.el.setAttribute('aria-pressed','true');
   const group=pointGroup(point),row=point.p;
   const measure=scoreLabel(benchmarkInfo(meta,normalizeBenchmark(state.benchmark)).kind);
-  const title=group.length>1?t('chart.nearTitle',{count:group.length}):row.display;
+  const title=group.length>1?tCount('chart.nearTitle',group.length,{count:group.length}):row.display;
   const subtitle=group.length>1?t('chart.nearSubtitle'):`${shortPlan(row)} · ${row.vendor}`;
   const metrics=group.length>1?'':`<p class="chart-selection-metrics"><span>${esc(measure)}: <strong>${scoreText(row)}${matchOf(row,state)==='alias'?' ≈':''}</strong></span><span>${t('chart.metricsCost',{cost:precise(costOf(row,state))})}</span></p>`;
   panel.innerHTML=`<div class="chart-selection-content"><h3 title="${esc(title)}">${esc(title)}</h3><p>${esc(subtitle)}</p>${metrics}</div><div class="chart-selection-actions"><button class="button small" id="chart-selection-detail">${t(group.length>1?'chart.chooseBtn':'chart.selectBtn')}</button><button class="text-button" id="clear-chart-focus">${t('chart.clearBtn')}</button></div>`;
@@ -862,7 +862,7 @@ function renderTable(){
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p),cid=canonicalId(p.id),watched=views.watching.includes(cid),conf=confidenceCell(p);
     const onPlan=t('row.onPlan',{model:p.display,plan:p.plan});
-    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:conf.value,allowance:p.confidence}))}"`:''}>${esc(conf.value)}${conf.differs?'†':''}</td><td><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
+    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${g}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:confidenceLevelLabel(conf.value),allowance:confidenceLevelLabel(p.confidence)}))}"`:''}>${esc(confidenceLevelLabel(conf.value))}${conf.differs?'†':''}</td><td><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;
@@ -874,7 +874,7 @@ function renderTable(){
       ? t('empty.intro')
       : t('empty.wide');
   }
-  $('#page-label').textContent=rows.length?t(rows.length===1?'page.range':'page.rangePlural',{from:(page-1)*pageSize+1,to:Math.min(page*pageSize,rows.length),count:rows.length}):t('page.matching');
+  $('#page-label').textContent=rows.length?tCount('page.range',rows.length,{from:(page-1)*pageSize+1,to:Math.min(page*pageSize,rows.length),count:rows.length}):t('page.matching');
   $('#page-number').textContent=`${page} / ${Math.max(1,Math.ceil(rows.length/pageSize))}`;
   $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
   performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');
@@ -928,7 +928,7 @@ function showPoint(id){
   const p=rowFor(id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
   if(groups.length<2){showDetail(id);return;}
-  modal(t('chart.overlapEyebrow'),`<h2>${esc(t('chart.overlapTitle',{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
+  modal(t('chart.overlapEyebrow'),`<h2>${esc(tCount('chart.overlapTitle',groups.length,{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
 }
 function showDetail(id){
   const p=rowFor(id);if(!p)return;
@@ -936,7 +936,7 @@ function showDetail(id){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const same=[...selection.rows,...(state.api?getApiRows():[])].filter(q=>q.id!==p.id&&costOf(q,state).toPrecision(7)===costOf(p,state).toPrecision(7)&&scoreOf(q,state)===sc);
   const conds=conditionsFor(p);
-  modal(p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:p.confidence}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${scoreLabel(binfo.kind).toUpperCase()}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))} <button class="term" data-term="score" aria-label="${esc(t('term.benchmark'))}">?</button></h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))} <button class="term" data-term="allowance" aria-label="${esc(t('term.allowanceBasis'))}">?</button></h3><div class="detail-note">${detailNotes(p).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<button class="button" data-watch="${esc(cid)}" data-watch-text="1" aria-pressed="${views.watching.includes(cid)}">${esc(t(views.watching.includes(cid)?'detail.removeWatch':'detail.addWatch'))}</button><a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
+  modal(p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${scoreLabel(binfo.kind).toUpperCase()}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))} <button class="term" data-term="score" aria-label="${esc(t('term.benchmark'))}">?</button></h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))} <button class="term" data-term="allowance" aria-label="${esc(t('term.allowanceBasis'))}">?</button></h3><div class="detail-note">${detailNotes(p).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<button class="button" data-watch="${esc(cid)}" data-watch-text="1" aria-pressed="${views.watching.includes(cid)}">${esc(t(views.watching.includes(cid)?'detail.removeWatch':'detail.addWatch'))}</button><a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
   renderDetailEvidence(cid);
 }
 // Adoption evidence for the detail modal comes from the pinned downloads pack
@@ -978,7 +978,7 @@ function exportCompare(){
   const ps=all.filter(p=>chosen.has(p.id));if(!ps.length){toast(t('toast.exportCompareNone'));return;}
   const blob=new Blob(['\ufeff'+csvFor(ps,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=`token-signal-compare-${meta.pricingDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast(t(ps.length===1?'toast.exportCompare':'toast.exportComparePlural',{count:ps.length}));
+  toast(tCount('toast.exportCompare',ps.length,{count:ps.length}));
 }
 function showCompare(){
   const ps=all.filter(p=>chosen.has(p.id));
@@ -987,7 +987,7 @@ function showCompare(){
   const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const row=(title,fn,best)=>`<tr><td>${title}</td>${ps.map(p=>`<td class="${best?.(p)?'best-cell':''}">${fn(p)}</td>`).join('')}</tr>`;
-  modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(p.confidence))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
+  modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(confidenceLevelLabel(p.confidence)))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
 }
 function showMethod(){
   const b432=meta.benchmarks?.['aa-intelligence-4.3.2'], b43=meta.benchmarks?.['aa-intelligence-4.3'], b42=meta.benchmarks?.['aa-intelligence-4.2'];
@@ -1015,7 +1015,7 @@ async function refreshPricing(){
     populateProviders();
     pruneProviders();
     barsLimit=5;apply();
-    toast(t('toast.refreshDone',{count:all.length,date:meta.pricingDate,aaDate:meta.aaDateV432||''}));
+    toast(tCount('toast.refreshDone',all.length,{count:all.length,date:meta.pricingDate,aaDate:meta.aaDateV432||''}));
   }catch(e){if(prev){({data,meta,all,state,chosen,page,barsLimit}=prev);populateProviders();syncForm();updateURL();render();}toast(t('toast.refreshFailed'));}
   finally{b.disabled=false;b.classList.remove('is-busy');b.removeAttribute('aria-busy');}
 }
@@ -1029,7 +1029,7 @@ function syncProviderPicker(){
   const list=providerList(state);
   for(const b of $$('[data-provider]'))b.checked=list.includes(b.dataset.provider);
   const summary=$('#provider');
-  if(summary)summary.textContent=!list.length?t('provider.all'):list.length===1?list[0]:t('filter.providersPlural',{count:list.length});
+  if(summary)summary.textContent=!list.length?t('provider.all'):list.length===1?list[0]:tCount('filter.providers',list.length,{count:list.length});
 }
 function syncBudgetPresets(){
   const values=views.budgets&&views.budgets.length===3?views.budgets:BUDGET_DEFAULTS;
@@ -1044,7 +1044,7 @@ function activeFilterChips(){
   if(state.priceMin!=='')add('priceMin',t('filter.priceMin',{value:state.priceMin}));
   if(state.priceMax!=='')add('priceMax',t('filter.priceMax',{value:state.priceMax}));
   const providers=providerList(state);
-  if(providers.length)add('provider',providers.length===1?providers[0]:t('filter.providersPlural',{count:providers.length}));
+  if(providers.length)add('provider',providers.length===1?providers[0]:tCount('filter.providers',providers.length,{count:providers.length}));
   if(state.scenario!=='midpoint')add('scenario',state.scenario==='all'?t('filter.scenarioAll'):scenarioLocal(state.scenario));
   if(state.confidence!=='all')add('confidence',state.confidence==='high'?t('filter.confidenceHigh'):t('filter.confidenceMedium'));
   if(!state.unscored)add('unscored',t('filter.unscored'));
@@ -1129,7 +1129,7 @@ function share(){
   if(views.watching.length||watchingView){modal(t('share.modalTitle'),`<h2>${esc(t('share.watchTitle'))}</h2><p>${esc(t('share.watchBody'))}</p><div class="view-actions"><button class="button primary" id="share-filters">${esc(t('share.copyFilters'))}</button><button class="button" id="share-watchlist">${esc(t('share.exportWatchlist'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
   copyShareUrl(url,null);
 }
-function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);  toast(t(selection.rows.length===1?'toast.exportCsv':'toast.exportCsvPlural',{count:selection.rows.length}));}
+function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);  toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
 function preset(name){
   watchingView=false;
   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand,lang:state.lang};
@@ -1157,7 +1157,7 @@ function viewSummary(f){
   if(f.q)parts.push(t('filter.q',{q:f.q}));if(f.priceMax!=='')parts.push(t('views.summaryPriceMax',{value:f.priceMax}));if(f.priceMin!=='')parts.push(t('views.summaryPriceMin',{value:f.priceMin}));
   if(f.scoreMin!=='')parts.push(t('views.summaryScoreMin',{value:f.scoreMin}));if(f.scoreMax!=='')parts.push(t('views.summaryScoreMax',{value:f.scoreMax}));
   if(f.feeBand&&f.feeBand!=='all')parts.push(t('views.summaryFee',{band:feeBandLabel(f.feeBand)}));
-  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:f.confidence}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLocal(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
+  if(f.provider!=='all')parts.push(f.provider);if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:confidenceLevelLabel(f.confidence)}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLocal(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
   return parts.join(' · ')||t('views.default');
 }
 function showViews(){
@@ -1229,7 +1229,7 @@ function exportProvidersFile(){
   const count=loadProviders().length;
   const blob=new Blob([exportProviders(loadProviders())],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='token-signal-providers.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast(t(count===1?'toast.providersExported':'toast.providersExportedPlural',{count}));
+  toast(tCount('toast.providersExported',count,{count}));
 }
 function importProvidersFile(file){
   const reader=new FileReader();
@@ -1243,7 +1243,7 @@ function importProvidersFile(file){
     catch{const st=$('#provider-status');if(st)st.textContent=t('provider.importRefused');else toast(t('provider.importRefused'));return;}
     refreshCustomPoints();
     showProviders();
-    toast(t(incoming.length===1?'toast.providersImported':'toast.providersImportedPlural',{count:incoming.length}));
+    toast(tCount('toast.providersImported',incoming.length,{count:incoming.length}));
   };
   reader.readAsText(file);
 }
@@ -1363,7 +1363,7 @@ function bind(){
     const file=e.target.files?.[0];if(!file)return;
     const reader=new FileReader();
     reader.onload=()=>{
-      try{const {store,dropped}=parseImport(String(reader.result));views=saveStore(localStorage,store);watchingView=false;render();showViews();toast(t('toast.viewImported',{views:views.views.length,watching:views.watching.length,dropped:dropped?t(dropped===1?'toast.exportsDropped':'toast.exportsDroppedPlural',{count:dropped}):''}));}
+      try{const {store,dropped}=parseImport(String(reader.result));views=saveStore(localStorage,store);watchingView=false;render();showViews();toast(t('toast.viewImported',{views:views.views.length,watching:views.watching.length,dropped:dropped?tCount('toast.exportsDropped',dropped,{count:dropped}):''}));}
       catch(err){const st=$('#view-status');if(st)st.textContent=err.message;else toast(err.message);}
     };
     reader.readAsText(file);

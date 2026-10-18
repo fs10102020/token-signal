@@ -2,14 +2,16 @@
 // plan-name map and the yi-unit token formatting. These run DOM-free.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
+import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
 import {RTL_LANGS} from '../i18n.js';
 import {messages} from '../i18n.js';
-import {escapeHTML as esc} from '../model.js';
+import {escapeHTML as esc, confidenceLevelLabel} from '../model.js';
 
-// The shipped locale set. Every locale must carry the identical key set with
-// non-empty strings, the same {placeholder} names and the same inline HTML
-// tags as en (the suites interpolate and inject these values directly).
+// The shipped locale set. Every locale must carry the identical base key set
+// with non-empty strings, the same {placeholder} names and the same inline HTML
+// tags as en (the suites interpolate and inject these values directly). The ru
+// dictionary additionally carries the `*Few` form of every `*Plural` family;
+// count-aware lookups select it for 2-4 and 22-24.
 const SHIPPED_LANGS = ['en','zh-CN','es','hi','ar','bn','pt-BR','ru','ur','id','de','ja'];
 const placeholders = value => [...String(value).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const htmlTags = value => [...String(value).matchAll(/<\/?([a-z]+)[^>]*>/gi)].map(m => m[1].toLowerCase()).sort().join(',');
@@ -23,18 +25,91 @@ test('ar and ur are the right-to-left locales', () => {
   for (const code of RTL_LANGS) assert.ok(LANGS.includes(code), `${code} is a shipped locale`);
 });
 
-test('every locale carries the same key set, non-empty strings, placeholders and inline HTML', () => {
-  const en = Object.keys(messages.en).sort();
+test('every locale carries the same base key set, non-empty strings, placeholders and inline HTML', () => {
+  const isFew = key => key.endsWith('Few');
+  const en = Object.keys(messages.en).filter(key => !isFew(key)).sort();
   for (const locale of SHIPPED_LANGS) {
     const dict = messages[locale];
     assert.ok(dict, `${locale} dictionary is missing`);
-    assert.deepEqual(Object.keys(dict).sort(), en, `${locale} keys must match en keys`);
+    assert.deepEqual(Object.keys(dict).filter(key => !isFew(key)).sort(), en, `${locale} keys must match en keys`);
+    const fewKeys = Object.keys(dict).filter(isFew);
+    if (locale === 'ru') {
+      for (const key of fewKeys) {
+        const base = key.slice(0, -3);
+        assert.ok(Object.prototype.hasOwnProperty.call(messages.en, base), `ru.${key} has no en base key`);
+        assert.equal(placeholders(dict[key]), placeholders(messages.en[base]), `ru.${key} placeholders differ from ${base}`);
+      }
+    } else {
+      assert.deepEqual(fewKeys, [], `${locale} carries no ru-only Few keys`);
+    }
     for (const key of en) {
       assert.ok(typeof dict[key] === 'string' && dict[key].length, `${locale}.${key} is empty`);
       assert.equal(placeholders(dict[key]), placeholders(messages.en[key]), `${locale}.${key} placeholders differ from en`);
       assert.equal(htmlTags(dict[key]), htmlTags(messages.en[key]), `${locale}.${key} inline HTML differs from en`);
     }
   }
+  // Every plural family has a Russian few-form: 2-4 and 22-24 cannot reuse the
+  // many-form string without reading as broken grammar.
+  for (const key of Object.keys(messages.en).filter(key => key.endsWith('Plural'))) {
+    const few = key.slice(0, -'Plural'.length) + 'Few';
+    assert.ok(messages.ru[few], `ru.${few} is required for ${key}`);
+  }
+});
+
+test('countForm applies the Russian one/few/many categories and en singular/plural', () => {
+  const ru = {0:'Plural',1:'',2:'Few',4:'Few',5:'Plural',11:'Plural',12:'Plural',14:'Plural',21:'',22:'Few',24:'Few',25:'Plural',31:'',101:'',111:'Plural'};
+  for (const [n, suffix] of Object.entries(ru)) assert.equal(countForm(Number(n), 'ru'), suffix, `ru form for ${n}`);
+  assert.equal(countForm(1, 'en'), '');
+  assert.equal(countForm(0, 'en'), 'Plural');
+  assert.equal(countForm(21, 'en'), 'Plural');
+});
+
+test('tCount selects ru one/few/many forms and interpolates every count string', () => {
+  setLang('ru');
+  assert.equal(tCount('summary.count', 1), 'вариант');
+  assert.equal(tCount('summary.count', 2), 'варианта');
+  assert.equal(tCount('summary.count', 5), 'вариантов');
+  assert.equal(tCount('summary.count', 21), 'вариант');
+  assert.equal(tCount('summary.count', 22), 'варианта');
+  assert.equal(tCount('filter.providers', 2, {count: 2}), '2 провайдера');
+  assert.equal(tCount('filter.providers', 21, {count: 21}), '21 провайдер');
+  assert.equal(tCount('announce.results', 3, {count: 3, from: 1, to: 3, sort: 'x'}), '3 подходящих варианта. Показаны с 1 по 3. Сортировка: x.');
+  assert.equal(tCount('chart.nearTitle', 22, {count: 22}), '22 варианта рядом с этой точкой');
+  assert.equal(tCount('watch.note', 21, {count: 21}), '21 отслеживаемое предложение больше не входит в снимок цен.');
+  assert.equal(tCount('toast.exportsDropped', 2, {count: 2}), '; пропущено 2 нечитаемые записи');
+  setLang('en');
+  assert.equal(tCount('summary.count', 1), 'option');
+  assert.equal(tCount('summary.count', 2), 'options');
+  assert.equal(tCount('summary.count', 21), 'options');
+  assert.equal(tCount('chart.nearTitle', 2, {count: 2}), '2 options near this point');
+});
+
+test('confidence level labels stay raw lowercase tokens in en and translate elsewhere', () => {
+  const LEVELS = ['high', 'medium', 'low'];
+  for (const level of LEVELS) {
+    assert.equal(messages.en['confidence.level.' + level], level, `en.confidence.level.${level} is a frozen raw token`);
+  }
+  for (const locale of SHIPPED_LANGS.filter(code => code !== 'en')) {
+    for (const level of LEVELS) {
+      const key = 'confidence.level.' + level;
+      assert.ok(messages[locale][key].length, `${locale}.${key} is empty`);
+      assert.notEqual(messages[locale][key], messages.en[key], `${locale}.${key} must be translated`);
+    }
+  }
+});
+
+test('confidenceLevelLabel localizes known levels and falls back to imported-view raw values', () => {
+  setLang('en');
+  assert.equal(confidenceLevelLabel('high'), 'high');
+  assert.equal(confidenceLevelLabel('medium'), 'medium');
+  assert.equal(confidenceLevelLabel('low'), 'low');
+  assert.equal(confidenceLevelLabel('legacy-import'), 'legacy-import');
+  assert.equal(confidenceLevelLabel(''), '');
+  assert.equal(confidenceLevelLabel(null), '');
+  setLang('zh-CN');
+  assert.equal(confidenceLevelLabel('high'), messages['zh-CN']['confidence.level.high']);
+  assert.equal(confidenceLevelLabel('legacy-import'), 'legacy-import');
+  setLang('en');
 });
 
 test('pricing dialog copy is esc()-clean: plain-text heading, fixed escaped glmBody variables', () => {

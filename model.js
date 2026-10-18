@@ -21,6 +21,10 @@ export function inFeeBand(fee,band){
   return (spec.minInclusive?f>=spec.min:f>spec.min)&&(spec.maxInclusive?f<=spec.max:f<spec.max);
 }
 export const feeBandLabel = band => {const spec=FEE_BANDS.find(b=>b.id===band);const key='feeband.'+(spec?spec.id:'all');const value=t(key);return value===key?'All fees':value;};
+// Allowance confidence is stored as raw tokens ('high'|'medium'|'low').
+// Localize known levels, but fall back to the raw value so an imported view
+// carrying junk never renders the i18n key.
+export const confidenceLevelLabel = level => {const raw=String(level ?? '');const key='confidence.level.'+raw;const value=t(key);return value===key?raw:value;};
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},

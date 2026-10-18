@@ -225,23 +225,47 @@ try{
       assert.ok(m.lock.h>=32,JSON.stringify({width,h:m.lock.h}));
     }
   });
-  await check('Token allowance tabs stay beside the title instead of wrapping to the next row',async p=>{
-    for(const width of [360,390,430,760]){
-      await p.setViewportSize({width,height:844});
-      await p.goto(base);await p.waitForSelector('.bar-row');
-      const m=await p.evaluate(()=>{
-        const h=document.querySelector('.efficiency-panel .panel-header');
-        const t=h.querySelector('.chart-tabs'),title=h.querySelector('h2');
-        const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width}};
-        return{header:r(h),tab:r(t),title:r(title)};
-      });
-      // Same row: the tab group's horizontal span never starts left of the
-      // title's right edge (a wrapped row forces it back under the title).
-      assert.ok(m.title.right<=m.tab.left+1,'tabs wrap below the title '+JSON.stringify({width,m}));
-      // The header stays a single compact row: no second line of height.
-      assert.ok(m.header.top<=m.title.top+2&&m.tab.bottom<=m.header.bottom+1,JSON.stringify({width,m}));
-      // The switch stays a minority of the header so the title keeps its space.
-      assert.ok(m.tab.width<m.header.width*.6,JSON.stringify({width,m}));
+  await check('Token allowance tabs stay beside the title on one row in the longest locales',async p=>{
+    // English is the shortest realistic title; Spanish ("Asignación de
+    // tokens" + "Por $1"/"Asignación") and German/Russian stress the row at
+    // the narrow widths where the English-only guard used to false-pass. The
+    // html lang attribute is asserted so a dropped ?lang cannot silently turn
+    // this back into an English-only test.
+    for(const lang of ['en','es','de','ru']){
+      await p.setViewportSize({width:390,height:844});
+      await p.goto(base+'/?lang='+encodeURIComponent(lang));await p.waitForSelector('.bar-row');
+      assert.equal(await p.evaluate(()=>document.documentElement.lang),lang,'locale did not apply');
+      for(const width of [360,390,430,760]){
+        await p.setViewportSize({width,height:844});
+        const m=await p.evaluate(()=>{
+          const h=document.querySelector('.efficiency-panel .panel-header');
+          const t=h.querySelector('.chart-tabs'),title=h.querySelector('h2');
+          const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height,mid:b.top+b.height/2}};
+          return{header:r(h),tab:r(t),title:r(title),buttons:[...t.querySelectorAll('button')].map(r),dir:getComputedStyle(h).direction};
+        });
+        // Direct same-row guard: the title and switch must overlap vertically.
+        // A wrapped switch can still start to the right of the title's right
+        // edge while sitting entirely on the next line — the silent-wrap band
+        // the legacy horizontal/height/width trio passed.
+        assert.ok(m.title.top<m.tab.bottom&&m.tab.top<m.title.bottom,'tabs occupy a second row '+JSON.stringify({lang,width,m}));
+        // Same row: title and switch share a vertical centre. A header that
+        // wraps drops the switch a row lower even when its left edge happens
+        // to line up past the title (the es false pass this guard missed).
+        assert.ok(Math.abs(m.title.mid-m.tab.mid)<=2,'tabs leave the title row '+JSON.stringify({lang,width,m}));
+        // Beside each other along the inline axis in either writing direction:
+        // the title ends where the switch starts (logical, not physical left).
+        const titleEnd=m.dir==='rtl'?m.title.left:m.title.right;
+        const tabStart=m.dir==='rtl'?m.tab.right:m.tab.left;
+        assert.ok(m.dir==='rtl'?titleEnd>=tabStart-1:titleEnd<=tabStart+1,'switch leaves the title flow '+JSON.stringify({lang,width,m}));
+        // One line of switch buttons: a wrapped tab group can still centre on
+        // the title while its own second line hides the alternative measure.
+        assert.ok(m.buttons.every(b=>Math.abs(b.mid-m.buttons[0].mid)<=1),'tab buttons wrap inside the switch '+JSON.stringify({lang,width,m}));
+        // The header stays a single compact row: its height is one control row
+        // plus the 8px block padding, never a second wrapped line.
+        assert.ok(m.header.height<=Math.max(m.title.height,m.tab.height)+17,JSON.stringify({lang,width,m}));
+        // The switch stays a minority of the header so the title keeps its space.
+        assert.ok(m.tab.width<m.header.width*.6,JSON.stringify({lang,width,m}));
+      }
     }
   });
   await check('Phone card layout hides the density option that cannot apply',async p=>{

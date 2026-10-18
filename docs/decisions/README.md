@@ -1,0 +1,41 @@
+# Decision records
+
+Dated architecture decision records (ADRs) for Token Signal. The code shows
+what the site does; these records show why a choice was made, what was
+rejected, and what it costs to reverse.
+
+## Records
+
+| ID | Decision | Status | Date |
+| --- | --- | --- | --- |
+| [ADR-0001](0001-restyle-measure-switch-in-place.md) | Restyle the measure switch in place; keep view measures out of Filters | Accepted | 2026-10-15 |
+| [ADR-0002](0002-no-framework-runtime.md) | No framework, no build step, no runtime dependencies | Accepted | 2026-09-08 |
+| [ADR-0003](0003-vercel-pinned-cli-staged-release.md) | Vercel CLI deployment, pinned CLI and staged release | Accepted | 2026-10-03 |
+| [ADR-0004](0004-runtime-i18n.md) | Runtime i18n: twelve locales in one dictionary module | Accepted | 2026-10-14 to 2026-10-16 |
+| [ADR-0005](0005-privacy-no-telemetry.md) | Privacy: no telemetry, no third-party calls on load, device-local only | Accepted | 2026-09-08 |
+| [ADR-0006](0006-csp-report-only.md) | CSP Report-Only first; enforce only after a clean cycle | Accepted; implementation pending | 2026-10-16 |
+
+Resolved planning questions that did not need their own ADR are recorded in
+[open-questions.md](open-questions.md).
+
+## Conventions
+
+- One decision per record. Number sequentially; never renumber or delete.
+- Statuses follow `Proposed -> Accepted -> Superseded by ADR-XXXX` (or
+  `Deprecated`); use ISO dates (`YYYY-MM-DD`).
+- Record `Status`, `Date`, `Context`, `Decision`, `Alternatives Considered`
+  and `Consequences`. Add evidence links (commit, test, receipt) where they
+  make the record checkable.
+- When a decision changes, write a new ADR that supersedes the old one and
+  update the old record's status. Do not rewrite history.
+- Record the decision and its costs, not a transcript. Plans are working
+  documents and may live outside version control; an ADR is the durable
+  record.
+- Architecture-level choices that need an ADR: a runtime dependency or build
+  step, the deployment path, data or format contracts, the i18n and
+  accessibility model, security headers, privacy and telemetry, and
+  structural UI moves (relocation rather than a local restyle).
+
+Records 0001-0005 were backfilled on 2026-10-17 from the commits, tests,
+receipts and plans that established them. Their `Date` is the date the
+decision took effect, not the date this file was written.

@@ -11,9 +11,12 @@ storage. Everything is a static file plus your browser's local storage.
 | `ts-stats-card` | Floating statistics card position and dock state. |
 | `ts-views` | Saved views, watchlist and budget presets (version 1). |
 | `ts-ranking-view` | Column visibility and row density. |
+| `ts-lang` | Interface language (one of the twelve locale tags). |
+| `ts-providers` | Custom relay providers and their per-model rates. |
 
-These stay in your browser and are never sent anywhere. Clearing site data or
-using the Views and Offline dialogs removes them.
+These stay in your browser and are never sent anywhere. Clearing site data
+removes them; the Views dialog deletes saved views and watchlists, and My
+providers deletes provider records.
 
 ## Network use
 

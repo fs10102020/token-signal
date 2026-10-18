@@ -31,8 +31,10 @@ the cursor (five on phones, five otherwise) with spring-and-repulsion motion, a
 velocity lead ahead of the pointer and a persistent touch dot on touch devices.
 A dashed lock seated inside the plot's lower-right corner freezes the labels in place;
 while locked the chips stay where they are and the pointer passes through to
-the plot. On small phones the allowance measure switch beside the Token
-allowance title uses the short "Allowance" label so it keeps the title's row.
+the plot. On phones the allowance measure switch beside the Token allowance
+title uses the compact "Per $1" / "Allowance" labels; below 386px the heading
+steps down one size so the switch keeps the title's row (Spanish is the longest
+case).
 
 ## Upstream leaderboards
 
@@ -94,6 +96,17 @@ stays unscored and never gets an inferred score.
 Providers live in browser localStorage (`ts-providers`), never enter share
 links and never leave the device. The dialog supports add, edit and delete
 plus JSON export and import of a versioned `{version: 1, providers: [...]}` file; invalid entries are dropped on import.
+
+## Languages
+
+The interface ships twelve locales: English, Simplified Chinese, Spanish,
+Hindi, Arabic, Bengali, Brazilian Portuguese, Russian, Urdu, Indonesian,
+German and Japanese. The footer Language selector applies a locale
+immediately and stores it in `ts-lang`; a `?lang=<tag>` URL parameter is
+authoritative for that load, wins over the stored preference, and is then
+persisted like the other shareable state. Arabic and Urdu switch the document
+to right-to-left (`dir="rtl"`); every other locale stays left-to-right.
+English is the default, and CSV/CLI output stays canonical English.
 
 ## Comparison and export
 

@@ -32,6 +32,58 @@ Release receipts and full evidence live under `review/`; the deployment history 
 - Suites over 150s keep their report line and stay non-fatal; `npm run release`
   aborts on the non-zero exit as it already does for any failed verify.
 
+## 2026-10-16 — i18n-ten-locales (shipped)
+
+- Ten more UI locales — es, hi, ar, bn, pt-BR, ru, ur, id, de and ja — join
+  en and zh-CN for twelve locales in the dependency-free `i18n.js`
+  dictionary, with translated plan names where upstream supplies them,
+  locale-specific plural forms (including Russian's Few) and the zh yi/wan
+  token units.
+- The footer Language selector persists to `ts-lang`; `?lang=<tag>` is
+  authoritative for that load, wins over the stored preference and is then
+  persisted. Arabic and Urdu set `dir="rtl"` on the document; every other
+  locale stays left-to-right.
+- English remains the default and the only language for CSV/CLI output; the
+  standalone build embeds the same dictionary.
+
+## 2026-10-16 — ranking-options-measure (shipped)
+
+- The View menu gains a Confidence column toggle; the density option is hidden
+  where the card layout makes it meaningless.
+- The Token allowance measure switch becomes a fee-chip-style segmented
+  control, with refreshed screenshot baselines.
+
+## 2026-10-15 — pip-undock-tuck-feealign (shipped)
+
+- The docked statistics pill undocks from its repositioned position, with a
+  live progressive tuck and seeded promote.
+- Short-flight morphs scale down under a cap (removing the measured crawl),
+  and tuck state is cleared on every non-dock/release path.
+- Fee-band chips are right-aligned to the panel edge.
+
+## 2026-10-14 — pip-docked-reposition (shipped)
+
+- The docked pill drags vertically while a tap still undocks; keyboard
+  reposition is supported.
+- Dock handoff uses one layout with safe clip endpoints; docked reloads clamp
+  into view, and a frame-0 continuity test guards the morph.
+
+## 2026-10-14 — feature release (shipped)
+
+- Scatter chart zoom, pan and reset.
+- First i18n wave: an `i18n.js` locale module for English and Simplified
+  Chinese, a persisted language toggle, `lang` URL state, CN plan names and
+  yi/wan token units; new `check-i18n` suite.
+- Offline CLI over `model.js` (price, allowance, query, list, show, compare)
+  and a pinned derived downloads pack with a footer dialog.
+- Per-point adoption evidence with methodology expansion, a fee-band selector,
+  column-header sorting and legend click-to-filter, the ≈$0 promotion with its
+  end date, and a sparse-board coverage note.
+- Copy and behavior fixes: legend "Poor", singular result count, CSV Unmetered
+  rate, mapping-vs-allowance confidence, reflective sort arrows,
+  All-configuration row actions and the High-score chip on boards without a
+  threshold.
+
 ## 2026-10-13 — upstream leaderboard boards and custom relay providers (shipped)
 
 - Benchmark selector gains an "Upstream leaderboards" group: 8 boards

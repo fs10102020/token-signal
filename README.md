@@ -1,6 +1,6 @@
 # Token Signal
 
-An English AI subscription value explorer. Public site: https://token-signal-fspersonal.vercel.app (alias: https://token-signal.vercel.app).
+A twelve-locale AI subscription value explorer. Public site: https://token-signal-fspersonal.vercel.app (alias: https://token-signal.vercel.app).
 
 Token Signal compares AI subscription plans by monthly fee, effective token cost, usable allowances, benchmark scores, eligibility conditions and evidence confidence. It is a single static explorer — no accounts, analytics, cookies or server-side storage; preferences live in the browser's local storage.
 
@@ -38,6 +38,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating statistics card |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
+| `i18n.js` | Runtime locale dictionary, interpolation, plurals and number/token formatting (12 locales, RTL) |
 | `views.js` | Saved views and watchlist logic (pure helpers) |
 | `sw.js` | Offline release cache (hosted edition only) |
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
@@ -49,7 +50,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `tests/` | Node unit tests (model, views, chart, catalogue, service worker) |
 | `review/` | Release receipts, review evidence and screenshot baselines |
 
-The runtime is dependency-free: `index.html`, `styles.css`, four ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
+The runtime is dependency-free: `index.html`, `styles.css`, five ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
 
 ## Data
 
@@ -65,15 +66,15 @@ Value tiers use distinct effective token-price thirds within the current selecti
 
 ## UI
 
-A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Details: [docs/features.md](docs/features.md).
+A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Twelve locales (en, zh-CN, es, hi, ar, bn, pt-BR, ru, ur, id, de, ja) ship in one dependency-free dictionary: the footer Language selector persists to `ts-lang`, `?lang=<tag>` overrides it for a load and is persisted, and Arabic and Urdu render right-to-left. CSV and CLI output stay canonical English. Details: [docs/features.md](docs/features.md).
 
 ## Verification
 
-`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 17 serial browser suites (about 189 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`. Baselines are fail-closed: the performance, motion and screenshot suites exit 1 on a missing baseline (they never create one) and must be initialized deliberately with `--init-baseline`.
+`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 24 serial browser suites (about 254 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`. Baselines are fail-closed: the performance, motion and screenshot suites exit 1 on a missing baseline (they never create one) and must be initialized deliberately with `--init-baseline`.
 
 ## Current release
 
-boards-and-providers (2026-10-13), deployment `dpl_EWvwziduuGftj9wM73pWUJ8zkJaG`, live on both production aliases. Receipt: `review/release-2026-10-13-boards-and-providers/`.
+`DEPLOYMENT.md` is the single source of truth for the current production release and the receipt index; the staged release updates it. This file does not duplicate the deployment id or date.
 
 ## Pending work
 
@@ -85,6 +86,7 @@ boards-and-providers (2026-10-13), deployment `dpl_EWvwziduuGftj9wM73pWUJ8zkJaG`
 ## Documentation
 
 - `docs/features.md`, `docs/keyboard.md`, `docs/privacy.md`, `docs/accessibility.md` — feature, keyboard, privacy and accessibility documentation
+- `docs/decisions/` — dated architecture decision records and resolved open questions
 - `docs/data-update.md` — the pricing and catalogue adoption runbook
 - `docs/conventions.md` — the English summary of the upstream computation conventions and the data import contract
 - `AGENTS.md` — working guide for agents operating this repository

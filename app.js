@@ -212,11 +212,15 @@ function describeWith(el,id,active){
   if(active)ids.add(id);else ids.delete(id);
   if(ids.size)el.setAttribute('aria-describedby',[...ids].join(' '));else el.removeAttribute('aria-describedby');
 }
+function clearResultsStatus(){
+  const status=$('#results-status');
+  if(status?.textContent)status.textContent='';
+}
 function announceResults(delay=0){
   clearTimeout(resultsTimer);
-  if(rangeError(state))return;
+  if(rangeError(state)){clearResultsStatus();return;}
   resultsTimer=setTimeout(()=>{
-    if(rangeError(state))return;
+    if(rangeError(state)){clearResultsStatus();return;}
     const count=selection.rows.length,sort=$('#sort').selectedOptions[0].textContent;
     const summary=count?tCount('announce.results',count,{count,from:(page-1)*pageSize+1,to:Math.min(page*pageSize,count),sort}):t('announce.none');
     const status=$('#results-status');
@@ -257,7 +261,7 @@ function render(){
     if(active)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
     describeWith(input,'filter-validation',active);
   }
-  if(issues.length)clearTimeout(resultsTimer);
+  if(issues.length){clearTimeout(resultsTimer);clearResultsStatus();}
   const hasRange=state.scoreMin!==''||state.scoreMax!=='';
   $('#unscored').disabled=hasRange||state.frontier;
   const hint=$('#unscored-hint');

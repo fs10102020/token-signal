@@ -535,3 +535,11 @@ test('currency labels never leak null, NaN or Infinity',()=>{
   assert.equal(money(39,'0'),'$39');
   assert.ok(!/NaN|Infinity/.test(csvFor(all.slice(0,3),defaults,meta)));
 });
+
+test('adopted offer-term evidence cites the canonical upstream owner',()=>{
+  for(const [id,term] of Object.entries(meta.offerTerms)){
+    assert.match(term.source,/^https:\/\/github\.com\/Fei2411\/real-api-pricing\/blob\/[a-f0-9]{40}\/data\/adopted\.csv$/,id);
+    assert.ok(!term.source.includes('FeiZhuLulu'),`${id} still cites the retired FeiZhuLulu redirect`);
+  }
+  assert.equal(JSON.stringify(meta).includes('FeiZhuLulu'),false,'metadata must cite the canonical owner everywhere');
+});

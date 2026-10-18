@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import { expandConfigurations, scoreOf, BOARD_BENCHMARKS } from '../model.js';
+import { configurationsUrl, fetchConfigurations, groupRows, UPSTREAM_OWNER } from '../scripts/build-board-configs.mjs';
 
 const cfg = JSON.parse(fs.readFileSync(new URL('../data/board-configurations.json', import.meta.url)));
 
@@ -55,4 +57,46 @@ test('points without configs and non-board benchmarks pass through untouched', (
   const p = { id: 'y', model: 'claude-opus-5.5', display: 'Y' };
   const arr = [p];
   assert.equal(expandConfigurations(arr, cfg, 'aa-intelligence-4.3'), arr);
+});
+
+test('board configuration source uses the canonical upstream owner', () => {
+  assert.equal(UPSTREAM_OWNER, 'Fei2411');
+  assert.equal(
+    configurationsUrl('abc123'),
+    'https://raw.githubusercontent.com/Fei2411/real-api-pricing/abc123/derived/benchmark-configurations.json',
+  );
+});
+
+test('groupRows groups by board and model without dropping configurations', () => {
+  const rows = [
+    { board: 'board-a', model: 'model-1', configuration_id: 'a1', variant: 'max', score: 51, score_is_estimated: false, score_is_self_reported: true },
+    { board: 'board-a', model: 'model-1', configuration_id: 'a2', variant: 'low', score: 47, score_is_estimated: true },
+    { board: 'board-b', model: 'model-2', configuration_id: 'b1', score: null },
+  ];
+  const out = groupRows(rows);
+  assert.deepEqual(Object.keys(out.boards), ['board-a', 'board-b']);
+  assert.equal(out.boards['board-a']['model-1'].length, 2);
+  assert.equal(out.boards['board-a']['model-1'][0].configuration_id, 'a1');
+  assert.equal(out.boards['board-a']['model-1'][0].self_reported, true);
+  assert.equal(out.boards['board-a']['model-1'][1].estimated, true);
+  assert.equal(out.boards['board-b']['model-2'][0].score, null);
+  assert.equal(
+    Object.values(out.boards).reduce((n, b) => n + Object.values(b).reduce((m, list) => m + list.length, 0), 0),
+    rows.length,
+  );
+});
+
+test('fetchConfigurations aborts a stalled upstream request', async () => {
+  const server = http.createServer(() => {});
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await assert.rejects(
+      fetchConfigurations(`http://127.0.0.1:${port}/stall`, { timeoutMs: 80 }),
+      /Timed out after 80 ms fetching/,
+    );
+  } finally {
+    server.closeAllConnections?.();
+    await new Promise(resolve => server.close(resolve));
+  }
 });

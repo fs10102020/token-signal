@@ -52,7 +52,7 @@ The `scripts/check-*.mjs` suites encode the approved layout and behavior; keep t
 - Explorer header: title left, quick-view presets right-aligned to the graph panel's right edge, actions right. Presets never wrap (they scroll); the expanded chart keeps the toolbar on the same row with a visible gap.
 - Chart: fixed data points; hover highlights, click/tap or keyboard selects into a stationary panel below the plot. Label modes: None (default), static Frontier chips with dashed connectors, and All — floating chips that trail the mouse or an 8px touch drag with spring/repulsion physics (the only sanctioned per-frame loop; it clamps inside the plot, stops itself when settled, and shows a persistent touch dot plus a lock/unlock button seated inside the plot's lower-right corner). Legacy `labels=nearby`/`labels=all` links migrate to None.
 - Floating statistics card (only at >=761px and >=4:3): PiP drag with momentum, release-only docking (>=24px past a horizontal edge after moving toward it), device-local position under `ts-stats-card`, keyboard-operable tab. Docking/undocking never scales or reflows content — slide + clip-path window + content blur/fade, chevron pops in late, and the whole choreography runs both ways. Keep the base `.stats-dock { display:none }` so narrow layouts never render it.
-- Ranking header: title with sort and the view trigger beside it, simplified `Value: ● Great ● Okay ● Bad` legend right-aligned, controls centered on phones. Model names keep the value-grade colors (`--ok`/`--warn`/`--bad`, neutral when unmetered); the effective-cost value stays plain.
+- Ranking header: title with sort and the view trigger beside it, simplified `Value: ● Great ● Okay ● Poor` legend right-aligned, controls centered on phones. Model names keep the value-grade colors (`--ok`/`--warn`/`--bad`, neutral when unmetered); the effective-cost value stays plain.
 - Controls belong to four documented families (buttons / inline-ghost / chips-segments / selects-inputs) with token radii (`--radius-*`) and the `--control` floor (40px fine pointer, 44px coarse/<=760px), plus the documented phone chart-header 32px exception. Chip-shaped controls keep two distinct selection roles; do not collapse them into one visual language:
 
   | Role | Controls | Hover | Selected |
@@ -77,7 +77,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
 - `npm run preflight` covers syntax, unit tests, data/metadata/integrity validation, whitespace and the deploy-allowlist check.
-- `npm run verify` rebuilds the standalone and runs the 17 browser suites serially under an exclusive lock; artifacts land in `qa/`.
+- `npm run verify` rebuilds the standalone and runs the 24 browser suites serially under an exclusive lock; artifacts land in `qa/`.
 - Run browser suites serially on this host. Use the existing Playwright installation and `/usr/bin/chromium`; `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` accept alternate locations. Give individual runs a fresh `QA_OUTPUT` outside the public package.
 - `TEST_URL` selects a local or deployed target; `LIVE_REFRESH=1` exercises the real upstream refresh separately from mocked failure paths.
 - Rebuild the standalone (`python3 scripts/build-standalone.py`) after any HTML/CSS/JS/data/asset change and check it in the general and chart suites.

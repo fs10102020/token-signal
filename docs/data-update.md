@@ -23,13 +23,19 @@ reviewed adoption. Upstream movement alone is never a reason to adopt.
    atomically and rewrites `data/integrity.json`.
 5. **Verify.** `npm run preflight` (checks the integrity manifest),
    `python3 scripts/build-standalone.py`, `npm run verify`, then commit and
-   release through `npm run release --execute`.
+   release through `npm run release -- --execute`.
 
 Catalogue refreshes follow the same rule: `python3 scripts/catalogue-aa.py
-<saved-leaderboard.html> --version 4.2|4.3|4.3.2` refreshes only previously
-reviewed slugs, preserves the previous catalogue, and refuses partial pages or
-unverifiable index versions. Fixture regressions live in
-`tests/catalogue.test.mjs` under `tests/fixtures/`.
+<saved-leaderboard.html> --version 4.3.2` requires the explicit reviewed
+version, verifies it against AA's live methodology page (or
+`--methodology <saved-page>` for an offline run), refreshes only previously
+reviewed slugs, preserves the previous catalogue, and refuses partial pages,
+version mismatches or an unverifiable methodology. A successful refresh writes
+`data/catalogue-adoption.json` (or `--receipt <path>`) recording the input
+hash, methodology source and version, previous catalogue, reviewed/refreshed/
+unmatched counts and changed mappings; run `node scripts/write-integrity.mjs`
+afterwards because the receipt is a new adopted data file. Fixture regressions
+live in `tests/catalogue.test.mjs` under `tests/fixtures/`.
 
 Live upstream Refresh in the browser is separate from this pipeline: it
 validates a fetched snapshot against the loaded shape before replacing memory,
@@ -66,11 +72,12 @@ to both maps the score drops by about six points on average (`gpt-5.6-sol`
 different index versions are therefore not comparable and are never filled
 from one another. Guards in place:
 
-- `scripts/catalogue-aa.py` refuses to mix scales: it errors when the
-  requested `--version` differs from the live page's version, when the live
-  version cannot be verified, and when the page names v4.3 without an
-  explicit reviewed `--version`; a v4.3.2 write additionally requires the
-  methodology page to confirm the 4.3.2 revision.
+- `scripts/catalogue-aa.py` refuses to mix scales: `--version` is required,
+  must be one of 4.2, 4.3 or 4.3.2, and must equal the version named by AA's
+  methodology page. The script refuses when the methodology page cannot be
+  read or names no version, and records the methodology source and hash in the
+  catalogue and adoption receipt. It no longer depends on the leaderboard's
+  removed "Updated to Intelligence Index" banner.
 - Catalogue refreshes update only previously reviewed slugs, by exact match;
   a new release is never fuzzy-matched.
 - The app keeps per-version selectors and score maps separate and renders
@@ -89,10 +96,12 @@ reviewing a candidate commit.
 
 `node scripts/build-board-configs.mjs` regenerates the per-configuration
 table behind the All-configurations view. It fetches
-`derived/benchmark-configurations.json` from the real-api-pricing repository
-at `$PRICING_COMMIT` (default: the pinned commit in the script) and regroups
+`derived/benchmark-configurations.json` from the canonical
+`Fei2411/real-api-pricing` repository at `$PRICING_COMMIT` (default: the
+pinned commit in the script) with a 30-second timeout (`$PRICING_TIMEOUT_MS`
+overrides it), then regroups
 the rows by board, then by model, into `data/board-configurations.json`
-(`{generatedAt, boards}`; 8 boards, ~292 models, ~177 KB). Each entry keeps
+(`{generatedAt, boards}`; 8 boards, ~292 models, ~245 KB). Each entry keeps
 the configuration id, variant, harness, reasoning effort, service mode,
 score and score interval, estimate/self-report flags and per-task costs.
 

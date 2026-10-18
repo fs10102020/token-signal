@@ -4100,7 +4100,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_5x::gpt-5.6-sol": {
@@ -4110,7 +4110,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_20x::gpt-5.6-sol": {
@@ -4120,7 +4120,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_plus::gpt-5.6-luna": {
@@ -4130,7 +4130,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 7.058 billion tokens over four weeks. The source revises the earlier 7.511B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4144,7 +4144,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 35.291 billion tokens over four weeks. The source revises the earlier 37.556B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4158,7 +4158,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 141.163 billion tokens over four weeks. The source revises the earlier 150.222B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4172,7 +4172,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_plus::gpt-6-sol": {
@@ -4182,7 +4182,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 1.1 billion tokens over four weeks. The source revises the earlier 1.048B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4196,7 +4196,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 9.203 billion tokens over four weeks. The source revises the earlier 9.177B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4210,7 +4210,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Local Codex sample: 55.53 million raw tokens consumed 31 percentage points of the weekly quota. At source list prices of $0.10 cached / $2 input / $10 output per million tokens, conversion gives 870 million tokens over four weeks.",
@@ -4224,7 +4224,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "devin_max::gpt-6-astra": {
@@ -4234,7 +4234,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "devin_max::claude-opus-5.5": {
@@ -4244,7 +4244,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "droid_max::claude-opus-5.5": {
@@ -4254,7 +4254,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Droid Max uses a local Opus 5.5 sample: 72.17 million raw tokens consumed 8 percentage points of the weekly allowance. Converted list-price worth implies 5.052 billion tokens over four weeks.",
@@ -4268,7 +4268,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Low-confidence community estimate: $160 monthly API list-price worth divided by the Anthropic blended rate gives 382 million tokens. No independent dashboard or token breakdown was supplied.",
@@ -4282,7 +4282,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 2.581 billion tokens over four weeks. The source revises the earlier 2.241B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4296,7 +4296,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Community sample: 95.60 million raw tokens covered 21.70 percentage points of weekly usage, restricted to segments with at least 95% Gemini 3.6 Flash. Converted API list-price worth gives 2.489B tokens over four weeks at the low-cache workload. One contributor and a partial quota window support medium confidence; Ultra tiers were not derived."
@@ -4309,7 +4309,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 12.905 billion tokens over four weeks. The source revises the earlier 11.205B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4323,7 +4323,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 51.62 billion tokens over four weeks. The source revises the earlier 44.82B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4337,7 +4337,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 2.589 billion tokens over four weeks. The source revises the earlier 1.8780000000000001B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4351,7 +4351,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_5x::claude-opus-5": {
@@ -4361,7 +4361,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_20x::claude-fable-5.1": {
@@ -4371,7 +4371,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_20x::claude-opus-5.5": {
@@ -4381,7 +4381,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 31.538 billion tokens over four weeks. The source revises the earlier 30.169999999999998B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4395,7 +4395,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 18.334 billion tokens over four weeks. The source revises the earlier 15.769B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4409,7 +4409,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 3.054 billion tokens over four weeks. The source revises the earlier 2.899B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4433,7 +4433,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 0.516 billion tokens over four weeks. The source revises the earlier 0.509B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4447,7 +4447,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 2.06 billion tokens over four weeks. The source revises the earlier 2.04B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4461,7 +4461,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 5.16 billion tokens over four weeks. The source revises the earlier 5.09B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4475,7 +4475,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "supergrok::grok-4.7": {
@@ -4485,7 +4485,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 0.572 billion tokens over four weeks. The source revises the earlier 0.497B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4499,7 +4499,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 2.29 billion tokens over four weeks. The source revises the earlier 1.9899999999999998B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4513,7 +4513,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 5.72 billion tokens over four weeks. The source revises the earlier 4.970000000000001B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -4527,7 +4527,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_ultra_fast::grok-4.6": {
@@ -4537,7 +4537,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro::grok-4.6": {
@@ -4547,7 +4547,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro_plus::grok-4.6": {
@@ -4557,7 +4557,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_ultra::claude-opus-5.5": {
@@ -4579,7 +4579,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_moderato_cn::kimi-k3": {
@@ -4591,7 +4591,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_allegro_cn::kimi-k3": {
@@ -4603,7 +4603,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_allegretto_cn::kimi-k2.7-code": {
@@ -4615,7 +4615,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_moderato_cn::kimi-k2.7-code": {
@@ -4627,7 +4627,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_andante_cn::kimi-k2.7-code": {
@@ -4639,7 +4639,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "kimi_allegro_cn::kimi-k2.7-code": {
@@ -4651,7 +4651,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_peak::glm-5.3": {
@@ -4663,7 +4663,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_mid::glm-5.3": {
@@ -4675,7 +4675,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_offpeak::glm-5.3": {
@@ -4687,7 +4687,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_peak::glm-5.3-flash": {
@@ -4699,7 +4699,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_mid::glm-5.3-flash": {
@@ -4711,7 +4711,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_new_offpeak::glm-5.3-flash": {
@@ -4723,7 +4723,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_peak::glm-5.3": {
@@ -4736,7 +4736,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_mid::glm-5.3": {
@@ -4749,7 +4749,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_offpeak::glm-5.3": {
@@ -4762,7 +4762,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_peak::glm-5.3-flash": {
@@ -4775,7 +4775,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_mid::glm-5.3-flash": {
@@ -4788,7 +4788,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_lite_cn_old_offpeak::glm-5.3-flash": {
@@ -4801,7 +4801,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_peak::glm-5.3": {
@@ -4813,7 +4813,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_mid::glm-5.3": {
@@ -4825,7 +4825,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_offpeak::glm-5.3": {
@@ -4837,7 +4837,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_peak::glm-5.3-flash": {
@@ -4849,7 +4849,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_mid::glm-5.3-flash": {
@@ -4861,7 +4861,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_new_offpeak::glm-5.3-flash": {
@@ -4873,7 +4873,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_peak::glm-5.3": {
@@ -4886,7 +4886,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_mid::glm-5.3": {
@@ -4899,7 +4899,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_offpeak::glm-5.3": {
@@ -4912,7 +4912,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_peak::glm-5.3-flash": {
@@ -4925,7 +4925,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_mid::glm-5.3-flash": {
@@ -4938,7 +4938,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_pro_cn_old_offpeak::glm-5.3-flash": {
@@ -4951,7 +4951,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_peak::glm-5.3": {
@@ -4963,7 +4963,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_mid::glm-5.3": {
@@ -4975,7 +4975,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_offpeak::glm-5.3": {
@@ -4987,7 +4987,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_peak::glm-5.3-flash": {
@@ -4999,7 +4999,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_mid::glm-5.3-flash": {
@@ -5011,7 +5011,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_new_offpeak::glm-5.3-flash": {
@@ -5023,7 +5023,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_peak::glm-5.3": {
@@ -5036,7 +5036,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_mid::glm-5.3": {
@@ -5049,7 +5049,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_offpeak::glm-5.3": {
@@ -5062,7 +5062,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_peak::glm-5.3-flash": {
@@ -5075,7 +5075,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_mid::glm-5.3-flash": {
@@ -5088,7 +5088,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "glm_coding_max_cn_old_offpeak::glm-5.3-flash": {
@@ -5101,7 +5101,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_plus_cn::minimax-m3": {
@@ -5111,7 +5111,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_max_cn::minimax-m3": {
@@ -5121,7 +5121,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_ultra_cn::minimax-m3": {
@@ -5131,7 +5131,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_plus_global::minimax-m3": {
@@ -5141,7 +5141,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_max_global::minimax-m3": {
@@ -5151,7 +5151,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_ultra_global::minimax-m3": {
@@ -5161,7 +5161,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "aliyun_coding_pro_cn::qwen3.7-plus": {
@@ -5171,7 +5171,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "aliyun_coding_pro_global::qwen3.7-plus": {
@@ -5181,7 +5181,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "opencode_go::grok-4.6": {
@@ -5191,7 +5191,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5205,7 +5205,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5219,7 +5219,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5233,7 +5233,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5247,7 +5247,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5261,7 +5261,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5275,7 +5275,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5289,7 +5289,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5303,7 +5303,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5317,7 +5317,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5331,7 +5331,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5345,7 +5345,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5359,7 +5359,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5373,7 +5373,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5387,7 +5387,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5401,7 +5401,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5415,7 +5415,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5431,7 +5431,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5448,7 +5448,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5463,7 +5463,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5477,7 +5477,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5491,7 +5491,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5505,7 +5505,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5520,7 +5520,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5535,7 +5535,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5550,7 +5550,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5565,7 +5565,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5579,7 +5579,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5593,7 +5593,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5608,7 +5608,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5623,7 +5623,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5638,7 +5638,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5653,7 +5653,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5669,7 +5669,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5684,7 +5684,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5700,7 +5700,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5716,7 +5716,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5731,7 +5731,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5746,7 +5746,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5761,7 +5761,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5776,7 +5776,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5791,7 +5791,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5806,7 +5806,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5821,7 +5821,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5837,7 +5837,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5852,7 +5852,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5867,7 +5867,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5882,7 +5882,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5897,7 +5897,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5912,7 +5912,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5927,7 +5927,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5942,7 +5942,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5957,7 +5957,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5972,7 +5972,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -5987,7 +5987,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6003,7 +6003,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6019,7 +6019,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6034,7 +6034,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6051,7 +6051,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6067,7 +6067,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6084,7 +6084,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6100,7 +6100,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6115,7 +6115,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6130,7 +6130,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6145,7 +6145,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6160,7 +6160,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6175,7 +6175,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6190,7 +6190,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6205,7 +6205,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6220,7 +6220,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6235,7 +6235,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6250,7 +6250,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6265,7 +6265,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6280,7 +6280,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6295,7 +6295,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6310,7 +6310,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6325,7 +6325,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6340,7 +6340,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6355,7 +6355,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6370,7 +6370,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6385,7 +6385,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6400,7 +6400,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6415,7 +6415,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6430,7 +6430,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6445,7 +6445,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6460,7 +6460,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
@@ -6475,7 +6475,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::deepseek-v4-flash": {
@@ -6485,7 +6485,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::deepseek-v4-pro": {
@@ -6495,7 +6495,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::glm-5.3": {
@@ -6505,7 +6505,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::glm-5.3-flash": {
@@ -6515,7 +6515,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::glm-5.2": {
@@ -6525,7 +6525,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::glm-5.1": {
@@ -6535,7 +6535,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::kimi-k3": {
@@ -6545,7 +6545,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::kimi-k2.7-code": {
@@ -6555,7 +6555,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::minimax-m3": {
@@ -6565,7 +6565,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_pro::minimax-m2.7": {
@@ -6575,7 +6575,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::deepseek-v4.1-flash": {
@@ -6585,7 +6585,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::deepseek-v4-flash": {
@@ -6595,7 +6595,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::deepseek-v4-pro": {
@@ -6605,7 +6605,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::glm-5.3": {
@@ -6615,7 +6615,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::glm-5.3-flash": {
@@ -6625,7 +6625,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::glm-5.2": {
@@ -6635,7 +6635,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::glm-5.1": {
@@ -6645,7 +6645,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::kimi-k3": {
@@ -6655,7 +6655,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::kimi-k2.7-code": {
@@ -6665,7 +6665,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::minimax-m3": {
@@ -6675,7 +6675,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "ollama_max::minimax-m2.7": {
@@ -6685,7 +6685,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_mini_cn::step-3.5-flash": {
@@ -6697,7 +6697,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_mini_cn::step-3.7-flash": {
@@ -6709,7 +6709,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_mini_cn::step-5-preview": {
@@ -6721,7 +6721,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_plus_cn::step-3.5-flash": {
@@ -6733,7 +6733,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_plus_cn::step-3.7-flash": {
@@ -6745,7 +6745,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_plus_cn::step-5-preview": {
@@ -6757,7 +6757,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_pro_cn::step-3.5-flash": {
@@ -6769,7 +6769,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_pro_cn::step-3.7-flash": {
@@ -6781,7 +6781,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_pro_cn::step-5-preview": {
@@ -6793,7 +6793,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_max_cn::step-3.5-flash": {
@@ -6805,7 +6805,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_max_cn::step-3.7-flash": {
@@ -6817,7 +6817,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "stepfun_max_cn::step-5-preview": {
@@ -6829,7 +6829,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_day::mimo-v2.6-pro": {
@@ -6839,7 +6839,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_night::mimo-v2.6-pro": {
@@ -6851,7 +6851,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_day::mimo-v2.6-flash": {
@@ -6861,7 +6861,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_night::mimo-v2.6-flash": {
@@ -6873,7 +6873,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_day::mimo-v2.5-pro": {
@@ -6883,7 +6883,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_night::mimo-v2.5-pro": {
@@ -6895,7 +6895,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_day::mimo-v2.5": {
@@ -6905,7 +6905,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_lite_night::mimo-v2.5": {
@@ -6917,7 +6917,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_day::mimo-v2.6-pro": {
@@ -6927,7 +6927,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_night::mimo-v2.6-pro": {
@@ -6939,7 +6939,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_day::mimo-v2.6-flash": {
@@ -6949,7 +6949,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_night::mimo-v2.6-flash": {
@@ -6961,7 +6961,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_day::mimo-v2.5-pro": {
@@ -6971,7 +6971,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_night::mimo-v2.5-pro": {
@@ -6983,7 +6983,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_day::mimo-v2.5": {
@@ -6993,7 +6993,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_standard_night::mimo-v2.5": {
@@ -7005,7 +7005,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_day::mimo-v2.6-pro": {
@@ -7015,7 +7015,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_night::mimo-v2.6-pro": {
@@ -7027,7 +7027,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_day::mimo-v2.6-flash": {
@@ -7037,7 +7037,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_night::mimo-v2.6-flash": {
@@ -7049,7 +7049,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_day::mimo-v2.5-pro": {
@@ -7059,7 +7059,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_night::mimo-v2.5-pro": {
@@ -7071,7 +7071,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_day::mimo-v2.5": {
@@ -7081,7 +7081,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_pro_night::mimo-v2.5": {
@@ -7093,7 +7093,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_day::mimo-v2.6-pro": {
@@ -7103,7 +7103,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_night::mimo-v2.6-pro": {
@@ -7115,7 +7115,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_day::mimo-v2.6-flash": {
@@ -7125,7 +7125,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_night::mimo-v2.6-flash": {
@@ -7137,7 +7137,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_day::mimo-v2.5-pro": {
@@ -7147,7 +7147,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_night::mimo-v2.5-pro": {
@@ -7159,7 +7159,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_day::mimo-v2.5": {
@@ -7169,7 +7169,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_token_max_night::mimo-v2.5": {
@@ -7181,7 +7181,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_m_plan_go_cn::minimax-m3.1-flash-preview": {
@@ -7193,7 +7193,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Provisional China M Plan estimate. The Go sample used 23.97 million raw tokens across a displayed 6-percentage-point change, implying about 1.598B tokens over four weeks. The source sensitivity range is 1.370B to 1.918B before other errors.",
@@ -7211,7 +7211,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "billingCycle": "annual",
       "upfrontCurrency": "CNY",
@@ -7232,7 +7232,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Provisional China M Plan estimate. The Go sample used 23.97 million raw tokens across a displayed 6-percentage-point change, implying about 1.598B tokens over four weeks. The source sensitivity range is 1.370B to 1.918B before other errors.",
@@ -7250,7 +7250,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "billingCycle": "annual",
       "upfrontCurrency": "CNY",
@@ -7271,7 +7271,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Provisional China M Plan estimate. The Go sample used 23.97 million raw tokens across a displayed 6-percentage-point change, implying about 1.598B tokens over four weeks. The source sensitivity range is 1.370B to 1.918B before other errors.",
@@ -7289,7 +7289,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "billingCycle": "annual",
       "upfrontCurrency": "CNY",
@@ -7308,7 +7308,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_plus::gpt-5.5": {
@@ -7318,7 +7318,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_5x::gpt-5.6-terra": {
@@ -7328,7 +7328,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_5x::gpt-5.5": {
@@ -7338,7 +7338,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_20x::gpt-5.6-terra": {
@@ -7348,7 +7348,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "chatgpt_pro_20x::gpt-5.5": {
@@ -7358,7 +7358,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_pro::claude-sonnet-5": {
@@ -7368,7 +7368,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 6.4725 billion tokens over four weeks. The source revises the earlier 4.695B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -7384,7 +7384,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 2.589 billion tokens over four weeks. The source revises the earlier 1.8780000000000001B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -7398,7 +7398,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_20x::claude-opus-4.8": {
@@ -7408,7 +7408,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_20x::claude-fable-5": {
@@ -7418,7 +7418,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_5x::claude-sonnet-5": {
@@ -7428,7 +7428,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_5x::claude-fable-5": {
@@ -7438,7 +7438,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_max_5x::claude-fable-5.1": {
@@ -7448,7 +7448,7 @@
       "renewalPrice": null,
       "startsOn": "2026-09-14",
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "claude_pro::claude-sonnet-5.5": {
@@ -7518,7 +7518,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_ultra::composer-2.5": {
@@ -7528,7 +7528,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_ultra::grok-4.5": {
@@ -7538,7 +7538,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro::composer-2.5": {
@@ -7548,7 +7548,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro_plus::composer-2.5": {
@@ -7558,7 +7558,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "supergrok_heavy::grok-4.5": {
@@ -7568,7 +7568,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 5.16 billion tokens over four weeks. The source revises the earlier 5.09B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -7582,7 +7582,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "The latest adopted allowance is 0.516 billion tokens over four weeks. The source revises the earlier 0.509B estimate using new evidence or workload normalization; the monthly fee is unchanged.",
@@ -7596,7 +7596,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.1.",
@@ -7611,7 +7611,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.",
@@ -7626,7 +7626,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 5.",
@@ -7641,7 +7641,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 4.8.",
@@ -7656,7 +7656,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Sonnet 5.5.",
@@ -7671,7 +7671,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Astra.",
@@ -7686,7 +7686,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Sol.",
@@ -7701,7 +7701,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.04 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Luna.",
@@ -7716,7 +7716,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 1.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Sol.",
@@ -7731,7 +7731,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Terra.",
@@ -7746,7 +7746,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.08 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Luna.",
@@ -7761,7 +7761,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.8 Flash.",
@@ -7776,7 +7776,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.7 Flash.",
@@ -7791,7 +7791,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.7.",
@@ -7806,7 +7806,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.6.",
@@ -7821,7 +7821,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Inkling.",
@@ -7836,7 +7836,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Mistral Medium 3.5.",
@@ -7851,7 +7851,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.06 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3 Flash.",
@@ -7866,7 +7866,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3.",
@@ -7881,7 +7881,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2.",
@@ -7896,7 +7896,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.84 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2 Fast.",
@@ -7911,7 +7911,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 1.2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Kimi K3.",
@@ -7926,7 +7926,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Qwen3.8 Max.",
@@ -7941,7 +7941,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.24 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Nemotron 3 Ultra.",
@@ -7956,7 +7956,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of DeepSeek V4.1 Flash.",
@@ -7971,7 +7971,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
         "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of MiniMax M3.",
@@ -7986,7 +7986,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "minimax_token_plus_global::minimax-m2.7": {
@@ -7996,7 +7996,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_ultra_composer_fast::composer-2.5": {
@@ -8006,7 +8006,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro_composer_fast::composer-2.5": {
@@ -8016,7 +8016,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "cursor_pro_plus_composer_fast::composer-2.5": {
@@ -8026,7 +8026,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "devin_pro::swe-2": {
@@ -8036,7 +8036,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": "2026-10-31",
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v41_flash_offpeak::deepseek-v4.1-flash": {
@@ -8046,7 +8046,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v41_flash_peak::deepseek-v4.1-flash": {
@@ -8056,7 +8056,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v4_flash_offpeak::deepseek-v4-flash": {
@@ -8066,7 +8066,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v4_flash_peak::deepseek-v4-flash": {
@@ -8076,7 +8076,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v4_pro_offpeak::deepseek-v4-pro": {
@@ -8086,7 +8086,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "deepseek_v4_pro_peak::deepseek-v4-pro": {
@@ -8096,7 +8096,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "openai_sol_api::gpt-5.6-sol": {
@@ -8106,7 +8106,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "xai_grok46_api::grok-4.6": {
@@ -8116,7 +8116,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "xai_grok47_api::grok-4.7": {
@@ -8126,7 +8126,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_v26_pro_api::mimo-v2.6-pro": {
@@ -8136,7 +8136,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_v26_flash_api::mimo-v2.6-flash": {
@@ -8146,7 +8146,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "mimo_v26_pro_ultraspeed_api::mimo-v2.6-pro-ultraspeed": {
@@ -8156,7 +8156,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_opus5_api::claude-opus-5": {
@@ -8166,7 +8166,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_sonnet5_api::claude-sonnet-5": {
@@ -8176,7 +8176,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_fable5_api::claude-fable-5": {
@@ -8186,7 +8186,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_fable51_api::claude-fable-5.1": {
@@ -8196,7 +8196,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_opus55_api::claude-opus-5.5": {
@@ -8206,7 +8206,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "anthropic_sonnet55_api::claude-sonnet-5.5": {
@@ -8236,7 +8236,7 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
     "openai_luna_api::gpt-5.6-luna": {
@@ -8246,13 +8246,13 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": null,
-      "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     }
   },
   "introductoryAudit": {
     "checkedAt": "2026-10-01",
-    "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
+    "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
     "result": "No verified introductory offers in the adopted snapshot. Annual-billing discounts, regional prices and unmetered promotions are not standalone introductory subscriptions."
   },
   "categoricalColors": {
@@ -16522,7 +16522,7 @@
     }
   },
   "pricingConventions": {
-    "source": "https://github.com/FeiZhuLulu/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/conventions.json",
+    "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/conventions.json",
     "checkedAt": "2026-10-01",
     "monthWeeks": 4,
     "cnyPerUsd": 6.7787,

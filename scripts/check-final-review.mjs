@@ -103,9 +103,22 @@ try{
     await p.locator('#search').fill('no-matching-model');await p.clock.runFor(300);await expect(status).toHaveText('No matching options.');
     await p.locator('#search').fill('SWE-2');await p.clock.runFor(300);await expect(p.locator('#page-label')).toContainText('of 1 option');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Best value.');
     await p.locator('#search').fill('claude');await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('20');
-    const before=await status.textContent();await p.clock.runFor(500);await expect(status).toHaveText(before);
+    await expect(status).toBeEmpty();await p.clock.runFor(500);await expect(status).toBeEmpty();
     await p.locator('#reset').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
     const reset=await status.textContent();await p.locator('#theme-mode').selectOption('light');await p.locator('#chart-labels').selectOption('frontier');await p.locator('.compare-checkbox').first().check();await p.setViewportSize({width:1250,height:1000});await p.clock.runFor(500);await expect(status).toHaveText(reset);
+  },true);
+  await check('Invalid ranges clear stale results status and recovery announces exactly once',async p=>{
+    const status=p.locator('#results-status');await expect(status).toBeEmpty();
+    await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText('matching options.');
+    await p.evaluate(()=>{window.statusMutations=[];new MutationObserver(()=>statusMutations.push(document.querySelector('#results-status').textContent)).observe(document.querySelector('#results-status'),{childList:true,subtree:true,characterData:true})});
+    await p.locator('#price-min').fill('100');await expect(status).toBeEmpty();
+    await p.clock.runFor(500);await expect(status).toBeEmpty();
+    await p.locator('#price-min').fill('101');await p.clock.runFor(500);await expect(status).toBeEmpty();
+    assert.deepEqual(await p.evaluate(()=>statusMutations),['']);
+    await p.locator('#price-min').fill('');await p.clock.runFor(299);await expect(status).toBeEmpty();await p.clock.runFor(1);
+    const message=await status.textContent();assert.match(message,/^\d+ matching options?\. Showing 1 to \d+\. Sorted by Best value\.$/);
+    assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
+    await p.clock.runFor(500);assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
   },true);
   await check('Comparison selection retains keyboard focus and can be toggled twice',async p=>{
     const checkbox=p.locator('.compare-checkbox').first();

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const fixtures=path.join(root,'tests','fixtures');
 const renamedKey=fs.readFileSync(path.join(fixtures,'renamed-model.txt'),'utf8').trim().split('\n')[0];
+const sha256=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 function isolatedDataDir(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ts-catalogue-'));
@@ -20,8 +22,11 @@ function isolatedDataDir(){
   }
   return dir;
 }
-function runParser(fixture,dataDir,version='4.2'){
-  return spawnSync('python3',['scripts/catalogue-aa.py',path.join(fixtures,fixture),'--version',version,'--out-dir',dataDir],{cwd:root,encoding:'utf8'});
+function runParser(fixture,dataDir,{version='4.2',methodology='aa-methodology-4.2.html',receipt}={}){
+  const args=['scripts/catalogue-aa.py',path.join(fixtures,fixture),'--out-dir',dataDir,'--methodology',path.join(fixtures,methodology)];
+  if(version!==null)args.push('--version',version);
+  if(receipt)args.push('--receipt',receipt);
+  return spawnSync('python3',args,{cwd:root,encoding:'utf8'});
 }
 
 test('AA parser refuses partial leaderboards instead of replacing the snapshot',()=>{
@@ -33,11 +38,52 @@ test('AA parser refuses partial leaderboards instead of replacing the snapshot',
   assert.equal(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'),before,'catalogue must be untouched');
 });
 
-test('AA parser refuses a page whose index version cannot be verified',()=>{
+test('AA parser requires an explicit reviewed --version',()=>{
+  const dataDir=isolatedDataDir();
+  const before=fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8');
+  const result=runParser('aa-no-marker.html',dataDir,{version:null});
+  assert.notEqual(result.status,0,'missing --version must fail');
+  assert.match(result.stderr,/Pass --version after review/);
+  assert.equal(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'),before,'catalogue must be untouched');
+  assert.equal(fs.existsSync(path.join(dataDir,'catalogue-adoption.json')),false,'no receipt on refusal');
+});
+
+test('AA parser refuses a --version that disagrees with the methodology page',()=>{
+  const dataDir=isolatedDataDir();
+  const before=fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8');
+  const result=runParser('aa-no-marker.html',dataDir,{version:'4.3.2',methodology:'aa-methodology-4.2.html'});
+  assert.notEqual(result.status,0,'version mismatch must fail');
+  assert.match(result.stderr,/refusing to mix scales/);
+  assert.equal(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'),before,'catalogue must be untouched');
+  assert.equal(fs.existsSync(path.join(dataDir,'catalogue-adoption.json')),false,'no receipt on refusal');
+});
+
+test('AA parser refuses a methodology page whose version cannot be verified',()=>{
+  const dataDir=isolatedDataDir();
+  const result=runParser('aa-no-marker.html',dataDir,{methodology:'aa-methodology-no-version.html'});
+  assert.notEqual(result.status,0,'unverifiable methodology must fail');
+  assert.match(result.stderr,/methodology version cannot be verified/);
+});
+
+test('AA parser accepts a live-style page with no version banner and writes an adoption receipt',()=>{
   const dataDir=isolatedDataDir();
   const result=runParser('aa-no-marker.html',dataDir);
-  assert.notEqual(result.status,0,'missing marker must fail');
-  assert.match(result.stderr,/cannot be verified/);
+  assert.equal(result.status,0,result.stderr);
+  const catalogue=JSON.parse(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'));
+  const receipt=JSON.parse(fs.readFileSync(path.join(dataDir,'catalogue-adoption.json'),'utf8'));
+  assert.equal(catalogue.version,'4.2');
+  assert.ok(catalogue.models.length>=100,`catalogue has ${catalogue.models.length} models`);
+  assert.equal(receipt.action,'aa-catalogue-refresh');
+  assert.equal(receipt.version,'4.2');
+  assert.equal(receipt.sourceKind,'saved');
+  assert.equal(receipt.inputName,'aa-no-marker.html');
+  assert.equal(receipt.inputSha256,catalogue.htmlSha256);
+  assert.equal(receipt.methodology.version,'4.2');
+  assert.equal(receipt.catalogue.variants,catalogue.models.length);
+  assert.equal(receipt.catalogue.sha256,sha256(path.join(dataDir,'aa-catalogue.json')));
+  assert.equal(receipt.meta.sha256,sha256(path.join(dataDir,'meta.json')));
+  assert.ok(receipt.catalogue.reviewed>0,'the reviewed map was inspected');
+  assert.equal(receipt.leaderboardBannerVersion,null,'no banner on the live-style page');
 });
 
 test('AA parser refreshes reviewed slugs, skips malformed records and never fuzzy-matches renames',()=>{
@@ -47,6 +93,7 @@ test('AA parser refreshes reviewed slugs, skips malformed records and never fuzz
   assert.equal(result.status,0,result.stderr);
   const catalogue=JSON.parse(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'));
   const after=JSON.parse(fs.readFileSync(path.join(dataDir,'meta.json'),'utf8'));
+  const receipt=JSON.parse(fs.readFileSync(path.join(dataDir,'catalogue-adoption.json'),'utf8'));
   assert.equal(catalogue.version,'4.2');
   assert.ok(catalogue.models.length>=100,`catalogue has ${catalogue.models.length} models`);
   // A renamed configuration keeps its reviewed slug and score; it is not re-matched by name.
@@ -59,4 +106,8 @@ test('AA parser refreshes reviewed slugs, skips malformed records and never fuzz
   assert.equal(after.modelScores[refreshedKey].score,(refreshedMatch.score||40)+1,'matching slug refreshes its score');
   // The malformed record is skipped.
   assert.equal(catalogue.models.some(model=>model.name==='Malformed'),false);
+  // The receipt records the review arithmetic and the changed mapping.
+  assert.equal(receipt.catalogue.refreshed,receipt.catalogue.reviewed-receipt.catalogue.unmatched.length);
+  assert.ok(receipt.catalogue.changed.some(change=>change.model===refreshedKey&&change.score),'changed score is receipted');
+  assert.ok(receipt.catalogue.unmatched.includes(renamedKey),'renamed mapping is receipted as unmatched');
 });

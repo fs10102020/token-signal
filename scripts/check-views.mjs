@@ -35,7 +35,7 @@ try{
     await expect(p.locator('#watch-view')).toBeVisible();
     await expect(p.locator('#ranking-body .watch-toggle').first()).toHaveAttribute('aria-pressed','true');
     const saved=await store(p);
-    assert.equal(saved.version,1);assert.equal(saved.watching.length,1);
+    assert.equal(saved.version,2);assert.equal(saved.watching.length,1);
     // Device-local: a separate context starts empty.
     const other=await browser.newContext({viewport:{width:1440,height:1000}});
     const q=await other.newPage();
@@ -153,7 +153,7 @@ try{
     const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#export-views').click()]);
     await download.saveAs(file);
     const parsed=JSON.parse(fs.readFileSync(file,'utf8'));
-    assert.equal(parsed.version,1);assert.equal(parsed.views.length,1);assert.equal(parsed.watching.length,1);
+    assert.equal(parsed.version,2);assert.equal(parsed.views.length,1);assert.equal(parsed.watching.length,1);
     assert.equal(parsed.views[0].filters.provider,'all');
     // Unknown keys in a file are dropped by validation.
     parsed.views[0].filters.evil='payload';fs.writeFileSync(file,JSON.stringify(parsed));
@@ -341,14 +341,14 @@ try{
     assert.doesNotMatch(copied[0],/watch/i);
     const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#share-watchlist').click()]);
     const exported=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
-    assert.equal(exported.version,1);assert.equal(exported.watching.length,1);
+    assert.equal(exported.version,2);assert.equal(exported.watching.length,1);
     await p.keyboard.press('Escape');
     const longUrl=base+'?q='+encodeURIComponent('x'.repeat(8100));
     await p.goto(longUrl);await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-loading'));
     await p.locator('#share').click();
     await expect(p.locator('#modal-content')).toContainText('too large for a link');
     const [dl2]=await Promise.all([p.waitForEvent('download'),p.locator('#share-export').click()]);
-    assert.equal(JSON.parse(fs.readFileSync(await dl2.path(),'utf8')).version,1);
+    assert.equal(JSON.parse(fs.readFileSync(await dl2.path(),'utf8')).version,2);
     await p.keyboard.press('Escape');
   });
   await check('Ranking view menu opens inside the card below its header trigger',async p=>{

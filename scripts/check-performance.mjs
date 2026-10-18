@@ -1,9 +1,13 @@
 // Performance budgets under a documented profile: 4x CPU throttling,
 // 1.6 Mbps down / 750 Kbps up and 150ms latency, with compressed transfer via a
 // gzip-negotiating local server. Three cold-load samples, compressed-size
-// budgets, render timings, DOM nodes and regression checks against the
-// committed baseline. A missing baseline is a hard error unless the run passes
-// --init-baseline; --update-baseline deliberately re-pins an existing baseline.
+// budgets over the real first-load module graph, render timings, DOM nodes and
+// regression checks against the committed baseline. The code size list is
+// derived from index.html and its static ES imports, then cross-checked
+// against sw.js RELEASE_FILES, so a new module cannot escape the budget while
+// the offline list learns about it. A missing baseline is a hard error unless
+// the run passes --init-baseline; --update-baseline deliberately re-pins an
+// existing baseline.
 //
 //   env TEST_URL=... node scripts/check-performance.mjs [--init-baseline] [--update-baseline]
 import assert from 'node:assert/strict';
@@ -12,6 +16,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import {chromium} from 'playwright';
 import {repoRoot, stamp, baselineMode, failMissingBaselines} from './lib/qa.mjs';
+import {firstLoadCodeFiles, releaseCodeFiles} from './lib/first-load.mjs';
 import {startGzipServer} from './lib/static-gzip-server.mjs';
 
 const root = repoRoot();
@@ -25,18 +30,48 @@ const out = process.env.QA_OUTPUT || path.join(root, 'qa', `performance-${stamp(
 fs.mkdirSync(out, { recursive: true });
 
 const profile = { cpuThrottling: 4, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750, latencyMs: 150 };
-const budgets = { codeGzipBytes: 250000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, chartMs: 100, rankingMs: 50, domNodes: 3000 };
+const budgets = { codeGzipBytes: 300000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, chartMs: 100, rankingMs: 50, domNodes: 3000 };
+// Each pin records why its number is what it is. The committed baseline must
+// carry the same text (checked below in compare mode): changing a budget
+// without a reason is a silent weakening, not a deliberate re-pin.
+const budgetRationale = {
+  codeGzipBytes: 'The 8-file first-load graph (index.html, styles.css, app.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 272,861 gzip bytes at the 2026-10-17 re-pin. 300,000 leaves 27,139 bytes (9.9%) for normal growth while still catching a duplicated app bundle or an eagerly loaded locale bundle. The old 250,000 listed only five files and measured ~86k, so it could not fail on the 273k graph that actually ships.',
+  dataGzipBytes: 'data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.',
+  lcpMs: 'The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.',
+  cls: '0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.',
+  chartMs: 'A full chart render at the pinned profile measured ~52 ms. 100 ms leaves roughly 2x for data and feature growth.',
+  rankingMs: 'A ranking re-render measured ~14 ms. 50 ms leaves roughly 3.5x for extra rows and columns.',
+  domNodes: 'The default page rendered ~1,588 nodes. 3,000 leaves ~90% growth room for new controls while still catching a render loop or an unpaginated table.',
+};
 const failures = [];
 const gzipSize = file => zlib.gzipSync(fs.readFileSync(path.join(root, file))).length;
 
-// 1. Compressed transfer budgets.
-const codeFiles = ['index.html', 'styles.css', 'app.js', 'model.js', 'chart.js'];
+// 1. Compressed transfer budgets over the real first-load graph. The list is
+// derived from index.html and static module imports, never hand-maintained;
+// sw.js is the independent release cache list and must agree with it.
+const codeFiles = firstLoadCodeFiles(root);
+const releaseFiles = releaseCodeFiles(root);
+const pageOnly = codeFiles.filter(file => !releaseFiles.includes(file));
+const swOnly = releaseFiles.filter(file => !codeFiles.includes(file));
+assert.ok(!pageOnly.length && !swOnly.length, `first-load code files drifted from sw.js RELEASE_FILES (page-only: ${pageOnly.join(', ') || 'none'}; SW-only: ${swOnly.join(', ') || 'none'}); add the module to both lists and re-pin the code budget deliberately`);
 const dataFiles = ['data/points.json', 'data/meta.json'];
 const codeBytes = codeFiles.reduce((sum, file) => sum + gzipSize(file), 0);
 const dataBytes = dataFiles.reduce((sum, file) => sum + gzipSize(file), 0);
-if (codeBytes > budgets.codeGzipBytes) failures.push(`application code is ${codeBytes} gzip bytes (budget ${budgets.codeGzipBytes})`);
+if (codeBytes > budgets.codeGzipBytes) failures.push(`application code is ${codeBytes} gzip bytes over ${codeFiles.length} files (budget ${budgets.codeGzipBytes})`);
 if (dataBytes > budgets.dataGzipBytes) failures.push(`initial data is ${dataBytes} gzip bytes (budget ${budgets.dataGzipBytes})`);
-console.log(`compressed code ${(codeBytes / 1024).toFixed(1)}KB, initial data ${(dataBytes / 1024).toFixed(1)}KB`);
+console.log(`compressed code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files, initial data ${(dataBytes / 1024).toFixed(1)}KB`);
+
+// The baseline is the durable record of the pin; a budget change without a
+// matching rationale or a stale copy of the numbers is a gate about to lie.
+// These checks and the transfer budgets are independent of the browser run,
+// so fail before paying for three throttled cold loads.
+if (previous && mode === 'compare') {
+  const missingRationale = Object.keys(budgets).filter(key => !String(previous.budgetRationale?.[key] ?? '').trim());
+  if (missingRationale.length) failures.push(`baseline is missing per-metric budget justification for: ${missingRationale.join(', ')}; add it to review/performance-baseline.json`);
+  const driftedBudgets = Object.keys(budgets).filter(key => previous.budgets?.[key] !== budgets[key]);
+  if (driftedBudgets.length) failures.push(`baseline budgets disagree with scripts/check-performance.mjs: ${driftedBudgets.map(key => `${key} ${previous.budgets?.[key]} -> ${budgets[key]}`).join(', ')}; re-pin deliberately with --update-baseline`);
+}
+if (failures.length) assert.deepEqual(failures, []);
 
 const { server, port } = await startGzipServer(root);
 const base = `http://127.0.0.1:${port}`;
@@ -112,7 +147,7 @@ server.close();
 // 4. Baseline comparison: flag median regressions above 20%.
 const medians = { lcpMs: median(lcp), cls: median(cls), chartMs: +Math.max(interaction.initial.chart, interaction.search.chart).toFixed(2), rankingMs: +Math.max(interaction.initial.ranking, interaction.search.ranking).toFixed(2), domNodes: interaction.domNodes };
 const ranges = { lcpMs: [Math.min(...lcp), Math.max(...lcp)], cls: [Math.min(...cls), Math.max(...cls)] };
-const report = { recordedAt: new Date().toISOString(), profile, budgets, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
+const report = { recordedAt: new Date().toISOString(), profile, budgets, budgetRationale, codeFiles, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
 if (previous) {
   const regressions = [];
   // Noise floors keep sub-millisecond render jitter from tripping the 20% rule.

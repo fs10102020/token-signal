@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-14T07:47:30.000Z",
+  "recordedAt": "2026-10-18T03:29:45.364Z",
   "profile": {
     "cpuThrottling": 4,
     "downloadBytesPerSecond": 200000,
@@ -7,7 +7,7 @@
     "latencyMs": 150
   },
   "budgets": {
-    "codeGzipBytes": 250000,
+    "codeGzipBytes": 300000,
     "dataGzipBytes": 1200000,
     "lcpMs": 2500,
     "cls": 0.05,
@@ -15,55 +15,73 @@
     "rankingMs": 50,
     "domNodes": 3000
   },
+  "budgetRationale": {
+    "codeGzipBytes": "The 8-file first-load graph (index.html, styles.css, app.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 272,861 gzip bytes at the 2026-10-17 re-pin. 300,000 leaves 27,139 bytes (9.9%) for normal growth while still catching a duplicated app bundle or an eagerly loaded locale bundle. The old 250,000 listed only five files and measured ~86k, so it could not fail on the 273k graph that actually ships.",
+    "dataGzipBytes": "data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.",
+    "lcpMs": "The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.",
+    "cls": "0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.",
+    "chartMs": "A full chart render at the pinned profile measured ~52 ms. 100 ms leaves roughly 2x for data and feature growth.",
+    "rankingMs": "A ranking re-render measured ~14 ms. 50 ms leaves roughly 3.5x for extra rows and columns.",
+    "domNodes": "The default page rendered ~1,588 nodes. 3,000 leaves ~90% growth room for new controls while still catching a render loop or an unpaginated table."
+  },
+  "codeFiles": [
+    "app.js",
+    "chart.js",
+    "i18n.js",
+    "index.html",
+    "model.js",
+    "providers.js",
+    "styles.css",
+    "views.js"
+  ],
   "sizes": {
-    "codeGzipBytes": 82172,
-    "dataGzipBytes": 178594
+    "codeGzipBytes": 272861,
+    "dataGzipBytes": 209456
   },
   "samples": {
     "coldLoads": [
       {
-        "navMs": 5425,
-        "lcpMs": 888,
-        "cls": 0.024
+        "navMs": 5059,
+        "lcpMs": 856,
+        "cls": 0.0236
       },
       {
-        "navMs": 5210,
-        "lcpMs": 732,
-        "cls": 0.024
+        "navMs": 4987,
+        "lcpMs": 828,
+        "cls": 0.0236
       },
       {
-        "navMs": 5256,
-        "lcpMs": 748,
-        "cls": 0.024
+        "navMs": 5075,
+        "lcpMs": 804,
+        "cls": 0.0236
       }
     ]
   },
   "medians": {
-    "lcpMs": 800,
-    "cls": 0.024,
-    "chartMs": 60,
-    "rankingMs": 20,
-    "domNodes": 1576
+    "lcpMs": 828,
+    "cls": 0.0236,
+    "chartMs": 52.3,
+    "rankingMs": 14.1,
+    "domNodes": 1588
   },
   "ranges": {
     "lcpMs": [
-      732,
-      888
+      804,
+      856
     ],
     "cls": [
-      0.024,
-      0.024
+      0.0236,
+      0.0236
     ]
   },
   "longTasks": [
-    149,
-    157,
-    75,
-    633,
-    96,
-    118,
-    179,
-    253,
-    238
+    97,
+    68,
+    778,
+    91,
+    130,
+    183,
+    250,
+    236
   ]
 }

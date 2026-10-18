@@ -7,13 +7,15 @@
 //
 // Dry run by default. `--execute` performs the upload and promotion.
 // `--topic <slug>` names the receipt directory; `--no-suites` skips remote
-// browser suites; `--no-commit` leaves the receipts uncommitted.
+// browser suites; `--targeted` runs the curated remote subset (which includes
+// check-views, the confidence-toggle/density owner) instead of the full
+// matrix; `--no-commit` leaves the receipts uncommitted.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles } from './lib/deploy-files.mjs';
-import { repoRoot, stamp } from './lib/qa.mjs';
+import { repoRoot, stamp, summarizeRemoteRuns } from './lib/qa.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -22,7 +24,11 @@ const value = flag => {
   return index >= 0 ? argv[index + 1] : undefined;
 };
 const execute = argv.includes('--execute');
-const runRemoteSuites = !argv.includes('--no-suites');
+const skipSuites = argv.includes('--no-suites');
+const targetedSuites = argv.includes('--targeted');
+if (skipSuites && targetedSuites) throw new Error('Pass either --no-suites or --targeted, not both');
+const suiteMode = skipSuites ? 'skipped' : targetedSuites ? 'targeted' : 'full';
+const suiteFlag = suiteMode === 'full' ? '--suites' : suiteMode === 'targeted' ? '--targeted' : null;
 const commitReceipts = !argv.includes('--no-commit');
 const topic = (value('--topic') || 'release').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
 const vercelBin = path.join(root, 'node_modules', '.bin', 'vercel');
@@ -85,7 +91,7 @@ fs.mkdirSync(receiptDir, { recursive: true });
 runLive('candidate verification', process.execPath, [
   'scripts/verify-production.mjs', '--candidate', candidateUrl,
   '--output', path.join(receiptDir, 'candidate'),
-  ...(runRemoteSuites ? ['--suites'] : []),
+  ...(suiteFlag ? [suiteFlag] : []),
 ]);
 
 // 6. Remember the deployment that production currently serves, then promote.
@@ -99,7 +105,7 @@ try {
     '--base', 'https://token-signal.vercel.app',
     '--extra', 'https://token-signal-fspersonal.vercel.app',
     '--output', path.join(receiptDir, 'production'),
-    ...(runRemoteSuites ? ['--suites'] : []),
+    ...(suiteFlag ? [suiteFlag] : []),
   ]);
 } catch (error) {
   console.error('production verification failed after promotion; restoring the previous deployment');
@@ -116,6 +122,24 @@ try {
 // 7. Receipts: machine-readable rollup, human report and deployment history.
 const candidateEvidence = JSON.parse(fs.readFileSync(path.join(receiptDir, 'candidate', 'verification.json'), 'utf8'));
 const productionEvidence = JSON.parse(fs.readFileSync(path.join(receiptDir, 'production', 'verification.json'), 'utf8'));
+// Remote suites are either skipped, the curated targeted set, or the full
+// matrix. The block records the requested set plus the suites that actually
+// ran per host: a receipt must never imply coverage from a suite that did not
+// run (check-views in particular owns the confidence toggle and density paths).
+const remoteRuns = summarizeRemoteRuns(productionEvidence.suites || []);
+const targetedRemote = {
+  mode: suiteMode,
+  set: suiteMode === 'skipped' ? [] : productionEvidence.suiteSet || [],
+  checks: remoteRuns.checks,
+  failed: remoteRuns.failed,
+  hosts: remoteRuns.hosts,
+};
+const remoteText = evidence => {
+  if (suiteMode === 'skipped') return 'remote suites skipped (--no-suites)';
+  const label = suiteMode === 'targeted' ? 'targeted remote suite checks' : 'remote suite checks';
+  const set = suiteMode === 'targeted' ? ` (${(evidence.suiteSet || []).join(', ')})` : '';
+  return `${evidence.totals.suitePass} ${label}${set}, ${evidence.totals.suiteFail} failed`;
+};
 const receipt = {
   ok: true,
   releasedAt: new Date().toISOString(),
@@ -127,6 +151,7 @@ const receipt = {
   files: Object.keys(frozen).length,
   candidate: candidateEvidence.totals,
   production: productionEvidence.totals,
+  targetedRemote,
 };
 fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify(receipt, null, 2));
 fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
@@ -136,8 +161,8 @@ fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
   '',
   `- Source: \`${head}\`${dirty ? ' with uncommitted changes frozen into the candidate' : ''}.`,
   `- Package: ${Object.keys(frozen).length} files (${dry.totalSize} bytes).`,
-  `- Candidate: ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches, ${candidateEvidence.totals.exclusionProbes} exclusion probes (${candidateEvidence.totals.exclusionLeaks} leaks), ${candidateEvidence.totals.suitePass} suite checks.`,
-  `- Production: ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches, ${productionEvidence.totals.exclusionProbes} exclusion probes (${productionEvidence.totals.exclusionLeaks} leaks), ${productionEvidence.totals.suitePass} suite checks.`,
+  `- Candidate: ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches, ${candidateEvidence.totals.exclusionProbes} exclusion probes (${candidateEvidence.totals.exclusionLeaks} leaks); ${remoteText(candidateEvidence)}.`,
+  `- Production: ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches, ${productionEvidence.totals.exclusionProbes} exclusion probes (${productionEvidence.totals.exclusionLeaks} leaks); ${remoteText(productionEvidence)}.`,
   '',
   `Evidence: \`candidate/verification.json\`, \`production/verification.json\`. Rollback command: \`vercel rollback ${previous.id} --yes\`.`,
   '',
@@ -146,7 +171,7 @@ fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
 const historyEntry = [
   `## Current production release - ${topic} (${new Date().toISOString().slice(0, 10)})`,
   '',
-  `Deployment \`${candidateId}\`, immutable URL ${candidateUrl}, promoted over \`${previous.id}\`. Source \`${head.slice(0, 7)}\`${dirty ? ' (working tree frozen into the candidate)' : ''}; ${Object.keys(frozen).length} frozen files, ${dry.totalSize} bytes. Candidate proof ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches and ${candidateEvidence.totals.suitePass} suite checks; production proof ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches and ${productionEvidence.totals.suitePass} suite checks across both aliases, with ${productionEvidence.totals.exclusionLeaks} exclusion leaks. See [the release report](review/${path.basename(receiptDir)}/release-report.md) and [the receipt](review/${path.basename(receiptDir)}/release.json).`,
+  `Deployment \`${candidateId}\`, immutable URL ${candidateUrl}, promoted over \`${previous.id}\`. Source \`${head.slice(0, 7)}\`${dirty ? ' (working tree frozen into the candidate)' : ''}; ${Object.keys(frozen).length} frozen files, ${dry.totalSize} bytes. Candidate proof ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches; ${remoteText(candidateEvidence)}. Production proof ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches across both aliases, with ${productionEvidence.totals.exclusionLeaks} exclusion leaks; ${remoteText(productionEvidence)}. See [the release report](review/${path.basename(receiptDir)}/release-report.md) and [the receipt](review/${path.basename(receiptDir)}/release.json).`,
   '',
   '',
 ].join('\n');

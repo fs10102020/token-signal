@@ -19,8 +19,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `npm run dev` | Serve the static site on a local port. |
 | `npm run preflight` | Syntax, unit tests, data/metadata/integrity validation, whitespace and deploy-allowlist checks. Never deploys. |
 | `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
-| `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites]` | Remote parity, root/index equality, exclusion probes, headers and compression. Adds runtime suites with `--suites`. Never uploads. |
-| `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed. |
+| `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites\|--targeted]` | Remote parity, root/index equality, exclusion probes, headers and compression. `--suites` adds the full runtime matrix; `--targeted` adds the curated remote set (including `check-views`, which owns the confidence-toggle and density paths). Never uploads. |
+| `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed; `--targeted` runs the curated remote set instead of the full matrix, `--no-suites` skips remote suites. |
 | `npm run test:coverage` | Unit tests with a Node coverage report (model/views/parser). |
 | `npm run screenshots` | Refresh the committed screenshot baselines (existing files only; a missing baseline is fail-closed and requires `node scripts/check-screenshots.mjs --init-baseline`). |
 | `npm run icons` | Regenerate the PWA icons and OG image. |

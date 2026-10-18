@@ -1,8 +1,11 @@
 // Card-motion diagnostic: dock/undock frame timing, main-thread and layout
 // cost, interruptions and idle activity at normal and 4x CPU speed, three
-// samples per scenario. Records a baseline and flags median regressions above
-// 20%. A missing baseline is a hard error unless the run passes --init-baseline;
-// --update-baseline deliberately re-pins an existing baseline.
+// samples per scenario. Timing budgets are median + per-sample ceiling (one
+// contended sample must not red a green tree; one pathological stall must
+// still fail); deterministic animation durations use an exact limit. Records a
+// baseline and flags median regressions above 20%. A missing baseline is a
+// hard error unless the run passes --init-baseline; --update-baseline
+// deliberately re-pins an existing baseline.
 //
 //   env TEST_URL=http://127.0.0.1:3000 node scripts/check-motion-performance.mjs [--init-baseline] [--update-baseline]
 import assert from 'node:assert/strict';
@@ -10,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from 'playwright';
 import {repoRoot, stamp, baselineMode, failMissingBaselines} from './lib/qa.mjs';
+import {MOTION_BUDGETS, MOTION_BUDGET_JUSTIFICATION, summariseMotionSamples, evaluateMotionBudgets} from './lib/motion-budgets.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -21,7 +25,7 @@ if (mode === 'missing') failMissingBaselines([baselinePath], { root, suite: 'che
 const previous = mode === 'init' ? null : JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
 const out = process.env.QA_OUTPUT || path.join(root, 'qa', `motion-${stamp()}`);
 fs.mkdirSync(out, { recursive: true });
-const profile = { cpuThrottling: 4, morphBudgetMs: 300, settleBudgetMs: 600, frameBudgetMs: 50, longTaskBudgetMs: 200 };
+const profile = { cpuThrottling: 4 };
 const failures = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
 
@@ -94,39 +98,25 @@ for (let i = 0; i < 3; i++) samples.normal.push(await runSample(false));
 for (let i = 0; i < 3; i++) samples.throttled.push(await runSample(true));
 await browser.close();
 
-const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
-const summarise = list => ({
-  settleWallMs: median(list.map(s => s.settleWallMs)),
-  maxLongTaskMs: median(list.map(s => s.maxLongTaskMs)),
-  p95FrameMs: median(list.map(s => s.p95FrameMs)),
-  maxFrameMs: median(list.map(s => s.maxFrameMs)),
-  layoutMs: median(list.map(s => s.layoutMs)),
-  recalcStyleMs: median(list.map(s => s.recalcStyleMs)),
-  taskMs: median(list.map(s => s.taskMs)),
-  layoutCount: median(list.map(s => s.layoutCount)),
-  recalcStyleCount: median(list.map(s => s.recalcStyleCount)),
-});
-const medians = { normal: summarise(samples.normal), throttled: summarise(samples.throttled) };
+const medians = { normal: summariseMotionSamples(samples.normal), throttled: summariseMotionSamples(samples.throttled) };
+console.log('budgets :', JSON.stringify(MOTION_BUDGETS));
 console.log('normal  :', JSON.stringify(medians.normal));
 console.log('4x CPU  :', JSON.stringify(medians.throttled));
 
 for (const sample of [...samples.normal, ...samples.throttled]) {
-  if (sample.settleWallMs > profile.settleBudgetMs) failures.push(`dock settle ${sample.settleWallMs}ms exceeds ${profile.settleBudgetMs}ms`);
-  if (sample.p95FrameMs > profile.frameBudgetMs) failures.push(`p95 frame ${sample.p95FrameMs}ms exceeds ${profile.frameBudgetMs}ms`);
   const transform = (sample.morph || []).find(a => a.props.includes('transform'));
   assert.ok(transform, 'the dock morph animates transform');
   assert.ok(sample.morph.some(a => a.props.some(k => /clip/i.test(k))), 'the dock morph collapses the window with clip-path');
   assert.ok(sample.morph.some(a => a.props.includes('filter') && a.props.includes('opacity')), 'the dock morph blurs and fades the content');
   assert.equal(sample.morph.some(a => a.props.includes('width') || a.props.includes('height')), false, 'no width/height morph');
-  for (const a of sample.morph) assert.ok(a.duration <= 360, `morph animation too slow: ${JSON.stringify(a)}`);
   if (sample.errors.length) failures.push(`page errors: ${sample.errors.join('; ')}`);
 }
+failures.push(...evaluateMotionBudgets(samples));
 for (const sample of samples.throttled) {
-  if (sample.taskMs > profile.longTaskBudgetMs) failures.push(`throttled main-thread work ${sample.taskMs}ms exceeds ${profile.longTaskBudgetMs}ms`);
   if (sample.idleFrameCount === 0) failures.push('no idle frames observed');
 }
 
-const report = { recordedAt: new Date().toISOString(), profile, samples, medians };
+const report = { recordedAt: new Date().toISOString(), profile, budgets: MOTION_BUDGETS, budgetJustification: MOTION_BUDGET_JUSTIFICATION, samples, medians };
 if (previous) {
   const regressions = [];
   for (const mode of ['normal', 'throttled']) for (const key of ['settleWallMs', 'p95FrameMs']) {

@@ -254,6 +254,9 @@ try{
     await expect(p.locator('#active-filters .filter-chip')).toHaveCount(0);
     await expect(p.locator('#active-filters')).toBeHidden();
   });
+  // Sole owner of the confidence-column toggle and density-state interactions.
+  // Remote receipts may claim those paths only when this suite is in the run
+  // set; TARGETED_REMOTE_SUITES includes it for that reason.
   await check('Ranking view menu hides columns, changes density, sticks headers and copies rows',async p=>{
     await p.addInitScript(()=>{window.__copied=[];const c=navigator.clipboard;if(c&&c.writeText)try{c.writeText=async t=>{window.__copied.push(t);};}catch{}});
     await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);

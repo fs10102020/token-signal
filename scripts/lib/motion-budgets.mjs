@@ -1,0 +1,105 @@
+// Motion budget policy (review plan T5).
+//
+// Timing metrics have two layers:
+//   median  — robust central value across the three samples per mode. One
+//             contended sample cannot red a green tree.
+//   ceiling — absolute per-sample limit. A single pathological stall still
+//             fails immediately instead of hiding behind a healthy median.
+//
+// Deterministic animation durations keep one exact limit: a WAAPI duration
+// that says 320 ms does not fluctuate with host load, so there is no noise
+// reason to allow 360 ms.
+//
+// Every limit carries its justification so the baseline documents why the
+// number is what it is instead of pinning an unexplained constant.
+export const MOTION_BUDGETS = {
+  settleBudgetMs: 600,
+  frameBudgetMs: 50,
+  morphBudgetMs: 320,
+  taskMedianBudgetMs: 200,
+  taskCeilingBudgetMs: 300,
+  longTaskMedianBudgetMs: { normal: 250, throttled: 750 },
+  longTaskCeilingBudgetMs: { normal: 300, throttled: 800 },
+};
+
+export const MOTION_BUDGET_JUSTIFICATION = {
+  settleBudgetMs:
+    'Per sample. Recorded dock settle wall time is 378-403 ms across the 2026-10-14 baseline (three samples per mode). 600 ms keeps ~49% headroom over the worst observed settle while still bounding the whole dock choreography to under 600 ms.',
+  frameBudgetMs:
+    'Per sample. At 60 Hz a frame is 16.7 ms and every recorded sample measured 16.7-16.8 ms p95. 50 ms permits three dropped frames before flagging a jank regression.',
+  morphBudgetMs:
+    'Per animation. app.js MORPH_MS is 320 and the span-scaled duration has a 180 ms floor, so 320 ms is the shipped maximum. The old profile declared 300 but asserted <=360; both are replaced by this exact limit. Animation duration is deterministic, so it is asserted per animation rather than as a median.',
+  taskMedianBudgetMs:
+    'Throttled mode (4x CPU), median of three samples. Six later runs give 18 samples: median 183.3 ms, worst run median 197 ms, worst sample 211.3 ms. The old per-sample 200 ms rule reds 3/18 samples here; across the review history that became roughly 25% of three-sample runs on a green tree because one over-budget sample was enough. The median keeps the original 200 ms threshold as a systemic-regression signal.',
+  taskCeilingBudgetMs:
+    'Throttled mode (4x CPU), every sample. 300 ms is 42% above the worst observed sample (211.3 ms), so one host-contention spike no longer reds the run, while a real stall of 300 ms or more still fails immediately.',
+  longTaskMedianBudgetMs:
+    'Per mode, median of the per-sample maxima. The observer is installed before navigation, so this spans load through the dock; recorded medians are 153 ms normal and 628 ms throttled. Budgets of 250/750 ms sit 63%/19% above them: this metric is dominated by initial-render work and host jitter, so the median is deliberately loose enough not to become a new flake while still catching a broad main-thread regression.',
+  longTaskCeilingBudgetMs:
+    'Per mode, every sample. Recorded maxima are 151-182 ms normal and 619-630 ms throttled; 300/800 ms sit 65%/27% above the worst recorded sample. The 600+ ms 4x task is expected initial-render work and is now asserted rather than merely recorded; anything above 800 ms is a new stall class.',
+};
+
+export function median(values) {
+  return [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+}
+
+export function summariseMotionSamples(list) {
+  return {
+    settleWallMs: median(list.map(s => s.settleWallMs)),
+    maxLongTaskMs: median(list.map(s => s.maxLongTaskMs)),
+    p95FrameMs: median(list.map(s => s.p95FrameMs)),
+    maxFrameMs: median(list.map(s => s.maxFrameMs)),
+    layoutMs: median(list.map(s => s.layoutMs)),
+    recalcStyleMs: median(list.map(s => s.recalcStyleMs)),
+    taskMs: median(list.map(s => s.taskMs)),
+    layoutCount: median(list.map(s => s.layoutCount)),
+    recalcStyleCount: median(list.map(s => s.recalcStyleCount)),
+  };
+}
+
+// Evaluate one run's samples against the policy. Returns human-readable
+// failures; an empty array means every budget held.
+export function evaluateMotionBudgets(samples, budgets = MOTION_BUDGETS) {
+  const failures = [];
+  for (const mode of ['normal', 'throttled']) {
+    const list = samples?.[mode] || [];
+    if (!list.length) {
+      failures.push(`${mode}: no samples recorded`);
+      continue;
+    }
+    list.forEach((sample, index) => {
+      const label = `${mode} sample ${index + 1}`;
+      if (sample.settleWallMs > budgets.settleBudgetMs) {
+        failures.push(`${label}: dock settle ${sample.settleWallMs}ms exceeds ${budgets.settleBudgetMs}ms`);
+      }
+      if (sample.p95FrameMs > budgets.frameBudgetMs) {
+        failures.push(`${label}: p95 frame ${sample.p95FrameMs}ms exceeds ${budgets.frameBudgetMs}ms`);
+      }
+      if (sample.maxLongTaskMs > budgets.longTaskCeilingBudgetMs[mode]) {
+        failures.push(`${label}: max long task ${sample.maxLongTaskMs}ms exceeds ceiling ${budgets.longTaskCeilingBudgetMs[mode]}ms`);
+      }
+      for (const animation of sample.morph || []) {
+        if (animation.duration > budgets.morphBudgetMs) {
+          failures.push(`${label}: morph animation ${animation.duration}ms exceeds ${budgets.morphBudgetMs}ms`);
+        }
+      }
+    });
+    const longTaskMedian = median(list.map(s => s.maxLongTaskMs));
+    if (longTaskMedian > budgets.longTaskMedianBudgetMs[mode]) {
+      failures.push(`${mode}: median max long task ${longTaskMedian}ms exceeds ${budgets.longTaskMedianBudgetMs[mode]}ms`);
+    }
+  }
+  const throttled = samples?.throttled || [];
+  if (throttled.length) {
+    const taskMedian = median(throttled.map(s => s.taskMs));
+    if (taskMedian > budgets.taskMedianBudgetMs) {
+      failures.push(`throttled: median main-thread work ${taskMedian}ms exceeds ${budgets.taskMedianBudgetMs}ms`);
+    }
+    throttled.forEach((sample, index) => {
+      if (sample.taskMs > budgets.taskCeilingBudgetMs) {
+        failures.push(`throttled sample ${index + 1}: main-thread work ${sample.taskMs}ms exceeds ceiling ${budgets.taskCeilingBudgetMs}ms`);
+      }
+    });
+  }
+  return failures;
+}

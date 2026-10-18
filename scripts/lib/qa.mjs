@@ -1,5 +1,6 @@
-// Shared local verification runner: free port, one server, serial suites,
-// exclusive lock, per-suite logs and durations, own-process cleanup only.
+// Shared verification runner and suite sets: free port, one server, serial
+// suites, exclusive lock, per-suite logs and durations, own-process cleanup
+// only, plus the remote matrices used by production verification and releases.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -31,6 +32,56 @@ export const SUITES = [
   'check-offline',
   'check-screenshots',
 ];
+
+// Remote suite matrix for verify-production.mjs --suites.
+export const REMOTE_SUITES = [
+  'check-browser',
+  'check-a11y',
+  'check-engines',
+  'check-chart',
+  'check-connections',
+  'check-final-review',
+  'check-float-card',
+  'check-redesign',
+  'check-polish',
+  'check-data-refresh',
+  'check-compact',
+  'check-topbar-presets',
+  'check-views',
+  'check-offline',
+];
+
+// Curated remote set for staged releases that cannot afford the full matrix
+// under Vercel's managed-challenge budget. check-views is load-bearing: it is
+// the only suite that exercises the confidence-column toggle and the density
+// change/persistence paths, so a receipt from this set may only claim those
+// paths when check-views actually ran. Do not drop it to save requests.
+export const TARGETED_REMOTE_SUITES = [
+  'check-browser',
+  'check-compact',
+  'check-polish',
+  'check-views',
+];
+
+// Roll per-suite remote results into the receipt shape. Callers pair this with
+// the requested `set`; `hosts[].suites` records what actually ran on each host,
+// so a missing or crashed suite is visible instead of being averaged away.
+export function summarizeRemoteRuns(runs = []) {
+  const hosts = new Map();
+  for (const { suite, host, pass = 0, fail = 0, code = 0 } of runs) {
+    if (!hosts.has(host)) hosts.set(host, { host, checks: 0, failed: 0, suites: {} });
+    const entry = hosts.get(host);
+    entry.checks += pass;
+    entry.failed += fail;
+    entry.suites[suite] = { pass, fail, code };
+  }
+  const list = [...hosts.values()];
+  return {
+    checks: list.reduce((sum, host) => sum + host.checks, 0),
+    failed: list.reduce((sum, host) => sum + host.failed, 0),
+    hosts: list,
+  };
+}
 
 export function repoRoot() {
   return path.resolve(new URL('../..', import.meta.url).pathname);

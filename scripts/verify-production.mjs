@@ -6,13 +6,15 @@
 //   --base <url>       primary host (default https://token-signal.vercel.app)
 //   --extra <url>      additional host (repeatable)
 //   --candidate <url>  immutable deployment URL to verify as well
-//   --suites           run the browser suites against the base (and candidate)
+//   --suites           run the full browser-suite matrix against the hosts
+//   --targeted         run the curated targeted remote set instead (includes
+//                      check-views, the confidence-toggle/density owner)
 //   --output <dir>     evidence directory (default qa/production-<stamp>)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles, listRepoFiles, publicFiles } from './lib/deploy-files.mjs';
-import { acquireLock, printResults, repoRoot, runSuite, stamp } from './lib/qa.mjs';
+import { REMOTE_SUITES, TARGETED_REMOTE_SUITES, acquireLock, printResults, repoRoot, runSuite, stamp } from './lib/qa.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -27,7 +29,12 @@ const candidate = value('--candidate')?.replace(/\/+$/, '');
 // working tree, so the default base is skipped unless it is asked for.
 const base = (baseFlag || (candidate ? null : 'https://token-signal.vercel.app'))?.replace(/\/+$/, '') || null;
 const extraHosts = repeatable('--extra').map(host => host.replace(/\/+$/, ''));
-const runSuites = argv.includes('--suites');
+const fullSuites = argv.includes('--suites');
+const targetedSuites = argv.includes('--targeted');
+if (fullSuites && targetedSuites) throw new Error('Pass either --suites or --targeted, not both');
+const suiteMode = targetedSuites ? 'targeted' : fullSuites ? 'full' : null;
+const suiteSet = targetedSuites ? TARGETED_REMOTE_SUITES : fullSuites ? REMOTE_SUITES : [];
+const runSuites = suiteMode !== null;
 const outDir = path.resolve(root, value('--output') || path.join('qa', `production-${stamp()}`));
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -36,7 +43,7 @@ const deploySet = deriveDeployFiles(root);
 const publicSet = publicFiles(deploySet);
 const localHash = file => sha256(fs.readFileSync(path.join(root, file)));
 const failures = [];
-const evidence = { checkedAt: new Date().toISOString(), base, extraHosts, candidate: candidate || null, files: {}, exclusions: {}, headers: {}, compression: {}, suites: [] };
+const evidence = { checkedAt: new Date().toISOString(), base, extraHosts, candidate: candidate || null, suiteMode, suiteSet, files: {}, exclusions: {}, headers: {}, compression: {}, suites: [] };
 
 async function fetchBytes(url) {
   const response = await fetch(url, { redirect: 'follow' });
@@ -164,7 +171,7 @@ if (runSuites) {
   try {
     const hosts = candidate ? [candidate, ...(base ? [base] : []), ...extraHosts] : [base, ...extraHosts];
     for (const host of [...new Set(hosts)]) {
-      for (const suite of ['check-browser', 'check-a11y', 'check-engines', 'check-chart', 'check-connections', 'check-final-review', 'check-float-card', 'check-redesign', 'check-polish', 'check-data-refresh', 'check-compact', 'check-topbar-presets', 'check-views', 'check-offline']) {
+      for (const suite of suiteSet) {
         const slug = `${host.replace(/[^a-z0-9]+/gi, '-')}-${suite}`;
         const result = await runSuite(suite, { root, url: host, outDir, extraEnv: {} });
         suiteResults.push({ host, ...result, slug });
@@ -198,7 +205,10 @@ fs.writeFileSync(path.join(outDir, 'verification.json'), JSON.stringify(summary,
 console.log(`deploy files: ${deploySet.length} (${publicSet.length} public)`);
 for (const [label, host] of Object.entries(evidence.files)) console.log(`${label.padEnd(10)} ${host.ok}/${publicSet.length} files match, root=${host.root}`);
 console.log(`exclusions: ${summary.totals.exclusionProbes} probes, ${summary.totals.exclusionLeaks} leaks; integrity: ${summary.totals.integrityChecked} files verified`);
-if (runSuites) printResults(suiteResults.map(result => ({ ...result, suite: result.slug })));
+if (runSuites) {
+  console.log(`suites: ${suiteMode} (${suiteSet.join(', ')})`);
+  printResults(suiteResults.map(result => ({ ...result, suite: result.slug })));
+}
 console.log(`evidence: ${path.join(outDir, 'verification.json')}`);
 if (!summary.ok) {
   console.error('\nPRODUCTION VERIFICATION FAILED');

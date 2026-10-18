@@ -2,6 +2,25 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-10-17 — targeted remote receipts record what actually ran
+
+- `scripts/lib/qa.mjs` now owns the remote suite sets. `TARGETED_REMOTE_SUITES`
+  is `check-browser`, `check-compact`, `check-polish`, `check-views` — the
+  curated set used when Vercel's managed-challenge budget rules out the full
+  matrix.
+- `scripts/verify-production.mjs --targeted` runs that set on each host
+  (`--suites` still runs the full matrix; passing both is an error).
+  `scripts/release.mjs --targeted` passes it through candidate and alias
+  verification.
+- New `targetedRemote` receipt block records the mode, requested set, per-host
+  suite results, checks and failures. Release reports and `DEPLOYMENT.md`
+  entries now say "remote suites skipped" instead of "0 suite checks" and list
+  the targeted runs separately.
+- Corrected the ranking-options-measure receipt: `check-views` was not in its
+  remote set, so the confidence-column toggle and density-change paths were
+  local-only and are no longer attributed to `check-browser`/`check-compact`.
+  The i18n-ten-locales receipt gains the same block for its 121 targeted checks.
+
 ## 2026-10-16 — verify duration budgets now fail the run
 
 - `scripts/verify.mjs` folds duration-budget breaches into its final exit

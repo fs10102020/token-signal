@@ -32,5 +32,51 @@
     "integrityChecked": 12,
     "suitePass": 0,
     "suiteFail": 0
+  },
+  "targetedRemote": {
+    "mode": "targeted",
+    "set": [
+      "check-browser",
+      "check-compact",
+      "check-polish"
+    ],
+    "checks": 81,
+    "failed": 0,
+    "hosts": [
+      {
+        "host": "https://token-signal.vercel.app",
+        "checks": 33,
+        "failed": 0,
+        "suites": {
+          "check-compact": {
+            "pass": 13,
+            "fail": 0,
+            "code": 0
+          },
+          "check-polish": {
+            "pass": 20,
+            "fail": 0,
+            "code": 0
+          }
+        }
+      },
+      {
+        "host": "https://token-signal-fspersonal.vercel.app",
+        "checks": 48,
+        "failed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 35,
+            "fail": 0,
+            "code": 0
+          },
+          "check-compact": {
+            "pass": 13,
+            "fail": 0,
+            "code": 0
+          }
+        }
+      }
+    ]
   }
 }

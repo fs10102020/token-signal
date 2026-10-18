@@ -21,3 +21,6 @@ review/archive/
 .vercel/
 .vercel
 .env*
+
+# Debug dumps (never commit)
+*.out

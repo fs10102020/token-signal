@@ -1,11 +1,13 @@
 // Device-local saved views and watchlist. Pure helpers: no DOM, no network.
-// The stored record is {version:1, views:[{id,name,filters,createdAt}], watching:[offerIds], updatedAt}.
+// The stored record is {version:2, views:[{id,name,filters,createdAt}],
+// watching:[offerIds], budgets:[...], updatedAt}. Version-1 records are read
+// through the migration below instead of being discarded.
 import {defaults} from './model.js';
 import {t} from './i18n.js';
 
 export const VIEWS_KEY = 'ts-views';
 export const BUDGET_DEFAULTS = [20, 50, 100];
-export const VIEWS_VERSION = 1;
+export const VIEWS_VERSION = 2;
 const MAX_VIEWS = 50;
 const MAX_NAME = 60;
 const MAX_WATCH = 200;
@@ -42,9 +44,21 @@ export function sanitizeFilters(raw) {
   return out;
 }
 
+// Version ladder. Each readable older version gets an explicit transform into
+// the current shape; an unknown version is not silently coerced. v1 -> v2 is
+// shape-compatible, so the bump only stamps the current version and proves the
+// migration path instead of letting a future bump wipe saved views.
+function migrateStore(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const version = Number(raw.version);
+  if (version === 1) return { ...raw, version: VIEWS_VERSION };
+  return version === VIEWS_VERSION ? raw : null;
+}
+
 export function sanitizeStore(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== VIEWS_VERSION) return emptyStore();
-  const views = (Array.isArray(raw.views) ? raw.views : []).slice(0, MAX_VIEWS).map(view => {
+  const migrated = migrateStore(raw);
+  if (!migrated) return emptyStore();
+  const views = (Array.isArray(migrated.views) ? migrated.views : []).slice(0, MAX_VIEWS).map(view => {
     if (!view || typeof view !== 'object') return null;
     const name = typeof view.name === 'string' ? view.name.trim().slice(0, MAX_NAME) : '';
     if (!name) return null;
@@ -55,13 +69,13 @@ export function sanitizeStore(raw) {
       createdAt: typeof view.createdAt === 'string' ? view.createdAt.slice(0, 40) : new Date().toISOString(),
     };
   }).filter(Boolean);
-  const watching = Array.isArray(raw.watching)
-    ? [...new Set(raw.watching.filter(id => typeof id === 'string' && id.length <= 120))].slice(0, MAX_WATCH)
+  const watching = Array.isArray(migrated.watching)
+    ? [...new Set(migrated.watching.filter(id => typeof id === 'string' && id.length <= 120))].slice(0, MAX_WATCH)
     : [];
-  const budgets = Array.isArray(raw.budgets) && raw.budgets.length === 3 && raw.budgets.every(v => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) <= 1000000)
-    ? raw.budgets.map(Number)
+  const budgets = Array.isArray(migrated.budgets) && migrated.budgets.length === 3 && migrated.budgets.every(v => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) <= 1000000)
+    ? migrated.budgets.map(Number)
     : [...BUDGET_DEFAULTS];
-  return { version: VIEWS_VERSION, views, watching, budgets, updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : new Date().toISOString() };
+  return { version: VIEWS_VERSION, views, watching, budgets, updatedAt: typeof migrated.updatedAt === 'string' ? migrated.updatedAt.slice(0, 40) : new Date().toISOString() };
 }
 
 export function loadStore(storage) {
@@ -106,13 +120,16 @@ export function exportStore(store) {
 }
 
 // Validate an imported file before it is allowed to replace stored records.
+// Version 1 files are migrated to the current record shape; any other version
+// is rejected with the same localized doctrine views use everywhere.
 export function parseImport(text) {
   let raw;
   try { raw = JSON.parse(text); } catch { throw new Error(t('views.errJson')); }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(t('views.errBadFile'));
-  if (raw.version !== VIEWS_VERSION) throw new Error(t('views.errVersion',{version:String(raw.version),current:VIEWS_VERSION}));
+  const version = Number(raw.version);
+  if (!Number.isInteger(version) || version < 1 || version > VIEWS_VERSION) throw new Error(t('views.errVersion',{version:String(raw.version),current:VIEWS_VERSION}));
   const clean = sanitizeStore(raw);
   const claimed = Array.isArray(raw.views) ? raw.views.length : 0;
   if (!clean.views.length && !clean.watching.length) throw new Error(t('views.errNoEntries'));
-  return { store: clean, dropped: Math.max(0, claimed - clean.views.length) };
+  return { store: clean, dropped: Math.max(0, claimed - clean.views.length), migrated: version < VIEWS_VERSION };
 }

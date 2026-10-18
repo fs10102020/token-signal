@@ -5,13 +5,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { SUITES, acquireLock, freePort, printResults, repoRoot, runSuite, stamp, startServer, waitForServer } from './lib/qa.mjs';
+import { SUITES, acquireLock, freePort, gitHead, printResults, repoRoot, runSuite, stamp, startServer, waitForServer, writeVerificationSummary } from './lib/qa.mjs';
 
 const root = repoRoot();
 const release = await acquireLock(root);
 const outDir = path.join(root, 'qa', stamp());
 fs.mkdirSync(outDir, { recursive: true });
 const started = Date.now();
+// Freeze the measured revision before any suite runs; a commit landing during
+// a long verify must not rewrite the summary's provenance.
+const runHead = gitHead(root);
 
 let server = null;
 let results = [];
@@ -37,7 +40,7 @@ try {
   }
 } catch (error) {
   console.error(`verification aborted: ${error.message}`);
-  results.push({ suite: 'runner', code: 1, durationMs: 0, pass: 0, fail: 0, tail: error.message, logFile: '' });
+  results.push({ suite: 'runner', code: 1, durationMs: 0, pass: 0, fail: 0, crashed: true, tail: error.message, logFile: '' });
 } finally {
   if (server) {
     server.kill('SIGTERM');
@@ -46,12 +49,6 @@ try {
   }
   release();
 }
-
-fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({
-  startedAt: new Date(started).toISOString(),
-  durationMs: Date.now() - started,
-  results,
-}, null, 2));
 
 // Duration budgets: suites over 150s are flagged, and a suite over 300s or a
 // 12-minute total fails the run so creeping runtimes are noticed without
@@ -65,5 +62,16 @@ if (totalMs > 720000) { console.error(`verify exceeded the 12-minute budget (${(
 if (results.some(r => r.durationMs > 300000)) { console.error('a suite exceeded the 300s hard budget'); budgetBreach = true; }
 
 const ok = printResults(results) && !budgetBreach;
+// verdict/head/load make the summary self-describing once it is copied out of
+// qa/: the exit verdict, the code measured and the host contention behind the
+// timing numbers. `crashed` counts non-zero suites with no FAIL line.
+writeVerificationSummary(outDir, {
+  startedAt: new Date(started).toISOString(),
+  durationMs: totalMs,
+  results,
+  verdict: ok ? 'pass' : 'fail',
+  root,
+  head: runHead,
+});
 console.log(`artifacts: ${outDir}`);
 process.exit(ok ? 0 : 1);

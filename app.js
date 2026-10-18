@@ -1,7 +1,7 @@
 import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS} from './i18n.js';
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
-import {loadProviders,saveProviders,exportProviders,importProviders,providerPoints} from './providers.js';
+import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
 import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom} from './app-core.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -33,7 +33,7 @@ function loadBoardConfigurations(){
 function customProviderPoints(){
   if(!data||!meta)return [];
   let pts=[];
-  try{pts=providerPoints(loadProviders(),meta);}catch{return [];}
+  try{pts=providerPoints(loadProviders(localStorage),meta);}catch{return [];}
   if(!pts.length)return [];
   const bySlug=new Map(), byDisplay=new Map();
   for(const r of data.points||[]){
@@ -1197,14 +1197,14 @@ function providerRateLine(m){
   const r=v=>`$${Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})}/M`;
   return `${r(m.input)} in · ${r(m.output)} out${Number(m.cache)?` · ${r(m.cache)} cache`:''}`;
 }
-function showProviders(){
+function showProviders(status=''){
   providerDraft=null;
-  const list=loadProviders();
+  const list=loadProviders(localStorage);
   const rows=list.map(p=>`<div class="view-row"><div><strong>${esc(p.name)}</strong><small class="view-summary">${p.models.length?esc(p.models.map(m=>`${m.name} (${providerRateLine(m)})`).join(' · ')):t('providers.noModels')}</small></div><span class="provider-row-actions"><button class="text-button" data-edit-provider="${esc(p.id)}">${esc(t('providers.edit'))}</button><button class="text-button" data-delete-provider="${esc(p.id)}">${esc(t('providers.delete'))}</button></span></div>`).join('');
-  modal(t('providers.title'),`<h2>${esc(t('providers.title'))}</h2><p>${esc(t('providers.intro'))}</p>${list.length?`<div class="view-list">${rows}</div>`:`<p class="muted-note">${esc(t('providers.empty'))}</p>`}<div class="view-actions"><button class="button primary" id="add-provider">${esc(t('providers.add'))}</button><button class="button" id="export-providers">${esc(t('providers.export'))}</button><label class="button" for="import-providers">${esc(t('providers.import'))}<input type="file" id="import-providers" accept=".json,application/json" hidden></label></div><p class="view-status" id="provider-status" role="status"></p>`);
+  modal(t('providers.title'),`<h2>${esc(t('providers.title'))}</h2><p>${esc(t('providers.intro'))}</p>${list.length?`<div class="view-list">${rows}</div>`:`<p class="muted-note">${esc(t('providers.empty'))}</p>`}<div class="view-actions"><button class="button primary" id="add-provider">${esc(t('providers.add'))}</button><button class="button" id="export-providers">${esc(t('providers.export'))}</button><label class="button" for="import-providers">${esc(t('providers.import'))}<input type="file" id="import-providers" accept=".json,application/json" hidden></label></div><p class="view-status" id="provider-status" role="status">${esc(status)}</p>`);
 }
 function showProviderForm(id){
-  const list=loadProviders();
+  const list=loadProviders(localStorage);
   const found=id?list.find(p=>p.id===id):null;
   if(id&&!found){showProviders();return;}
   providerDraft={id:found?.id||null,name:found?.name||'',models:found?.models?.map(m=>({name:m.name||'',input:m.input??'',output:m.output??'',cache:m.cache??''}))||[]};
@@ -1236,34 +1236,37 @@ function saveProviderForm(){
     .filter(m=>m.name);
   if(!models.length){renderProviderForm(t('provider.noModels'));return;}
   if(!models.some(m=>m.input>0||m.output>0||m.cache>0)){renderProviderForm(t('provider.noRates'));return;}
-  const list=loadProviders();
+  const list=loadProviders(localStorage);
   const entry={id:d.id||undefined,name,models};
   const merged=d.id?list.map(p=>p.id===d.id?entry:p):[...list,entry];
-  try{saveProviders(merged);}
+  try{saveProviders(localStorage,merged);}
   catch{renderProviderForm(t('provider.storageRefused'));return;}
   refreshCustomPoints();
   showProviders();
   toast(t(d.id?'toast.providerSaved':'toast.providerAdded',{name}));
 }
 function exportProvidersFile(){
-  const count=loadProviders().length;
-  const blob=new Blob([exportProviders(loadProviders())],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const count=loadProviders(localStorage).length;
+  const blob=new Blob([exportProviders(loadProviders(localStorage))],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='token-signal-providers.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast(tCount('toast.providersExported',count,{count}));
 }
 function importProvidersFile(file){
   const reader=new FileReader();
   reader.onload=()=>{
-    let incoming=[];
-    try{incoming=importProviders(String(reader.result));}catch{incoming=[];}
-    if(!incoming.length){const st=$('#provider-status');if(st)st.textContent=t('provider.importEmpty');else toast(t('provider.importEmpty'));return;}
-    const byId=new Map(loadProviders().map(p=>[p.id,p]));
-    for(const p of incoming)byId.set(p.id,p);
-    try{saveProviders([...byId.values()]);}
+    let parsed;
+    try{parsed=parseProviders(String(reader.result));}
+    catch(err){
+      const text=err.issues?.length?`${err.message} ${err.issues[0]}`:err.message;
+      const st=$('#provider-status');if(st)st.textContent=text;else toast(text);return;
+    }
+    const byId=new Map(loadProviders(localStorage).map(p=>[p.id,p]));
+    for(const p of parsed.providers)byId.set(p.id,p);
+    try{saveProviders(localStorage,[...byId.values()]);}
     catch{const st=$('#provider-status');if(st)st.textContent=t('provider.importRefused');else toast(t('provider.importRefused'));return;}
     refreshCustomPoints();
-    showProviders();
-    toast(tCount('toast.providersImported',incoming.length,{count:incoming.length}));
+    showProviders(parsed.issues.join(' · '));
+    toast(tCount('toast.providersImported',parsed.providers.length,{count:parsed.providers.length}));
   };
   reader.readAsText(file);
 }
@@ -1439,8 +1442,8 @@ function bind(){
     if(b.dataset.removeModel!==undefined&&providerDraft){harvestProviderForm();providerDraft.models.splice(Number(b.dataset.removeModel),1);if(!providerDraft.models.length)providerDraft.models.push({name:'',input:'',output:'',cache:''});renderProviderForm('');}
     if(b.dataset.deleteProvider!==undefined){
       if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent=t('views.confirm');return;}
-      const kept=loadProviders().filter(p=>p.id!==b.dataset.deleteProvider);
-      try{saveProviders(kept);}catch{toast(t('provider.deleteRefused'));return;}
+      const kept=loadProviders(localStorage).filter(p=>p.id!==b.dataset.deleteProvider);
+      try{saveProviders(localStorage,kept);}catch{toast(t('provider.deleteRefused'));return;}
       refreshCustomPoints();showProviders();toast(t('toast.providerDeleted'));
     }
     if(b.id==='clear-views'){

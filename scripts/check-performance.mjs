@@ -196,4 +196,7 @@ fs.writeFileSync(path.join(out, 'performance.json'), JSON.stringify(report, null
 if (mode === 'init' || mode === 'update') fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
 assert.deepEqual(errors, []);
 assert.deepEqual(failures, []);
+// The runner counts `PASS`/`FAIL` lines; this suite's evidence is prose and
+// assertion throws, so without a summary line its checks vanish from totals.
+console.log(`PASS Performance budgets hold: code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files (budget ${budgets.codeGzipBytes} bytes), data ${(dataBytes / 1024).toFixed(1)}KB (budget ${budgets.dataGzipBytes} bytes), median LCP ${medians.lcpMs}ms, CLS ${medians.cls}, chart ${medians.chartMs}ms, ranking ${medians.rankingMs}ms, DOM ${medians.domNodes} nodes`);
 console.log('PERFORMANCE OK');

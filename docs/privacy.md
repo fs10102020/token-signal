@@ -9,7 +9,7 @@ storage. Everything is a static file plus your browser's local storage.
 | --- | --- |
 | `ts-theme-mode`, `ts-theme-accent` | Appearance preferences. |
 | `ts-stats-card` | Floating statistics card position and dock state. |
-| `ts-views` | Saved views, watchlist and budget presets (version 1). |
+| `ts-views` | Saved views, watchlist and budget presets (current version 2; version-1 records migrate on read). |
 | `ts-ranking-view` | Column visibility and row density. |
 | `ts-lang` | Interface language (one of the twelve locale tags). |
 | `ts-providers` | Custom relay providers and their per-model rates. |

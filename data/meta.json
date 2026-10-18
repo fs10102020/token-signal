@@ -8503,7 +8503,7 @@
       "opencode_go::qwen3.7-max"
     ],
     "summary": [
-      "328 entries: 307 subscription combinations and 21 metered API references. Ten additions, no removals and 29 changed existing records; existing monthly fees are unchanged.",
+      "328 entries: 307 subscription combinations and 21 metered API references. The update records 56 additions and 5 removals; 29 existing records changed and existing monthly fees are unchanged.",
       "Factory/Droid provider added with one Max sample, one low-confidence Pro report and 26 shared-pool model-multiplier estimates.",
       "MiniMax M3.1 Flash Preview China M Plan has six provisional raw-token rows. Annual options disclose prepayment; no M3 score or price is substituted.",
       "Token-breakdown samples are normalized through source list-price worth. Raw totals, evidence dates, derived anchors, annual terms and workload bases are retained.",
@@ -16522,8 +16522,8 @@
     }
   },
   "pricingConventions": {
-    "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/conventions.json",
-    "checkedAt": "2026-10-01",
+    "source": "https://github.com/Fei2411/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/conventions.json",
+    "checkedAt": "2026-10-08",
     "monthWeeks": 4,
     "cnyPerUsd": 6.7787,
     "exchangeRate": {

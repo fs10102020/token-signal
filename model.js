@@ -26,6 +26,9 @@ export const feeBandLabel = band => {const spec=FEE_BANDS.find(b=>b.id===band);c
 // carrying junk never renders the i18n key.
 export const confidenceLevelLabel = level => {const raw=String(level ?? '');const key='confidence.level.'+raw;const value=t(key);return value===key?raw:value;};
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
+// Thresholds in BOARD_BENCHMARKS/BENCHMARKS are the "High score" quick-view
+// presets (a UI default for scoreMin), not data claims: they carry no source
+// and are not benchmark values.
 export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
   'board-terminal-bench-4':   {board:'terminal_bench_4',      field:'tb4',         kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0',                    short:'TB 4.0',      version:'4.0', threshold:30,   source:'https://www.tbench.ai/leaderboard'},
@@ -376,6 +379,17 @@ export function selectRows(all,s,asOf=new Date()){
   const grades=new Map(rows.map(p=>{if(p.unmetered)return[p.id,'unmetered'];const i=costs.indexOf(Number(costOf(p,s).toPrecision(8)));const frac=costs.length<=1?0:i/(costs.length-1);return[p.id,frac<=1/3?'great':frac<=2/3?'okay':'poor'];}));
   return{rows,base,frontier,grades};
 }
+// URL booleans accept the canonical 1/0 plus true/false (case-insensitive);
+// any other value keeps the default instead of silently reading as false.
+const TRUE_PARAMS=new Set(['1','true']);
+const FALSE_PARAMS=new Set(['0','false']);
+export function parseBooleanParam(value,fallback=false){
+  if(typeof value!=='string')return fallback;
+  const v=value.trim().toLowerCase();
+  if(TRUE_PARAMS.has(v))return true;
+  if(FALSE_PARAMS.has(v))return false;
+  return fallback;
+}
 export function stateFromURL(search){
   const params=new URLSearchParams(search),s={...defaults};
   const version=params.get('v');
@@ -388,7 +402,7 @@ export function stateFromURL(search){
       continue;
     }
     if(!params.has(key))continue;
-    const val=params.get(key);s[key]=typeof defaults[key]==='boolean'?val==='1':typeof defaults[key]==='number'?Number(val):val;}
+    const val=params.get(key);s[key]=typeof defaults[key]==='boolean'?parseBooleanParam(val,defaults[key]):typeof defaults[key]==='number'?Number(val):val;}
   s.usage=Math.max(1,Math.min(100,Math.round(Number(s.usage)||100)));
   // Legacy migration: current -> v42 (preserves old shared views on v4.2 scale).
   if(params.has('benchmark')&&params.get('benchmark')==='current')s.benchmark='aa-intelligence-4.2';
@@ -418,6 +432,10 @@ export function benchmarkLabel(s,meta){
   if(meta?.benchmarks?.[b]?.label)return meta.benchmarks[b].label;
   return benchmarkInfo(meta,b).label;
 }
+// CSV scope: the header row and provenance columns are English-pinned, while
+// descriptive cells (localized plan, conditions, workload basis) resolve in the
+// active UI locale at call time. The CLI never changes `lang`, so its output
+// stays canonical English. Documented in docs/features.md.
 export function csvFor(rows,s,meta){
   const b=normalizeBenchmark(s.benchmark);
   const headers=['Model','Subscription','Provider','Monthly USD','Effective USD per million tokens','Usable tokens at selected utilization','Utilization percent','Benchmark','Benchmark version','Benchmark date','Benchmark score','Benchmark variant','Score interval','Self-reported','Mapping confidence','Score match','AA estimated','Allowance confidence','Offer conditions','GLM scenario','Pricing snapshot','Pricing commit','Benchmark source','Match notes','Allowance period','Model developer','Workload basis','Allowance evidence date','Allowance evidence kind','Derived from','Billing cycle','Upfront price','Upfront currency','Allowance review notes','Pricing source'];

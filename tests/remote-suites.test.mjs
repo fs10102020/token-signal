@@ -33,15 +33,17 @@ test('summarizeRemoteRuns groups checks by host and keeps per-suite results', ()
   ]);
   assert.equal(summary.checks, 60);
   assert.equal(summary.failed, 1);
+  assert.equal(summary.crashed, 0);
   assert.equal(summary.hosts.length, 2);
   const primary = summary.hosts.find(host => host.host === 'https://a.example');
   assert.deepEqual(primary, {
     host: 'https://a.example',
     checks: 48,
     failed: 0,
+    crashed: 0,
     suites: {
-      'check-browser': { pass: 35, fail: 0, code: 0 },
-      'check-compact': { pass: 13, fail: 0, code: 0 },
+      'check-browser': { pass: 35, fail: 0, code: 0, crashed: false },
+      'check-compact': { pass: 13, fail: 0, code: 0, crashed: false },
     },
   });
 });

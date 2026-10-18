@@ -82,7 +82,7 @@ Exit codes: `0` success (empty results are still 0), `1` data or runtime error,
 This CLI is deliberately thin. The upstream
 [`real-api-pricing`](https://github.com/FeiZhuLulu/real-api-pricing) project —
 the dataset source pinned in `data/meta.json` — ships its own full TypeScript
-CLI ([`cli/README.md`](https://github.com/FeiZhuLulu/real-api-pricing/blob/main/cli/README.md)),
+CLI ([`cli/README.md`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/cli/README.md)),
 executable `rap` (package `real-api-pricing`, currently 0.1.0):
 
 ```sh

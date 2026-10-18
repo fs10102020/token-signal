@@ -12,11 +12,17 @@ test('sanitizeFilters keeps known typed keys and drops everything else',()=>{
   assert.deepEqual(sanitizeFilters([1,2]),{});
 });
 
-test('sanitizeStore rejects unknown versions and repairs records',()=>{
-  const rejected=sanitizeStore({version:2,views:[{name:'x'}],watching:['a']});
+test('sanitizeStore rejects unknown versions, migrates version 1 and repairs records',()=>{
+  const rejected=sanitizeStore({version:99,views:[{name:'x'}],watching:['a']});
   assert.equal(rejected.version,VIEWS_VERSION);assert.deepEqual(rejected.views,[]);assert.deepEqual(rejected.watching,[]);
   assert.deepEqual(sanitizeStore(null).views,[]);
-  const repaired=sanitizeStore({version:1,views:[{id:'BAD ID!',name:'  Keep  ',filters:{q:'a'}},{name:'  '},'nope'],watching:['a','a','b',42]});
+  const migrated=sanitizeStore({version:1,views:[{id:'v1',name:'Old',filters:{q:'a'}}],watching:['a'],budgets:[5,6,7]});
+  assert.equal(migrated.version,VIEWS_VERSION);
+  assert.equal(migrated.views.length,1);
+  assert.equal(migrated.views[0].name,'Old');
+  assert.deepEqual(migrated.watching,['a']);
+  assert.deepEqual(migrated.budgets,[5,6,7]);
+  const repaired=sanitizeStore({version:VIEWS_VERSION,views:[{id:'BAD ID!',name:'  Keep  ',filters:{q:'a'}},{name:'  '},'nope'],watching:['a','a','b',42]});
   assert.equal(repaired.views.length,1);
   assert.equal(repaired.views[0].name,'Keep');
   assert.match(repaired.views[0].id,/^[a-z0-9]+$/i);
@@ -61,6 +67,13 @@ test('saveStore and loadStore round-trip through storage and ignore corruption',
   const saved=saveStore(storage,addView(emptyStore(),'One',{q:'x'}));
   assert.equal(saved.views.length,1);
   assert.equal(JSON.parse(storage.getItem(VIEWS_KEY)).views[0].name,'One');
+  // A version-1 record already on disk is read through the migration.
+  storage.setItem(VIEWS_KEY, JSON.stringify({version:1,views:[{id:'legacy',name:'Legacy',filters:{q:'a'}}],watching:['old'],budgets:[5,6,7]}));
+  const legacy=loadStore(storage);
+  assert.equal(legacy.version,VIEWS_VERSION);
+  assert.equal(legacy.views[0].name,'Legacy');
+  assert.deepEqual(legacy.watching,['old']);
+  assert.deepEqual(legacy.budgets,[5,6,7]);
   storage.setItem(VIEWS_KEY,'{oops');
   assert.deepEqual(content(loadStore(storage)),content(emptyStore()));
 });
@@ -69,12 +82,16 @@ test('parseImport validates version, shape and content before replacing',()=>{
   assert.throws(()=>parseImport('{oops'),/not valid JSON/);
   assert.throws(()=>parseImport('[]'),/not a Token Signal view file/);
   assert.throws(()=>parseImport(JSON.stringify({version:9,views:[],watching:[]})),/Unsupported view-file version 9/);
+  assert.throws(()=>parseImport(JSON.stringify({version:3,views:[{name:'x'}]})),/Unsupported view-file version 3/);
   assert.throws(()=>parseImport(JSON.stringify({version:1,views:[],watching:[]})),/no views or watched offers/);
-  const {store,dropped}=parseImport(JSON.stringify({version:1,views:[{name:'Kept',filters:{q:'a',evil:1}},{filters:{}}],watching:['a']}));
+  const {store,dropped,migrated}=parseImport(JSON.stringify({version:1,views:[{name:'Kept',filters:{q:'a',evil:1}},{filters:{}}],watching:['a']}));
+  assert.equal(store.version,VIEWS_VERSION);
   assert.equal(store.views.length,1);
   assert.equal(dropped,1);
+  assert.equal(migrated,true);
   assert.equal('evil' in store.views[0].filters,false);
   assert.deepEqual(store.watching,['a']);
+  assert.equal(parseImport(exportStore(store)).migrated,false);
 });
 
 test('exportStore output round-trips through parseImport',()=>{

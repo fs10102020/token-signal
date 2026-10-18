@@ -15,7 +15,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles } from './lib/deploy-files.mjs';
-import { repoRoot, stamp, summarizeRemoteRuns } from './lib/qa.mjs';
+import { repoRoot, stamp, buildTargetedRemote } from './lib/qa.mjs';
+import { archiveCandidate } from './lib/receipts.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -29,6 +30,16 @@ const targetedSuites = argv.includes('--targeted');
 if (skipSuites && targetedSuites) throw new Error('Pass either --no-suites or --targeted, not both');
 const suiteMode = skipSuites ? 'skipped' : targetedSuites ? 'targeted' : 'full';
 const suiteFlag = suiteMode === 'full' ? '--suites' : suiteMode === 'targeted' ? '--targeted' : null;
+// A failed production verification still leaves its evidence file behind; a
+// receipt must carry the same targetedRemote block either way.
+const remoteBlockFrom = file => {
+  try {
+    const evidence = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return buildTargetedRemote(suiteMode, evidence.suiteSet || [], evidence.suites || []);
+  } catch {
+    return buildTargetedRemote(suiteMode, [], []);
+  }
+};
 const commitReceipts = !argv.includes('--no-commit');
 const topic = (value('--topic') || 'release').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
 const vercelBin = path.join(root, 'node_modules', '.bin', 'vercel');
@@ -88,6 +99,9 @@ console.log(`staged candidate: ${candidateId} at ${candidateUrl}`);
 // 5. Verify the immutable candidate before promotion; abort on any failure.
 const receiptDir = path.join(root, 'review', `release-${new Date().toISOString().slice(0, 10)}-${topic}`);
 fs.mkdirSync(receiptDir, { recursive: true });
+// The frozen manifest is the per-file hash proof behind `files: N`; qa/ is
+// gitignored, so archive it with the receipt before any verification runs.
+archiveCandidate(workDir, receiptDir);
 runLive('candidate verification', process.execPath, [
   'scripts/verify-production.mjs', '--candidate', candidateUrl,
   '--output', path.join(receiptDir, 'candidate'),
@@ -115,7 +129,16 @@ try {
     '--base', 'https://token-signal.vercel.app',
     '--output', path.join(receiptDir, 'rollback'),
   ]);
-  fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify({ ok: false, candidateId, candidateUrl, previous, rolledBackTo: `https://${previous.url}`, error: error.message }, null, 2));
+  fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify({
+    ok: false,
+    candidateId,
+    candidateUrl,
+    previous,
+    rolledBackTo: `https://${previous.url}`,
+    candidateManifest: 'candidate.json',
+    targetedRemote: remoteBlockFrom(path.join(receiptDir, 'production', 'verification.json')),
+    error: error.message,
+  }, null, 2));
   throw error;
 }
 
@@ -126,19 +149,13 @@ const productionEvidence = JSON.parse(fs.readFileSync(path.join(receiptDir, 'pro
 // matrix. The block records the requested set plus the suites that actually
 // ran per host: a receipt must never imply coverage from a suite that did not
 // run (check-views in particular owns the confidence toggle and density paths).
-const remoteRuns = summarizeRemoteRuns(productionEvidence.suites || []);
-const targetedRemote = {
-  mode: suiteMode,
-  set: suiteMode === 'skipped' ? [] : productionEvidence.suiteSet || [],
-  checks: remoteRuns.checks,
-  failed: remoteRuns.failed,
-  hosts: remoteRuns.hosts,
-};
+const targetedRemote = buildTargetedRemote(suiteMode, productionEvidence.suiteSet || [], productionEvidence.suites || []);
 const remoteText = evidence => {
   if (suiteMode === 'skipped') return 'remote suites skipped (--no-suites)';
   const label = suiteMode === 'targeted' ? 'targeted remote suite checks' : 'remote suite checks';
   const set = suiteMode === 'targeted' ? ` (${(evidence.suiteSet || []).join(', ')})` : '';
-  return `${evidence.totals.suitePass} ${label}${set}, ${evidence.totals.suiteFail} failed`;
+  const crashed = evidence.totals.suiteCrashed || 0;
+  return `${evidence.totals.suitePass} ${label}${set}, ${evidence.totals.suiteFail} failed${crashed ? `, ${crashed} crashed` : ''}`;
 };
 const receipt = {
   ok: true,
@@ -149,6 +166,7 @@ const receipt = {
   previousDeployment: previous.id,
   head, dirty,
   files: Object.keys(frozen).length,
+  candidateManifest: 'candidate.json',
   candidate: candidateEvidence.totals,
   production: productionEvidence.totals,
   targetedRemote,
@@ -164,7 +182,7 @@ fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
   `- Candidate: ${candidateEvidence.totals.fileMatches}/${candidateEvidence.totals.fileChecks} file matches, ${candidateEvidence.totals.exclusionProbes} exclusion probes (${candidateEvidence.totals.exclusionLeaks} leaks); ${remoteText(candidateEvidence)}.`,
   `- Production: ${productionEvidence.totals.fileMatches}/${productionEvidence.totals.fileChecks} file matches, ${productionEvidence.totals.exclusionProbes} exclusion probes (${productionEvidence.totals.exclusionLeaks} leaks); ${remoteText(productionEvidence)}.`,
   '',
-  `Evidence: \`candidate/verification.json\`, \`production/verification.json\`. Rollback command: \`vercel rollback ${previous.id} --yes\`.`,
+  `Evidence: \`candidate.json\` (frozen file hashes), \`candidate/verification.json\`, \`production/verification.json\`. Rollback command: \`vercel rollback ${previous.id} --yes\`.`,
   '',
 ].join('\n'));
 

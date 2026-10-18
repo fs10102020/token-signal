@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,parseBooleanParam,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money} from '../model.js';
+import {setLang} from '../i18n.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url)));
 const meta=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url)));
 const all=normalize(data,meta);
@@ -122,11 +123,48 @@ test('share links round-trip every control and ignore invalid enumerations',()=>
   assert.equal(stateFromURL('?benchmark=v43').benchmark,'aa-intelligence-4.3');
   assert.equal(normalizeBenchmark('current'),'aa-intelligence-4.2');
 });
+test('boolean URL params parse explicitly and keep the default for junk',()=>{
+  assert.equal(parseBooleanParam('1'),true);
+  assert.equal(parseBooleanParam('0'),false);
+  assert.equal(parseBooleanParam('true'),true);
+  assert.equal(parseBooleanParam('FALSE'),false);
+  assert.equal(parseBooleanParam(' true '),true);
+  assert.equal(parseBooleanParam('yes',true),true);
+  assert.equal(parseBooleanParam('yes',false),false);
+  assert.equal(parseBooleanParam(null,true),true);
+  assert.equal(parseBooleanParam(1,true),true);
+  assert.equal(stateFromURL('?unscored=0').unscored,false);
+  assert.equal(stateFromURL('?unscored=false').unscored,false);
+  assert.equal(stateFromURL('?unscored=TRUE').unscored,true);
+  // `unscored` defaults to true: an unreadable value must not flip it to false.
+  assert.equal(stateFromURL('?unscored=junk').unscored,true);
+  assert.equal(stateFromURL('?frontier=true').frontier,true);
+  assert.equal(stateFromURL('?frontier=yes').frontier,false);
+  assert.equal(stateFromURL('?frontier=').frontier,false);
+  assert.equal(new URLSearchParams(queryFor({...defaults,frontier:true,unscored:false})).get('frontier'),'1');
+  assert.equal(new URLSearchParams(queryFor({...defaults,frontier:true,unscored:false})).get('unscored'),'0');
+});
 test('CSV includes provenance and the active score version and guards spreadsheet formulas',()=>{
   const p={...all[0],display:'=HYPERLINK("evil")'};const csv=csvFor([p],defaults,meta);
   assert.ok(csv.includes('AA Intelligence v4.3.2'));assert.ok(csv.includes(meta.commit));assert.ok(csv.includes("'=HYPERLINK"));assert.ok(csv.includes('47'));
   assert.ok(csv.includes('midpoint')||csv.includes('scenario')||csv.includes('GLM scenario'));
   for(const h of ['Score interval','Self-reported','Mapping confidence'])assert.ok(csv.includes(h),h);
+});
+test('CSV headers stay English while descriptive cells follow the UI locale',()=>{
+  const p=all.find(row=>conditionsFor(row).length);
+  assert.ok(p,'expected a row with offer conditions');
+  const en=csvFor([p],defaults,meta);
+  const enLabel=conditionsFor(p)[0].label;
+  setLang('zh-CN');
+  let zh,zhLabel;
+  try {
+    zh=csvFor([p],defaults,meta);
+    zhLabel=conditionsFor(p)[0].label;
+  } finally { setLang('en'); }
+  assert.equal(en.split('\r\n')[0],zh.split('\r\n')[0]);
+  assert.match(en.split('\r\n')[0],/^"Model","Subscription"/);
+  assert.notEqual(zhLabel,enLabel);
+  assert.ok(zh.includes(zhLabel),'localized condition label reaches the CSV');
 });
 test('CSV carries board score interval, self-report flag and mapping confidence',()=>{
   const parse=l=>l.split('","').map((c,i,a)=>(i===0?c.replace(/^"/,''):i===a.length-1?c.replace(/"$/,''):c));

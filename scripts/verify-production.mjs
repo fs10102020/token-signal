@@ -15,7 +15,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles, listRepoFiles, publicFiles } from './lib/deploy-files.mjs';
 import { bootstrapHash, expectedHeaders, headerFailures } from './lib/headers.mjs';
-import { REMOTE_SUITES, TARGETED_REMOTE_SUITES, acquireLock, printResults, repoRoot, runSuite, stamp } from './lib/qa.mjs';
+import { REMOTE_SUITES, TARGETED_REMOTE_SUITES, acquireLock, buildTargetedRemote, printResults, repoRoot, runSuite, stamp } from './lib/qa.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -199,11 +199,12 @@ if (runSuites) {
   } finally {
     release();
   }
-  evidence.suites = suiteResults.map(({ suite, host, pass, fail, code, durationMs }) => ({ suite, host, pass, fail, code, durationMs }));
+  evidence.suites = suiteResults.map(({ suite, host, pass, fail, code, crashed, durationMs }) => ({ suite, host, pass, fail, code, crashed, durationMs }));
 }
 
 const summary = {
   ...evidence,
+  targetedRemote: buildTargetedRemote(suiteMode, suiteSet, suiteResults),
   totals: {
     deployFiles: deploySet.length,
     publicFiles: publicSet.length,
@@ -214,9 +215,10 @@ const summary = {
     integrityChecked: Object.values(evidence.integrity || {}).reduce((sum, host) => sum + host.checked, 0),
     suitePass: suiteResults.reduce((sum, result) => sum + result.pass, 0),
     suiteFail: suiteResults.reduce((sum, result) => sum + result.fail, 0),
+    suiteCrashed: suiteResults.filter(result => result.crashed).length,
   },
   failures,
-  ok: failures.length === 0 && suiteResults.every(result => result.code === 0),
+  ok: failures.length === 0 && suiteResults.every(result => result.code === 0 && !result.crashed),
 };
 fs.writeFileSync(path.join(outDir, 'verification.json'), JSON.stringify(summary, null, 2));
 

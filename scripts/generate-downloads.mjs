@@ -30,7 +30,13 @@ export const DOWNLOAD_FILES = [
 const VENDOR_DIR = 'data/vendor/real-api-pricing-5262576';
 const CJK = /[\u3400-\u9fff]/;
 const URL_RE = /https?:\/\/[^\s<>"'\u3000-\u9fff\uff00-\uffef]+/g;
+// Upstream notes often cite a documentation site without a scheme
+// ("docs.x.ai", "platform.claude.com/docs/en/about-claude/pricing"). Link
+// those too, but only when the host ends in a known public suffix and the
+// token is not the tail of a schemed URL or a version identifier.
+const DOMAIN_RE = /(?<![\w./-])((?:[a-z0-9-]+\.)+(?:com|ai|io|org|net|dev|app|google|co|cn)(?![\w-]|\.[a-z0-9])(?:\/[^\s<>"'\u3000-\u9fff\uff00-\uffef]*)?)/gi;
 const TRAILING_PUNCT = /[;,。；]+$/;
+const DOMAIN_TRAILING_PUNCT = /[.,;:!?。；，]+$/;
 
 // Upstream's English pass: strings without CJK already read as English (with
 // fullwidth punctuation normalized); strings with CJK must have a translation
@@ -59,12 +65,25 @@ export function toCSV(rows) {
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 // Evidence: external URLs from the note text plus references to upstream's
-// archived research records, linked to the pinned revision.
-function evidenceFor(text, researchFiles) {
+// archived research records, linked to the pinned revision. Scheme-less
+// documentation citations are promoted to https:// links.
+export function evidenceFor(text, researchFiles) {
   const found = [];
   for (const url of text.match(URL_RE) || []) {
     const clean = url.replace(TRAILING_PUNCT, '');
     if (!found.some(item => item.url === clean)) found.push({ label: clean, url: clean });
+  }
+  for (const match of text.match(DOMAIN_RE) || []) {
+    const host = match.replace(DOMAIN_TRAILING_PUNCT, '');
+    const url = `https://${host}`;
+    if (found.some(item => item.url === url)) continue;
+    // A bare host adds nothing when a deeper page on the same host is already
+    // linked (e.g. "api-docs.deepseek.com" beside .../quick_start/pricing/).
+    const bare = !host.replace(/\/$/, '').includes('/');
+    if (bare && found.some(item => {
+      try { return new URL(item.url).hostname === new URL(url).hostname; } catch { return false; }
+    })) continue;
+    found.push({ label: url, url });
   }
   const fileHits = [];
   for (const name of researchFiles) {

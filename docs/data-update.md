@@ -34,7 +34,10 @@ version mismatches or an unverifiable methodology. A successful refresh writes
 `data/catalogue-adoption.json` (or `--receipt <path>`) recording the input
 hash, methodology source and version, previous catalogue, reviewed/refreshed/
 unmatched counts and changed mappings; run `node scripts/write-integrity.mjs`
-afterwards because the receipt is a new adopted data file. Fixture regressions
+afterwards because the receipt is a new adopted data file. Evidence depth
+follows the capture: v4.3.2 records the input page's `htmlSha256` and
+methodology URL, v4.3 records its `sourceCommit` and research evidence file,
+and v4.2 records only the source URL and retrieval time. Fixture regressions
 live in `tests/catalogue.test.mjs` under `tests/fixtures/`.
 
 Live upstream Refresh in the browser is separate from this pipeline: it
@@ -48,8 +51,14 @@ versions are not interchangeable. Keep both facts in mind when a refresh
 touches scores.
 
 - **Reviewed archive.** The `aa-intelligence-4.3` selector serves the
-  reviewed v4.3 score map (`modelScoresV43`): 52 scored families, reviewed
-  2026-09-22 against upstream `766806b`.
+  reviewed v4.3 score map (`modelScoresV43`): 52 scored families — 51
+  reviewed 2026-09-22 against upstream `766806b`, plus `grok-4.7` reviewed
+  2026-09-24 against `07b7a3a`.
+- **Two archive pins.** `meta.archiveCommit` (`a7e22b9`) is the fallback blob
+  revision for archived coding rows that carry no per-mapping source;
+  `meta.benchmarks['aa-coding-1.4'].sourceCommit` (`202b04a`) records when
+  that mapping was reviewed. They are different pins, not drift — never align
+  one to the other.
 - **Upstream board.** `board-aa-intelligence` ("AA Intelligence Index v4.3
   (upstream)") relays the upstream board extract at snapshot 2026-10-01 and
   covers 59 families — twelve of them are not in the reviewed archive, and

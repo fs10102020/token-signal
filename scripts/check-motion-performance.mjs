@@ -133,4 +133,8 @@ if (previous) {
 fs.writeFileSync(path.join(out, 'motion.json'), JSON.stringify(report, null, 2));
 if (mode === 'init' || mode === 'update') fs.writeFileSync(baselinePath, JSON.stringify(report, null, 2) + '\n');
 assert.deepEqual(failures, []);
+// The runner counts `PASS`/`FAIL` lines; this suite prints JSON and assertion
+// throws, so without a summary line its checks vanish from totals.
+const peakLongTask = Math.max(0, ...[...samples.normal, ...samples.throttled].map(sample => sample.maxLongTaskMs));
+console.log(`PASS Motion budgets hold: normal settle ${medians.normal.settleWallMs}ms p95 ${medians.normal.p95FrameMs}ms, 4x settle ${medians.throttled.settleWallMs}ms p95 ${medians.throttled.p95FrameMs}ms, peak long task ${peakLongTask}ms`);
 console.log('MOTION OK');

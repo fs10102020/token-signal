@@ -35,8 +35,8 @@ def resub_once(text, pattern, new, what, flags=0):
 # never be matched mid-line, e.g. 'There is no chart to export in this view.'
 EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
 IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
-EXPORTS_EXPECTED = {'i18n.js': 16, 'model.js': 54, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 12, 'app.js': 0}
-IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 0, 'app-core.js': 2, 'app.js': 6}
+EXPORTS_EXPECTED = {'i18n.js': 16, 'model.js': 55, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 12, 'app.js': 0}
+IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 1, 'app-core.js': 2, 'app.js': 6}
 # English copy that the old mid-line `\bexport ` strip corrupted. If a future
 # strip eats them again the build stops instead of shipping broken strings.
 I18N_PROSE = [

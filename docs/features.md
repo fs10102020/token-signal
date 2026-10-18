@@ -80,9 +80,10 @@ sticky while scrolling, and every row has a Copy action.
 Star any option in the ranking or in its detail dialog to watch it. The
 Watching chip filters the whole page to watched offers and explains any
 watched IDs that are no longer in the pricing snapshot. Names, filters and the
-watchlist are stored under one versioned local record (`ts-views`); the Views
-dialog can apply, delete, export or import them, and clearing everything needs
-a second confirmation.
+watchlist are stored under one versioned local record (`ts-views`); records
+written by earlier versions migrate when read instead of being discarded. The
+Views dialog can apply, delete, export or import them, and clearing everything
+needs a second confirmation.
 
 ## Custom providers
 
@@ -95,7 +96,10 @@ stays unscored and never gets an inferred score.
 
 Providers live in browser localStorage (`ts-providers`), never enter share
 links and never leave the device. The dialog supports add, edit and delete
-plus JSON export and import of a versioned `{version: 1, providers: [...]}` file; invalid entries are dropped on import.
+plus JSON export and import of a versioned `{version: 1, providers: [...]}` file.
+An unreadable file or an unsupported version is named in the dialog; a file
+with some unusable entries imports the valid providers and lists every skipped
+entry instead of failing silently.
 
 ## Languages
 
@@ -106,7 +110,10 @@ immediately and stores it in `ts-lang`; a `?lang=<tag>` URL parameter is
 authoritative for that load, wins over the stored preference, and is then
 persisted like the other shareable state. Arabic and Urdu switch the document
 to right-to-left (`dir="rtl"`); every other locale stays left-to-right.
-English is the default, and CSV/CLI output stays canonical English.
+English is the default. CLI output stays canonical English; ranking and
+comparison CSV files keep an English header row and English provenance
+columns, while plan names, condition labels and workload labels follow the
+active interface language.
 
 ## Comparison and export
 

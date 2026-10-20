@@ -1,0 +1,54 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 04ea089..5a026e3 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -28,10 +28,16 @@ Working guide for the repository rooted here. The user's current instructions ov
+ | `assets/` | Bundled logos and public assets |
+ | `scripts/` | Preflight/verify/release pipeline, data tooling and browser check suites |
+ | `tests/` | Node unit tests |
+-| `review/` | Release receipts, review evidence and screenshot baselines |
++| `review/` | Release receipts, review evidence, plans and screenshot baselines |
+ 
+ Serve this directory, not its parent. `../token-signal.html` is a separate standalone build, not the Vercel deployment source.
+ 
++### Plans and review evidence
++
++- New durable plans are tracked in `review/plans/` named `YYYY-MM-DD-<slug>.md` (date first, hyphenated); `review/` is not deployed. The older `review/plans/light-theme-2026-09-28.md` keeps its historical name.
++- New machine-local plans use `YYYY-MM-DD_HHMMSS-<slug>.md` under `.hermes/plans/` and stay untracked. Do not add new root-level `*plan*.md` files; scope and synthesis documents there are scratch, not repo plans.
++- Review-scope documents are not implementation plans and stay untracked unless the owner promotes one.
++
+ ## Data and economics invariants
+ 
+ - Pricing comes from FeiZhuLulu/real-api-pricing; read `data/meta.json` for the adopted revision — never assume documentation is current. Inspect with `npm run data:diff`; adopt only a reviewed 40-hex commit with `--write` (see `docs/data-update.md`).
+@@ -89,6 +95,31 @@ python3 -m http.server 3000 --bind 127.0.0.1
+ - Documentation-only changes need link/path/command checks and `git diff --check`, not another full browser run.
+ - Stop only servers/processes you started for the task.
+ 
++### Debugging a failing suite
++
++The `scripts/check-*.mjs` suites are plain ESM and run directly under Node, so `node inspect` attaches without sourcemaps. Prefer one suite over a full runner:
++
++```sh
++python3 -m http.server 3000 --bind 127.0.0.1          # terminal 1
++env TEST_URL=http://127.0.0.1:3000 QA_OUTPUT="$PWD/qa/manual" \
++  node --inspect-brk=127.0.0.1:9229 scripts/check-score-labels.mjs   # terminal 2
++node inspect -p <pid>                                 # terminal 3; PID from: pgrep -f check-score-labels.mjs
++# debug> sb('check-score-labels.mjs', <line>); cont; repl
++```
++
++- Detach before the suite finishes: an attached CDP client keeps a completed child alive, `runSuite` (`scripts/lib/qa.mjs`) resolves on `close`, and the 900 s watchdog then kills it — a fully green suite is recorded as a false `CRASH` (non-zero exit with no `FAIL` line).
++- `node inspect` breakpoint lines are 1-based; raw CDP `lineNumber` is 0-based. `sb('functionName')` is the stable form when lines move.
++- Attach mid-run: get the PID with `pgrep -f check-browser.mjs`, then `kill -SIGUSR1 <pid>`, then `node inspect ws://127.0.0.1:9229/<uuid>`. Node does not auto-increment child ports, so for multiple targets spawn with `--inspect-brk=0` (or set `--inspect-port=0` before a later SIGUSR1 attach).
++- `env NODE_OPTIONS='--inspect-brk=0' npm run verify` gives each child an ephemeral port logged as `Debugger listening on ws://…` in `qa/<stamp>/<suite>.log`; the parent also pauses and the watchdog still runs, so use this only when the runner is the suspect.
++- `check-performance`, `check-motion-performance` and `check-screenshots` fail closed on missing baselines; never pass `--init-baseline`/`--update-baseline` during a debug run.
++- Page-level inspection reuses `page.context().newCDPSession(page)` for Performance/Emulation/Network/Input/DOM/Accessibility/Memory, as in `check-redesign.mjs` and `check-final-review.mjs`.
++- For page-behavior questions, a throwaway Playwright probe that mirrors `check-performance.mjs`'s CPU/network profile is often cheaper than a debugger; keep probes in `.hermes/cache/scratch`, never in the repo.
++- In a Hermes agent shell, run the `node inspect` REPL with `pty=true`.
++
++### Delegated work
++
++Delegation from Hermes uses `delegate_task` children configured under `delegation.provider`/`delegation.model`/`delegation.reasoning_effort`. `opencode-go` in that config is a Hermes model provider, not the `opencode` CLI — the CLI has its own `opencode-go` credential. Use the CLI only when explicitly asked, and never shell out to it to obtain "subagents".
++
+ ## Deployment and proof
+ 
+ - Standing publish authorization (user-confirmed 2026-10-11): once the gates that apply to the change are green, publish without asking again — staged `npm run release -- --execute`, then the targeted remote checks and receipt commit described below. This is the single standing deploy approval; it never covers changing the linked project, aliases, credentials or pinned CLI. Report a change as production-verified only after its remote checks and receipt exist; otherwise report it as locally validated. The linked project is `fspersonal/token-signal` (aliases `https://token-signal.vercel.app`, `https://token-signal-fspersonal.vercel.app`); recheck the link and target when deploying.

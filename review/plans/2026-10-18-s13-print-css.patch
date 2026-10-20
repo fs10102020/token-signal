@@ -1,0 +1,320 @@
+diff --git a/docs/decisions/0009-print-and-document-exports.md b/docs/decisions/0009-print-and-document-exports.md
+new file mode 100644
+index 0000000..de148ec
+--- /dev/null
++++ b/docs/decisions/0009-print-and-document-exports.md
+@@ -0,0 +1,79 @@
++# ADR-0009: Print CSS is the document-export surface; generated Office artifacts are deferred
++
++## Status
++
++Accepted; print slice implemented 2026-10-18; PDF/DOCX/PPTX/XLSX artifacts not
++built
++
++## Date
++
++2026-10-18
++
++## Context
++
++The export review found no PDF, Word, PowerPoint or Excel touchpoint in the
++product. The shipped downloaded surfaces are CSV, JSON and SVG; the browser
++print dialog is the only path to a paginated document. That print path was
++treated as an afterthought: it set a white body but left the dark-theme panel
++tokens in place, defined no `@page` margins, and did not reset the phone card
++layout even though paper width falls under the 760px breakpoint. Its only test
++asserted that chrome was hidden.
++
++The neighbouring office formats have concrete blockers. PowerPoint generation
++needs `python-pptx` and LibreOffice (`soffice`) for rendering, and neither is
++present on the release host; the review recommended no site change. A Word
++edition of Methodology and Glossary is feasible at build time, but raw
++`python-docx` output embeds the build clock in ZIP entry timestamps, so two
++builds of the same input are not byte-identical; a deterministic repack fixes
++that. Excel is deliberately absent: CSV is the canonical tabular export and
++already carries the English-pinned headers and provenance columns.
++
++The project has no runtime dependencies ([ADR-0002](0002-no-framework-runtime.md))
++and adding a PDF or office library to the browser would break that constraint
++for a peripheral feature.
++
++## Decision
++
++- Treat browser print as the PDF surface. Ship a print-only light token reset,
++  `@page` paper margins, `print-color-adjust: exact` and a paper-width layout
++  reset in `styles.css`. No runtime dependency and no export button.
++- Cover it in `scripts/check-browser.mjs` with a Chromium `page.pdf()` probe
++  plus computed-style assertions for ink, surfaces, table semantics, margins
++  and page box. The PDF is a test artifact, not a shipped file.
++- Do not add generated PDF, DOCX, PPTX or XLSX artifacts to the site or the
++  release pack in this slice.
++- If a Word edition is added later, build it only at release time and repack it
++  deterministically: fixed ZIP entry order, fixed timestamp (for example
++  1980-01-01), normalized core properties and fixed compression, with a test
++  that two builds are byte-identical. Do not ship raw `python-docx` output.
++- Keep xlsx out; CSV remains the machine-readable tabular surface. Keep pptx
++  out; the black chart-export margins are an agent-side artifact concern, not a
++  site feature.
++- `python-docx`, `python-pptx` and `soffice` must not become preflight, test,
++  verify or runtime requirements.
++
++## Alternatives Considered
++
++- **Runtime PDF generation (jsPDF or similar).** Rejected: a runtime
++  dependency and a second rendering path for a feature the browser already
++  provides; it would also inflate the standalone build.
++- **Pre-generated static PDF of the ranking.** Rejected: the ranking is
++  filtered, sorted, localized and repriced per view and per data refresh; a
++  static file would be stale on arrival.
++- **XLSX export.** Rejected: CSV is canonical, already tested and already
++  English-pinned at the CLI boundary; xlsx would add a second schema and a
++  runtime library.
++- **DOCX built during preflight or on demand.** Rejected: `soffice` is absent,
++  raw `python-docx` is non-deterministic, and a Word edition belongs to the
++  release pack, not the site.
++
++## Consequences
++
++- A dark-theme session prints dark ink on white paper with readable semantic
++  grades, paper margins and a repeating table header instead of phone cards.
++- PDF production stays in the browser: no new dependency, bundle weight or
++  supply-chain surface, and nothing extra to cache in the service worker.
++- Deterministic Word output remains a release-pack task with its own
++  byte-identical acceptance test; it is not part of the site runtime.
++- The print suite now runs one extra `page.pdf()` per `check-browser` run; the
++  probe adds a few hundred kilobytes of transient output under `QA_OUTPUT`.
+diff --git a/docs/decisions/README.md b/docs/decisions/README.md
+index 728af15..791b149 100644
+--- a/docs/decisions/README.md
++++ b/docs/decisions/README.md
+@@ -14,6 +14,7 @@ rejected, and what it costs to reverse.
+ | [ADR-0004](0004-runtime-i18n.md) | Runtime i18n: twelve locales in one dictionary module | Accepted | 2026-10-14 to 2026-10-16 |
+ | [ADR-0005](0005-privacy-no-telemetry.md) | Privacy: no telemetry, no third-party calls on load, device-local only | Accepted | 2026-09-08 |
+ | [ADR-0006](0006-csp-report-only.md) | CSP Report-Only first; enforce only after a clean cycle | Accepted; Report-Only implemented 2026-10-18 | 2026-10-16 |
++| [ADR-0009](0009-print-and-document-exports.md) | Print CSS is the document-export surface; generated Office artifacts deferred | Accepted; print slice implemented 2026-10-18 | 2026-10-18 |
+ 
+ Resolved planning questions that did not need their own ADR are recorded in
+ [open-questions.md](open-questions.md).
+diff --git a/docs/features.md b/docs/features.md
+index 9753166..fd42030 100644
+--- a/docs/features.md
++++ b/docs/features.md
+@@ -141,5 +141,26 @@ pricing refresh is disabled and the cached snapshot is used.
+ 
+ ## Print
+ 
+-The print stylesheet keeps the ranking and comparison tables and drops
+-toolbars, the floating statistics card, the footer and row controls.
++Printing is a supported output surface, not a screenshot of the dark UI. A
++print-only token reset maps the active theme and all five accents to ink-safe
++values (`#111` text, white surfaces, darkened semantic grades), `@page` supplies
++12/10/14 mm paper margins, and `print-color-adjust: exact` keeps data-bearing
++fills such as grade dots and allowance bars visible. Paper width would otherwise
++match the 760px phone breakpoint, so print forces the ranking back to table
++semantics with a repeating header. Toolbars, filters, the floating statistics
++card, chart controls, the footer and row controls are dropped.
++`scripts/check-browser.mjs` covers the result, including a real Chromium
++`page.pdf()` probe that asserts an A4 PDF with a page box.
++
++## Document exports
++
++There is no generated PDF, Word, PowerPoint or Excel artifact, and no runtime
++export button for them: print is the PDF surface, and CSV/SVG/JSON are the
++downloaded data surfaces. If a Word edition of Methodology and Glossary is ever
++added to the release pack, build it at release time only and repack it
++deterministically — fixed ZIP entry order, fixed timestamp (for example
++1980-01-01), normalized core properties and fixed compression — because raw
++`python-docx` output embeds the build clock and is not byte-reproducible; verify
++two builds are identical. Keep xlsx out: CSV is the canonical tabular export.
++Neither `python-docx` nor LibreOffice (`soffice`) may become a preflight, test
++or runtime requirement.
+diff --git a/scripts/check-browser.mjs b/scripts/check-browser.mjs
+index 3b28416..2ff27cf 100644
+--- a/scripts/check-browser.mjs
++++ b/scripts/check-browser.mjs
+@@ -268,15 +268,55 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
+   await p.keyboard.press('Escape');
+   ok('Comparison states export CSV and glossary terms open definitions');
+ {
+-  // Print output keeps the ranking and drops interactive chrome.
++  // Print output is a first-class light-paper surface: dark-theme tokens must
++  // reset to ink on paper, @page must carry margins, and paper width must not
++  // turn the ranking into phone cards. A real page.pdf() run proves the whole
++  // engine path without adding a PDF library at runtime or test time.
++  const viewport=p.viewportSize();
++  await p.setViewportSize({width:700,height:1000});
+   await p.emulateMedia({media:'print'});
++  const print=await p.evaluate(()=>{
++    const root=getComputedStyle(document.documentElement),body=getComputedStyle(document.body);
++    const table=document.querySelector('.ranking-table'),head=table.querySelector('thead'),row=table.querySelector('tbody tr');
++    const rgb=v=>(String(v).match(/[\d.]+/g)||[]).slice(0,3).map(Number);
++    const lum=v=>rgb(v).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
++    const pageRule=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}).find(r=>r.constructor.name==='CSSPageRule');
++    return{bodyBg:body.backgroundColor,bodyInk:lum(body.color),panelBg:getComputedStyle(document.querySelector('.ranking-panel')).backgroundColor,
++      tableDisplay:getComputedStyle(table).display,theadDisplay:getComputedStyle(head).display,rowDisplay:getComputedStyle(row).display,
++      theadHeight:head.getBoundingClientRect().height,chartDisplay:getComputedStyle(document.querySelector('.chart-grid')).display,
++      pageMargin:pageRule?pageRule.style.margin:'',colorScheme:root.colorScheme,adjust:root.printColorAdjust||root.webkitPrintColorAdjust,
++      overflow:document.documentElement.scrollWidth>innerWidth};
++  });
++  assert.equal(print.bodyBg,'rgb(255, 255, 255)',JSON.stringify(print));
++  assert.ok(print.bodyInk<0.2,`print ink stays dark on paper: ${JSON.stringify(print)}`);
++  assert.equal(print.panelBg,'rgb(255, 255, 255)',JSON.stringify(print));
++  assert.equal(print.tableDisplay,'table',JSON.stringify(print));
++  assert.equal(print.theadDisplay,'table-header-group',JSON.stringify(print));
++  assert.equal(print.rowDisplay,'table-row',JSON.stringify(print));
++  assert.ok(print.theadHeight>0,'print keeps the ranking header');
++  assert.equal(print.chartDisplay,'block',JSON.stringify(print));
++  assert.match(print.pageMargin,/12mm/,JSON.stringify(print));
++  assert.equal(print.colorScheme,'light',JSON.stringify(print));
++  assert.equal(print.adjust,'exact',JSON.stringify(print));
++  assert.equal(print.overflow,false,JSON.stringify(print));
+   assert.equal(await p.locator('.toolbar').first().isVisible(),false);
+   assert.equal(await p.locator('.quick-views').isVisible(),false);
+   assert.equal(await p.locator('.stats-shell').isVisible(),false);
+   assert.equal(await p.locator('.site-footer').isVisible(),false);
++  assert.equal(await p.locator('.filters').isVisible(),false);
+   assert.ok(await p.locator('.ranking-table').isVisible());
++  const pdfPath=out+'/print-probe.pdf';
++  const pdf=await p.pdf({path:pdfPath,format:'A4',printBackground:true,preferCSSPageSize:true});
++  assert.equal(pdf.subarray(0,5).toString('latin1'),'%PDF-');
++  assert.ok(pdf.length>20000,`print PDF is unexpectedly small: ${pdf.length}`);
++  const raw=pdf.toString('latin1');
++  assert.ok((raw.match(/\/Type\s*\/Page\b/g)||[]).length>0,'print PDF contains pages');
++  const box=raw.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);
++  assert.ok(box,'print PDF records a page box');
++  assert.ok(Math.abs(Number(box[1])-595.92)<2&&Math.abs(Number(box[2])-842.88)<2,`print PDF is A4: ${box[0]}`);
+   await p.emulateMedia({media:'screen'});
+-  ok('Print styles hide interactive chrome and keep the ranking table');
++  await p.setViewportSize(viewport);
++  ok('Print resets dark tokens to ink-safe paper, keeps table semantics at paper width and produces an A4 PDF');
+ }
+ }
+ await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
+diff --git a/styles.css b/styles.css
+index f1a9fc3..da2a595 100644
+--- a/styles.css
++++ b/styles.css
+@@ -820,15 +820,67 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+ }
+ 
+-/* Print: keep the ranking and comparison readable, drop interactive chrome. */
++/* Print is a first-class output surface, not a screenshot: a fixed light
++   token set (a dark-theme session must never print pale-on-white), paper
++   margins via @page, and a layout reset that restores the desktop table even
++   though the paper width falls under the 760px phone breakpoint. */
++@page { margin: 12mm 10mm 14mm; }
++
+ @media print {
+-  body { background: #fff; color: #000; padding: 0; }
+-  .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle { display: none !important; }
+-  .panel, .filters { border-color: #bbb; break-inside: avoid; box-shadow: none; }
++  /* Print token reset. The theme and accent blocks out-specify :root, so the
++     !important flags are deliberate: every var()-driven surface resolves to
++     ink-safe values whatever data-theme/data-accent the screen session uses. */
++  :root, :root[data-theme], :root[data-accent], :root[data-theme][data-accent] {
++    color-scheme: light !important;
++    -webkit-print-color-adjust: exact !important;
++    print-color-adjust: exact !important;
++    --bg: #fff !important;
++    --panel: #fff !important;
++    --panel2: #f2f3f5 !important;
++    --line: #8a8f98 !important;
++    --text: #111 !important;
++    --muted: #3d4450 !important;
++    --accent: #0b3f8a !important;
++    --accent-ink: #fff !important;
++    --accent-fill: #0b3f8a !important;
++    --accent-fill-ink: #fff !important;
++    --accent-boundary: #0b3f8a !important;
++    --ok: #146c2e !important;
++    --warn: #7a4b00 !important;
++    --bad: #a31515 !important;
++    --api: #5a2d91 !important;
++    --tint: #eef1f5 !important;
++    --shadow: none !important;
++  }
++  html, body { background: #fff !important; color: var(--text); }
++  body { padding: 0; }
++  main { max-width: none; padding: 0; }
++  *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
++
++  /* Interactive chrome and fixed overlays never belong on paper. */
++  .skip-link, .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .ranking-heading .term, .ranking-table .term, .chart-footer .check-label { display: none !important; }
++
++  .panel { border-color: var(--line); break-inside: avoid; background: #fff !important; overflow: visible; }
++  .panel-header { break-after: avoid; }
++  .explorer-layout { grid-template-columns: 1fr; gap: 0; }
+   .ranking-panel { break-inside: auto; }
+   .table-scroll { overflow: visible; max-height: none; }
+-  .ranking-table thead th { position: static; box-shadow: none; }
+-  .ranking-table th:nth-child(1), .ranking-table td:nth-child(1), .ranking-table th:last-child, .ranking-table td:last-child { display: none; }
++  /* Paper width triggers the 760px card rules; force the table back to table
++     semantics so headers repeat and rows never become phone cards. */
++  .ranking-table { display: table !important; width: 100%; font-size: 9.5pt; }
++  .ranking-table thead { display: table-header-group !important; }
++  .ranking-table tbody { display: table-row-group !important; }
++  .ranking-table tr { display: table-row !important; padding: 0 !important; border: 0; break-inside: avoid; background: none !important; }
++  .ranking-table th, .ranking-table td { display: table-cell !important; padding: 6px 5px !important; border-bottom: 1px solid var(--line); }
++  .ranking-table th { position: static; background: var(--panel2); box-shadow: none; }
++  .ranking-table td::before, .ranking-table th::before { content: none !important; display: none !important; }
++  .ranking-table .allowance-label { display: none !important; }
++  .ranking-table .model-name, .ranking-table .model-sub { overflow-wrap: anywhere; }
++  .ranking-table th:nth-child(1), .ranking-table td:nth-child(1), .ranking-table th:last-child, .ranking-table td:last-child { display: none !important; }
++  .ranking-table td:nth-child(2) { display: table-cell !important; }
++  .ranking-table tr.selected { background: var(--tint) !important; }
+   .chart-grid { display: block; }
++  .chart-grid > .panel + .panel { margin-top: 8mm; }
++  .scatter-panel, .efficiency-panel { break-inside: avoid; }
+   a { color: inherit; text-decoration: none; }
+ }
+diff --git a/tests/print-css.test.mjs b/tests/print-css.test.mjs
+new file mode 100644
+index 0000000..b67c957
+--- /dev/null
++++ b/tests/print-css.test.mjs
+@@ -0,0 +1,44 @@
++// Print stylesheet contract: a dark theme must not leak into paper output, and
++// paper width (under the 760px phone breakpoint) must not collapse the ranking
++// into cards. The computed-style and page.pdf() proof lives in
++// scripts/check-browser.mjs; this fast guard keeps the rules from disappearing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
++const printStart = css.indexOf('@media print');
++const print = css.slice(printStart);
++
++test('print stylesheet declares top-level @page margins before the print block', () => {
++  const page = css.match(/@page\s*\{([^}]*)\}/);
++  assert.ok(page, 'styles.css has no @page rule');
++  assert.ok(css.indexOf('@page') < printStart, '@page must stay outside @media print');
++  assert.match(page[1], /margin:\s*[^;]*\d+mm/);
++});
++
++test('print block resets theme tokens to ink-safe paper values', () => {
++  assert.ok(printStart > 0, 'styles.css has no @media print block');
++  assert.match(print, /color-scheme:\s*light\s*!important/);
++  assert.match(print, /-webkit-print-color-adjust:\s*exact\s*!important/);
++  assert.match(print, /print-color-adjust:\s*exact\s*!important/);
++  for (const token of ['--bg', '--panel', '--panel2', '--line', '--text', '--muted', '--ok', '--warn', '--bad', '--tint']) {
++    assert.match(
++      print,
++      new RegExp(`${token}:\\s*#[0-9a-f]{3,6}\\s*!important`, 'i'),
++      `${token} must be pinned to a light-paper value in print`,
++    );
++  }
++});
++
++test('print block restores table semantics and drops interactive chrome', () => {
++  assert.match(print, /\.ranking-table\s*\{[^}]*display:\s*table\s*!important/);
++  assert.match(print, /\.ranking-table thead\s*\{[^}]*display:\s*table-header-group\s*!important/);
++  assert.match(print, /\.ranking-table tbody\s*\{[^}]*display:\s*table-row-group\s*!important/);
++  assert.match(print, /\.ranking-table tr\s*\{[^}]*display:\s*table-row\s*!important/);
++  assert.match(print, /\.ranking-table td::before[^{]*\{[^}]*content:\s*none\s*!important/);
++  assert.match(print, /\.explorer-layout\s*\{[^}]*grid-template-columns:\s*1fr/);
++  assert.match(print, /\.toolbar[^{]*\{[^}]*display:\s*none\s*!important/);
++  assert.match(print, /\.filters[^{]*\{[^}]*display:\s*none\s*!important/);
++  assert.match(print, /\.stats-shell[^{]*\{[^}]*display:\s*none\s*!important/);
++});

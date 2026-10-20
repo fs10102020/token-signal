@@ -1,0 +1,997 @@
+diff --git a/app.js b/app.js
+index b3afd14..d085775 100644
+--- a/app.js
++++ b/app.js
+@@ -14,16 +14,21 @@ let barsLimit=5, highlightedKey=null, views=loadStore(localStorage), watchingVie
+ let legendFilter=null;
+ // Phase 4.5: lazily-loaded board configurations for the All-configurations view.
+ // Module-cached so /data/board-configurations.json is fetched at most once.
+-let boardConfigTable=null, boardConfigPromise=null;
++// Module-cached JSON fetches: one in-flight promise and one resolved value per
++// resource; failures settle to null and are not retried for the session.
++const memoFetches=new Map();
++function memoFetch(key,load){
++  let slot=memoFetches.get(key);
++  if(!slot){slot={value:null,promise:null};memoFetches.set(key,slot);}
++  if(slot.value)return Promise.resolve(slot.value);
++  if(!slot.promise)slot.promise=load().then(value=>{slot.value=value;return value;}).catch(()=>null);
++  return slot.promise;
++}
++const boardConfigCache={value:null};
+ function loadBoardConfigurations(){
+-  if(boardConfigTable)return Promise.resolve(boardConfigTable);
+-  if(!boardConfigPromise){
+-    boardConfigPromise=fetch('/data/board-configurations.json',{cache:'no-store'})
+-      .then(r=>{if(!r.ok)throw new Error('board configurations '+r.status);return r.json();})
+-      .then(json=>{boardConfigTable=json;return json;})
+-      .catch(()=>null);
+-  }
+-  return boardConfigPromise;
++  return memoFetch('board-configurations',()=>fetch('/data/board-configurations.json',{cache:'no-store'})
++    .then(r=>{if(!r.ok)throw new Error('board configurations '+r.status);return r.json();}))
++    .then(value=>{boardConfigCache.value=value;return value;});
+ }
+ // Phase 5.3: browser-local custom relay providers. Custom points flow through
+ // normalize() itself, so an exact slug/display match reuses reviewed scores
+@@ -142,16 +147,23 @@ function scoreText(p){
+   const sr=selfReportedOf(p,state)?' †':'';
+   return (Number.isInteger(s)?String(s):s.toFixed(1))+est+sr;
+ }
+-const benchmarkName=()=>benchmarkLabel(state,meta);
+ // Kind-aware score noun: coding/agentic/arena boards and reviewed intelligence
+-// versions each name the score column, chart axis and detail stats.
+-const scoreLabel=kind=>t(kind==='coding'?'scoreLabel.coding':kind==='agentic'?'scoreLabel.agentic':kind==='arena'?'scoreLabel.arena':'scoreLabel.intelligence');
++// versions each name the score column, chart axis and detail stats. One table
++// keeps the four dictionary families in lockstep instead of four ternaries.
++const KIND_KEYS={
++  coding:{label:'scoreLabel.coding',term:'term.scoreCoding',title:'th.scoreCoding',stats:'stats.highestCoding'},
++  agentic:{label:'scoreLabel.agentic',term:'term.scoreAgentic',title:'th.scoreAgentic',stats:'stats.highestAgentic'},
++  arena:{label:'scoreLabel.arena',term:'term.scoreArena',title:'th.scoreArena',stats:'stats.highestArena'},
++  intelligence:{label:'scoreLabel.intelligence',term:'term.scoreIntelligence',title:'th.scoreIntelligence',stats:'stats.highestIntelligence'},
++};
++const kindKeys=kind=>KIND_KEYS[kind]||KIND_KEYS.intelligence;
++const scoreLabel=kind=>t(kindKeys(kind).label);
+ // Scenario ids are state (URLs, saved views, CSV); every user-visible label
+ // routes through the dictionary in all twelve locales, raw id as the fallback.
+ const SCENARIO_IDS=['offpeak','peak','midpoint','all'];
+ const scenarioLocal=id=>SCENARIO_IDS.includes(id)?t('scenario.'+id):id;
+-const scoreTermKey=kind=>kind==='coding'?'term.scoreCoding':kind==='agentic'?'term.scoreAgentic':kind==='arena'?'term.scoreArena':'term.scoreIntelligence';
+-const scoreTitleKey=kind=>kind==='coding'?'th.scoreCoding':kind==='agentic'?'th.scoreAgentic':kind==='arena'?'th.scoreArena':'th.scoreIntelligence';
++const scoreTermKey=kind=>kindKeys(kind).term;
++const scoreTitleKey=kind=>kindKeys(kind).title;
+ // Phone card labels ride the row markup so styles.css can resolve them with
+ // attr(data-card-label) instead of hardcoding English strings per column. The
+ // score noun follows the active benchmark kind; the other names are the
+@@ -250,8 +262,8 @@ function render(){
+   selection=selectRows(watchingView?selectedPool.filter(p=>views.watching.includes(p.id)):selectedPool,state);
+   // Phase 4.5: All-configurations view for board benchmarks. Best path untouched.
+   if(state.configuration==='all'&&BOARD_BENCHMARKS[normalizeBenchmark(state.benchmark)]){
+-    if(boardConfigTable){
+-      try{selection.rows=expandConfigurations(selection.rows.map(r=>r),boardConfigTable,state.benchmark);}catch{}
++    if(boardConfigCache.value){
++      try{selection.rows=expandConfigurations(selection.rows.map(r=>r),boardConfigCache.value,state.benchmark);}catch{}
+     }else{
+       // Render best rows now; re-render with expanded rows once the lazy fetch lands.
+       // Fetch failure resolves to null and keeps the best-rows fallback.
+@@ -269,7 +281,6 @@ function render(){
+   const watchNote=$('#watch-note');
+   if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch>0?tCount('watch.note',staleWatch,{count:staleWatch}):'';}
+   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
+-  const rc=$('#result-count');if(rc)rc.textContent=rows.length;
+   $('#usage-output').textContent=state.usage+'%';
+   const issues=rangeIssues(state),invalid=new Set(issues.flatMap(issue=>issue.fields));
+   $('#filter-validation').textContent=issues.map(issue=>issue.message).join(' ');
+@@ -296,7 +307,6 @@ function render(){
+     b.classList.toggle('active',isAll
+       ||(n==='budget20'&&String(state.priceMax)==='20'&&state.priceMin==='')
+       ||(n==='premium'&&String(state.priceMin)==='100')
+-      ||(n==='intro'&&state.intro)
+       ||(n==='intelligence'&&benchmarkInfo(meta,state.benchmark).threshold!=null&&String(state.scoreMin)===(String(benchmarkInfo(meta,state.benchmark).threshold)))
+       ||(n==='frontier'&&state.frontier));
+     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+@@ -311,10 +321,10 @@ function renderStats(){
+   const cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
+   const strongest=[...rows].filter(p=>scoreOf(p,state)!=null).sort((a,b)=>scoreOf(b,state)-scoreOf(a,state)||costOf(a,state)-costOf(b,state))[0];
+   const budget=[...rows].sort((a,b)=>a.price_usd-b.price_usd)[0];
+-  const stat=(label,val,unit,ic)=>`<div class="stat"><span class="eyebrow">${label}<span class="stat-icon">${icon(ic,'mini')}</span></span><strong>${val}${unit?`<em>${unit}</em>`:''}</strong></div>`;
++  const stat=(label,val,unit)=>`<div class="stat"><span class="eyebrow">${label}</span><strong>${val}${unit?`<em>${unit}</em>`:''}</strong></div>`;
+   const _kind=benchmarkInfo(meta,state.benchmark).kind;
+-  const _scoreLabel=t(_kind==='coding'?'stats.highestCoding':_kind==='intelligence'?'stats.highestIntelligence':_kind==='arena'?'stats.highestArena':'stats.highestAgentic');
+-  $('#stats').innerHTML=stat(t('stats.options'),rows.length,'','grid')+stat(t('stats.lowestCost'),cheapest?precise(costOf(cheapest,state)):'—',t('stats.perMillion'),'bolt')+stat(_scoreLabel,strongest?scoreText(strongest):'—','','signal')+stat(t('stats.lowestFee'),budget?money(budget.price_usd):'—',t('stats.perMonth'),'arrow');
++  const _scoreLabel=t(kindKeys(_kind).stats);
++  $('#stats').innerHTML=stat(t('stats.options'),rows.length,'')+stat(t('stats.lowestCost'),cheapest?precise(costOf(cheapest,state)):'—',t('stats.perMillion'))+stat(_scoreLabel,strongest?scoreText(strongest):'—','')+stat(t('stats.lowestFee'),budget?money(budget.price_usd):'—',t('stats.perMonth'));
+ }
+ function renderMobileSummary(){
+   const rows=selection.rows, cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
+@@ -379,7 +389,6 @@ function renderScatter(){
+   } else itemsEl.innerHTML='';
+   if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
+   const m=scatterMetrics();
+-  scatter.style.aspectRatio=`${m.W+10} / ${m.H}`;
+   scatter.style.setProperty('--plot-height',m.H+'px');
+   // Chart margins, for overlay chrome that must seat inside the plot rect.
+   scatter.style.setProperty('--plot-inset-r',m.R+'px');
+@@ -899,7 +908,8 @@ function renderTable(){
+   $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
+   performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');
+ }
+-function renderCompareTray(){const ps=all.filter(p=>chosen.has(p.id));$('#compare-tray').hidden=!ps.length;$('#compare-count').textContent=ps.length;$('#open-compare').disabled=ps.length<1;$('#compare-chips').innerHTML=ps.map(p=>`<span class="compare-chip">${esc(p.display)} · ${esc(shortPlan(p))}<button data-remove="${esc(p.id)}" aria-label="${esc(t('compare.chipRemove',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">×</button></span>`).join('');}
++function chosenRows(){return all.filter(p=>chosen.has(p.id));}
++function renderCompareTray(){const ps=chosenRows();$('#compare-tray').hidden=!ps.length;$('#compare-count').textContent=ps.length;$('#open-compare').disabled=ps.length<1;$('#compare-chips').innerHTML=ps.map(p=>`<span class="compare-chip">${esc(p.display)} · ${esc(shortPlan(p))}<button data-remove="${esc(p.id)}" aria-label="${esc(t('compare.chipRemove',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">×</button></span>`).join('');}
+ function syncComparison(){
+   // Update existing rows so keyboard focus and dialog return targets survive.
+   $$('.compare-checkbox').forEach(el=>{el.checked=chosen.has(el.dataset.compare);el.closest('tr').classList.toggle('selected',el.checked);});
+@@ -941,9 +951,6 @@ function detailNotes(p){
+   if(p.scenario&&p.scenario!=='midpoint')notes.push(t(p.scenario==='offpeak'?'note.offpeak':'note.peak'));
+   return notes;
+ }
+-function openChartPoint(id){
+-  showPoint(id);
+-}
+ function showPoint(id){
+   const p=rowFor(id);if(!p)return;
+   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
+@@ -965,16 +972,9 @@ function showDetail(id){
+ // live upstream request; the standalone edition and failed fetches degrade to
+ // a note instead of dead links, and a late response never paints over a newer
+ // modal because the target box carries the id it was rendered for.
+-let evidenceBundle=null,evidencePromise=null;
+ function loadEvidence(){
+-  if(evidenceBundle)return Promise.resolve(evidenceBundle);
+-  if(!evidencePromise){
+-    evidencePromise=fetch('/data/downloads/adopted.json',{cache:'no-store'})
+-      .then(r=>{if(!r.ok)throw new Error('evidence '+r.status);return r.json();})
+-      .then(json=>{evidenceBundle=json;return json;})
+-      .catch(()=>null);
+-  }
+-  return evidencePromise;
++  return memoFetch('adopted-evidence',()=>fetch('/data/downloads/adopted.json',{cache:'no-store'})
++    .then(r=>{if(!r.ok)throw new Error('evidence '+r.status);return r.json();}));
+ }
+ function renderDetailEvidence(id){
+   const key=canonicalId(id);
+@@ -995,13 +995,12 @@ function renderDetailEvidence(id){
+   });
+ }
+ function exportCompare(){
+-  const ps=all.filter(p=>chosen.has(p.id));if(!ps.length){toast(t('toast.exportCompareNone'));return;}
+-  const blob=new Blob(['\ufeff'+csvFor(ps,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+-  a.href=url;a.download=`token-signal-compare-${meta.pricingDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
++  const ps=chosenRows();if(!ps.length){toast(t('toast.exportCompareNone'));return;}
++  downloadBlob(new Blob(['\ufeff'+csvFor(ps,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-compare-${meta.pricingDate}.csv`);
+   toast(tCount('toast.exportCompare',ps.length,{count:ps.length}));
+ }
+ function showCompare(){
+-  const ps=all.filter(p=>chosen.has(p.id));
++  const ps=chosenRows();
+   if(!ps.length){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.none'))}</p>`);return;}
+   if(ps.length===1){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${t('compare.one',{name:esc(ps[0].display),plan:esc(ps[0].plan)})}</p><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div>`);return;}
+   const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
+@@ -1149,7 +1148,7 @@ function share(){
+   if(views.watching.length||watchingView){modal(t('share.modalTitle'),`<h2>${esc(t('share.watchTitle'))}</h2><p>${esc(t('share.watchBody'))}</p><div class="view-actions"><button class="button primary" id="share-filters">${esc(t('share.copyFilters'))}</button><button class="button" id="share-watchlist">${esc(t('share.exportWatchlist'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
+   copyShareUrl(url,null);
+ }
+-function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);  toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
++function exportCSV(){downloadBlob(new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`);toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
+ function preset(name){
+   watchingView=false;
+   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand,lang:state.lang};
+@@ -1247,8 +1246,7 @@ function saveProviderForm(){
+ }
+ function exportProvidersFile(){
+   const count=loadProviders(localStorage).length;
+-  const blob=new Blob([exportProviders(loadProviders(localStorage))],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+-  a.href=url;a.download='token-signal-providers.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
++  downloadBlob(new Blob([exportProviders(loadProviders(localStorage))],{type:'application/json'}),'token-signal-providers.json');
+   toast(tCount('toast.providersExported',count,{count}));
+ }
+ function importProvidersFile(file){
+@@ -1549,14 +1547,14 @@ function bind(){
+     if(e.key==='-'||e.key==='_'){e.preventDefault();zoomAboutCenter(1.5);return;}
+     if(e.key==='0'){e.preventDefault();resetChartZoom();return;}
+     const id=e.target.dataset?.point;if(!id)return;
+-    if(e.key==='Enter'){e.preventDefault();openChartPoint(id);return;}
++    if(e.key==='Enter'){e.preventDefault();showPoint(id);return;}
+     if(e.key===' '){e.preventDefault();selectChart(id);return;}
+     const next=directionalPoint(plot.points.filter(p=>!p.el.classList.contains('point-dimmed')),id,e.key);
+     if(next){e.preventDefault();next.el.focus({preventScroll:true});}
+   });
+   $('#chart-selection').addEventListener('click',e=>{
+     if(e.target.closest('#clear-chart-focus')){clearChartFocus();$('#chart-labels').focus({preventScroll:true});}
+-    if(e.target.closest('#chart-selection-detail')&&ix.selected)openChartPoint(ix.selected);
++    if(e.target.closest('#chart-selection-detail')&&ix.selected)showPoint(ix.selected);
+   });
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').open&&!e.defaultPrevented){const fromPanel=$('#chart-selection').contains(document.activeElement);clearChartFocus();if(fromPanel)$('#chart-labels').focus({preventScroll:true});}});
+@@ -1643,7 +1641,7 @@ async function init(){
+     $('#scatter').innerHTML=`<div class="loading-error">${esc(t('load.failed'))} <button id="load-retry" type="button" class="button small">${esc(t('load.retry'))}</button></div>`;
+     const retry=$('#load-retry');if(retry)retry.onclick=()=>location.reload();
+     const detail=String(e?.message||'');$('#load-status').textContent=e?.integrity?detail:t('load.failedHint');$('#load-status').hidden=false;
+-    const rc=$('#result-count');if(rc)rc.textContent='0';console.error(e);
++    console.error(e);
+   }
+ }
+ init();
+diff --git a/chart.js b/chart.js
+index fab0475..7031c71 100644
+--- a/chart.js
++++ b/chart.js
+@@ -89,10 +89,14 @@ export function stepLabelPhysics(cards,dt,{bounds,spring=90,damping=20,repel=600
+   }
+   return maxV;
+ }
++// One score-step ladder serves both the fitted axis (which floors at 5 so a
++// narrow domain still gets a readable grid) and the zoomed view (which keeps
++// the 2/1 tiers for very tight windows).
++const scoreStep=span=>span>400?100:span>160?50:span>80?20:span>40?10:span>20?5:span>10?2:1;
+ export function axisFor(scores){
+   const lo=Math.min(...scores), hi=Math.max(...scores);
+   const span=Math.max(1, hi-lo);
+-  const step=span>400?100:span>160?50:span>80?20:span>40?10:5;
++  const step=Math.max(5,scoreStep(span));
+   let ymin=Math.floor((lo-span*0.08)/step)*step;
+   let ymax=Math.ceil((hi+span*0.08)/step)*step;
+   if(ymin===ymax)ymax+=step;
+@@ -139,8 +143,6 @@ export function logTicks(lo,hi,{decadesOnly=false}={}){
+   out.sort((a,b)=>a.log-b.log);
+   return out;
+ }
+-// Y-axis step for the visible score span, matching axisFor's tier language and
+-// extending it downward so a zoomed grid stays readable.
+-export function viewStep(span){
+-  return span>400?100:span>160?50:span>80?20:span>40?10:span>20?5:span>10?2:1;
+-}
++// Y-axis step for the visible score span; the shared ladder extends below
++// axisFor's floor so a zoomed grid stays readable.
++export function viewStep(span){ return scoreStep(span); }
+diff --git a/i18n.js b/i18n.js
+index 44f92dd..16e8e85 100644
+--- a/i18n.js
++++ b/i18n.js
+@@ -171,7 +171,6 @@ export const messages = {
+     'heading.title': 'Explore subscriptions',
+     'quick.aria': 'Quick views',
+     'quick.all': 'Current offers',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'High score',
+     'quick.frontier': 'On the frontier',
+     'quick.watching': 'Watching',
+@@ -411,7 +410,6 @@ export const messages = {
+ 
+     // Modal shell
+     'modal.closeAria': 'Close dialog',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+ 
+     // Footer
+     'footer.navAria': 'Main navigation',
+@@ -458,7 +456,6 @@ export const messages = {
+     'toast.rowCopied': 'Row copied.',
+     'toast.linkCopiedDevice': 'Link copied. Filters and usage are included; appearance and watchlist stay on this device.',
+     'toast.viewLinkCopied': 'View link copied. Filters and usage are included. Appearance stays on your device.',
+-    'toast.compareMax': 'Compare up to 3 options. Remove one to add another.',
+     'toast.exportCompareNone': 'Select at least one option to export.',
+     'toast.exportCompare': '{count} compared option exported.',
+     'toast.exportComparePlural': '{count} compared options exported.',
+@@ -488,7 +485,6 @@ export const messages = {
+     'provider.noModels': 'Add at least one model with a name.',
+     'provider.noRates': 'Enter at least one rate above $0 so the blended cost is finite.',
+     'provider.storageRefused': 'This browser refused storage; the provider was not saved.',
+-    'provider.importEmpty': 'No readable providers in that file.',
+     'provider.importRefused': 'This browser refused storage; nothing was imported.',
+     'provider.deleteRefused': 'This browser refused storage; nothing was deleted.',
+ 
+@@ -642,7 +638,6 @@ export const messages = {
+     'method.integrityVerified': 'SHA-256 verified at load ({hash}…)',
+     'method.integrityNone': 'not verified in this edition',
+     'method.previousNone': 'none recorded',
+-    'method.refreshTitle': 'Refresh',
+     'method.refreshBody': 'Refresh loads a validated pricing snapshot from GitHub. AA scores keep their listed dates.',
+     'method.archiveTitle': 'Archived revisions',
+     'method.archiveBody': 'Archived benchmark revisions (AA Intelligence v4.3, v4.2, v4.1.1 and Coding Agent v1.4/v1.5) and previous pricing snapshots remain selectable and are never mixed into the current version. Reviewed catalogues and the generated downloads keep their pinned revision.',
+@@ -884,7 +879,6 @@ export const messages = {
+     'basis.lowCache': 'Low-cache workload: 85% cached input, 14.5% fresh input, 0.5% output.',
+     'basis.measured': 'Raw token total; not workload-normalized. May be measured, an official token table, or derived from another raw allowance.',
+     'basis.none': 'Source workload not specified.',
+-    'basis.raw': 'Raw token total; not workload-normalized.',
+     'basis.unmetered': 'Unmetered promotion; no finite allowance measured.',
+     'period.fourWeeks': 'four weeks',
+     'period.monthlyPool': 'monthly pool',
+@@ -920,7 +914,6 @@ export const messages = {
+     'heading.title': '浏览订阅',
+     'quick.aria': '快捷视图',
+     'quick.all': '当前优惠',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': '高分',
+     'quick.frontier': '前沿选项',
+     'quick.watching': '关注中',
+@@ -1152,7 +1145,6 @@ export const messages = {
+     'compare.chipRemove': '移除 {name}',
+ 
+     'modal.closeAria': '关闭对话框',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+ 
+     'footer.navAria': '主导航',
+     'footer.brandAria': 'Token Signal 首页',
+@@ -1197,7 +1189,6 @@ export const messages = {
+     'toast.rowCopied': '已复制该行。',
+     'toast.linkCopiedDevice': '链接已复制。已包含筛选与使用率；外观与关注列表保留在本设备。',
+     'toast.viewLinkCopied': '视图链接已复制。已包含筛选与使用率。外观保留在你的设备上。',
+-    'toast.compareMax': '最多对比 3 个选项。移除一个再添加。',
+     'toast.exportCompareNone': '请至少选择一个选项再导出。',
+     'toast.exportCompare': '已导出 {count} 个对比选项。',
+     'toast.exportComparePlural': '已导出 {count} 个对比选项。',
+@@ -1226,7 +1217,6 @@ export const messages = {
+     'provider.noModels': '请至少添加一个带名称的模型。',
+     'provider.noRates': '请至少填写一个大于 $0 的费率，使混合成本有限。',
+     'provider.storageRefused': '此浏览器拒绝了存储；服务商未保存。',
+-    'provider.importEmpty': '该文件中没有可读取的服务商。',
+     'provider.importRefused': '此浏览器拒绝了存储；未导入任何内容。',
+     'provider.deleteRefused': '此浏览器拒绝了存储；未删除任何内容。',
+ 
+@@ -1372,7 +1362,6 @@ export const messages = {
+     'method.integrityVerified': '加载时已通过 SHA-256 校验（{hash}…）',
+     'method.integrityNone': '此版本未校验',
+     'method.previousNone': '无记录',
+-    'method.refreshTitle': '刷新',
+     'method.refreshBody': '刷新会从 GitHub 加载经过校验的定价快照。AA 评分保持其标注日期。',
+     'method.archiveTitle': '归档版本',
+     'method.archiveBody': '归档的基准版本（AA 智能 v4.3、v4.2、v4.1.1 与编程代理 v1.4/v1.5）及历史定价快照仍可选择，且绝不会混入当前版本。审校目录与生成下载保持其固定版本。',
+@@ -1602,7 +1591,6 @@ export const messages = {
+     'basis.lowCache': '低缓存工作量：85% 缓存输入、14.5% 新输入、0.5% 输出。',
+     'basis.measured': '原始 token 总量；未做工作量归一化。可能为实测、官方 token 表，或由其他原始额度推导。',
+     'basis.none': '来源未说明工作量。',
+-    'basis.raw': '原始 token 总量；未做工作量归一化。',
+     'basis.unmetered': '不限量促销；未测得有限额度。',
+     'period.fourWeeks': '四周',
+     'period.monthlyPool': '每月额度池',
+@@ -1632,7 +1620,6 @@ export const messages = {
+     'heading.title': 'Explore suscripciones',
+     'quick.aria': 'Vistas rápidas',
+     'quick.all': 'Ofertas actuales',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'Puntuación alta',
+     'quick.frontier': 'En la frontera',
+     'quick.watching': 'En seguimiento',
+@@ -1856,7 +1843,6 @@ export const messages = {
+     'compare.max': 'Compare hasta 3 opciones. Quite una para añadir otra.',
+     'compare.chipRemove': 'Quitar {name}',
+     'modal.closeAria': 'Cerrar diálogo',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'Navegación principal',
+     'footer.brandAria': 'Inicio de Token Signal',
+     'footer.methodology': 'Metodología',
+@@ -1899,7 +1885,6 @@ export const messages = {
+     'toast.rowCopied': 'Fila copiada.',
+     'toast.linkCopiedDevice': 'Enlace copiado. Se incluyen los filtros y el uso; la apariencia y la lista de seguimiento permanecen en este dispositivo.',
+     'toast.viewLinkCopied': 'Enlace de la vista copiado. Se incluyen los filtros y el uso. La apariencia permanece en su dispositivo.',
+-    'toast.compareMax': 'Compare hasta 3 opciones. Quite una para añadir otra.',
+     'toast.exportCompareNone': 'Seleccione al menos una opción para exportar.',
+     'toast.exportCompare': '{count} opción comparada exportada.',
+     'toast.exportComparePlural': '{count} opciones comparadas exportadas.',
+@@ -1927,7 +1912,6 @@ export const messages = {
+     'provider.noModels': 'Añada al menos un modelo con nombre.',
+     'provider.noRates': 'Introduzca al menos una tarifa superior a $0 para que el costo combinado sea finito.',
+     'provider.storageRefused': 'Este navegador rechazó el almacenamiento; el proveedor no se guardó.',
+-    'provider.importEmpty': 'No hay proveedores legibles en ese archivo.',
+     'provider.importRefused': 'Este navegador rechazó el almacenamiento; no se importó nada.',
+     'provider.deleteRefused': 'Este navegador rechazó el almacenamiento; no se eliminó nada.',
+     'announce.results': '{count} opción coincidente. Mostrando de {from} a {to}. Ordenado por {sort}.',
+@@ -2066,7 +2050,6 @@ export const messages = {
+     'method.integrityVerified': 'SHA-256 verificado al cargar ({hash}…)',
+     'method.integrityNone': 'no verificado en esta edición',
+     'method.previousNone': 'ninguna registrada',
+-    'method.refreshTitle': 'Actualizar',
+     'method.refreshBody': 'Actualizar carga una instantánea de precios validada desde GitHub. Las puntuaciones de AA conservan sus fechas indicadas.',
+     'method.archiveTitle': 'Revisiones archivadas',
+     'method.archiveBody': 'Las revisiones archivadas del benchmark (AA Intelligence v4.3, v4.2, v4.1.1 y Coding Agent v1.4/v1.5) y las instantáneas de precios anteriores siguen disponibles y nunca se mezclan con la versión actual. Los catálogos revisados y las descargas generadas conservan su revisión fijada.',
+@@ -2284,7 +2267,6 @@ export const messages = {
+     'basis.lowCache': 'Carga de trabajo con poca caché: 85% de entrada en caché, 14,5% de entrada nueva, 0,5% de salida.',
+     'basis.measured': 'Total bruto de tokens; no normalizado por carga de trabajo. Puede ser medido, una tabla oficial de tokens o derivado de otra asignación bruta.',
+     'basis.none': 'La fuente no especifica la carga de trabajo.',
+-    'basis.raw': 'Total bruto de tokens; no normalizado por carga de trabajo.',
+     'basis.unmetered': 'Promoción sin medición; no se midió una asignación finita.',
+     'period.fourWeeks': 'cuatro semanas',
+     'period.monthlyPool': 'reserva mensual',
+@@ -2311,7 +2293,6 @@ export const messages = {
+     'heading.title': 'सदस्यताएँ देखें',
+     'quick.aria': 'त्वरित व्यू',
+     'quick.all': 'मौजूदा ऑफ़र',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'उच्च स्कोर',
+     'quick.frontier': 'फ्रंटियर पर',
+     'quick.watching': 'निगरानी में',
+@@ -2535,7 +2516,6 @@ export const messages = {
+     'compare.max': 'अधिकतम 3 विकल्पों की तुलना करें। एक और जोड़ने के लिए एक हटाएँ।',
+     'compare.chipRemove': '{name} हटाएँ',
+     'modal.closeAria': 'डायलॉग बंद करें',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'मुख्य नेविगेशन',
+     'footer.brandAria': 'Token Signal होम',
+     'footer.methodology': 'कार्यप्रणाली',
+@@ -2578,7 +2558,6 @@ export const messages = {
+     'toast.rowCopied': 'पंक्ति कॉपी हो गई।',
+     'toast.linkCopiedDevice': 'लिंक कॉपी हो गया। फ़िल्टर और उपयोग शामिल हैं; दिखावट और वॉचलिस्ट इस डिवाइस पर ही रहते हैं।',
+     'toast.viewLinkCopied': 'व्यू लिंक कॉपी हो गया। फ़िल्टर और उपयोग शामिल हैं। दिखावट आपके डिवाइस पर ही रहती है।',
+-    'toast.compareMax': 'अधिकतम 3 विकल्पों की तुलना करें। एक और जोड़ने के लिए एक हटाएँ।',
+     'toast.exportCompareNone': 'निर्यात करने के लिए कम से कम एक विकल्प चुनें।',
+     'toast.exportCompare': '{count} तुलना किया गया विकल्प निर्यात हुआ।',
+     'toast.exportComparePlural': '{count} तुलना किए गए विकल्प निर्यात हुए।',
+@@ -2606,7 +2585,6 @@ export const messages = {
+     'provider.noModels': 'नाम के साथ कम से कम एक मॉडल जोड़ें।',
+     'provider.noRates': '$0 से अधिक कम से कम एक दर दर्ज करें ताकि मिश्रित लागत परिमित हो।',
+     'provider.storageRefused': 'इस ब्राउज़र ने संग्रहण अस्वीकार किया; प्रदाता सहेजा नहीं गया।',
+-    'provider.importEmpty': 'उस फ़ाइल में कोई पठनीय प्रदाता नहीं है।',
+     'provider.importRefused': 'इस ब्राउज़र ने संग्रहण अस्वीकार किया; कुछ भी आयात नहीं हुआ।',
+     'provider.deleteRefused': 'इस ब्राउज़र ने संग्रहण अस्वीकार किया; कुछ भी हटाया नहीं गया।',
+     'announce.results': '{count} मेल खाता विकल्प। {from} से {to} दिखाए जा रहे हैं। {sort} से क्रमबद्ध।',
+@@ -2745,7 +2723,6 @@ export const messages = {
+     'method.integrityVerified': 'लोड पर SHA-256 सत्यापित ({hash}…)',
+     'method.integrityNone': 'इस संस्करण में सत्यापित नहीं',
+     'method.previousNone': 'कोई दर्ज नहीं',
+-    'method.refreshTitle': 'रीफ़्रेश',
+     'method.refreshBody': 'रीफ़्रेश GitHub से सत्यापित मूल्य स्नैपशॉट लोड करता है। AA स्कोर अपनी सूचीबद्ध तिथियाँ बनाए रखते हैं।',
+     'method.archiveTitle': 'संग्रहीत रिवीज़न',
+     'method.archiveBody': 'संग्रहीत बेंचमार्क रिवीज़न (AA Intelligence v4.3, v4.2, v4.1.1 और Coding Agent v1.4/v1.5) और पिछले मूल्य स्नैपशॉट चयन योग्य बने रहते हैं और मौजूदा संस्करण में कभी नहीं मिलाए जाते। समीक्षित कैटलॉग और जनित डाउनलोड अपना पिन किया गया रिवीज़न बनाए रखते हैं।',
+@@ -2963,7 +2940,6 @@ export const messages = {
+     'basis.lowCache': 'कम-कैश वर्कलोड: 85% कैश्ड इनपुट, 14.5% नया इनपुट, 0.5% आउटपुट।',
+     'basis.measured': 'कच्चा टोकन कुल; वर्कलोड-सामान्यीकृत नहीं। यह मापा गया, आधिकारिक टोकन तालिका, या किसी अन्य कच्चे मासिक कोटे से व्युत्पन्न हो सकता है।',
+     'basis.none': 'स्रोत वर्कलोड निर्दिष्ट नहीं।',
+-    'basis.raw': 'कच्चा टोकन कुल; वर्कलोड-सामान्यीकृत नहीं।',
+     'basis.unmetered': 'अनमीटर्ड प्रोमोशन; कोई परिमित मासिक कोटा मापा नहीं गया।',
+     'period.fourWeeks': 'चार सप्ताह',
+     'period.monthlyPool': 'मासिक पूल',
+@@ -2990,7 +2966,6 @@ export const messages = {
+     'heading.title': 'استكشف الاشتراكات',
+     'quick.aria': 'عروض سريعة',
+     'quick.all': 'العروض الحالية',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'نتيجة مرتفعة',
+     'quick.frontier': 'في الطليعة',
+     'quick.watching': 'قيد المراقبة',
+@@ -3214,7 +3189,6 @@ export const messages = {
+     'compare.max': 'قارن حتى 3 خيارات. أزل خيارًا لإضافة آخر.',
+     'compare.chipRemove': 'إزالة {name}',
+     'modal.closeAria': 'إغلاق مربع الحوار',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'التنقل الرئيسي',
+     'footer.brandAria': 'الصفحة الرئيسية لـ Token Signal',
+     'footer.methodology': 'المنهجية',
+@@ -3257,7 +3231,6 @@ export const messages = {
+     'toast.rowCopied': 'تم نسخ الصف.',
+     'toast.linkCopiedDevice': 'تم نسخ الرابط. تتضمن عوامل التصفية والاستخدام؛ أما المظهر وقائمة المراقبة فيبقيان على هذا الجهاز.',
+     'toast.viewLinkCopied': 'تم نسخ رابط العرض. تتضمن عوامل التصفية والاستخدام. يبقى المظهر على جهازك.',
+-    'toast.compareMax': 'قارن حتى 3 خيارات. أزل خيارًا لإضافة آخر.',
+     'toast.exportCompareNone': 'حدّد خيارًا واحدًا على الأقل للتصدير.',
+     'toast.exportCompare': 'تم تصدير {count} خيار مُقارَن.',
+     'toast.exportComparePlural': 'تم تصدير {count} خيارات مُقارَنة.',
+@@ -3285,7 +3258,6 @@ export const messages = {
+     'provider.noModels': 'أضف نموذجًا واحدًا على الأقل باسم.',
+     'provider.noRates': 'أدخل سعرًا واحدًا على الأقل أكبر من $0 ليكون معدل التكلفة المدمج منتهيًا.',
+     'provider.storageRefused': 'رفض هذا المتصفح التخزين؛ لم يُحفظ المزوّد.',
+-    'provider.importEmpty': 'لا يوجد مزوّدون قابلون للقراءة في ذلك الملف.',
+     'provider.importRefused': 'رفض هذا المتصفح التخزين؛ لم يُستورد أي شيء.',
+     'provider.deleteRefused': 'رفض هذا المتصفح التخزين؛ لم يُحذف أي شيء.',
+     'announce.results': '{count} خيار مطابق. يُعرض من {from} إلى {to}. مرتبة حسب {sort}.',
+@@ -3424,7 +3396,6 @@ export const messages = {
+     'method.integrityVerified': 'تم التحقق عبر SHA-256 عند التحميل ({hash}…)',
+     'method.integrityNone': 'لم يُتحقق منه في هذه النسخة',
+     'method.previousNone': 'لا شيء مسجَّل',
+-    'method.refreshTitle': 'التحديث',
+     'method.refreshBody': 'يحمّل التحديث لقطة أسعار مُتحقَّقًا منها من GitHub. تحتفظ نتائج AA بتواريخها المدرجة.',
+     'method.archiveTitle': 'المراجعات المؤرشفة',
+     'method.archiveBody': 'تبقى مراجعات المعيار المرجعي المؤرشفة (AA Intelligence v4.3 وv4.2 وv4.1.1 وCoding Agent v1.4/v1.5) ولقطات الأسعار السابقة قابلة للاختيار، ولا تُخلط أبدًا في الإصدار الحالي. تحتفظ الفهارس المُدقَّقة والتنزيلات المُنشأة بمراجعتها المثبَّتة.',
+@@ -3642,7 +3613,6 @@ export const messages = {
+     'basis.lowCache': 'حِمل عمل منخفض التخزين المؤقت: 85% إدخال مخزَّن مؤقتًا، 14.5% إدخال جديد، 0.5% إخراج.',
+     'basis.measured': 'إجمالي رموز خام؛ غير معياري حسب حِمل العمل. قد يكون مقيسًا أو جدول رموز رسميًا أو مشتقًا من حصة خام أخرى.',
+     'basis.none': 'حِمل العمل غير محدد من المصدر.',
+-    'basis.raw': 'إجمالي رموز خام؛ غير معياري حسب حِمل العمل.',
+     'basis.unmetered': 'عرض ترويجي غير محدود؛ لم تُقَس أي حصة محدودة.',
+     'period.fourWeeks': 'أربعة أسابيع',
+     'period.monthlyPool': 'مجمّع شهري',
+@@ -3669,7 +3639,6 @@ export const messages = {
+     'heading.title': 'সাবস্ক্রিপশন এক্সপ্লোর করুন',
+     'quick.aria': 'দ্রুত ভিউ',
+     'quick.all': 'বর্তমান অফার',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'উচ্চ স্কোর',
+     'quick.frontier': 'ফ্রন্টিয়ারে',
+     'quick.watching': 'নজরে রাখা',
+@@ -3893,7 +3862,6 @@ export const messages = {
+     'compare.max': 'সর্বোচ্চ 3টি অপশন তুলনা করুন। আরেকটি যোগ করতে একটি সরান।',
+     'compare.chipRemove': '{name} সরান',
+     'modal.closeAria': 'ডায়ালগ বন্ধ করুন',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'প্রধান নেভিগেশন',
+     'footer.brandAria': 'Token Signal হোম',
+     'footer.methodology': 'পদ্ধতি',
+@@ -3936,7 +3904,6 @@ export const messages = {
+     'toast.rowCopied': 'সারি কপি হয়েছে।',
+     'toast.linkCopiedDevice': 'লিংক কপি হয়েছে। ফিল্টার ও ব্যবহার অন্তর্ভুক্ত; চেহারা ও ওয়াচলিস্ট এই ডিভাইসেই থাকে।',
+     'toast.viewLinkCopied': 'ভিউ লিংক কপি হয়েছে। ফিল্টার ও ব্যবহার অন্তর্ভুক্ত। চেহারা আপনার ডিভাইসে থাকে।',
+-    'toast.compareMax': 'সর্বোচ্চ 3টি অপশন তুলনা করুন। আরেকটি যোগ করতে একটি সরান।',
+     'toast.exportCompareNone': 'এক্সপোর্ট করতে অন্তত একটি অপশন বেছে নিন।',
+     'toast.exportCompare': '{count}টি তুলনাকৃত অপশন এক্সপোর্ট হয়েছে।',
+     'toast.exportComparePlural': '{count}টি তুলনাকৃত অপশন এক্সপোর্ট হয়েছে।',
+@@ -3964,7 +3931,6 @@ export const messages = {
+     'provider.noModels': 'নামসহ অন্তত একটি মডেল যোগ করুন।',
+     'provider.noRates': 'মিশ্র খরচ সসীম হতে $0-এর বেশি অন্তত একটি রেট দিন।',
+     'provider.storageRefused': 'এই ব্রাউজার স্টোরেজ দেয়নি; প্রোভাইডার সংরক্ষণ করা হয়নি।',
+-    'provider.importEmpty': 'সেই ফাইলে পাঠযোগ্য কোনো প্রোভাইডার নেই।',
+     'provider.importRefused': 'এই ব্রাউজার স্টোরেজ দেয়নি; কিছুই ইমপোর্ট করা হয়নি।',
+     'provider.deleteRefused': 'এই ব্রাউজার স্টোরেজ দেয়নি; কিছুই মোছা হয়নি।',
+     'announce.results': '{count}টি মিলে যাওয়া অপশন। {from} থেকে {to} দেখানো হচ্ছে। {sort} অনুযায়ী সাজানো।',
+@@ -4103,7 +4069,6 @@ export const messages = {
+     'method.integrityVerified': 'লোডের সময় SHA-256 যাচাইকৃত ({hash}…)',
+     'method.integrityNone': 'এই সংস্করণে যাচাই করা হয়নি',
+     'method.previousNone': 'কিছু রেকর্ড করা নেই',
+-    'method.refreshTitle': 'রিফ্রেশ',
+     'method.refreshBody': 'রিফ্রেশ GitHub থেকে যাচাইকৃত প্রাইসিং স্ন্যাপশট লোড করে। AA স্কোর তাদের উল্লেখিত তারিখই রাখে।',
+     'method.archiveTitle': 'আর্কাইভ করা রিভিশন',
+     'method.archiveBody': 'আর্কাইভ করা বেঞ্চমার্ক রিভিশন (AA ইন্টেলিজেন্স v4.3, v4.2, v4.1.1 এবং কোডিং এজেন্ট v1.4/v1.5) ও আগের প্রাইসিং স্ন্যাপশট নির্বাচনযোগ্য থাকে এবং কখনও বর্তমান সংস্করণে মেশানো হয় না। পর্যালোচিত ক্যাটালগ ও তৈরি করা ডাউনলোড তাদের পিন করা রিভিশনই রাখে।',
+@@ -4321,7 +4286,6 @@ export const messages = {
+     'basis.lowCache': 'কম-ক্যাশ ওয়ার্কলোড: 85% ক্যাশড ইনপুট, 14.5% ফ্রেশ ইনপুট, 0.5% আউটপুট।',
+     'basis.measured': 'কাঁচা টোকেন মোট; ওয়ার্কলোড-নরমালাইজড নয়। পরিমাপ করা হতে পারে, অফিসিয়াল টোকেন টেবিল, বা অন্য কাঁচা বরাদ্দ থেকে উদ্ভূত।',
+     'basis.none': 'সোর্স ওয়ার্কলোড উল্লেখ করা নেই।',
+-    'basis.raw': 'কাঁচা টোকেন মোট; ওয়ার্কলোড-নরমালাইজড নয়।',
+     'basis.unmetered': 'আনমিটারড প্রোমোশন; কোনো সসীম বরাদ্দ পরিমাপ করা হয়নি।',
+     'period.fourWeeks': 'চার সপ্তাহ',
+     'period.monthlyPool': 'মাসিক পুল',
+@@ -4348,7 +4312,6 @@ export const messages = {
+     'heading.title': 'Explore assinaturas',
+     'quick.aria': 'Visões rápidas',
+     'quick.all': 'Ofertas atuais',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'Pontuação alta',
+     'quick.frontier': 'Na fronteira',
+     'quick.watching': 'Observando',
+@@ -4572,7 +4535,6 @@ export const messages = {
+     'compare.max': 'Compare até 3 opções. Remova uma para adicionar outra.',
+     'compare.chipRemove': 'Remover {name}',
+     'modal.closeAria': 'Fechar diálogo',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'Navegação principal',
+     'footer.brandAria': 'Início do Token Signal',
+     'footer.methodology': 'Metodologia',
+@@ -4615,7 +4577,6 @@ export const messages = {
+     'toast.rowCopied': 'Linha copiada.',
+     'toast.linkCopiedDevice': 'Link copiado. Filtros e uso estão incluídos; aparência e lista de observação ficam neste dispositivo.',
+     'toast.viewLinkCopied': 'Link da visão copiado. Filtros e uso estão incluídos. A aparência fica no seu dispositivo.',
+-    'toast.compareMax': 'Compare até 3 opções. Remova uma para adicionar outra.',
+     'toast.exportCompareNone': 'Selecione pelo menos uma opção para exportar.',
+     'toast.exportCompare': '{count} opção comparada exportada.',
+     'toast.exportComparePlural': '{count} opções comparadas exportadas.',
+@@ -4643,7 +4604,6 @@ export const messages = {
+     'provider.noModels': 'Adicione pelo menos um modelo com nome.',
+     'provider.noRates': 'Informe pelo menos um preço por token acima de $0 para que o custo combinado seja finito.',
+     'provider.storageRefused': 'Este navegador recusou o armazenamento; o provedor não foi salvo.',
+-    'provider.importEmpty': 'Nenhum provedor legível nesse arquivo.',
+     'provider.importRefused': 'Este navegador recusou o armazenamento; nada foi importado.',
+     'provider.deleteRefused': 'Este navegador recusou o armazenamento; nada foi excluído.',
+     'announce.results': '{count} opção correspondente. Mostrando {from} a {to}. Ordenado por {sort}.',
+@@ -4782,7 +4742,6 @@ export const messages = {
+     'method.integrityVerified': 'SHA-256 verificado no carregamento ({hash}…)',
+     'method.integrityNone': 'não verificado nesta edição',
+     'method.previousNone': 'nenhuma registrada',
+-    'method.refreshTitle': 'Atualização',
+     'method.refreshBody': 'A atualização carrega um snapshot de preços validado do GitHub. As pontuações da AA mantêm as datas listadas.',
+     'method.archiveTitle': 'Revisões arquivadas',
+     'method.archiveBody': 'Revisões arquivadas de benchmark (AA Intelligence v4.3, v4.2, v4.1.1 e Coding Agent v1.4/v1.5) e snapshots de preços anteriores continuam selecionáveis e nunca são misturados à versão atual. Catálogos revisados e os downloads gerados mantêm sua revisão fixada.',
+@@ -5000,7 +4959,6 @@ export const messages = {
+     'basis.lowCache': 'Carga de trabalho com pouco cache: 85% de entrada em cache, 14.5% de entrada nova, 0.5% de saída.',
+     'basis.measured': 'Total bruto de tokens; não normalizado por carga de trabalho. Pode ser medido, uma tabela oficial de tokens ou derivado de outra cota bruta.',
+     'basis.none': 'Carga de trabalho não especificada pela fonte.',
+-    'basis.raw': 'Total bruto de tokens; não normalizado por carga de trabalho.',
+     'basis.unmetered': 'Promoção sem medição; nenhuma cota finita medida.',
+     'period.fourWeeks': 'quatro semanas',
+     'period.monthlyPool': 'pool mensal',
+@@ -5027,7 +4985,6 @@ export const messages = {
+     'heading.title': 'Обзор подписок',
+     'quick.aria': 'Быстрые подборки',
+     'quick.all': 'Текущие предложения',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'Высокий балл',
+     'quick.frontier': 'На фронтире',
+     'quick.watching': 'Отслеживаемые',
+@@ -5257,7 +5214,6 @@ export const messages = {
+     'compare.max': 'Можно сравнить до 3 вариантов. Удалите один, чтобы добавить другой.',
+     'compare.chipRemove': 'Убрать {name}',
+     'modal.closeAria': 'Закрыть диалог',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'Основная навигация',
+     'footer.brandAria': 'Главная Token Signal',
+     'footer.methodology': 'Методология',
+@@ -5300,7 +5256,6 @@ export const messages = {
+     'toast.rowCopied': 'Строка скопирована.',
+     'toast.linkCopiedDevice': 'Ссылка скопирована. Фильтры и использование включены; внешний вид и список отслеживания остаются на этом устройстве.',
+     'toast.viewLinkCopied': 'Ссылка на представление скопирована. Фильтры и использование включены. Внешний вид остаётся на вашем устройстве.',
+-    'toast.compareMax': 'Можно сравнить до 3 вариантов. Удалите один, чтобы добавить другой.',
+     'toast.exportCompareNone': 'Выберите хотя бы один вариант для экспорта.',
+     'toast.exportCompare': 'Экспортирован {count} вариант для сравнения.',
+     'toast.exportCompareFew': 'Экспортировано {count} варианта для сравнения.',
+@@ -5334,7 +5289,6 @@ export const messages = {
+     'provider.noModels': 'Добавьте хотя бы одну модель с именем.',
+     'provider.noRates': 'Укажите хотя бы одну ставку больше $0, чтобы средневзвешенная цена была конечной.',
+     'provider.storageRefused': 'Браузер отказал в доступе к хранилищу; провайдер не сохранён.',
+-    'provider.importEmpty': 'В этом файле нет читаемых провайдеров.',
+     'provider.importRefused': 'Браузер отказал в доступе к хранилищу; ничего не импортировано.',
+     'provider.deleteRefused': 'Браузер отказал в доступе к хранилищу; ничего не удалено.',
+     'announce.results': '{count} подходящий вариант. Показаны с {from} по {to}. Сортировка: {sort}.',
+@@ -5476,7 +5430,6 @@ export const messages = {
+     'method.integrityVerified': 'SHA-256 проверено при загрузке ({hash}…)',
+     'method.integrityNone': 'не проверяется в этой версии',
+     'method.previousNone': 'не зафиксировано',
+-    'method.refreshTitle': 'Обновление',
+     'method.refreshBody': 'Обновление загружает проверенный снимок цен из GitHub. Даты баллов AA остаются прежними.',
+     'method.archiveTitle': 'Архивные ревизии',
+     'method.archiveBody': 'Архивные ревизии бенчмарков (AA Intelligence v4.3, v4.2, v4.1.1 и Coding Agent v1.4/v1.5) и прежние снимки цен остаются доступными для выбора и никогда не смешиваются с текущей версией. Проверенные каталоги и сгенерированные загрузки сохраняют закреплённую ревизию.',
+@@ -5694,7 +5647,6 @@ export const messages = {
+     'basis.lowCache': 'Нагрузка с низким кэшированием: 85% кэшированного ввода, 14.5% нового ввода, 0.5% вывода.',
+     'basis.measured': 'Сырая сумма токенов; без нормировки по нагрузке. Может быть измеренной, официальной таблицей токенов или выведенной из другого сырого лимита.',
+     'basis.none': 'Нагрузка в источнике не указана.',
+-    'basis.raw': 'Сырая сумма токенов; без нормировки по нагрузке.',
+     'basis.unmetered': 'Акция без лимита; конечный лимит не измерен.',
+     'period.fourWeeks': 'четыре недели',
+     'period.monthlyPool': 'месячный пул',
+@@ -5721,7 +5673,6 @@ export const messages = {
+     'heading.title': 'سبسکرپشنز دریافت کریں',
+     'quick.aria': 'فوری ویوز',
+     'quick.all': 'موجودہ آفرز',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'بلند اسکور',
+     'quick.frontier': 'فرنٹیئر پر',
+     'quick.watching': 'زیر نگرانی',
+@@ -5945,7 +5896,6 @@ export const messages = {
+     'compare.max': 'زیادہ سے زیادہ 3 آپشنز کا موازنہ کریں۔ نیا شامل کرنے کے لیے ایک ہٹائیں۔',
+     'compare.chipRemove': '{name} ہٹائیں',
+     'modal.closeAria': 'ڈائیلاگ بند کریں',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'مرکزی نیویگیشن',
+     'footer.brandAria': 'Token Signal ہوم',
+     'footer.methodology': 'طریقہ کار',
+@@ -5988,7 +5938,6 @@ export const messages = {
+     'toast.rowCopied': 'قطار کاپی ہو گئی۔',
+     'toast.linkCopiedDevice': 'لنک کاپی ہو گیا۔ فلٹرز اور استعمال شامل ہیں؛ ظاہری شکل اور واچ لسٹ اسی ڈیوائس پر رہتی ہیں۔',
+     'toast.viewLinkCopied': 'ویو لنک کاپی ہو گیا۔ فلٹرز اور استعمال شامل ہیں۔ ظاہری شکل آپ کے ڈیوائس پر رہتی ہے۔',
+-    'toast.compareMax': 'زیادہ سے زیادہ 3 آپشنز کا موازنہ کریں۔ نیا شامل کرنے کے لیے ایک ہٹائیں۔',
+     'toast.exportCompareNone': 'ایکسپورٹ کے لیے کم از کم ایک آپشن منتخب کریں۔',
+     'toast.exportCompare': '{count} موازنہ شدہ آپشن ایکسپورٹ ہو گیا۔',
+     'toast.exportComparePlural': '{count} موازنہ شدہ آپشنز ایکسپورٹ ہو گئے۔',
+@@ -6016,7 +5965,6 @@ export const messages = {
+     'provider.noModels': 'کم از کم ایک ماڈل نام کے ساتھ شامل کریں۔',
+     'provider.noRates': 'کم از کم ایک ریٹ $0 سے زیادہ درج کریں تاکہ بلینڈڈ لاگت محدود ہو۔',
+     'provider.storageRefused': 'اس براؤزر نے اسٹوریج سے انکار کیا؛ پرووائیڈر محفوظ نہیں ہوا۔',
+-    'provider.importEmpty': 'اس فائل میں کوئی قابلِ مطالعہ پرووائیڈر نہیں۔',
+     'provider.importRefused': 'اس براؤزر نے اسٹوریج سے انکار کیا؛ کچھ بھی امپورٹ نہیں ہوا۔',
+     'provider.deleteRefused': 'اس براؤزر نے اسٹوریج سے انکار کیا؛ کچھ بھی حذف نہیں ہوا۔',
+     'announce.results': '{count} مماثل آپشن۔ {from} سے {to} تک دکھائے جا رہے ہیں۔ {sort} کے مطابق ترتیب دیا گیا۔',
+@@ -6155,7 +6103,6 @@ export const messages = {
+     'method.integrityVerified': 'لوڈ کے وقت SHA-256 سے تصدیق شدہ ({hash}…)',
+     'method.integrityNone': 'اس ایڈیشن میں تصدیق شدہ نہیں',
+     'method.previousNone': 'کوئی ریکارڈ نہیں',
+-    'method.refreshTitle': 'ریفریش',
+     'method.refreshBody': 'ریفریش GitHub سے تصدیق شدہ قیمتوں کا اسنیپ شاٹ لوڈ کرتا ہے۔ AA اسکورز اپنی درج تاریخوں کے ساتھ رہتے ہیں۔',
+     'method.archiveTitle': 'آرکائیو شدہ ریویژنز',
+     'method.archiveBody': 'آرکائیو شدہ بینچ مارک ریویژنز (AA Intelligence v4.3، v4.2، v4.1.1 اور Coding Agent v1.4/v1.5) اور پچھلے قیمتوں کے اسنیپ شاٹس منتخب کرنے کے قابل رہتے ہیں اور موجودہ ورژن میں کبھی مخلوط نہیں کیے جاتے۔ جائزہ شدہ کیٹلاگز اور تیار کردہ ڈاؤن لوڈز اپنا پن شدہ ریویژن برقرار رکھتے ہیں۔',
+@@ -6373,7 +6320,6 @@ export const messages = {
+     'basis.lowCache': 'کم کیش والا ورک لوڈ: 85% کیشڈ ان پٹ، 14.5% تازہ ان پٹ، 0.5% آؤٹ پٹ۔',
+     'basis.measured': 'خام ٹوکن مجموعہ؛ ورک لوڈ کے مطابق معمول نہیں۔ پیمائش شدہ، سرکاری ٹوکن ٹیبل، یا کسی اور خام کوٹے سے اخذ کردہ ہو سکتا ہے۔',
+     'basis.none': 'ماخذ کا ورک لوڈ متعین نہیں۔',
+-    'basis.raw': 'خام ٹوکن مجموعہ؛ ورک لوڈ کے مطابق معمول نہیں۔',
+     'basis.unmetered': 'غیر میٹر شدہ پروموشن؛ کوئی محدود کوٹہ پیمائش نہیں ہوا۔',
+     'period.fourWeeks': 'چار ہفتے',
+     'period.monthlyPool': 'ماہانہ پول',
+@@ -6400,7 +6346,6 @@ export const messages = {
+     'heading.title': 'Jelajahi langganan',
+     'quick.aria': 'Tampilan cepat',
+     'quick.all': 'Penawaran saat ini',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'Skor tinggi',
+     'quick.frontier': 'Di garis terdepan',
+     'quick.watching': 'Dipantau',
+@@ -6624,7 +6569,6 @@ export const messages = {
+     'compare.max': 'Bandingkan hingga 3 opsi. Hapus satu untuk menambahkan yang lain.',
+     'compare.chipRemove': 'Hapus {name}',
+     'modal.closeAria': 'Tutup dialog',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'Navigasi utama',
+     'footer.brandAria': 'Beranda Token Signal',
+     'footer.methodology': 'Metodologi',
+@@ -6667,7 +6611,6 @@ export const messages = {
+     'toast.rowCopied': 'Baris disalin.',
+     'toast.linkCopiedDevice': 'Tautan disalin. Filter dan penggunaan disertakan; tampilan dan daftar pantau tetap di perangkat ini.',
+     'toast.viewLinkCopied': 'Tautan tampilan disalin. Filter dan penggunaan disertakan. Tampilan tetap di perangkat Anda.',
+-    'toast.compareMax': 'Bandingkan hingga 3 opsi. Hapus satu untuk menambahkan yang lain.',
+     'toast.exportCompareNone': 'Pilih setidaknya satu opsi untuk diekspor.',
+     'toast.exportCompare': '{count} opsi yang dibandingkan diekspor.',
+     'toast.exportComparePlural': '{count} opsi yang dibandingkan diekspor.',
+@@ -6695,7 +6638,6 @@ export const messages = {
+     'provider.noModels': 'Tambahkan setidaknya satu model dengan nama.',
+     'provider.noRates': 'Masukkan setidaknya satu tarif di atas $0 agar biaya campuran berhingga.',
+     'provider.storageRefused': 'Browser ini menolak penyimpanan; penyedia tidak disimpan.',
+-    'provider.importEmpty': 'Tidak ada penyedia yang terbaca di file itu.',
+     'provider.importRefused': 'Browser ini menolak penyimpanan; tidak ada yang diimpor.',
+     'provider.deleteRefused': 'Browser ini menolak penyimpanan; tidak ada yang dihapus.',
+     'announce.results': '{count} opsi yang cocok. Menampilkan {from} hingga {to}. Diurutkan menurut {sort}.',
+@@ -6834,7 +6776,6 @@ export const messages = {
+     'method.integrityVerified': 'Terverifikasi SHA-256 saat dimuat ({hash}…)',
+     'method.integrityNone': 'tidak diverifikasi di edisi ini',
+     'method.previousNone': 'tidak ada catatan',
+-    'method.refreshTitle': 'Segarkan',
+     'method.refreshBody': 'Segarkan memuat snapshot harga yang tervalidasi dari GitHub. Skor AA mempertahankan tanggal yang tertera.',
+     'method.archiveTitle': 'Revisi yang diarsipkan',
+     'method.archiveBody': 'Revisi tolok ukur yang diarsipkan (Kecerdasan AA v4.3, v4.2, v4.1.1 dan Agen Coding v1.4/v1.5) serta snapshot harga sebelumnya tetap dapat dipilih dan tidak pernah dicampur ke versi saat ini. Katalog yang ditinjau dan unduhan yang dihasilkan mempertahankan revisi yang dipatok.',
+@@ -7052,7 +6993,6 @@ export const messages = {
+     'basis.lowCache': 'Beban kerja cache rendah: 85% input cache, 14.5% input baru, 0.5% output.',
+     'basis.measured': 'Total token mentah; tidak dinormalisasi beban kerja. Bisa berupa hasil pengukuran, tabel token resmi, atau turunan dari kuota mentah lain.',
+     'basis.none': 'Beban kerja sumber tidak ditentukan.',
+-    'basis.raw': 'Total token mentah; tidak dinormalisasi beban kerja.',
+     'basis.unmetered': 'Promosi tanpa meteran; tidak ada kuota berhingga yang terukur.',
+     'period.fourWeeks': 'empat minggu',
+     'period.monthlyPool': 'kumpulan bulanan',
+@@ -7079,7 +7019,6 @@ export const messages = {
+     'heading.title': 'Abos entdecken',
+     'quick.aria': 'Schnellansichten',
+     'quick.all': 'Aktuelle Angebote',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': 'Hoher Score',
+     'quick.frontier': 'An der Frontier',
+     'quick.watching': 'Beobachtet',
+@@ -7303,7 +7242,6 @@ export const messages = {
+     'compare.max': 'Bis zu 3 Optionen vergleichen. Eine entfernen, um eine andere hinzuzufügen.',
+     'compare.chipRemove': '{name} entfernen',
+     'modal.closeAria': 'Dialog schließen',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'Hauptnavigation',
+     'footer.brandAria': 'Token Signal Startseite',
+     'footer.methodology': 'Methodik',
+@@ -7346,7 +7284,6 @@ export const messages = {
+     'toast.rowCopied': 'Zeile kopiert.',
+     'toast.linkCopiedDevice': 'Link kopiert. Filter und Nutzung sind enthalten; Darstellung und Merkliste bleiben auf diesem Gerät.',
+     'toast.viewLinkCopied': 'Ansichts-Link kopiert. Filter und Nutzung sind enthalten. Die Darstellung bleibt auf Ihrem Gerät.',
+-    'toast.compareMax': 'Bis zu 3 Optionen vergleichen. Eine entfernen, um eine andere hinzuzufügen.',
+     'toast.exportCompareNone': 'Wählen Sie mindestens eine Option zum Exportieren.',
+     'toast.exportCompare': '{count} verglichene Option exportiert.',
+     'toast.exportComparePlural': '{count} verglichene Optionen exportiert.',
+@@ -7374,7 +7311,6 @@ export const messages = {
+     'provider.noModels': 'Fügen Sie mindestens ein Modell mit Namen hinzu.',
+     'provider.noRates': 'Geben Sie mindestens einen Satz über $0 ein, damit die gemischten Kosten endlich sind.',
+     'provider.storageRefused': 'Dieser Browser verweigerte den Speicher; der Anbieter wurde nicht gespeichert.',
+-    'provider.importEmpty': 'Keine lesbaren Anbieter in dieser Datei.',
+     'provider.importRefused': 'Dieser Browser verweigerte den Speicher; nichts wurde importiert.',
+     'provider.deleteRefused': 'Dieser Browser verweigerte den Speicher; nichts wurde gelöscht.',
+     'announce.results': '{count} passende Option. Angezeigt {from} bis {to}. Sortiert nach {sort}.',
+@@ -7513,7 +7449,6 @@ export const messages = {
+     'method.integrityVerified': 'SHA-256 beim Laden verifiziert ({hash}…)',
+     'method.integrityNone': 'in dieser Edition nicht verifiziert',
+     'method.previousNone': 'keine erfasst',
+-    'method.refreshTitle': 'Aktualisierung',
+     'method.refreshBody': 'Aktualisieren lädt einen validierten Preis-Snapshot von GitHub. AA-Scores behalten ihre angegebenen Daten.',
+     'method.archiveTitle': 'Archivierte Revisionen',
+     'method.archiveBody': 'Archivierte Benchmark-Revisionen (AA Intelligence v4.3, v4.2, v4.1.1 und Coding Agent v1.4/v1.5) und frühere Preis-Snapshots bleiben auswählbar und werden nie mit der aktuellen Version vermischt. Geprüfte Kataloge und die generierten Downloads behalten ihre fixierte Revision.',
+@@ -7731,7 +7666,6 @@ export const messages = {
+     'basis.lowCache': 'Low-Cache-Workload: 85% zwischengespeicherte Eingabe, 14.5% frische Eingabe, 0.5% Ausgabe.',
+     'basis.measured': 'Rohe Token-Summe; nicht workload-normalisiert. Kann gemessen, eine offizielle Token-Tabelle oder aus einem anderen rohen Kontingent abgeleitet sein.',
+     'basis.none': 'Quellen-Workload nicht angegeben.',
+-    'basis.raw': 'Rohe Token-Summe; nicht workload-normalisiert.',
+     'basis.unmetered': 'Pauschal-Aktion; kein endliches Kontingent gemessen.',
+     'period.fourWeeks': 'vier Wochen',
+     'period.monthlyPool': 'Monatspool',
+@@ -7758,7 +7692,6 @@ export const messages = {
+     'heading.title': 'サブスクリプションを探す',
+     'quick.aria': 'クイックビュー',
+     'quick.all': '現在のオファー',
+-    'quick.premium': '≥$100',
+     'quick.intelligence': '高スコア',
+     'quick.frontier': 'フロンティア',
+     'quick.watching': 'ウォッチ中',
+@@ -7982,7 +7915,6 @@ export const messages = {
+     'compare.max': '比較できるのは最大3件です。1件削除すると、別のオプションを追加できます。',
+     'compare.chipRemove': '{name}を削除',
+     'modal.closeAria': 'ダイアログを閉じる',
+-    'modal.eyebrow': 'TOKEN SIGNAL',
+     'footer.navAria': 'メインナビゲーション',
+     'footer.brandAria': 'Token Signal ホーム',
+     'footer.methodology': '手法',
+@@ -8025,7 +7957,6 @@ export const messages = {
+     'toast.rowCopied': '行をコピーしました。',
+     'toast.linkCopiedDevice': 'リンクをコピーしました。フィルターと使用量が含まれます。外観とウォッチリストはこのデバイスにとどまります。',
+     'toast.viewLinkCopied': 'ビューのリンクをコピーしました。フィルターと使用量が含まれます。外観設定はお使いのデバイスにとどまります。',
+-    'toast.compareMax': '比較できるのは最大3件です。1件削除すると、別のオプションを追加できます。',
+     'toast.exportCompareNone': 'エクスポートするオプションを1件以上選択してください。',
+     'toast.exportCompare': '比較中のオプション{count}件をエクスポートしました。',
+     'toast.exportComparePlural': '比較中のオプション{count}件をエクスポートしました。',
+@@ -8053,7 +7984,6 @@ export const messages = {
+     'provider.noModels': '名前付きのモデルを1つ以上追加してください。',
+     'provider.noRates': 'ブレンドコストが有限になるよう、$0を超えるレートを1つ以上入力してください。',
+     'provider.storageRefused': 'このブラウザーがストレージを拒否したため、プロバイダーは保存されませんでした。',
+-    'provider.importEmpty': 'そのファイルに読み取り可能なプロバイダーがありません。',
+     'provider.importRefused': 'このブラウザーがストレージを拒否したため、何もインポートされませんでした。',
+     'provider.deleteRefused': 'このブラウザーがストレージを拒否したため、何も削除されませんでした。',
+     'announce.results': '一致するオプション{count}件。{from}〜{to}件目を表示中。並び順：{sort}。',
+@@ -8192,7 +8122,6 @@ export const messages = {
+     'method.integrityVerified': '読み込み時に SHA-256 で検証済み（{hash}…）',
+     'method.integrityNone': 'このエディションでは未検証',
+     'method.previousNone': '記録なし',
+-    'method.refreshTitle': '更新',
+     'method.refreshBody': '更新すると、検証済みの料金スナップショットを GitHub から読み込みます。AA スコアは表示されている日付のままです。',
+     'method.archiveTitle': 'アーカイブされたリビジョン',
+     'method.archiveBody': 'アーカイブされたベンチマークリビジョン（AAインテリジェンス v4.3、v4.2、v4.1.1 とコーディングエージェント v1.4/v1.5）および以前の料金スナップショットは、引き続き選択でき、現在のバージョンに混在することはありません。レビュー済みカタログと生成済みダウンロードは、固定されたリビジョンを保持します。',
+@@ -8410,7 +8339,6 @@ export const messages = {
+     'basis.lowCache': '低キャッシュワークロード：キャッシュ済み入力85%、新規入力14.5%、出力0.5%。',
+     'basis.measured': '生のトークン合計。ワークロード正規化なし。実測値、公式のトークン表、または別の生の月間上限から導出された値の場合があります。',
+     'basis.none': 'ソースにワークロードの記載がありません。',
+-    'basis.raw': '生のトークン合計。ワークロード正規化なし。',
+     'basis.unmetered': '無制限プロモーション。有限の月間上限は測定されていません。',
+     'period.fourWeeks': '4週間',
+     'period.monthlyPool': '月次プール',
+diff --git a/index.html b/index.html
+index 8df63b5..0053c48 100644
+--- a/index.html
++++ b/index.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+ <html lang="en" data-theme="dark" data-accent="blue" data-loading>
+ <head>
+-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#090c0a">
+   <meta name="description" content="Compare AI subscription fees, effective token costs, monthly allowances, and Artificial Analysis benchmark scores." data-i18n-content="doc.description">
+   <link rel="canonical" href="https://token-signal.vercel.app/">
+diff --git a/model.js b/model.js
+index 341d939..9ec788c 100644
+--- a/model.js
++++ b/model.js
+@@ -177,7 +177,6 @@ export function normalize(data,meta){
+     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
+     const scenario=scenarioOf(p.id,p.plan);
+     const intro=isIntroductory(offer);
+-    const ref = v432rec || v43rec || v42rec;
+     const branding=meta.modelBranding?.[p.model];
+     const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
+     const company=(v432rec||v43rec||v42rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
+diff --git a/styles.css b/styles.css
+index f1a9fc3..7b3a3c3 100644
+--- a/styles.css
++++ b/styles.css
+@@ -1,5 +1,5 @@
+ /* Component rules, followed by responsive variants. Keep each selector in one place per breakpoint. */
+-:root { color-scheme: dark; --control: 40px; --bg: #0c1017; --panel: #141b25; --panel2: #1b2533; --line: #334155; --text: #edf2f9; --muted: #a7b4c7; --accent: #8bb7ff; --accent-ink: #10213c; --accent-fill: var(--accent); --accent-fill-ink: var(--accent-ink); --accent-boundary: var(--accent-fill); --ok: #86d7ac; --warn: #e6c574; --bad: #f49c9c; --api: #c5a4f2; --shadow: 0 12px 48px #0004; --mono: ui-monospace,SFMono-Regular,Consolas,monospace; --display: Inter,ui-sans-serif,system-ui,sans-serif; --body: var(--display); --lime: var(--accent); --green: var(--ok); --yellow: var(--warn); --red: var(--bad); --api-stroke: var(--api); --key-stroke: var(--text); --tint: color-mix(in srgb,var(--accent) 10%,var(--panel)); --radius-lg: 16px; --radius-md: 10px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; }
++:root { color-scheme: dark; --control: 40px; --bg: #0c1017; --panel: #141b25; --panel2: #1b2533; --line: #334155; --text: #edf2f9; --muted: #a7b4c7; --accent: #8bb7ff; --accent-ink: #10213c; --accent-fill: var(--accent); --accent-fill-ink: var(--accent-ink); --accent-boundary: var(--accent-fill); --ok: #86d7ac; --warn: #e6c574; --bad: #f49c9c; --api: #c5a4f2; --shadow: 0 12px 48px #0004; --mono: ui-monospace,SFMono-Regular,Consolas,monospace; --display: ui-sans-serif,system-ui,sans-serif; --body: var(--display); --lime: var(--accent); --green: var(--ok); --yellow: var(--warn); --red: var(--bad); --api-stroke: var(--api); --key-stroke: var(--text); --tint: color-mix(in srgb,var(--accent) 10%,var(--panel)); --radius-lg: 16px; --radius-md: 10px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; }
+ /* Touch and narrow screens keep the 44px accessibility floor; fine-pointer desktop uses the compact 40px floor. */
+ @media (pointer: coarse), (max-width: 760px) { :root { --control: 44px; } }
+ :root[data-theme=light] { color-scheme: light; --bg: #f5f8fc; --panel: #fff; --panel2: #e8eff9; --line: #cbd8e8; --text: #172438; --muted: #5b6b82; --accent: #2457e6; --accent-fill: #1261ff; --accent-ink: #fff; --accent-fill-ink: #fff; --accent-boundary: #2457e6; --ok: #147a39; --warn: #9a5c06; --bad: #cf2222; --api: #7c3aed; --tint: color-mix(in srgb,var(--accent) 4%,var(--panel)); --shadow: 0 12px 48px #17304d18; }
+@@ -52,7 +52,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .brand-mark { height: 34px; width: 34px; background: var(--accent-fill); color: var(--accent-fill-ink); border: 1px solid var(--accent-boundary); border-radius: var(--radius-md); display: grid; place-items: center; }
+ .brand-mark .icon { stroke-width: 2.5; }
+ .brand-light { font-weight: 400; color: var(--muted); margin-inline-start: 5px; }
+-.brand i { display: none; }
+ .appearance { display: flex; gap: 10px; }
+ .appearance-select { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+ .appearance-select select { padding: 4px 6px; font-size: 12px; width: auto; min-height: var(--control); }
+@@ -62,7 +61,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+ .section-heading>div:first-child { flex: 1 1 352px; min-width: 0; max-width: 100%; }
+ .section-heading h1 { overflow-wrap: anywhere; }
+-.eligibility-summary { font-size: 12px; color: var(--muted); margin-top: 9px; max-width: 620px; }
+ /* Toolbar actions borrow the dense fee-chip face — intrinsic width, xs
+    radius, 11px type, 2px/8px padding — while staying buttons (line border,
+    accent-text hover, no selected state) and keeping the --control floor
+@@ -112,7 +110,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .currency-input { position: relative; }
+ .currency-input>span { position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+ .currency-input input { display: block; padding-inline-start: 22px; }
+-.field-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 8px; }
+ .budget-presets { display: flex; gap: 2px; margin-top: 5px; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px; background: var(--panel2); }
+ .budget-presets button { min-height: var(--control); flex: 1; background: none; border: 1px solid transparent; border-radius: var(--radius-xs); padding: 5px 0; font-size: 11px; color: var(--muted); }
+ .search-field, .search-field input { max-width: 100%; min-width: 0; }
+@@ -126,7 +123,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .check-label { display: grid; grid-template-columns: 18px minmax(0,1fr); column-gap: 12px; align-items: start; font-size: 12px; font-weight: 400; cursor: pointer; letter-spacing: 0; color: var(--text); line-height: 1.5; min-height: var(--control); }
+ .check-label>input { width: 18px; height: 18px; margin: 0; }
+ .checks .check-label { min-height: var(--control); padding-block: 6px; margin: 0; box-sizing: border-box; }
+-.filter-footnote { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 11px; color: var(--muted); }
+ .filter-validation { color: var(--bad); font-size: 12px; }
+ .results { min-width: 0; }
+ .quick-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 100%; }
+@@ -154,7 +150,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .chart-controls select { padding: 4px 6px; font-size: 12px; min-height: var(--control); margin-left: 0; }
+ /* The plot is ltr by design: the chart geometry is data-driven in CSS pixels.
+    Pin it so ar/ur mirror the page around the chart, never the chart itself. */
+-.scatter { width: 100%; position: relative; padding: 0 5px; direction: ltr; height: var(--plot-height,330px); max-height: none; aspect-ratio: auto !important; touch-action: pan-y pinch-zoom; }
++.scatter { width: 100%; position: relative; padding: 0 5px; direction: ltr; height: var(--plot-height,330px); max-height: none; touch-action: pan-y pinch-zoom; }
+ .scatter>svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+ .scatter text { font: 9px var(--mono); fill: var(--muted); pointer-events: none; font-size: 10px; }
+ .scatter .axis-label { font-size: 9px; letter-spacing: 0; }
+@@ -167,7 +163,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
+ .point:focus { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
+ .point-dimmed { opacity: .12; }
+ .point-highlighted { stroke-width: 3; stroke: var(--text); fill-opacity: 1; }
+-.point-connector { stroke: var(--muted); stroke-width: .6; }
+ .scatter .overlap-count { font-size: 8px; fill: var(--text); stroke: var(--panel); stroke-width: 2px; paint-order: stroke; font-weight: 700; }
+ .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
+ .chart-footer .check-label { align-items: center; font-size: 10px; color: var(--muted); }
+@@ -277,14 +272,12 @@ html[data-loading] .bars { min-height: 360px; }
+ .score-pill { display: inline-block; font: 13px var(--mono); background: var(--panel2); border-radius: var(--radius-sm); padding: 4px 7px; }
+ .score-pill.unscored { color: var(--muted); }
+ .score-pill sup { color: var(--accent); }
+-.score-version { display: block; color: var(--muted); font: 8px var(--mono); margin-top: 4px; }
+ .money { font: 12px var(--mono); white-space: nowrap; font-size: 13px; }
+ .allowance-text { font: 12px var(--mono); white-space: nowrap; font-size: 13px; }
+ .allowance-label { display: none; }
+ .unscored-hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-block: 4px 12px; }
+ .stat strong, #mobile-summary-line, .pagination { font-variant-numeric: tabular-nums; }
+ .money small { font-size: 9px; color: var(--muted); }
+-.value-caption { font-size: 9px; margin-top: 4px; }
+ .value-great { color: var(--ok); }
+ .value-okay { color: var(--warn); }
+ .value-poor { color: var(--bad); }
+@@ -366,9 +359,6 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
+ .empty-state>.icon { color: var(--muted); margin-bottom: 12px; }
+ .empty-state h2 { font-size: 18px; }
+ .empty-state p { color: var(--muted); font-size: 12px; margin: 10px auto 20px; max-width: 440px; }
+-.assumption-note { display: flex; gap: 9px; color: var(--muted); font-size: 11px; margin-top: 18px; }
+-.assumption-note>.icon { margin-top: 3px; }
+-.assumption-note .text-button { font-size: 11px; }
+ .stats-shell { display: contents; }
+ .stats-handle { display: none; }
+ /* The dock only exists for the wide-aspect card; on phones it must not render as a raw button. */
+@@ -376,7 +366,6 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
+ .stats { display: grid; grid-template-columns: repeat(4,1fr); border-top: 1px solid var(--line); margin-bottom: 16px; padding-top: 16px; gap: 16px; }
+ .stat { min-width: 0; text-align: center; justify-content: center; }
+ .stat .eyebrow { display: flex; align-items: center; font-size: 9px; text-align: center; justify-content: center; }
+-.stat-icon { display: none; }
+ .stat strong { display: block; font-size: 25px; font-weight: 550; letter-spacing: 0; margin-top: 9px; }
+ .stat em { font-size: 10px; font-style: normal; font-weight: 400; color: var(--muted); margin-inline-start: 5px; letter-spacing: 0; }
+ .stat p { font-size: 10px; color: var(--muted); margin-top: 5px; }
+@@ -573,7 +562,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   .site-footer .appearance { gap: 8px 10px; }
+   .site-footer .footer-grid p { gap: 0 8px; }
+ }
+-@media (max-width:87em) {
++@media not (min-width:87.0625em) {
+   .section-heading>div:first-child { flex: 1 1 0; }
+   .section-heading .toolbar { order: 1; flex: 0 1 auto; }
+   .section-heading .quick-views { order: 2; flex: 0 1 100%; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; padding-inline-end: var(--graph-inset); scrollbar-width: none; }
+@@ -600,7 +589,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   .filters.open { display: block; }
+   #filter-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px 12px; }
+   #filter-form > .field { margin-bottom: 0; }
+-  .filter-footnote { max-width: 650px; }
+   .chart-grid { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+   .bar-name small { display: block; }
+   .ranking-table { font-size: 11px; }
+@@ -619,7 +607,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   .appearance-select select { flex: 0 1 auto; width: auto; padding: 2px 3px; min-height: var(--control); }
+   .explorer { padding-top: 12px; }
+   .section-heading h1 { font-size: 20px; }
+-  .eligibility-summary { font-size: 11px; line-height: 1.7; margin-top: 8px; }
+   .toolbar { margin-top: 0; gap: 6px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; }
+   .toolbar .button { min-height: var(--control); font-size: 11px; padding: 2px 8px; gap: 5px; width: auto; min-width: 0; }
+   .toolbar .icon { width: 15px; }
+@@ -628,7 +615,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   .chart-grid { grid-template-columns: 1fr; gap: 16px; }
+   .panel-header h2 { font-size: 16px; }
+   .micro-badge { display: none; }
+-  .scatter { aspect-ratio: 430/330; max-height: none; }
+   .scatter .axis-label { font-size: 8px; }
+   .scatter .chart-count { font-size: 8px; }
+   .chart-footer { margin: 0 16px; flex-wrap: wrap; }
+@@ -636,15 +622,14 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
+   .chart-tabs button { min-height: var(--control); }
+   .chart-tabs button { padding: 4px 9px; font-size: 12px; }
+   /* The allowance mode switch must never wrap under the panel title: keep it
+-     small enough to ride beside the heading on every phone width. */
+-  .efficiency-panel .chart-tabs { max-width: 58%; gap: 4px; }
++     small enough to ride beside the heading on every phone width, then let it
++     shrink to whatever the row can spare (the title keeps its text width and
++     the tabs ellipsis next to it). */
++  .efficiency-panel .chart-tabs { max-width: 62%; flex: 0 1 auto; gap: 4px; }
+   .efficiency-panel .chart-tabs button { flex: 0 1 auto; font-size: 11px; padding: 4px 7px; letter-spacing: -.1px; }
+   /* The bolt glyph is decorative here; drop it on phones to give the title back
+      the width the mode switch needs to share its row. */
+   .efficiency-panel .panel-header h2>.icon { display: none; }
+-  /* Let the switch shrink to whatever the row can spare: on the smallest phones
+-     the title claims its text width first and the tabs ellipsis next to it. */
+-  .efficiency-panel .chart-tabs { max-width: 62%; flex: 0 1 auto; }
+   .efficiency-panel .chart-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+   .efficiency-panel .panel-header h2 { flex: 0 1 auto; min-width: fit-content; }
+   .bar-meta { font-size: 12px; }

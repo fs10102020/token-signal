@@ -11,7 +11,11 @@ export const VIEWS_VERSION = 2;
 const MAX_VIEWS = 50;
 const MAX_NAME = 60;
 const MAX_WATCH = 200;
-const KEYS = Object.keys(defaults);
+// Saved views carry data filters only: `lang` is a tab/device preference
+// (?lang= > localStorage > en), so applying a view never switches the UI
+// language (ADR-0007). Older stored or imported views keep a stale key here and
+// lose it in sanitizeFilters below.
+const KEYS = Object.keys(defaults).filter(key => key !== 'lang');
 
 export function emptyStore() {
   return { version: VIEWS_VERSION, views: [], watching: [], budgets: [...BUDGET_DEFAULTS], updatedAt: new Date().toISOString() };

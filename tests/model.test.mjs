@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,parseBooleanParam,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money,normalizeFilterValues} from '../model.js';
+import {normalize,defaults,costOf,selectRows,scoreOf,scoreRangeOf,confidenceOf,isFrontier,rangeError,stateFromURL,queryFor,csvFor,parseBooleanParam,validatePayload,validateMeta,pricingAuditFor,conditionsFor,rowFlags,workloadBasis,scenarioOf,benchmarkLabel,stableColor,normalizeBenchmark,isFutureActive,isIntroductory,benchmarkInfo,planKey,precise,usdLabel,money,normalizeFilterValues,dateOnly,timeHTML} from '../model.js';
 import {setLang} from '../i18n.js';
 
 import {data,meta,all,atSnapshot} from './support/dataset.mjs';
@@ -532,6 +532,31 @@ test('currency labels never leak null, NaN or Infinity',()=>{
   assert.equal(money(1234.5),'$1,234.50');
   assert.equal(money(39,'0'),'$39');
   assert.ok(!/NaN|Infinity/.test(csvFor(all.slice(0,3),defaults,meta)));
+  // Display numbers follow the locale (ADR-0007); exports stay canonical.
+  try{
+    setLang('pt-BR');
+    assert.equal(money(1234.5),'$1.234,50');
+    assert.equal(precise(0.0006),'$0,00060');
+    assert.equal(usdLabel(39.5),'39,5');
+  } finally { setLang('en'); }
+  assert.equal(money(1234.5),'$1,234.50','en-US must stay byte-identical');
+  assert.equal(csvFor(all.slice(0,3),defaults,meta).includes('1.234,50'),false,'CSV never uses the display formatter');
+});
+
+test('date policy keeps calendar dates verbatim and reads UTC days from instants',()=>{
+  // A publisher calendar date is never passed through a local-time getter.
+  assert.equal(dateOnly('2026-10-08'),'2026-10-08');
+  assert.equal(dateOnly('2026-10-08T23:30:00Z'),'2026-10-08');
+  assert.equal(dateOnly('2026-11-01T00:30:00-04:00'),'2026-11-01');
+  assert.equal(dateOnly(''),'');
+  assert.equal(dateOnly(null),'');
+  assert.equal(dateOnly('not-a-date'),'');
+  // <time> keeps the exact instant machine-readable and escapes both sides.
+  assert.equal(timeHTML('2026-10-08T12:34:56Z'),'<time datetime="2026-10-08T12:34:56Z" title="2026-10-08T12:34:56Z">2026-10-08</time>');
+  assert.equal(timeHTML('2026-10-08T12:34:56Z','8 Oct 2026'),'<time datetime="2026-10-08T12:34:56Z" title="2026-10-08T12:34:56Z">8 Oct 2026</time>');
+  assert.equal(timeHTML('','Not recorded'),'Not recorded');
+  assert.equal(timeHTML(null,''),'');
+  assert.equal(timeHTML('2026-10-08"><script>',null),'<time datetime="2026-10-08&quot;&gt;&lt;script&gt;" title="2026-10-08&quot;&gt;&lt;script&gt;">2026-10-08</time>');
 });
 
 test('adopted offer-term evidence cites the canonical upstream owner',()=>{

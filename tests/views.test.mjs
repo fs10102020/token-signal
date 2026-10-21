@@ -128,6 +128,13 @@ test('stored and imported view filters go through the model.js enum migration',(
   assert.deepEqual(legacy.views[0].filters,{labels:'off',benchmark:'aa-intelligence-4.2'});
   const {store}=parseImport(JSON.stringify({version:1,views:[{name:'Imported',filters:{labels:'nearby'}}],watching:[]}));
   assert.equal(store.views[0].filters.labels,'off');
+  // ADR-0007: language is a device preference, never part of a saved view.
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitizeFilters({lang:'de',usage:50}),'lang'),false);
+  const withLang=sanitizeStore({version:2,views:[{name:'Langy',filters:{usage:50,lang:'de'}}],watching:[]});
+  assert.equal(withLang.views[0].filters.lang,undefined,'stored views lose the stale lang key');
+  const imported=parseImport(JSON.stringify({version:1,views:[{name:'Imported',filters:{lang:'ar'}}],watching:[]})).store;
+  assert.equal(imported.views[0].filters.lang,undefined,'imported views lose the stale lang key');
+  assert.equal(addView(emptyStore(),'NoLang',{usage:60,lang:'ja'}).views[0].filters.lang,undefined,'addView never stores lang');
   const applied={...defaults,...sanitizeFilters({labels:'nearby'})};
   assert.equal(applied.labels,'off');
   assert.equal(new URLSearchParams(queryFor(applied)).has('labels'),false,'the stale label mode must not be written back to the URL');

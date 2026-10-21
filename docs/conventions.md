@@ -141,3 +141,30 @@ How this repository consumes upstream:
 - **Attribution and licensing.** Upstream software is MIT
   (`data/UPSTREAM-LICENSE`); third-party sources and the required
   attribution are recorded in `data/UPSTREAM-SOURCES.md`.
+
+## 7. Dates, time zones and number display
+
+Working summary of [ADR-0007](decisions/0007-date-time-and-locale-display.md).
+
+- **Calendar dates are publisher dates.** A `YYYY-MM-DD` value (`pricingDate`,
+  `generatedAt`, benchmark and catalogue dates, `startsOn`/`endsOn`,
+  `promo_until`) renders verbatim. It is never passed through a local-time
+  `Date` getter and never shifted by the viewer's zone.
+- **Timestamps show their UTC date.** `retrievedAt` renders the UTC calendar
+  date inside `<time datetime="…" title="…">`; the exact instant stays in the
+  attribute so it is recoverable from the page.
+- **Eligibility stays on UTC dates.** Promotion windows and future-offer
+  activation compare against `T00:00:00Z` / `T23:59:59.999Z` boundaries and
+  `toISOString().slice(0, 10)` for "today".
+- **Beijing windows are quoted, never converted.** Peak/off-peak windows are
+  published in Beijing local time (UTC+8) and the UI says so. No timezone
+  conversion code exists.
+- **Display numbers follow the locale, exports do not.** `displayNumber()` and
+  `axisTickLabel()` format through `Intl` for the decimal-comma locales (`de`,
+  `es`, `id`, `pt-BR`, `ru`); every other locale keeps the canonical en-US
+  shape byte-for-byte. `money()`, `usdLabel()`, `precise()` and `tokensFor()`
+  read through the same formatter, so a German user sees `$1.234,50` and
+  `18,33B`. CSV, CLI and JSON exports keep raw canonical values.
+- **Saved views carry filters, not language.** `lang` lives in the tab
+  (`?lang=` > `localStorage["ts-lang"]` > `en`); stored and imported views drop
+  the stale key on load and applying a view never switches the language.

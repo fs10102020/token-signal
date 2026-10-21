@@ -1,6 +1,6 @@
 // Upstream repo links use the FeiZhuLulu owner name everywhere in this repo's
 // docs and CLI; GitHub redirects the renamed owner, so both spellings resolve.
-import {t,tokensFor,getLang,planZh,validLang} from './i18n.js';
+import {t,tokensFor,getLang,planZh,validLang,displayNumber} from './i18n.js';
 export const SOURCE_REPO = 'https://github.com/FeiZhuLulu/real-api-pricing';
 export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
@@ -122,10 +122,33 @@ export function benchmarkInfo(meta,b){
     count:m.count,
   };
 }
-// Centralized English formatting for USD labels outside the compact money() helper.
-export const usdLabel = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
-export const money = (n, digits=2) => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});
-export const precise = n => (n == null || n === '' || !Number.isFinite(Number(n))) ? '—' : '$'+Number(n).toFixed(5);
+// Display formatting for USD labels. The locale changes only the separator and
+// grouping for the decimal-comma locales (ADR-0007); en-US output stays
+// byte-identical, and every export path keeps raw canonical values.
+export const usdLabel = v => displayNumber(v, { maximumFractionDigits: 2 });
+export const money = (n, digits=2) => { const out = displayNumber(n, { minimumFractionDigits: Number.isInteger(n) ? 0 : digits, maximumFractionDigits: digits }); return out === '—' ? out : '$' + out; };
+export const precise = n => { const out = displayNumber(n, { minimumFractionDigits: 5, maximumFractionDigits: 5 }); return out === '—' ? out : '$' + out; };
+// Date policy (ADR-0007): a YYYY-MM-DD value is a calendar date in the
+// publisher's frame and is returned verbatim; a UTC timestamp contributes its
+// UTC date. No local-time getter ever enters the path, so a viewer west of UTC
+// cannot see yesterday's date.
+export function dateOnly(value) {
+  if (value == null) return '';
+  const s = String(value);
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+}
+// Render an instant as a machine-readable <time> so the exact retrieval time is
+// still recoverable from the page; the visible label stays the UTC date.
+export function timeHTML(instant, label) {
+  const iso = instant == null ? '' : String(instant);
+  const text = label == null || label === '' ? dateOnly(iso) : String(label);
+  if (!text) return '';
+  if (!iso) return escapeHTML(text);
+  return `<time datetime="${escapeHTML(iso)}" title="${escapeHTML(iso)}">${escapeHTML(text)}</time>`;
+}
 export const tokens = n => tokensFor(n,getLang());
 export const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function englishPlan(s){return s.replace('阿里云百炼','Alibaba Cloud Bailian').replaceAll('新客','new customer').replaceAll('老客','existing customer').replaceAll('会员','Membership').replaceAll('闲时','off-peak').replaceAll('忙时','peak').replaceAll('中间值','midpoint').replaceAll('促销至','promotion through').replaceAll('夜间0.8×','night 00:00–08:00 Beijing (0.8× Credit burn)').replaceAll('(Night 0.8x)','(night 00:00–08:00 Beijing (0.8× Credit burn))').replaceAll('(Day)','(daytime)').replaceAll('日间','daytime').replace('(9/14+)','(Sep 14+)');}

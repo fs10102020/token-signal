@@ -129,6 +129,35 @@ const trimNumber = (value, digits) => {
   const rounded = Number(value.toFixed(digits));
   return String(rounded);
 };
+
+// Decimal-comma locales format display numbers with their own separator and
+// grouping; every other locale keeps the canonical en-US shape byte-for-byte so
+// screenshots and geometry stay stable (ADR-0007). USD stays marked with `$`
+// everywhere; only the separator and grouping change.
+export const DECIMAL_COMMA_LANGS = ['de', 'es', 'id', 'pt-BR', 'ru'];
+const formatterCache = new Map();
+const formatLocale = locale => (DECIMAL_COMMA_LANGS.includes(locale) ? locale : 'en-US');
+function formatterFor(locale, options) {
+  const key = locale + '|' + JSON.stringify(options);
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, options);
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
+// Display-only number formatting. Exports (CSV, CLI, JSON) never call this.
+export function displayNumber(value, options = {}, locale = lang) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return '—';
+  return formatterFor(formatLocale(locale), options).format(Number(value));
+}
+// Chart axis ticks keep their magnitude-dependent precision per locale.
+export function axisTickLabel(value, locale = lang) {
+  const v = Number(value);
+  if (!Number.isFinite(v)) return '—';
+  const options = v >= 100 ? {} : { maximumFractionDigits: v >= 10 ? 1 : v >= 1 ? 2 : 6 };
+  return '$' + (v >= 100 ? displayNumber(Math.round(v), options, locale) : displayNumber(v, options, locale));
+}
 export function tokensFor(n, locale = lang) {
   if (n == null) return '—';
   if (n === Infinity) return locale === 'zh-CN' ? '不限量' : 'Unmetered';
@@ -139,10 +168,11 @@ export function tokensFor(n, locale = lang) {
     if (value >= 1e4) return trimNumber(value / 1e4, 2) + '万';
     return Math.round(value).toLocaleString('zh-CN');
   }
-  if (value >= 1e9) return (value / 1e9).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'B';
-  if (value >= 1e6) return (value / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'M';
-  if (value >= 1e3) return (value / 1e3).toLocaleString('en-US', { maximumFractionDigits: 0 }) + 'K';
-  return Math.round(value).toLocaleString('en-US');
+  const format = (n, options) => formatterFor(formatLocale(locale), options).format(n);
+  if (value >= 1e9) return format(value / 1e9, { maximumFractionDigits: 2 }) + 'B';
+  if (value >= 1e6) return format(value / 1e6, { maximumFractionDigits: 1 }) + 'M';
+  if (value >= 1e3) return format(value / 1e3, { maximumFractionDigits: 0 }) + 'K';
+  return format(Math.round(value), {});
 }
 
 // ---- DOM application: data-i18n*(key) attributes on the static shell ----

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate} from '../i18n.js';
+import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate,displayNumber,axisTickLabel,DECIMAL_COMMA_LANGS} from '../i18n.js';
 import {RTL_LANGS} from '../i18n.js';
 import {messages} from '../i18n.js';
 import {escapeHTML as esc, confidenceLevelLabel} from '../model.js';
@@ -212,6 +212,35 @@ test('tokensFor formats token counts in yi/wan units for zh and keeps the en uni
   assert.equal(tokensFor(null, 'zh-CN'), '—');
   assert.equal(tokensFor(Infinity, 'zh-CN'), '不限量');
   assert.equal(tokensFor(Infinity, 'en'), 'Unmetered');
+});
+
+test('display numbers follow the decimal-comma locales and keep en-US byte-identical', () => {
+  try {
+    setLang('en');
+    assert.equal(displayNumber(1234.5), '1,234.5');
+    assert.equal(displayNumber(1234.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), '1,234.50');
+    assert.equal(axisTickLabel(1234), '$1,234');
+    assert.equal(axisTickLabel(0.5), '$0.5');
+    assert.equal(displayNumber(null), '—');
+    assert.equal(displayNumber(NaN), '—');
+    assert.equal(tokensFor(18330000000, 'en'), '18.33B');
+    setLang('de');
+    assert.equal(displayNumber(1234.5), '1.234,5');
+    assert.equal(displayNumber(1234.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), '1.234,50');
+    assert.equal(axisTickLabel(0.5), '$0,5');
+    assert.equal(tokensFor(18330000000, 'de'), '18,33B');
+    setLang('ru');
+    assert.equal(displayNumber(1234.5), '1\u00A0234,5', 'ru groups with a non-breaking space');
+    setLang('zh-CN');
+    assert.equal(displayNumber(1234.5), '1,234.5', 'zh-CN keeps the canonical en-US shape');
+    setLang('ja');
+    assert.equal(displayNumber(1234.5), '1,234.5');
+  } finally {
+    setLang('en');
+  }
+  assert.deepEqual(DECIMAL_COMMA_LANGS, ['de', 'es', 'id', 'pt-BR', 'ru']);
+  // A formatter cache keeps repeated renders cheap; same input, same output.
+  for (let i = 0; i < 500; i += 1) assert.equal(displayNumber(1234.5, {}, 'pt-BR'), '1.234,5');
 });
 
 test('planZh maps the structural English plan suffixes to Chinese and keeps native names', () => {

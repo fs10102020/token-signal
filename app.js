@@ -3,7 +3,7 @@ import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,va
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
-import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf} from './app-core.js';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from './app-core.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
@@ -14,16 +14,21 @@ let barsLimit=5, highlightedKey=null, views=loadStore(localStorage), watchingVie
 let legendFilter=null;
 // Phase 4.5: lazily-loaded board configurations for the All-configurations view.
 // Module-cached so /data/board-configurations.json is fetched at most once.
-let boardConfigTable=null, boardConfigPromise=null;
+// Module-cached JSON fetches: one in-flight promise and one resolved value per
+// resource; failures settle to null and are not retried for the session.
+const memoFetches=new Map();
+function memoFetch(key,load){
+  let slot=memoFetches.get(key);
+  if(!slot){slot={value:null,promise:null};memoFetches.set(key,slot);}
+  if(slot.value)return Promise.resolve(slot.value);
+  if(!slot.promise)slot.promise=load().then(value=>{slot.value=value;return value;}).catch(()=>null);
+  return slot.promise;
+}
+const boardConfigCache={value:null};
 function loadBoardConfigurations(){
-  if(boardConfigTable)return Promise.resolve(boardConfigTable);
-  if(!boardConfigPromise){
-    boardConfigPromise=fetch('/data/board-configurations.json',{cache:'no-store'})
-      .then(r=>{if(!r.ok)throw new Error('board configurations '+r.status);return r.json();})
-      .then(json=>{boardConfigTable=json;return json;})
-      .catch(()=>null);
-  }
-  return boardConfigPromise;
+  return memoFetch('board-configurations',()=>fetch('/data/board-configurations.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('board configurations '+r.status);return r.json();}))
+    .then(value=>{boardConfigCache.value=value;return value;});
 }
 // Phase 5.3: browser-local custom relay providers. Custom points flow through
 // normalize() itself, so an exact slug/display match reuses reviewed scores
@@ -142,15 +147,22 @@ function scoreText(p){
   const sr=selfReportedOf(p,state)?' †':'';
   return (Number.isInteger(s)?String(s):s.toFixed(1))+est+sr;
 }
-const benchmarkName=()=>benchmarkLabel(state,meta);
 // Kind-aware score noun: coding/agentic/arena boards and reviewed intelligence
-// versions each name the score column, chart axis and detail stats.
-const scoreLabel=kind=>t(kind==='coding'?'scoreLabel.coding':kind==='agentic'?'scoreLabel.agentic':kind==='arena'?'scoreLabel.arena':'scoreLabel.intelligence');
+// versions each name the score column, chart axis and detail stats. One table
+// keeps the four dictionary families in lockstep instead of four ternaries.
+const KIND_KEYS={
+  coding:{label:'scoreLabel.coding',term:'term.scoreCoding',title:'th.scoreCoding',stats:'stats.highestCoding'},
+  agentic:{label:'scoreLabel.agentic',term:'term.scoreAgentic',title:'th.scoreAgentic',stats:'stats.highestAgentic'},
+  arena:{label:'scoreLabel.arena',term:'term.scoreArena',title:'th.scoreArena',stats:'stats.highestArena'},
+  intelligence:{label:'scoreLabel.intelligence',term:'term.scoreIntelligence',title:'th.scoreIntelligence',stats:'stats.highestIntelligence'},
+};
+const kindKeys=kind=>KIND_KEYS[kind]||KIND_KEYS.intelligence;
+const scoreLabel=kind=>t(kindKeys(kind).label);
 // Scenario ids are state (URLs, saved views, CSV); every user-visible label
 // routes through the dictionary in all twelve locales, raw id as the fallback.
 const scenarioLocal=scenarioLabelOf;
-const scoreTermKey=kind=>kind==='coding'?'term.scoreCoding':kind==='agentic'?'term.scoreAgentic':kind==='arena'?'term.scoreArena':'term.scoreIntelligence';
-const scoreTitleKey=kind=>kind==='coding'?'th.scoreCoding':kind==='agentic'?'th.scoreAgentic':kind==='arena'?'th.scoreArena':'th.scoreIntelligence';
+const scoreTermKey=kind=>kindKeys(kind).term;
+const scoreTitleKey=kind=>kindKeys(kind).title;
 // Phone card labels ride the row markup so styles.css can resolve them with
 // attr(data-card-label) instead of hardcoding English strings per column. The
 // score noun follows the active benchmark kind; the other names are the
@@ -249,8 +261,8 @@ function render(){
   selection=selectRows(watchingView?selectedPool.filter(p=>views.watching.includes(p.id)):selectedPool,state);
   // Phase 4.5: All-configurations view for board benchmarks. Best path untouched.
   if(state.configuration==='all'&&BOARD_BENCHMARKS[normalizeBenchmark(state.benchmark)]){
-    if(boardConfigTable){
-      try{selection.rows=expandConfigurations(selection.rows.map(r=>r),boardConfigTable,state.benchmark);}catch{}
+    if(boardConfigCache.value){
+      try{selection.rows=expandConfigurations(selection.rows.map(r=>r),boardConfigCache.value,state.benchmark);}catch{}
     }else{
       // Render best rows now; re-render with expanded rows once the lazy fetch lands.
       // Fetch failure resolves to null and keeps the best-rows fallback.
@@ -268,7 +280,6 @@ function render(){
   const watchNote=$('#watch-note');
   if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch>0?tCount('watch.note',staleWatch,{count:staleWatch}):'';}
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
-  const rc=$('#result-count');if(rc)rc.textContent=rows.length;
   $('#usage-output').textContent=state.usage+'%';
   const issues=rangeIssues(state),invalid=new Set(issues.flatMap(issue=>issue.fields));
   $('#filter-validation').textContent=issues.map(issue=>issue.message).join(' ');
@@ -295,7 +306,6 @@ function render(){
     b.classList.toggle('active',isAll
       ||(n==='budget20'&&String(state.priceMax)==='20'&&state.priceMin==='')
       ||(n==='premium'&&String(state.priceMin)==='100')
-      ||(n==='intro'&&state.intro)
       ||(n==='intelligence'&&benchmarkInfo(meta,state.benchmark).threshold!=null&&String(state.scoreMin)===(String(benchmarkInfo(meta,state.benchmark).threshold)))
       ||(n==='frontier'&&state.frontier));
     b.setAttribute('aria-pressed',String(b.classList.contains('active')));
@@ -310,10 +320,10 @@ function renderStats(){
   const cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
   const strongest=[...rows].filter(p=>scoreOf(p,state)!=null).sort((a,b)=>scoreOf(b,state)-scoreOf(a,state)||costOf(a,state)-costOf(b,state))[0];
   const budget=[...rows].sort((a,b)=>a.price_usd-b.price_usd)[0];
-  const stat=(label,val,unit,ic)=>`<div class="stat"><span class="eyebrow">${label}<span class="stat-icon">${icon(ic,'mini')}</span></span><strong>${val}${unit?`<em>${unit}</em>`:''}</strong></div>`;
+  const stat=(label,val,unit)=>`<div class="stat"><span class="eyebrow">${label}</span><strong>${val}${unit?`<em>${unit}</em>`:''}</strong></div>`;
   const _kind=benchmarkInfo(meta,state.benchmark).kind;
-  const _scoreLabel=t(_kind==='coding'?'stats.highestCoding':_kind==='intelligence'?'stats.highestIntelligence':_kind==='arena'?'stats.highestArena':'stats.highestAgentic');
-  $('#stats').innerHTML=stat(t('stats.options'),rows.length,'','grid')+stat(t('stats.lowestCost'),cheapest?precise(costOf(cheapest,state)):'—',t('stats.perMillion'),'bolt')+stat(_scoreLabel,strongest?scoreText(strongest):'—','','signal')+stat(t('stats.lowestFee'),budget?money(budget.price_usd):'—',t('stats.perMonth'),'arrow');
+  const _scoreLabel=t(kindKeys(_kind).stats);
+  $('#stats').innerHTML=stat(t('stats.options'),rows.length,'')+stat(t('stats.lowestCost'),cheapest?precise(costOf(cheapest,state)):'—',t('stats.perMillion'))+stat(_scoreLabel,strongest?scoreText(strongest):'—','')+stat(t('stats.lowestFee'),budget?money(budget.price_usd):'—',t('stats.perMonth'));
 }
 function renderMobileSummary(){
   const rows=selection.rows, cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
@@ -378,7 +388,6 @@ function renderScatter(){
   } else itemsEl.innerHTML='';
   if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
   const m=scatterMetrics();
-  scatter.style.aspectRatio=`${m.W+10} / ${m.H}`;
   scatter.style.setProperty('--plot-height',m.H+'px');
   // Chart margins, for overlay chrome that must seat inside the plot rect.
   scatter.style.setProperty('--plot-inset-r',m.R+'px');
@@ -898,7 +907,8 @@ function renderTable(){
   $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
   performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');
 }
-function renderCompareTray(){const ps=all.filter(p=>chosen.has(p.id));$('#compare-tray').hidden=!ps.length;$('#compare-count').textContent=ps.length;$('#open-compare').disabled=ps.length<1;$('#compare-chips').innerHTML=ps.map(p=>`<span class="compare-chip">${esc(p.display)} · ${esc(shortPlan(p))}<button data-remove="${esc(p.id)}" aria-label="${esc(t('compare.chipRemove',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">×</button></span>`).join('');}
+function chosenRows(){return all.filter(p=>chosen.has(p.id));}
+function renderCompareTray(){const ps=chosenRows();$('#compare-tray').hidden=!ps.length;$('#compare-count').textContent=ps.length;$('#open-compare').disabled=ps.length<1;$('#compare-chips').innerHTML=ps.map(p=>`<span class="compare-chip">${esc(p.display)} · ${esc(shortPlan(p))}<button data-remove="${esc(p.id)}" aria-label="${esc(t('compare.chipRemove',{name:t('row.onPlan',{model:p.display,plan:p.plan})}))}">×</button></span>`).join('');}
 function syncComparison(){
   // Update existing rows so keyboard focus and dialog return targets survive.
   $$('.compare-checkbox').forEach(el=>{el.checked=chosen.has(el.dataset.compare);el.closest('tr').classList.toggle('selected',el.checked);});
@@ -940,9 +950,6 @@ function detailNotes(p){
   if(p.scenario&&p.scenario!=='midpoint')notes.push(t(p.scenario==='offpeak'?'note.offpeak':'note.peak'));
   return notes;
 }
-function openChartPoint(id){
-  showPoint(id);
-}
 function showPoint(id){
   const p=rowFor(id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
@@ -964,16 +971,9 @@ function showDetail(id){
 // live upstream request; the standalone edition and failed fetches degrade to
 // a note instead of dead links, and a late response never paints over a newer
 // modal because the target box carries the id it was rendered for.
-let evidenceBundle=null,evidencePromise=null;
 function loadEvidence(){
-  if(evidenceBundle)return Promise.resolve(evidenceBundle);
-  if(!evidencePromise){
-    evidencePromise=fetch('/data/downloads/adopted.json',{cache:'no-store'})
-      .then(r=>{if(!r.ok)throw new Error('evidence '+r.status);return r.json();})
-      .then(json=>{evidenceBundle=json;return json;})
-      .catch(()=>null);
-  }
-  return evidencePromise;
+  return memoFetch('adopted-evidence',()=>fetch('/data/downloads/adopted.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('evidence '+r.status);return r.json();}));
 }
 function renderDetailEvidence(id){
   const key=canonicalId(id);
@@ -994,13 +994,12 @@ function renderDetailEvidence(id){
   });
 }
 function exportCompare(){
-  const ps=all.filter(p=>chosen.has(p.id));if(!ps.length){toast(t('toast.exportCompareNone'));return;}
-  const blob=new Blob(['\ufeff'+csvFor(ps,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`token-signal-compare-${meta.pricingDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const ps=chosenRows();if(!ps.length){toast(t('toast.exportCompareNone'));return;}
+  downloadBlob(new Blob(['\ufeff'+csvFor(ps,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-compare-${meta.pricingDate}.csv`);
   toast(tCount('toast.exportCompare',ps.length,{count:ps.length}));
 }
 function showCompare(){
-  const ps=all.filter(p=>chosen.has(p.id));
+  const ps=chosenRows();
   if(!ps.length){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.none'))}</p>`);return;}
   if(ps.length===1){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${t('compare.one',{name:esc(ps[0].display),plan:esc(ps[0].plan)})}</p><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div>`);return;}
   const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
@@ -1148,7 +1147,7 @@ function share(){
   if(views.watching.length||watchingView){modal(t('share.modalTitle'),`<h2>${esc(t('share.watchTitle'))}</h2><p>${esc(t('share.watchBody'))}</p><div class="view-actions"><button class="button primary" id="share-filters">${esc(t('share.copyFilters'))}</button><button class="button" id="share-watchlist">${esc(t('share.exportWatchlist'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
   copyShareUrl(url,null);
 }
-function exportCSV(){const blob=new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);  toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
+function exportCSV(){downloadBlob(new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`);toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
 function preset(name){
   watchingView=false;
   let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand,lang:state.lang};
@@ -1239,8 +1238,7 @@ function saveProviderForm(){
 }
 function exportProvidersFile(){
   const count=loadProviders(localStorage).length;
-  const blob=new Blob([exportProviders(loadProviders(localStorage))],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='token-signal-providers.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  downloadBlob(new Blob([exportProviders(loadProviders(localStorage))],{type:'application/json'}),'token-signal-providers.json');
   toast(tCount('toast.providersExported',count,{count}));
 }
 function importProvidersFile(file){
@@ -1541,14 +1539,14 @@ function bind(){
     if(e.key==='-'||e.key==='_'){e.preventDefault();zoomAboutCenter(1.5);return;}
     if(e.key==='0'){e.preventDefault();resetChartZoom();return;}
     const id=e.target.dataset?.point;if(!id)return;
-    if(e.key==='Enter'){e.preventDefault();openChartPoint(id);return;}
+    if(e.key==='Enter'){e.preventDefault();showPoint(id);return;}
     if(e.key===' '){e.preventDefault();selectChart(id);return;}
     const next=directionalPoint(plot.points.filter(p=>!p.el.classList.contains('point-dimmed')),id,e.key);
     if(next){e.preventDefault();next.el.focus({preventScroll:true});}
   });
   $('#chart-selection').addEventListener('click',e=>{
     if(e.target.closest('#clear-chart-focus')){clearChartFocus();$('#chart-labels').focus({preventScroll:true});}
-    if(e.target.closest('#chart-selection-detail')&&ix.selected)openChartPoint(ix.selected);
+    if(e.target.closest('#chart-selection-detail')&&ix.selected)showPoint(ix.selected);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').open&&!e.defaultPrevented){const fromPanel=$('#chart-selection').contains(document.activeElement);clearChartFocus();if(fromPanel)$('#chart-labels').focus({preventScroll:true});}});
@@ -1635,7 +1633,7 @@ async function init(){
     $('#scatter').innerHTML=`<div class="loading-error">${esc(t('load.failed'))} <button id="load-retry" type="button" class="button small">${esc(t('load.retry'))}</button></div>`;
     const retry=$('#load-retry');if(retry)retry.onclick=()=>location.reload();
     const detail=String(e?.message||'');$('#load-status').textContent=e?.integrity?detail:t('load.failedHint');$('#load-status').hidden=false;
-    const rc=$('#result-count');if(rc)rc.textContent='0';console.error(e);
+    console.error(e);
   }
 }
 init();
@@ -1841,34 +1839,6 @@ function bindFloatingStats(){
     return left?'left':right?'right':null;
   };
   const cardRadius=()=>parseFloat(getComputedStyle(cardEl).borderTopLeftRadius)||14;
-  // The slide's easing, solved exactly so the clip keyframes below follow the
-  // card frame-for-frame instead of merely riding along beside it.
-  const EASE_X1=.28,EASE_Y1=.85,EASE_X2=.3,EASE_Y2=1;
-  const easeY=(()=>{const cx=3*EASE_X1,bx=3*(EASE_X2-EASE_X1)-cx,ax=1-cx-bx,cy=3*EASE_Y1,by=3*(EASE_Y2-EASE_Y1)-cy,ay=1-cy-by;
-    const xt=t=>((ax*t+bx)*t+cx)*t,yt=t=>((ay*t+by)*t+cy)*t,dx=t=>(3*ax*t+2*bx)*t+cx;
-    return u=>{let lo=0,hi=1,t=u;for(let i=0;i<12;i++){const e=xt(t)-u;if(Math.abs(e)<1e-4)break;if(e>0)hi=t;else lo=t;const d=dx(t);t=d>1e-6?t-e/d:(lo+hi)/2;}return yt(Math.min(1,Math.max(0,t)));};})();
-  const smooth=t=>t*t*(3-2*t);
-  // One window drives the tuck. The exit side tracks the screen edge, so the
-  // card is only ever trimmed where it has actually left the viewport (a
-  // window that sweeps ahead of the slide is what painted stray slabs mid-
-  // morph). Every other margin stays 64px wide for the whole flight: the card
-  // keeps its shadow uncut, so no faint straight edges ever flash across it.
-  // The top/bottom pair holds the bleed while flying and closes by the seat
-  // amount (pad) only at the park (pv >= 0.85); pad == 0 stays -64. Both
-  // directions share the exact same mapping.
-  const morphFrames=(side,fullW,pad,destW,r,x0,x1,viewW,dir)=>{
-    const frames=[];
-    for(let i=0;i<=20;i++){
-      const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
-      const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
-      // Bleed is held while flying and converges only at the park (pv >= 0.85); pad == 0 keeps the shipped constant -64.
-      const tb = pad === 0 ? '-64' : (-64 + (64 + pad) * smooth(Math.max(0, (pv - .85) / .15))).toFixed(2);
-      const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
-      const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-TAB_GUTTER)-x));
-      frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
-    }
-    return frames;
-  };
   const PILL_H = 112; // must match html[data-stats-docked] .stats-card height in styles.css
   let cachedPillW = 0, cachedRadius = 0;
   // Pill width follows --control (40px desktop fine-pointer, 44px coarse).
@@ -1929,7 +1899,7 @@ function bindFloatingStats(){
       // (180-320 stays inside the :425 <= 340 bound; single end time kept).
       const remaining = Math.abs(x1 - x0);
       const dur = Math.max(180, Math.min(MORPH_MS, Math.round(MORPH_MS * remaining / 576)));
-      const frames=morphFrames(dockSide,fullW,pad,pillW,r,x0,x1,viewport().w,dir);
+      const frames=morphFrames(dockSide,fullW,pad,pillW,r,x0,x1,viewport().w,dir,TAB_GUTTER);
       const anims=[
         shell.animate([{transform:`translate3d(${x0}px,${y0}px,0)`},{transform:`translate3d(${x1}px,${y1}px,0)`}],{duration:dur,easing:EASE_MORPH}),
         cardEl.animate(frames,{duration:dur})

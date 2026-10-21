@@ -1,5 +1,5 @@
 /* Component rules, followed by responsive variants. Keep each selector in one place per breakpoint. */
-:root { color-scheme: dark; --control: 40px; --bg: #0c1017; --panel: #141b25; --panel2: #1b2533; --line: #334155; --text: #edf2f9; --muted: #a7b4c7; --accent: #8bb7ff; --accent-ink: #10213c; --accent-fill: var(--accent); --accent-fill-ink: var(--accent-ink); --accent-boundary: var(--accent-fill); --ok: #86d7ac; --warn: #e6c574; --bad: #f49c9c; --api: #c5a4f2; --shadow: 0 12px 48px #0004; --mono: ui-monospace,SFMono-Regular,Consolas,monospace; --display: Inter,ui-sans-serif,system-ui,sans-serif; --body: var(--display); --lime: var(--accent); --green: var(--ok); --yellow: var(--warn); --red: var(--bad); --api-stroke: var(--api); --key-stroke: var(--text); --tint: color-mix(in srgb,var(--accent) 10%,var(--panel)); --radius-lg: 16px; --radius-md: 10px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; }
+:root { color-scheme: dark; --control: 40px; --bg: #0c1017; --panel: #141b25; --panel2: #1b2533; --line: #334155; --text: #edf2f9; --muted: #a7b4c7; --accent: #8bb7ff; --accent-ink: #10213c; --accent-fill: var(--accent); --accent-fill-ink: var(--accent-ink); --accent-boundary: var(--accent-fill); --ok: #86d7ac; --warn: #e6c574; --bad: #f49c9c; --api: #c5a4f2; --shadow: 0 12px 48px #0004; --mono: ui-monospace,SFMono-Regular,Consolas,monospace; --display: ui-sans-serif,system-ui,sans-serif; --body: var(--display); --lime: var(--accent); --green: var(--ok); --yellow: var(--warn); --red: var(--bad); --api-stroke: var(--api); --key-stroke: var(--text); --tint: color-mix(in srgb,var(--accent) 10%,var(--panel)); --radius-lg: 16px; --radius-md: 10px; --radius-sm: 6px; --radius-xs: 4px; --radius-pill: 999px; }
 /* Touch and narrow screens keep the 44px accessibility floor; fine-pointer desktop uses the compact 40px floor. */
 @media (pointer: coarse), (max-width: 760px) { :root { --control: 44px; } }
 :root[data-theme=light] { color-scheme: light; --bg: #f5f8fc; --panel: #fff; --panel2: #e8eff9; --line: #cbd8e8; --text: #172438; --muted: #5b6b82; --accent: #2457e6; --accent-fill: #1261ff; --accent-ink: #fff; --accent-fill-ink: #fff; --accent-boundary: #2457e6; --ok: #147a39; --warn: #9a5c06; --bad: #cf2222; --api: #7c3aed; --tint: color-mix(in srgb,var(--accent) 4%,var(--panel)); --shadow: 0 12px 48px #17304d18; }
@@ -52,7 +52,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .brand-mark { height: 34px; width: 34px; background: var(--accent-fill); color: var(--accent-fill-ink); border: 1px solid var(--accent-boundary); border-radius: var(--radius-md); display: grid; place-items: center; }
 .brand-mark .icon { stroke-width: 2.5; }
 .brand-light { font-weight: 400; color: var(--muted); margin-inline-start: 5px; }
-.brand i { display: none; }
 .appearance { display: flex; gap: 10px; }
 .appearance-select { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
 .appearance-select select { padding: 4px 6px; font-size: 12px; width: auto; min-height: var(--control); }
@@ -62,7 +61,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 .section-heading>div:first-child { flex: 1 1 352px; min-width: 0; max-width: 100%; }
 .section-heading h1 { overflow-wrap: anywhere; }
-.eligibility-summary { font-size: 12px; color: var(--muted); margin-top: 9px; max-width: 620px; }
 /* Toolbar actions borrow the dense fee-chip face — intrinsic width, xs
    radius, 11px type, 2px/8px padding — while staying buttons (line border,
    accent-text hover, no selected state) and keeping the --control floor
@@ -112,7 +110,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .currency-input { position: relative; }
 .currency-input>span { position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); }
 .currency-input input { display: block; padding-inline-start: 22px; }
-.field-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 8px; }
 .budget-presets { display: flex; gap: 2px; margin-top: 5px; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 2px; background: var(--panel2); }
 .budget-presets button { min-height: var(--control); flex: 1; background: none; border: 1px solid transparent; border-radius: var(--radius-xs); padding: 5px 0; font-size: 11px; color: var(--muted); }
 .search-field, .search-field input { max-width: 100%; min-width: 0; }
@@ -126,7 +123,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .check-label { display: grid; grid-template-columns: 18px minmax(0,1fr); column-gap: 12px; align-items: start; font-size: 12px; font-weight: 400; cursor: pointer; letter-spacing: 0; color: var(--text); line-height: 1.5; min-height: var(--control); }
 .check-label>input { width: 18px; height: 18px; margin: 0; }
 .checks .check-label { min-height: var(--control); padding-block: 6px; margin: 0; box-sizing: border-box; }
-.filter-footnote { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 11px; color: var(--muted); }
 .filter-validation { color: var(--bad); font-size: 12px; }
 .results { min-width: 0; }
 .quick-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 100%; }
@@ -154,7 +150,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .chart-controls select { padding: 4px 6px; font-size: 12px; min-height: var(--control); margin-left: 0; }
 /* The plot is ltr by design: the chart geometry is data-driven in CSS pixels.
    Pin it so ar/ur mirror the page around the chart, never the chart itself. */
-.scatter { width: 100%; position: relative; padding: 0 5px; direction: ltr; height: var(--plot-height,330px); max-height: none; aspect-ratio: auto !important; touch-action: pan-y pinch-zoom; }
+.scatter { width: 100%; position: relative; padding: 0 5px; direction: ltr; height: var(--plot-height,330px); max-height: none; touch-action: pan-y pinch-zoom; }
 .scatter>svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 .scatter text { font: 9px var(--mono); fill: var(--muted); pointer-events: none; font-size: 10px; }
 .scatter .axis-label { font-size: 9px; letter-spacing: 0; }
@@ -167,7 +163,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .point:focus { stroke: var(--text); stroke-width: 3; fill-opacity: 1; }
 .point-dimmed { opacity: .12; }
 .point-highlighted { stroke-width: 3; stroke: var(--text); fill-opacity: 1; }
-.point-connector { stroke: var(--muted); stroke-width: .6; }
 .scatter .overlap-count { font-size: 8px; fill: var(--text); stroke: var(--panel); stroke-width: 2px; paint-order: stroke; font-weight: 700; }
 .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
 .chart-footer .check-label { align-items: center; font-size: 10px; color: var(--muted); }
@@ -277,14 +272,12 @@ html[data-loading] .bars { min-height: 360px; }
 .score-pill { display: inline-block; font: 13px var(--mono); background: var(--panel2); border-radius: var(--radius-sm); padding: 4px 7px; }
 .score-pill.unscored { color: var(--muted); }
 .score-pill sup { color: var(--accent); }
-.score-version { display: block; color: var(--muted); font: 8px var(--mono); margin-top: 4px; }
 .money { font: 12px var(--mono); white-space: nowrap; font-size: 13px; }
 .allowance-text { font: 12px var(--mono); white-space: nowrap; font-size: 13px; }
 .allowance-label { display: none; }
 .unscored-hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-block: 4px 12px; }
 .stat strong, #mobile-summary-line, .pagination { font-variant-numeric: tabular-nums; }
 .money small { font-size: 9px; color: var(--muted); }
-.value-caption { font-size: 9px; margin-top: 4px; }
 .value-great { color: var(--ok); }
 .value-okay { color: var(--warn); }
 .value-poor { color: var(--bad); }
@@ -366,9 +359,6 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
 .empty-state>.icon { color: var(--muted); margin-bottom: 12px; }
 .empty-state h2 { font-size: 18px; }
 .empty-state p { color: var(--muted); font-size: 12px; margin: 10px auto 20px; max-width: 440px; }
-.assumption-note { display: flex; gap: 9px; color: var(--muted); font-size: 11px; margin-top: 18px; }
-.assumption-note>.icon { margin-top: 3px; }
-.assumption-note .text-button { font-size: 11px; }
 .stats-shell { display: contents; }
 .stats-handle { display: none; }
 /* The dock only exists for the wide-aspect card; on phones it must not render as a raw button. */
@@ -376,7 +366,6 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
 .stats { display: grid; grid-template-columns: repeat(4,1fr); border-top: 1px solid var(--line); margin-bottom: 16px; padding-top: 16px; gap: 16px; }
 .stat { min-width: 0; text-align: center; justify-content: center; }
 .stat .eyebrow { display: flex; align-items: center; font-size: 9px; text-align: center; justify-content: center; }
-.stat-icon { display: none; }
 .stat strong { display: block; font-size: 25px; font-weight: 550; letter-spacing: 0; margin-top: 9px; }
 .stat em { font-size: 10px; font-style: normal; font-weight: 400; color: var(--muted); margin-inline-start: 5px; letter-spacing: 0; }
 .stat p { font-size: 10px; color: var(--muted); margin-top: 5px; }
@@ -573,7 +562,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .site-footer .appearance { gap: 8px 10px; }
   .site-footer .footer-grid p { gap: 0 8px; }
 }
-@media (max-width:87em) {
+@media not (min-width:87.0625em) {
   .section-heading>div:first-child { flex: 1 1 0; }
   .section-heading .toolbar { order: 1; flex: 0 1 auto; }
   .section-heading .quick-views { order: 2; flex: 0 1 100%; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; padding-inline-end: var(--graph-inset); scrollbar-width: none; }
@@ -600,7 +589,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .filters.open { display: block; }
   #filter-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px 12px; }
   #filter-form > .field { margin-bottom: 0; }
-  .filter-footnote { max-width: 650px; }
   .chart-grid { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
   .bar-name small { display: block; }
   .ranking-table { font-size: 11px; }
@@ -619,7 +607,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .appearance-select select { flex: 0 1 auto; width: auto; padding: 2px 3px; min-height: var(--control); }
   .explorer { padding-top: 12px; }
   .section-heading h1 { font-size: 20px; }
-  .eligibility-summary { font-size: 11px; line-height: 1.7; margin-top: 8px; }
   .toolbar { margin-top: 0; gap: 6px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; }
   .toolbar .button { min-height: var(--control); font-size: 11px; padding: 2px 8px; gap: 5px; width: auto; min-width: 0; }
   .toolbar .icon { width: 15px; }
@@ -628,7 +615,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-grid { grid-template-columns: 1fr; gap: 16px; }
   .panel-header h2 { font-size: 16px; }
   .micro-badge { display: none; }
-  .scatter { aspect-ratio: 430/330; max-height: none; }
   .scatter .axis-label { font-size: 8px; }
   .scatter .chart-count { font-size: 8px; }
   .chart-footer { margin: 0 16px; flex-wrap: wrap; }
@@ -636,15 +622,14 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-tabs button { min-height: var(--control); }
   .chart-tabs button { padding: 4px 9px; font-size: 12px; }
   /* The allowance mode switch must never wrap under the panel title: keep it
-     small enough to ride beside the heading on every phone width. */
-  .efficiency-panel .chart-tabs { max-width: 58%; gap: 4px; }
+     small enough to ride beside the heading on every phone width, then let it
+     shrink to whatever the row can spare (the title keeps its text width and
+     the tabs ellipsis next to it). */
+  .efficiency-panel .chart-tabs { max-width: 62%; flex: 0 1 auto; gap: 4px; }
   .efficiency-panel .chart-tabs button { flex: 0 1 auto; font-size: 11px; padding: 4px 7px; letter-spacing: -.1px; }
   /* The bolt glyph is decorative here; drop it on phones to give the title back
      the width the mode switch needs to share its row. */
   .efficiency-panel .panel-header h2>.icon { display: none; }
-  /* Let the switch shrink to whatever the row can spare: on the smallest phones
-     the title claims its text width first and the tabs ellipsis next to it. */
-  .efficiency-panel .chart-tabs { max-width: 62%; flex: 0 1 auto; }
   .efficiency-panel .chart-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .efficiency-panel .panel-header h2 { flex: 0 1 auto; min-width: fit-content; }
   .bar-meta { font-size: 12px; }

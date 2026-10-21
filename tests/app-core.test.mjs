@@ -3,7 +3,9 @@
 // the selection, signature and chart-domain contracts directly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,sameChartDomain,fitChartView,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf} from '../app-core.js';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,sameChartDomain,fitChartView,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from '../app-core.js';
 import {defaults} from '../model.js';
 import {axisFor} from '../chart.js';
 
@@ -109,4 +111,77 @@ test('viewSummaryOf survives partial and nullish imported filters',()=>{
   assert.equal(viewSummaryOf({scenario:'peak'}),'Peak scenario');
   assert.equal(scenarioLabelOf('peak'),'Peak');
   assert.equal(scenarioLabelOf('raw-id'),'raw-id');
+});
+
+// The pre-extraction inline implementation from app.js at HEAD 95dd9fd,
+// transcribed verbatim. The extraction moved this exact code to app-core.js;
+// every case below must be byte-identical between the two.
+const referenceMorphFrames=(side,fullW,pad,destW,r,x0,x1,viewW,dir)=>{
+  const TAB_GUTTER=6;
+  const EASE_X1=.28,EASE_Y1=.85,EASE_X2=.3,EASE_Y2=1;
+  const easeY=(()=>{const cx=3*EASE_X1,bx=3*(EASE_X2-EASE_X1)-cx,ax=1-cx-bx,cy=3*EASE_Y1,by=3*(EASE_Y2-EASE_Y1)-cy,ay=1-cy-by;
+    const xt=t=>((ax*t+bx)*t+cx)*t,yt=t=>((ay*t+by)*t+cy)*t,dx=t=>(3*ax*t+2*bx)*t+cx;
+    return u=>{let lo=0,hi=1,t=u;for(let i=0;i<12;i++){const e=xt(t)-u;if(Math.abs(e)<1e-4)break;if(e>0)hi=t;else lo=t;const d=dx(t);t=d>1e-6?t-e/d:(lo+hi)/2;}return yt(Math.min(1,Math.max(0,t)));};})();
+  const smooth=t=>t*t*(3-2*t);
+  const frames=[];
+  for(let i=0;i<=20;i++){
+    const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
+    const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
+    const tb = pad === 0 ? '-64' : (-64 + (64 + pad) * smooth(Math.max(0, (pv - .85) / .15))).toFixed(2);
+    const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
+    const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-TAB_GUTTER)-x));
+    frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
+  }
+  return frames;
+};
+
+const MORPH_CASES=[
+  ['right',576,0,40,14,30,520,1200,'dock',6],
+  ['right',576,56,40,14,30,520,1200,'dock',6],
+  ['left',576,0,40,14,-30,0,1200,'undock',6],
+  ['left',576,56,40,14,-30,0,1200,'undock',6],
+  ['right',720,300,44,0,900,176,1200,'undock',6],
+  ['left',40,0,40,14,0,0,360,'dock',6],
+  ['right',40,0,40,14,0,0,360,'dock',6],
+  ['left',1200,120,320,0,200,-900,1440,'undock',6],
+  ['right',1200,120,320,0,200,-900,1440,'undock',6],
+  ['left',300,1,300,3.5,-200,-300,1024,'dock',6],
+  ['right',300,1,300,3.5,-200,-300,1024,'dock',6],
+  ['right',500,40,40,14,100,460,900,'dock',6],
+];
+
+test('morphFrames matches the pre-extraction implementation byte-for-byte', () => {
+  const all=[];
+  for(const c of MORPH_CASES){
+    const frames=morphFrames(...c);
+    assert.deepEqual(frames,referenceMorphFrames(...c),JSON.stringify(c));
+    all.push(frames);
+  }
+  // Digest minted from the inline app.js implementation at HEAD 95dd9fd before
+  // the move; it pins the whole corpus, including every toFixed rounding edge.
+  assert.equal(createHash('sha256').update(JSON.stringify(all)).digest('hex'),'706ddfb6c7e3060b19035b630401f3c7cefddd14aa7c0753a153c5c531711393');
+});
+
+test('morphFrames keeps 21 linear keyframes and the pad-dependent tuck bleed', () => {
+  const frames=morphFrames('right',576,56,40,14,30,520,1200,'dock',6);
+  assert.equal(frames.length,21);
+  assert.deepEqual(frames.map(f=>f.offset),Array.from({length:21},(_,i)=>i/20));
+  assert.ok(frames.every(f=>f.easing==='linear'));
+  assert.equal(frames[10].clipPath,'inset(40.01px -64.00px 40.01px -64.00px round 14px)');
+  assert.equal(morphFrames('right',576,0,40,14,30,520,1200,'dock',6)[10].clipPath,'inset(-64px -64.00px -64px -64.00px round 14px)','pad 0 keeps the shipped -64 bleed');
+});
+
+test('morphFrames reads the tab gutter on the right edge and ignores it on the left', () => {
+  const frameRight=gutter=>morphFrames('right',500,0,40,14,100,460,900,'dock',gutter)[20].clipPath;
+  assert.equal(frameRight(0),'inset(-64px 60.00px -64px -64.00px round 14px)');
+  assert.equal(frameRight(6),'inset(-64px 66.00px -64px -64.00px round 14px)');
+  assert.equal(frameRight(8),'inset(-64px 68.00px -64px -64.00px round 14px)');
+  assert.deepEqual(morphFrames('left',500,0,40,14,100,460,900,'dock',0),morphFrames('left',500,0,40,14,100,460,900,'dock',8));
+});
+
+test('app.js consumes morphFrames from app-core instead of carrying a second copy', () => {
+  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+  assert.match(app,/import \{[^}]*\bmorphFrames\b[^}]*\} from '\.\/app-core\.js';/);
+  assert.doesNotMatch(app,/const morphFrames=|function morphFrames\(/,'the inline implementation must not grow back');
+  assert.match(app,/morphFrames\(dockSide,fullW,pad,pillW,r,x0,x1,viewport\(\)\.w,dir,TAB_GUTTER\)/);
 });

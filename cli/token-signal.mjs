@@ -13,7 +13,7 @@ import {
   benchmarkInfo, normalize, money, precise, tokens, normalizeBenchmark,
   selectRows, scoreOf, variantOf, sourceOf, estimatedOf, selfReportedOf,
   confidenceOf, matchOf, noteOf, conditionsFor, workloadBasis, costOf,
-  allowanceOf, expandConfigurations, csvFor, planKey,
+  allowanceOf, expandConfigurations, csvFor, csvCell, planKey,
 } from '../model.js';
 
 const VERSION = '0.1.0';
@@ -310,11 +310,6 @@ function pointView(p, s, meta, asOf, extra = {}) {
 }
 
 const flatEntries = view => Object.entries(view).map(([key, value]) => [key, value == null ? EMPTY : Array.isArray(value) ? value.join('; ') : typeof value === 'object' ? JSON.stringify(value) : String(value)]);
-const csvCell = value => {
-  let str = String(value ?? '');
-  if (/^[=+@\-\t\r]/.test(str)) str = "'" + str;
-  return '"' + str.replaceAll('"', '""') + '"';
-};
 
 function renderCells(header, rowCells, aligns = []) {
   const split = cell => String(cell ?? '').split('\n');

@@ -221,7 +221,6 @@ export function normalize(data,meta){
     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
     const scenario=scenarioOf(p.id,p.plan);
     const intro=isIntroductory(offer);
-    const ref = v432rec || v43rec || v42rec;
     const branding=meta.modelBranding?.[p.model];
     const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
     const company=(v432rec||v43rec||v42rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
@@ -464,6 +463,18 @@ export function benchmarkLabel(s,meta){
   if(meta?.benchmarks?.[b]?.label)return meta.benchmarks[b].label;
   return benchmarkInfo(meta,b).label;
 }
+// OWASP CSV formula-injection guard: a cell whose first character can start a
+// spreadsheet formula is prefixed with an apostrophe. Plain numbers are exempt:
+// spreadsheets already read `-1.09`, `+1.5` and `-1.09e-7` as numbers, and
+// prefixing them turns rates and score deltas into text. A value that merely
+// starts with a sign but is not a complete numeric literal (e.g. `-1+2` or a
+// negative score interval) still gets the guard.
+const PLAIN_NUMBER=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+export function csvCell(value){
+  let str=String(value??'');
+  if(/^[=+@\-\t\r]/.test(str)&&!PLAIN_NUMBER.test(str))str="'"+str;
+  return '"'+str.replaceAll('"','""')+'"';
+}
 // CSV scope: the header row and provenance columns are English-pinned, while
 // descriptive cells (localized plan, conditions, workload basis) resolve in the
 // active UI locale at call time. The CLI never changes `lang`, so its output
@@ -476,7 +487,7 @@ export function csvFor(rows,s,meta){
     const range=scoreRangeOf(p,{benchmark:b});
     return [p.display,p.plan,p.vendor,p.price_usd,p.unmetered?'Unmetered':costOf(p,s).toFixed(8),p.unmetered?'Unmetered':Math.round(allowanceOf(p,s)),s.usage,benchmarkLabel(s,meta),(BENCHMARKS[b]||{}).version||'',meta?.benchmarks?.[b]?.date||meta?.aaDate||'',scoreOf(p,{benchmark:b})??'',variantOf(p,{benchmark:b}),range?range.map(v=>v??'').join('-'):'',selfReportedOf(p,{benchmark:b})?'yes':'',confidenceOf(p,{benchmark:b}),b==='aa-intelligence-4.1.1'?'archived':matchOf(p,{benchmark:b}),estimatedOf(p,{benchmark:b})?'yes':'',p.confidence,conds,p.scenario||'',meta.pricingDate,meta.commit,sourceOf(p,{benchmark:b},meta),noteOf(p,{benchmark:b}),p.allowancePeriod,p.company,workloadBasis(p),p.data_date||'',p.data_date_kind||'',p.data_date_from||'',p.offer?.billingCycle||(p.billing==='metered'?'metered':'monthly'),p.offer?.upfrontPrice??'',p.offer?.upfrontCurrency||'',(p.offer?.notes||[]).join('; '),SOURCE_REPO+'/blob/'+meta.commit+'/data/adopted.csv'];
   });
-  const safe=v=>{let str=String(v??'');if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replaceAll('"','""')+'"';};return[headers,...vals].map(r=>r.map(safe).join(',')).join('\r\n');
+  return[headers,...vals].map(r=>r.map(csvCell).join(',')).join('\r\n');
 }
 // Stable categorical colors: hash key -> hue (fractional), 3 lightness steps.
 // ponytail: stdlib hash + fixed palette math, no dependency.

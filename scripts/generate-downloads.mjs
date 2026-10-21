@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './lib/qa.mjs';
-import { BOARD_BENCHMARKS } from '../model.js';
+import { BOARD_BENCHMARKS, csvCell } from '../model.js';
 
 export const UPSTREAM = {
   repo: 'https://github.com/FeiZhuLulu/real-api-pricing',
@@ -53,13 +53,13 @@ function translationLookup(entries, label) {
 }
 
 // CSV mirroring the repository's own export hardening (BOM for spreadsheets,
-// quoted cells, formula-injection guard) and upstream's derived CSV
-// conventions for booleans (true/false) and empty unset values. Records use LF
-// endings to match the repository's .gitattributes normalization, so a fresh
-// checkout stays byte-identical to a fresh generation.
+// quoted cells, the shared model.js formula-injection guard with plain-number
+// exemption) and upstream's derived CSV conventions for booleans (true/false)
+// and empty unset values. Records use LF endings to match the repository's
+// .gitattributes normalization, so a fresh checkout stays byte-identical to a
+// fresh generation.
 export function toCSV(rows) {
-  const safe = v => { let str = v == null ? '' : String(v); if (/^[=+@\-\t\r]/.test(str)) str = "'" + str; return '"' + str.replaceAll('"', '""') + '"'; };
-  return '\ufeff' + rows.map(row => row.map(safe).join(',')).join('\n') + '\n';
+  return '\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\n') + '\n';
 }
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

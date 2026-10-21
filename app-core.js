@@ -103,3 +103,34 @@ export function viewSummaryOf(raw){
   if(f.provider!=='all')parts.push(String(f.provider));if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:confidenceLevelLabel(f.confidence)}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLabelOf(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
   return parts.join(' · ')||t('views.default');
 }
+
+// The slide's easing, solved exactly so the dock/undock clip keyframes follow
+// the card frame-for-frame instead of merely riding along beside it.
+const EASE_X1=.28,EASE_Y1=.85,EASE_X2=.3,EASE_Y2=1;
+const easeY=(()=>{const cx=3*EASE_X1,bx=3*(EASE_X2-EASE_X1)-cx,ax=1-cx-bx,cy=3*EASE_Y1,by=3*(EASE_Y2-EASE_Y1)-cy,ay=1-cy-by;
+  const xt=t=>((ax*t+bx)*t+cx)*t,yt=t=>((ay*t+by)*t+cy)*t,dx=t=>(3*ax*t+2*bx)*t+cx;
+  return u=>{let lo=0,hi=1,t=u;for(let i=0;i<12;i++){const e=xt(t)-u;if(Math.abs(e)<1e-4)break;if(e>0)hi=t;else lo=t;const d=dx(t);t=d>1e-6?t-e/d:(lo+hi)/2;}return yt(Math.min(1,Math.max(0,t)));};})();
+const smooth=t=>t*t*(3-2*t);
+
+// One window drives the tuck. The exit side tracks the screen edge, so the
+// card is only ever trimmed where it has actually left the viewport (a
+// window that sweeps ahead of the slide is what painted stray slabs mid-
+// morph). Every other margin stays 64px wide for the whole flight: the card
+// keeps its shadow uncut, so no faint straight edges ever flash across it.
+// The top/bottom pair holds the bleed while flying and closes by the seat
+// amount (pad) only at the park (pv >= 0.85); pad == 0 stays -64. Both
+// directions share the exact same mapping. `tabGutter` is the dock tab slot
+// reserved on the trailing edge (6px in bindFloatingStats).
+export function morphFrames(side,fullW,pad,destW,r,x0,x1,viewW,dir,tabGutter){
+  const frames=[];
+  for(let i=0;i<=20;i++){
+    const u=i/20,s=easeY(u),x=x0+(x1-x0)*s;
+    const pv=dir==='dock'?smooth(Math.max(0,(s-.4)/.6)):1-smooth(Math.min(1,s/.5));
+    // Bleed is held while flying and converges only at the park (pv >= 0.85); pad == 0 keeps the shipped constant -64.
+    const tb = pad === 0 ? '-64' : (-64 + (64 + pad) * smooth(Math.max(0, (pv - .85) / .15))).toFixed(2);
+    const left=side==='left'?Math.min(fullW-destW,Math.max(-64,-x)):-64;
+    const right=side==='left'?-64:fullW-Math.min(fullW+64,Math.max(destW,(viewW-tabGutter)-x));
+    frames.push({offset:u,clipPath:`inset(${tb}px ${right.toFixed(2)}px ${tb}px ${left.toFixed(2)}px round ${r}px)`,easing:'linear'});
+  }
+  return frames;
+}

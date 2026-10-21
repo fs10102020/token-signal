@@ -73,7 +73,7 @@ runLive('preflight', process.execPath, ['scripts/preflight.mjs']);
 runLive('local verification', process.execPath, ['scripts/verify.mjs']);
 
 // 3. The uploaded manifest must match the frozen set exactly.
-const dry = JSON.parse(run('vercel dry run', vercelBin, ['deploy', '--dry', '--format=json']));
+const dry = JSON.parse(run('vercel dry run', vercelBin, ['deploy', '--dry', '--json']));
 const dryFiles = new Set(dry.files.map(file => file.path));
 const missing = Object.keys(frozen).filter(file => !dryFiles.has(file));
 const extra = [...dryFiles].filter(file => !(file in frozen));
@@ -89,8 +89,8 @@ if (!execute) {
 }
 
 // 4. Staged upload: production target without moving the aliases yet.
-const uploadJson = JSON.parse(run('vercel upload', vercelBin, ['deploy', '--prod', '--skip-domain', '--yes', '--format=json']));
-// `--format=json` wraps the result: {status, deployment:{id,url}, message, next}.
+const uploadJson = JSON.parse(run('vercel upload', vercelBin, ['deploy', '--prod', '--skip-domain', '--yes', '--json']));
+// `--json` wraps the result: {status, deployment:{id,url}, message, next}.
 const upload = uploadJson.deployment || uploadJson;
 const candidateUrl = upload.url.startsWith('http') ? upload.url : `https://${upload.url}`;
 const candidateId = upload.id;
@@ -109,7 +109,7 @@ runLive('candidate verification', process.execPath, [
 ]);
 
 // 6. Remember the deployment that production currently serves, then promote.
-const previous = JSON.parse(run('vercel inspect', vercelBin, ['inspect', 'https://token-signal.vercel.app', '--format=json']));
+const previous = JSON.parse(run('vercel inspect', vercelBin, ['inspect', 'https://token-signal.vercel.app', '--json']));
 runLive('promotion', vercelBin, ['promote', candidateUrl, '--yes']);
 console.log(`promoted ${candidateId} over ${previous.id}`);
 

@@ -18,6 +18,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | --- | --- |
 | `npm run dev` | Serve the static site on a local port. |
 | `npm run preflight` | Syntax, unit tests with an advisory coverage report, data/metadata/integrity validation, whitespace and deploy-allowlist checks. Never deploys. |
+| `npm run audit` | Dependency gate: the production tree must have zero advisories, and every dev-only advisory must match `security/audit-baseline.json`. Needs the npm registry; CI runs it after `npm ci`. |
+| `npm run audit:update` | Regenerate the dev advisory baseline from a live audit. Review the diff as a dependency change; never use it to make an unexplained failure pass. |
 | `npm run hooks` | Point Git at the committed `.githooks/`; the pre-push hook runs `npm run preflight`. |
 | `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites\|--targeted]` | Remote parity, root/index equality, exclusion probes, headers and compression. `--suites` adds the full runtime matrix; `--targeted` adds the curated remote set (including `check-views`, which owns the confidence-toggle and density paths). Never uploads. |
@@ -53,6 +55,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `assets/` | Bundled logos, icons and the OG image |
 | `scripts/` | Preflight/verify/release pipeline, data tooling and browser check suites |
 | `tests/` | Node unit tests (model, views, chart, catalogue, service worker) |
+| `security/` | Dependency audit baseline and policy; not deployed |
 | `review/` | Release receipts, review evidence and screenshot baselines |
 
 The runtime is dependency-free: `index.html`, `styles.css`, seven ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.

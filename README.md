@@ -24,7 +24,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `npm run verify` | Rebuild the standalone, serve on a free port and run every browser suite serially under an exclusive lock. Artifacts and durations land in `qa/`. |
 | `npm run verify:production -- [--base <url>] [--extra <url>] [--candidate <url>] [--suites\|--targeted]` | Remote parity, root/index equality, exclusion probes, headers and compression. `--suites` adds the full runtime matrix; `--targeted` adds the curated remote set (including `check-views`, which owns the confidence-toggle and density paths). Never uploads. |
 | `npm run release` | Staged release: freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` upload -> candidate proof -> promote -> alias proof -> receipts. Dry run unless `--execute` is passed; `--targeted` runs the curated remote set instead of the full matrix, `--no-suites` skips remote suites. |
-| `npm run test:coverage` | Unit tests with a Node coverage report; enforces the recorded 99.46% line / 85.90% branch floors for the unit-tested runtime modules. |
+| `npm run test:coverage` | Unit tests with a Node coverage report; enforces the recorded 99.46% line / 85.90% branch floors for the unit-tested runtime modules. The current measurement is 99.80% lines / 89.94% branches. |
 | `npm run i18n:check` | DOM-free locale contract: identical key sets, placeholders, inline HTML, Russian Few forms and picker autonyms. |
 | `npm run i18n:stats` | First-load and per-locale dictionary payload (raw and gzip). |
 | `npm run screenshots` | Refresh the committed screenshot baselines (existing files only; a missing baseline is fail-closed and requires `node scripts/check-screenshots.mjs --init-baseline`). |
@@ -51,14 +51,19 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `data/meta.json` | Pricing revision, benchmark versions, reviewed mappings and provenance |
 | `data/points.json` | Adopted upstream pricing snapshot |
 | `data/aa-catalogue*.json` | Versioned benchmark catalogues |
+| `data/board-configurations.json` | Per-configuration rows for the All-configurations view |
+| `data/downloads/` | Derived downloads pack served with the release |
 | `data/integrity.json` | Hash manifest for the data files, verified before first render |
 | `assets/` | Bundled logos, icons and the OG image |
+| `cli/` | Offline CLI over `model.js` (price, allowance, query, list, show, compare) |
 | `scripts/` | Preflight/verify/release pipeline, data tooling and browser check suites |
-| `tests/` | Node unit tests (model, views, chart, catalogue, service worker) |
+| `tests/` | Node unit tests (model, views, chart, catalogue, service worker, coverage, audit gate) |
 | `security/` | Dependency audit baseline and policy; not deployed |
-| `review/` | Release receipts, review evidence and screenshot baselines |
+| `review/` | Release receipts, review evidence, committed plans and screenshot baselines |
 
 The runtime is dependency-free: `index.html`, `styles.css`, seven ES modules and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
+
+Type is the platform UI stack (`ui-sans-serif, system-ui, sans-serif`) with a monospace stack for numerals; no webfont is bundled or fetched, so the display family is whatever the reader's platform provides.
 
 ## Data
 
@@ -74,11 +79,13 @@ Value tiers use distinct effective token-price thirds within the current selecti
 
 ## UI
 
-A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Twelve locales (en, zh-CN, es, hi, ar, bn, pt-BR, ru, ur, id, de, ja) ship in one dependency-free dictionary: the footer Language selector persists to `ts-lang`, `?lang=<tag>` overrides it for a load and is persisted, and Arabic and Urdu render right-to-left. CLI output stays canonical English; CSV headers and provenance columns are English-pinned while descriptive cells (plan names, conditions, workload basis) follow the active interface language. Details: [docs/features.md](docs/features.md).
+A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Twelve locales (en, zh-CN, es, hi, ar, bn, pt-BR, ru, ur, id, de, ja) ship in one dependency-free dictionary: the footer Language selector persists to `ts-lang`, `?lang=<tag>` overrides it for a load and is persisted, and Arabic and Urdu render right-to-left. Display numbers follow the locale: the decimal-comma locales (de, es, id, pt-BR, ru) render `$1.234,50` and `18,33B`, every other locale keeps the canonical en-US shape, and CSV, CLI and JSON exports always use the canonical values. Saved views store data filters only, so applying a view never switches the interface language. CLI output stays canonical English; CSV headers and provenance columns are English-pinned while descriptive cells (plan names, conditions, workload basis) follow the active interface language. Details: [docs/features.md](docs/features.md).
 
 ## Verification
 
-`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 24 serial browser suites (about 256 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`. Baselines are fail-closed: the performance, motion and screenshot suites exit 1 on a missing baseline (they never create one) and must be initialized deliberately with `--init-baseline`.
+`npm run preflight` runs the fast gate; `npm run verify` rebuilds the standalone and runs the 24 serial browser suites (about 265 checks, including accessibility, cross-engine Chromium/Firefox and performance budgets) under a lock; `npm run verify:production` proves the deployed package (public-file SHA-256 parity on the immutable URL and both aliases, exclusion 404s, security headers). See `AGENTS.md` for the working rules and `DEPLOYMENT.md` for the current release and receipt index. Release evidence lives under `review/`; screenshot baselines are compared with a tolerant diff and refreshed only with `npm run screenshots`. Baselines are fail-closed: the performance, motion and screenshot suites exit 1 on a missing baseline (they never create one) and must be initialized deliberately with `--init-baseline`.
+
+The deployed package also carries a `Content-Security-Policy` in **report-only** mode (`Content-Security-Policy-Report-Only`), hashed against the inline theme bootstrap so the policy names the exact script it allows. Production verification asserts the full header set — the report-only policy, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Frame-Options` and `Permissions-Policy` — and fails if an enforcing policy ever appears. Report-only is the standing decision ([ADR-0006](docs/decisions/0006-csp-report-only.md)); enforcement needs a superseding decision.
 
 ## Current release
 
@@ -88,7 +95,8 @@ A responsive explorer with filters, an intelligence-vs-cost scatter chart (stati
 
 - Accepted i18n limitation: hi, bn, ar and ur render through the platform's system-font fallback. No webfont subsets are bundled; this is the status quo for the dependency-free runtime, not a regression, and bundling Devanagari/Bengali/Arabic faces stays out of scope.
 - Accepted i18n limitation: de and ru text overflow is not reproduced or chased through screenshots; verification is delegated to the T1 locale-geometry extension (same-row/wrap assertions in the worst-case locales instead of en-only width pins).
-- Accepted i18n limitation: USD values render in en-US notation (period decimal, comma grouping) in every locale. CLI exports stay canonical English; CSV headers and provenance columns stay English, while descriptive cells follow the active interface language. Revisit only with the S8 `Intl` formatting pass.
+- Accepted i18n limitation: display numbers use `Intl` only for the five decimal-comma locales (de, es, id, pt-BR, ru); every other locale keeps the canonical en-US digit and grouping shape, so a locale outside that set sees en-US numerals even though its text is translated. CLI and JSON exports stay canonical en-US, and CSV headers and provenance columns stay English while descriptive cells follow the active interface language. See [ADR-0007](docs/decisions/0007-date-time-and-locale-display.md).
+- Open decision: per-locale i18n lazy-load is deferred, not cancelled ([ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md)); the spike and plan are committed under `review/plans/`.
 
 ## Documentation
 

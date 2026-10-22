@@ -80,10 +80,16 @@ sticky while scrolling, and every row has a Copy action.
 Star any option in the ranking or in its detail dialog to watch it. The
 Watching chip filters the whole page to watched offers and explains any
 watched IDs that are no longer in the pricing snapshot. Names, filters and the
-watchlist are stored under one versioned local record (`ts-views`); records
-written by earlier versions migrate when read instead of being discarded. The
+watchlist are stored under one versioned local record (`ts-views`, currently
+version 2); records written by earlier versions migrate when read instead of
+being discarded, and an unknown version is rejected rather than coerced. The
 Views dialog can apply, delete, export or import them, and clearing everything
 needs a second confirmation.
+
+Saved views store **data filters only**. The interface language is a tab and
+device preference with the existing precedence `?lang=` > stored `ts-lang` >
+`en`, so applying a saved view never switches the language; older stored or
+imported views that carry a `lang` key have it dropped when they load.
 
 ## Custom providers
 
@@ -114,6 +120,35 @@ English is the default. CLI output stays canonical English; ranking and
 comparison CSV files keep an English header row and English provenance
 columns, while plan names, condition labels and workload labels follow the
 active interface language.
+
+### Numbers
+
+Displayed numbers follow the active locale. The five decimal-comma locales
+(de, es, id, pt-BR, ru) render `$1.234,50` and `18,33B`; every other locale
+keeps the canonical en-US shape byte-for-byte, so the English and Chinese
+readings are unchanged. USD keeps its `$` mark in every locale; only the
+decimal separator and the grouping change. CSV, CLI and JSON exports never
+use the display formatters — they stay canonical (`39.5`, not `39,5`) so a
+spreadsheet or a script reads the same value everywhere.
+
+### Dates and times
+
+Dates follow one written policy
+([ADR-0007](decisions/0007-date-time-and-locale-display.md)):
+
+- A `YYYY-MM-DD` value — the pricing snapshot, benchmark and catalogue
+  dates, promotion start and end, the allowance evidence date — is a
+  calendar date in the publisher's frame. It renders verbatim and is never
+  shifted by the viewer's time zone.
+- A UTC timestamp renders its UTC calendar date, and the exact instant stays
+  recoverable from the page in a `<time datetime>` element (the provenance
+  panel's snapshot and retrieval dates are wrapped this way).
+- Eligibility comparisons stay on UTC dates: promotion windows and
+  future-offer activation use `T00:00:00Z` / `T23:59:59.999Z` boundaries, so
+  a viewer west of UTC never sees yesterday's snapshot.
+- Beijing peak and off-peak windows are quoted exactly as published, in
+  Beijing local time (UTC+8), and are never converted. They are an offer
+  condition, not a time-of-day selector.
 
 ## Comparison and export
 
@@ -164,3 +199,35 @@ deterministically — fixed ZIP entry order, fixed timestamp (for example
 two builds are identical. Keep xlsx out: CSV is the canonical tabular export.
 Neither `python-docx` nor LibreOffice (`soffice`) may become a preflight, test
 or runtime requirement.
+
+## Release gates
+
+The features above are only as trustworthy as the gates that check them, and
+the gates are part of the product:
+
+- `npm run preflight` is the fast local gate: syntax, unit tests with an
+  advisory coverage report, data/metadata/integrity validation, whitespace and
+  the deploy-allowlist check. It never deploys.
+- `npm run test:coverage` enforces the recorded 99.46% line / 85.90% branch
+  floors for the unit-tested runtime modules, so a coverage drop is a
+  reviewed change rather than a number that quietly follows the last run.
+- `npm run audit` is the dependency gate. The production dependency tree must
+  have zero advisories, and every dev-only advisory must match
+  `security/audit-baseline.json`; CI runs it after `npm ci`.
+  `npm run audit:update` regenerates the baseline from a live audit, which is
+  a reviewed dependency change and never a way to silence an unexplained
+  failure. The gate needs the npm registry, so it stays out of `preflight`,
+  which must work offline.
+- `npm run verify` rebuilds the standalone and runs the 24 browser suites
+  serially under an exclusive lock. A suite that exits non-zero without a
+  `FAIL` line is recorded as **crashed** rather than as a pass, and the run
+  fails. Timing and screenshot baselines are fail-closed: a check run never
+  creates a missing baseline, it exits 1 and names the file, so a lost
+  baseline cannot silently re-pin the gate.
+- `npm run release` is the only path that uploads, and it verifies the
+  immutable candidate before promoting it. A receipt, an HTTP 200 or a
+  "Vercel Ready" alone is not release correctness; the receipt records what
+  actually ran.
+- The deployed package carries a `Content-Security-Policy` in report-only
+  mode, and production verification asserts the full security-header set and
+  fails if an enforcing policy ever appears.

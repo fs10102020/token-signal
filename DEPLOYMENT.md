@@ -6,6 +6,8 @@ Production: https://token-signal-fspersonal.vercel.app and https://token-signal.
 
 Deployment `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`, immutable URL https://token-signal-d0lp2znux-fspersonal.vercel.app, promoted over `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`. Source `0698f00`; 47 frozen files, 7685102 bytes. Candidate proof 46/46 file matches; production proof 92/92 file matches across both aliases, with 0 exclusion leaks. The staged run skipped remote suites (`--no-suites`); a separate targeted remote pass ran 121 suite checks — check-i18n, check-browser, check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-i18n-ten-locales/targeted-remote/)). See [the release report](review/release-2026-10-16-i18n-ten-locales/release-report.md) and [the receipt](review/release-2026-10-16-i18n-ten-locales/release.json).
 
+This is the deployed state, not the repository state: the wave 1-9 work (locale number display, the print surface, the audit gate, the CSP report-only header and the rest) is committed but not yet published. A new staged release moves this heading to "Previous production release" and inserts its own, so only one section ever claims to be current.
+
 ## Previous production release - ranking-options-measure (2026-10-16)
 
 Deployment `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`, immutable URL https://token-signal-7yema0ro6-fspersonal.vercel.app, promoted over `dpl_JBJTUbKqoyxkSoakupmqkWvCkYhS`. Source `458b30d`; 47 frozen files, 7070973 bytes. Candidate proof 46/46 file matches; production proof 92/92 file matches across both aliases, with 0 exclusion leaks. The staged run skipped remote suites (`--no-suites`); a separate targeted remote pass ran 81 suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-ranking-options-measure/targeted-remote/)). See [the release report](review/release-2026-10-16-ranking-options-measure/release-report.md) and [the receipt](review/release-2026-10-16-ranking-options-measure/release.json).
@@ -60,11 +62,28 @@ Coverage limits at release: Chromium with emulated touch and computed text enlar
 
 ## Release procedure
 
-The only path that uploads is the staged release: `npm run release -- --execute` (freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` candidate -> candidate proof -> promote -> alias proof -> receipts), or the pinned manual CLI (`npx --yes vercel@59.26.0 deploy --dry --format=json`, then `deploy --prod`) followed by `npm run verify:production` and the production browser suites. Under Vercel's managed-challenge budget, add `--targeted` to run the curated remote set (`check-browser`, `check-compact`, `check-polish`, `check-views`) instead of the full matrix; the release receipt and every `verification.json` record the actual runs in their `targetedRemote` block, the frozen `candidate.json` is archived with the receipt, and release notes must not claim a path whose owning suite did not run. Requirements and pitfalls (commit author, `engines.node`, `outputDirectory`, allowlist negations, mitigation pacing, rollback) are documented in `AGENTS.md` under "Deployment and proof". A receipt, HTTP 200 or Vercel Ready alone is not release correctness.
+The only path that uploads is the staged release: `npm run release -- --execute` (freeze -> preflight -> verify -> dry-run manifest -> `--prod --skip-domain` candidate -> candidate proof -> promote -> alias proof -> receipts), or the pinned manual CLI (`npx --yes vercel@59.26.0 deploy --dry --format=json`, then `deploy --prod`) followed by `npm run verify:production` and the production browser suites. Under Vercel's managed-challenge budget, add `--targeted` to run the curated remote set (`check-browser`, `check-compact`, `check-polish`, `check-views`) instead of the full matrix; the release receipt and every `verification.json` record the actual runs in their `targetedRemote` block, the frozen `candidate.json` is archived with the receipt, and release notes must not claim a path whose owning suite did not run. A suite that exits non-zero without a `FAIL` line is recorded as **crashed**, not as a pass, and the run fails. Requirements and pitfalls (commit author, `engines.node`, `outputDirectory`, allowlist negations, mitigation pacing, rollback) are documented in `AGENTS.md` under "Deployment and proof". A receipt, HTTP 200 or Vercel Ready alone is not release correctness.
+
+`npm run release` also accepts `--topic <slug>` to name the receipt directory, `--no-commit` to leave the receipts uncommitted, and `--no-suites` to skip the remote suites entirely; `--targeted` and `--no-suites` are mutually exclusive.
+
+## Security headers
+
+`vercel.json` sends the same six headers the production verifier asserts, and `scripts/lib/headers.mjs` is the single source for both. `scripts/verify-production.mjs` fails when any of them is missing or differs, and also fails when an enforcing `Content-Security-Policy` appears, because the standing decision is report-only ([ADR-0006](docs/decisions/0006-csp-report-only.md)).
+
+| Header | Value |
+| --- | --- |
+| `Content-Security-Policy-Report-Only` | `default-src 'none'`; `script-src 'self' '<bootstrap-hash>'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self' https://api.github.com https://raw.githubusercontent.com`; `img-src 'self' data: blob:`; `worker-src 'self'`; `base-uri 'none'`; `form-action 'none'`; `frame-ancestors 'none'` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
+| `X-Frame-Options` | `DENY` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+
+The `script-src` hash is computed from the inline theme bootstrap in `index.html` (`sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg=`). Change that script and the hash must be recomputed, or production verification fails. `sw.js` and `index.html` additionally send `Cache-Control: public, max-age=0, must-revalidate`.
 
 ## Receipts index
 
-Detailed dated receipts through 2026-10-05 were consolidated into this index on 2026-10-07; the full text remains in this file's git history. Machine-readable proof (release.json / verification.json / evidence.json) sits inside each receipt directory.
+Detailed dated receipts through 2026-10-05 were consolidated into this index on 2026-10-07; the full text remains in this file's git history. Machine-readable proof sits inside each receipt directory: `release.json` (the rollup), `release-report.md` (the human summary), `candidate.json` (the frozen per-file hash manifest), and `verification.json` under `candidate/` and `production/`. Earlier review directories keep their own `evidence.json` files.
 
 | Date | Release | Deployment | Receipt |
 | --- | --- | --- | --- |

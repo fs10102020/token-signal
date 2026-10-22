@@ -2,8 +2,116 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
-## 2026-10-18 — coverage ratchet and pre-push gate
+## 2026-10-21 — locale number display, UTC date policy and language-safe saved views
 
+- Display numbers format through `Intl` for the decimal-comma locales (de, es,
+  id, pt-BR, ru); every other locale keeps the canonical en-US shape
+  byte-for-byte, so the existing screenshots and geometry stay stable. A
+  German reader now sees `$1.234,50` and `18,33B` where the page previously
+  showed `$1,234.50` and `18.33B`.
+- `money()`, `usdLabel()`, `precise()`, `tokensFor()` and the chart axis ticks
+  all read the same cached formatter instead of each formatting its own way.
+  CSV, CLI and JSON exports keep raw canonical values (`39.5`, not `39,5`).
+- Dates follow one written policy: a `YYYY-MM-DD` value is a calendar date in
+  the publisher's frame and renders verbatim, a UTC timestamp renders its UTC
+  date, and the exact instant stays recoverable in a `<time datetime>` element.
+  A viewer west of UTC can no longer see yesterday's snapshot date.
+- Saved and imported views drop a stale `lang` key. Applying a saved view
+  stores data filters only and can no longer switch the interface language,
+  which belongs to the tab (`?lang=` > stored preference > `en`).
+- Decision and rationale: [ADR-0007](docs/decisions/0007-date-time-and-locale-display.md);
+  working summary in `docs/conventions.md` section 7.
+
+## 2026-10-21 — standalone build hardening, shared CSV escaping and the dependency audit gate
+
+- The standalone single-file build fails loudly instead of silently: every
+  source rewrite is an assertion, the `export` strip only matches top-level
+  declarations (it no longer eats the word "export" inside translated
+  sentences such as "There is no chart to export in this view."), and inline
+  text and script blocks are escaped. A drifted anchor now stops the build
+  rather than shipping a broken file.
+- `csvCell()` is shared by the ranking and comparison exports, so plain numeric
+  literals are no longer apostrophe-escaped: `-1.09`, `+1.5` and `-1.09e-7`
+  stay numbers instead of becoming text (235 cells in the shipped downloads
+  pack). A value that merely starts with a sign is still guarded.
+- `npm run audit` is a real gate: the production dependency tree must have
+  zero advisories and every dev-only advisory must match
+  `security/audit-baseline.json`. CI runs it after `npm ci`. `npm run
+  audit:update` regenerates the baseline from a live audit, and `--json`
+  prints the verdict for scripts.
+- The floating-card morph geometry moved into `app-core.js` and is
+  unit-tested; dead symbols, unused i18n keys and superseded CSS are gone.
+  [ADR-0007](docs/decisions/0007-date-time-and-locale-display.md) and
+  [ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md) are committed;
+  the per-locale lazy-load split is deferred, not cancelled.
+
+## 2026-10-18 — filter value migration, plan system and the print surface
+
+- One sanitizer now guards every path into the filter state — shared links,
+  stored views and imported view files. A retired enum value (a saved
+  `labels:nearby`) can no longer blank a select and keep writing the stale
+  value back into the address bar. Unknown values fall back to defaults, the
+  legacy `benchmark=current` alias still resolves to v4.2, and the search
+  query is capped.
+- Print is a supported output surface. A print-only token reset maps the
+  active theme and accents to ink-safe values, `@page` sets the paper
+  margins, `print-color-adjust: exact` keeps data-bearing fills visible, and
+  the ranking returns to table semantics with a repeating header because
+  paper width falls under the phone breakpoint. Toolbars, filters, the
+  floating card and row controls are dropped.
+- The committed plan system arrives: `docs/plans/` holds the plan index and
+  template, `tasks/todo.md` is the short open-items register, and
+  `npm run i18n:check` / `npm run i18n:stats` are the locale contract and
+  payload tools.
+
+## 2026-10-18 — contract and snapshot tests split, and the saved-view record pinned to version 2
+
+- The unit suite separates what the code promises from what the current
+  snapshot happens to contain. `tests/snapshot.test.mjs` holds the pinned
+  literals for the adopted upstream revision (row composition, plan
+  composition, benchmark versions) and `tests/model.test.mjs` asserts
+  behavior, so re-adopting a reviewed pricing revision edits the snapshot
+  file instead of rewriting the contract tests.
+- The saved-views record is version 2 and the browser suite pins it: the
+  stored record, the exported view file and the watchlist export all carry
+  `version: 2`, and a version-1 record still migrates on read.
+
+## 2026-10-18 — provider hardening, crash-visible verification counters and scheme-less evidence links
+
+- Importing a provider file now names the problem instead of failing
+  silently: an unreadable file or an unsupported version is reported in the
+  dialog, and a file with some unusable entries imports the valid providers
+  and lists every skipped entry.
+- A suite that exits non-zero without a `FAIL` line is classified as
+  **crashed**, not as a zero-failure pass, and the run fails. The verification
+  summary now records the verdict, the git head and the host load beside the
+  per-suite results, and every suite log names the code it measured, so a
+  copied log or summary is self-describing.
+- Upstream evidence notes that cite a documentation site without a scheme
+  (`docs.x.ai`, `platform.claude.com/docs/en/about-claude/pricing`) are now
+  linked: the downloads pack carries 935 evidence links and the link-less
+  entries fall from 33 to 16.
+- The pricing conventions source is re-pinned to the adopted revision, and
+  the integrity manifest is regenerated to match.
+
+## 2026-10-18 — extracted app core, CSP report-only, first-paint localization and the toolbar restyle
+
+- `app-core.js` holds the pure chart and ranking helpers extracted from the
+  explorer, so they are unit-tested instead of only exercised through the
+  browser. Boundary, cap and epsilon regressions are pinned.
+- A `Content-Security-Policy` ships in **report-only** mode: it is delivered
+  as a header, asserted by production verification, and the verifier fails if
+  an enforcing policy ever appears. The inline theme bootstrap is hashed, so
+  the policy names the exact script it allows.
+- The first paint is localized. The interface renders in the active locale
+  before the ranking appears, and the `lang`/`dir` attributes are only
+  rewritten when they actually change.
+- The explorer header actions become dense chips that share the fee-chip
+  face: intrinsic width, the xs radius and 11px type, while still staying
+  buttons and keeping the 40px desktop / 44px touch control floor.
+- Performance budgets now cover time-to-content, INP and the expanded-chart
+  path, and the code budget is measured over the real first-load graph
+  rather than a short list that could not fail on what ships.
 - `npm run test:coverage` enforces the recorded 99.46% line / 85.90% branch
   floors for the unit-tested runtime modules (`*.js`); `npm run preflight` runs the
   same measurement with `--advisory`, so a coverage dip is reported on every
@@ -19,35 +127,102 @@ Release receipts and full evidence live under `review/`; the deployment history 
   exclusive lock, per-suite spawn/log counting and results printing) and the
   remaining `deploy-files` helpers (`publicFiles`, `sha256Map`).
 
-## 2026-10-17 — targeted remote receipts record what actually ran
+## 2026-10-18 — phone card labels, fee-band copy and a live-region fix
 
+- The phone card layout labels each column from the row markup
+  (`data-card-label`) instead of hardcoding English per column, so the score,
+  confidence, fee and cost labels follow the active locale in all twelve
+  locales while the English layout is unchanged.
+- The lowest fee band reads `$0–$30` (it was `$0–30`), and the allowance
+  note discloses that fees above $300 belong to no band. Fee chips carry
+  `dir="ltr"` in Arabic and Urdu so the numbers read left to right.
+- An invalid filter range no longer leaves a stale result count in the live
+  region: the status is cleared, and the announcement contract is unchanged.
+
+## 2026-10-18 — documentation truth, decision records, data-tooling fixes and publish authority
+
+- The documentation set is reconciled with the code: the README points at
+  `DEPLOYMENT.md` for the current release, the suite and check counts are
+  corrected, and the i18n, privacy, data-update and conventions pages are
+  added or repaired.
+- `docs/decisions/` records the standing decisions as dated ADRs (0001–0006)
+  with a resolved-open-questions ledger, so a later cleanup does not re-open
+  a settled question.
+- The data tooling is hardened: the upstream owner is canonicalized, the
+  board-configuration fetch has a timeout, the catalogue methodology and
+  version are gated before an adoption is accepted, and `docs/data-update.md`
+  describes the real steps.
+- The standing publish authorization is written down once, in `AGENTS.md`,
+  as the single owner of "publish after the gates are green".
+
+## 2026-10-17 — performance budgets over the real first-load graph, and motion budgets that fail a stall
+
+- The compressed-code budget is measured over the actual first-load graph
+  instead of a hand-written list, and the ceiling is re-pinned to 300,000
+  gzip bytes. A drift guard compares that graph with the service worker's
+  release list, so a module that ships in one and not the other fails
+  instead of silently falling behind the shipped code.
+- The motion suite gains median and ceiling budgets instead of a single
+  per-sample limit, asserts the longest-task time, and aligns with the
+  320 ms morph duration. One over-budget sample on a busy host no longer
+  reds an otherwise green run, while a real stall still fails immediately.
 - `scripts/lib/qa.mjs` now owns the remote suite sets. `TARGETED_REMOTE_SUITES`
   is `check-browser`, `check-compact`, `check-polish`, `check-views` — the
   curated set used when Vercel's managed-challenge budget rules out the full
-  matrix.
-- `scripts/verify-production.mjs --targeted` runs that set on each host
-  (`--suites` still runs the full matrix; passing both is an error).
+  matrix. `scripts/verify-production.mjs --targeted` runs that set on each host
+  (`--suites` still runs the full matrix; passing both is an error), and
   `scripts/release.mjs --targeted` passes it through candidate and alias
   verification.
-- New `targetedRemote` receipt block records the mode, requested set, per-host
-  suite results, checks and failures. Release reports and `DEPLOYMENT.md`
-  entries now say "remote suites skipped" instead of "0 suite checks" and list
-  the targeted runs separately.
-- Corrected the ranking-options-measure receipt: `check-views` was not in its
-  remote set, so the confidence-column toggle and density-change paths were
-  local-only and are no longer attributed to `check-browser`/`check-compact`.
-  The i18n-ten-locales receipt gains the same block for its 121 targeted checks.
+- A new `targetedRemote` receipt block records the mode, requested set,
+  per-host suite results, checks and failures. Release reports and
+  `DEPLOYMENT.md` entries now say "remote suites skipped" instead of "0 suite
+  checks" and list the targeted runs separately. The ranking-options-measure
+  receipt is corrected: `check-views` was not in its remote set, so the
+  confidence-column toggle and density-change paths were local-only and are
+  no longer attributed to `check-browser`/`check-compact`. The
+  i18n-ten-locales receipt gains the same block for its 121 targeted checks.
 
-## 2026-10-16 — verify duration budgets now fail the run
+## 2026-10-17 — localized confidence values, Russian plurals and locale-aware header geometry
 
+- The confidence column reads a dictionary value map, so "high / medium /
+  low" is translated instead of hardcoded English. The English output is
+  byte-identical.
+- Russian plural strings gain their `Few` form, and the locale contract
+  tool checks the key sets, placeholders, inline HTML, Russian plurals and
+  the picker autonyms.
+- The Token allowance switch keeps the title's row in the longest locales
+  (English, Spanish, German, Russian) instead of only in English: a
+  same-row assertion checks the vertical overlap, the shared centre line and
+  the switch's own single line at 360/390/430/760 px. The `html lang`
+  attribute is asserted so a dropped `?lang` cannot quietly turn the test
+  back into an English-only check.
+- The fee chips get an explicit role table (grouped selectors, an inversion
+  fix and a radius probe) so the segmented controls and the fee bands cannot
+  be confused for one another.
+
+## 2026-10-16 — first-load integrity reads each file once, and the pricing audit is guarded
+
+- The bundled data files are fetched exactly once per cold load. The
+  integrity hash now covers the bytes that render, instead of a second
+  request to hash separately.
+- The pricing audit block in `data/meta.json` is validated on load and
+  rendered through a safe view, so a missing or tampered block yields an
+  em-dash review date, no eligibility note and inert links rather than a
+  crash or an unescaped `href`.
+- The GLM scenario labels route through the dictionary on all five surfaces
+  that show them.
+- The right-to-left pass is Tier-1: physical left/right properties become
+  logical ones, the direction-aware pan follows the writing direction, and
+  the scatter plot is pinned to left-to-right because its geometry is
+  data-driven in CSS pixels.
 - `scripts/verify.mjs` folds duration-budget breaches into its final exit
   code: a suite over 300s or a total over 12 minutes exits non-zero. Before,
   a breach only set `process.exitCode`, which the explicit
   `process.exit(ok ? 0 : 1)` discarded — the 2026-10-15 pip-undock-tuck-feealign
   local verification ran 789.1s (`qa/2026-10-15T00-38-00-431Z/summary.json`,
-  24/24 suites green) and still exited 0.
-- Suites over 150s keep their report line and stay non-fatal; `npm run release`
-  aborts on the non-zero exit as it already does for any failed verify.
+  24/24 suites green) and still exited 0. Suites over 150s keep their report
+  line and stay non-fatal; `npm run release` aborts on the non-zero exit as it
+  already does for any failed verify.
 
 ## 2026-10-16 — i18n-ten-locales (shipped)
 

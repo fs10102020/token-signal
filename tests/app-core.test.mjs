@@ -179,9 +179,12 @@ test('morphFrames reads the tab gutter on the right edge and ignores it on the l
   assert.deepEqual(morphFrames('left',500,0,40,14,100,460,900,'dock',0),morphFrames('left',500,0,40,14,100,460,900,'dock',8));
 });
 
-test('app.js consumes morphFrames from app-core instead of carrying a second copy', () => {
+test('the PiP module consumes morphFrames from app-core instead of carrying a second copy', () => {
+  // The float-card binder moved to app-pip.js; it is now the only consumer of
+  // the frame synthesis, and neither file may grow an inline copy back.
+  const pip=readFileSync(new URL('../app-pip.js',import.meta.url),'utf8');
   const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-  assert.match(app,/import \{[^}]*\bmorphFrames\b[^}]*\} from '\.\/app-core\.js';/);
-  assert.doesNotMatch(app,/const morphFrames=|function morphFrames\(/,'the inline implementation must not grow back');
-  assert.match(app,/morphFrames\(dockSide,fullW,pad,pillW,r,x0,x1,viewport\(\)\.w,dir,TAB_GUTTER\)/);
+  assert.match(pip,/import \{[^}]*\bmorphFrames\b[^}]*\} from '\.\/app-core\.js';/);
+  for (const [name,source] of [['app.js',app],['app-pip.js',pip]]) assert.doesNotMatch(source,/const morphFrames=|function morphFrames\(/s,`${name}: the inline implementation must not grow back`);
+  assert.match(pip,/morphFrames\(dockSide,fullW,pad,pillW,r,x0,x1,viewport\(\)\.w,dir,TAB_GUTTER\)/);
 });

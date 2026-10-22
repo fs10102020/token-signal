@@ -23,7 +23,7 @@ const run = (label, command, args, options = {}) => {
 };
 
 // 1. Syntax of every runtime and script file.
-const syntaxFiles = ['app.js', 'app-core.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'i18n-all.js', 'providers.js', 'sw.js'];
+const syntaxFiles = ['app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'i18n-all.js', 'providers.js', 'sw.js'];
 // The per-locale dictionary chunks are runtime files too: each one is a
 // module the page imports on demand, so a syntax error in one would break
 // exactly that language.
@@ -87,7 +87,7 @@ try {
 // 5. Whitespace: git's own check plus a scan of shipped text files.
 run('git diff --check', 'git', ['diff', '--check']);
 run('git diff --cached --check', 'git', ['diff', '--cached', '--check']);
-const textFiles = ['index.html', 'app.js', 'app-core.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'i18n-all.js', 'providers.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
+const textFiles = ['index.html', 'app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js', 'chart.js', 'views.js', 'i18n.js', 'i18n-all.js', 'providers.js', 'sw.js', 'styles.css', 'favicon.svg', 'vercel.json', 'package.json', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md'];
 for (const entry of fs.readdirSync(path.join(root, 'i18n'), { withFileTypes: true })) {
   if (entry.isFile() && entry.name.endsWith('.js')) textFiles.push(`i18n/${entry.name}`);
 }
@@ -103,7 +103,7 @@ for (const file of textFiles) {
 try {
   const deployed = deriveDeployFiles(root);
   const present = new Set(deployed);
-  const required = ['index.html', 'app.js', 'app-core.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json', 'data/downloads/adopted.json'];
+  const required = ['index.html', 'app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json', 'data/downloads/adopted.json'];
   // The per-locale chunks ship with the release: the page imports them on
   // demand, so a missing chunk would break exactly that language.
   for (const locale of ['zh-CN', 'es', 'hi', 'ar', 'bn', 'pt-BR', 'ru', 'ur', 'id', 'de', 'ja']) required.push(`i18n/${locale}.js`);

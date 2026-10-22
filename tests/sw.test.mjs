@@ -11,7 +11,7 @@ const INTEGRITY = { files: { 'data/points.json': '95ea2c08f073aaaa', 'data/meta.
 const RELEASE_ID = '95ea2c08f073-d6ff3f4419a7';
 const CACHE = 'token-signal-' + RELEASE_ID;
 const RELEASE_FILES = [
-  '/index.html', '/styles.css', '/app.js', '/app-core.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
+  '/index.html', '/styles.css', '/app.js', '/app-core.js', '/app-pip.js', '/app-detail.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',

@@ -42,6 +42,8 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating statistics card |
 | `app-core.js` | Pure chart/ranking helpers extracted from the explorer (unit-tested) |
+| `app-pip.js` | Floating statistics card: drag momentum, docking and morph |
+| `app-detail.js` | Detail-dialog note composition (pure, takes the committed meta) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
 | `i18n.js` | Locale runtime: interpolation, plurals, number/token formatting, DOM hooks, document language/direction and the inline English dictionary |

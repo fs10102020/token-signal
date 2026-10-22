@@ -3,6 +3,8 @@
 !/index.html
 !/app.js
 !/app-core.js
+!/app-pip.js
+!/app-detail.js
 !/model.js
 !/i18n.js
 # The per-locale dictionary chunks: the page imports one on demand, so they

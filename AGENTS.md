@@ -19,6 +19,8 @@ Working guide for the repository rooted here. The user's current instructions ov
 | `styles.css` | Theme tokens, layout, responsive behavior and chart styling |
 | `app.js` | Rendering, chart event handling, dialogs, refresh, sharing, downloads and the floating card |
 | `app-core.js` | Pure helpers extracted from the explorer (unit-tested) |
+| `app-pip.js` | Floating statistics card: drag momentum, docking and morph |
+| `app-detail.js` | Detail-dialog note composition (pure) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
 | `i18n.js` | Locale runtime: interpolation, plurals, DOM hooks, document language/direction and the inline English dictionary |

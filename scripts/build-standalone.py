@@ -35,8 +35,8 @@ def resub_once(text, pattern, new, what, flags=0):
 # never be matched mid-line, e.g. 'There is no chart to export in this view.'
 EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
 IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
-EXPORTS_EXPECTED = {'i18n.js': 22, 'model.js': 59, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 15, 'app.js': 0}
-IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 1, 'app-core.js': 3, 'app.js': 6}
+EXPORTS_EXPECTED = {'i18n.js': 22, 'model.js': 59, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 15, 'app-pip.js': 1, 'app-detail.js': 1, 'app.js': 0}
+IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 1, 'app-core.js': 3, 'app-pip.js': 2, 'app-detail.js': 3, 'app.js': 8}
 # The locale list is read from i18n.js so the standalone bundle can assert that
 # every locale it ships is actually inlined.
 LANGS_RE = re.compile(r"^export const LANGS = \[(.*?)\];", re.M)
@@ -100,6 +100,8 @@ def build():
     views = strip_module_syntax('views.js', (root / 'views.js').read_text())
     providers = strip_module_syntax('providers.js', (root / 'providers.js').read_text())
     appcore = strip_module_syntax('app-core.js', (root / 'app-core.js').read_text())
+    apppip = strip_module_syntax('app-pip.js', (root / 'app-pip.js').read_text())
+    appdetail = strip_module_syntax('app-detail.js', (root / 'app-detail.js').read_text())
     app = strip_module_syntax('app.js', (root / 'app.js').read_text())
     # app.js imports `escapeHTML as esc`; after stripping the import, keep the local alias.
     app = 'const esc=escapeHTML;\n' + app

@@ -30,10 +30,9 @@ U5. What remains is the partial list below, then the release.
 
 ## Next
 
-- [ ] **Push the backup.** `main` is ahead of `origin/main`; push after the
-  release so the backup includes it. The remote already exists
-  (`github.com/fs10102020/token-signal`).
-- [ ] **S9 remainder.** `git gc --prune=now` once the push lands.
+- [x] **Push the backup.** `main` is level with `origin/main` as of the
+  2026-10-22 release, and 24 release tags are pushed.
+- [x] **S9 remainder.** `git gc --prune=now` run after the push.
 - [ ] **S7 remainder.** 16 of 328 rows still carry no clickable evidence link;
   the audit's B1/B2/C1–C3/D2/D3 citation nits are unverified.
 - [ ] **D2 remainder.** `platforms: [linux]` in the profile skill, and the

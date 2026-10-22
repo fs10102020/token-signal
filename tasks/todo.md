@@ -1,44 +1,61 @@
 # Open work
 
-Updated 2026-10-20. Full backlog and evidence:
-[59-skill review consolidation](../review/plans/2026-10-16-59-skill-review-consolidation.md).
-Plans: [`docs/plans/`](../docs/plans/README.md). Keep this file short; move detail
-into a plan.
+Updated 2026-10-22. Full backlog and evidence:
+[59-skill review consolidation](../review/plans/2026-10-16-59-skill-review-consolidation.md)
+and the independent status audit
+[review/audit-2026-10-20/PLAN_STATUS.md](../review/audit-2026-10-20/PLAN_STATUS.md).
+Plans: [`docs/plans/`](../docs/plans/README.md). Keep this file short; move
+detail into a plan.
 
 ## Goal
 
-Ship the remaining plan items and publish: finish S8 and S10, keep unit +
-preflight green, refresh screenshot baselines for the intentional pixel changes,
-run the full serial `verify`, then release with receipts.
+Ship the remaining plan items and publish. The audit found 36/50 items
+implemented, 11 partial, 1 missing (U5), 1 deferred (S3) and S10 in progress.
+Waves 8–10 closed S1, S2, S5, S8, S10, S12, S14, the `check-evidence` crash and
+U5. What remains is the partial list below, then the release.
 
-## In flight
+## Closed in this arc
 
-- [ ] **S8 — dates, time zones and locale number display (ADR-0007).** Helpers
-      are in (`displayNumber`, `axisTickLabel` in `i18n.js`; `dateOnly`,
-      `timeHTML` in `model.js`; saved views drop `lang`). Remaining: wire
-      `app.js` (axis ticks, comparison rate label, provenance `<time>`) and add
-      the model/i18n/views tests.
+- **S8** — locale number display, UTC date policy and `<time>` provenance
+  (ADR-0007), saved views drop `lang`.
+- **S10** — runbooks (`docs/runbooks/`), rollback tabletop with R1/R3,
+  `rolledBackTo` on both receipt paths, offline-dialog build revision.
+- **U5** — `--control-line` at 3:1+ for every interactive boundary plus a
+  filled/half-filled/hollow grade marker, both asserted in `check-a11y`.
+- **S7 (blocker)** — `check-evidence` asserts a pinned link is present in the
+  fold instead of being the first link.
+- **S9 (partial)** — 23 release tags exist; the seven pre-2026-10-04 receipts
+  were tagged by date, and the annotation records that their receipts name no
+  head commit.
 
 ## Next
 
-- [ ] **S10 — runbooks and rollback proof.** `docs/runbooks/` first-hour watch,
-      Vercel 5xx alerting and rollback drill; rollback tabletop recording the two
-      known gaps (R1 local-tree comparison, R3 single-alias verification);
-      `rolledBackTo` in the receipt schema; offline-dialog build revision with
-      the `offline.build` key in all twelve locales.
-- [ ] **Merge gate.** Full unit suite + `npm run preflight`, standalone rebuild,
-      `generate-downloads --check`.
-- [ ] **Screenshot baselines.** Localize the intended pixel diffs and refresh
-      `review/screenshots/` deliberately, never as unrelated churn.
-- [ ] **Verify and release.** Serial `npm run verify`, then
-      `release -- --execute --no-suites` plus the paced targeted remote set.
+- [ ] **Push the backup.** `main` is ahead of `origin/main`; push after the
+  release so the backup includes it. The remote already exists
+  (`github.com/fs10102020/token-signal`).
+- [ ] **S9 remainder.** `git gc --prune=now` once the push lands.
+- [ ] **S7 remainder.** 16 of 328 rows still carry no clickable evidence link;
+  the audit's B1/B2/C1–C3/D2/D3 citation nits are unverified.
+- [ ] **D2 remainder.** `platforms: [linux]` in the profile skill, and the
+  skill's Current State trails the last releases.
+- [ ] **D5 remainder.** Four scripts still cite the retired `FeiZhuLulu` owner
+  slug instead of the canonical `Fei2411`.
+- [ ] **S12 remainder.** No definition-of-done reference in `AGENTS.md`; no
+  `external_dirs` collision audit.
+- [ ] **S14 remainder.** `showPricing` is unreachable but still defined;
+  `model.js` `rowFlag` is dead; the `execCommand` copy fallback never reports
+  failure; no `@supports` fallback for the nine `color-mix()` uses.
+- [ ] **Q1/S1 remainder.** The staged extraction stops at `morphFrames`;
+  `bindFloatingStats` (428 lines), `bind()` (263), `detailNotes` (88) and the
+  modal templates are still inline in `app.js`.
+- [ ] **Q6 remainder.** Browser CSV vs the English-pinned pack diverges by
+  locale; documented, not reconciled.
 
 ## Waiting on a decision
 
-- [ ] **S3 — per-locale i18n lazy-load.** Spike complete; the split is deferred
-      by [ADR-0008](../docs/decisions/0008-i18n-lazy-load-deferred.md). Needs an
-      explicit go/no-go before implementation; the plan is committed at
-      [review/plans/2026-10-18-s3-i18n-lazy-load.md](../review/plans/2026-10-18-s3-i18n-lazy-load.md).
-- [ ] **Rollback risk R1/R3.** The automatic rollback proof compares against the
-      failed candidate's local tree and checks only the primary alias; both are
-      documented in the tabletop and need a follow-up fix.
+- [ ] **S3 — per-locale i18n lazy-load.** Deferred by
+      [ADR-0008](../docs/decisions/0008-i18n-lazy-load-deferred.md); needs an
+      explicit go/no-go. `i18n.js` is ~62% of the first-load budget.
+- [ ] **R1 / R3 — rollback proof.** The automatic proof compares against the
+      failed candidate's local tree and verifies only the primary alias. Both
+      are documented in the tabletop; neither is fixed.

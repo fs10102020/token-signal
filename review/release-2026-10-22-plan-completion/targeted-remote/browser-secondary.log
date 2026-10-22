@@ -1,0 +1,35 @@
+PASS Initial load defers benchmark catalogue downloads
+PASS Initial v4.3.2, five allowance entries, device theme
+PASS Unmetered promotion remains visible but is unranked against finite token rates
+PASS Model names keep the value-grade colors; the effective cost stays plain
+PASS Toolbar chips are intrinsic, chip-scale and keep the 40px desktop floor
+PASS Compact footer, preserved section anchors and hash state across widths
+PASS Section and panel titles follow the compact left-aligned header pattern
+PASS Ranking title, sort and view trigger share the title line, legend on its own row on phones
+PASS Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned wrapped text, single toggle
+PASS Redundant headings removed visually; price, provider and confidence keep accessible names
+PASS Filter fields group like with like: providers, confidence, GLM scenario, then allowance above the checkboxes
+PASS Five-step expansion to total, fewer, collapse, focus and metric reset
+PASS Inclusive budget/premium presets and the sidebar introductory empty state
+PASS Current-offers chip tracks every control it would reset
+PASS High-score chip skips boards without a threshold and keeps working on reviewed benchmarks
+PASS Invalid ranges explain the empty result and recover
+PASS Distinct color key, keyboard isolation and a persistent click filter
+PASS Keyboard overlap list and detail selection
+PASS Comparison retains data-sharing conditions
+PASS Comparison states export CSV and glossary terms open definitions
+PASS Print resets dark tokens to ink-safe paper, keeps table semantics at paper width and produces an A4 PDF
+PASS Legacy URL version and scenario URL compatibility
+PASS Dark theme keeps a single accent shade for fills and boundaries
+PASS Five light palettes keep 4.5:1 text contrast, vivid fills with readable ink and boundaries; appearance persists outside URL
+PASS 320–1440px: no page overflow, visible appearance, chip-scale toolbar, nav breakpoint, filter disclosure
+PASS 200% text setting and zoom-equivalent narrow viewport
+PASS Catalogue and mapping downloads reachable from Score coverage at 390–1440px
+PASS Network refresh failure preserves data, URL and allowance depth
+PASS Malformed refresh is rejected without replacing loaded data
+PASS Confidence cell shows board-mapping confidence and marks filter disagreements with a glossary-backed dagger
+PASS Methodology, coverage and eligibility dialogs
+PASS Fixed chart selection panel follows the active benchmark
+PASS Kimi images load locally
+PASS Ranking and chart report aria-busy while the snapshot loads and clear it after render
+PASS No browser errors or failed local assets

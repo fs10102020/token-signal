@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "Watchlist stars persist on the device with pressed state and no URL leakage",
+    "Watching filters ranking, stats and bars, and un-starring updates in place",
+    "Watched offers missing from the snapshot get an explanation",
+    "Empty-state and toolbar resets leave the watching view instead of dead-ending it",
+    "Saved views capture filters, apply exactly and survive reload",
+    "Duplicate names are rejected and views can be deleted",
+    "Export, confirmed clear-all and a validated import round-trip",
+    "Invalid imports are rejected without replacing stored records",
+    "Detail-dialog watch button stays in sync with the ranking star",
+    "Budget presets are editable, validated and persisted per device",
+    "Mobile active-filter chips and section resets restore defaults",
+    "Ranking view menu hides columns, changes density, sticks headers and copies rows",
+    "Sharing stays honest about watchlists and oversized links",
+    "Ranking view menu opens inside the card below its header trigger",
+    "Opening Views does not shift the page sideways"
+  ],
+  "failures": [],
+  "errors": []
+}

@@ -1,0 +1,20 @@
+{
+  "base": "https://token-signal.vercel.app",
+  "checks": [
+    "all twelve locales carry identical key sets and every page hook resolves",
+    "toggle flips html lang, persists and round-trips through ?lang=",
+    "zh mode renders Chinese on every surface with 亿/万 token units",
+    "all twelve locales keep the 390px phone card labels and geometry",
+    "de coding board labels its phone card from the German dictionary",
+    "ar and ur flip the document to rtl and LTR locales stay ltr",
+    "ar/ur mirror glyph gutters, chevrons, view-menu and heading chrome",
+    "ar/ur strip panning is direction-aware with matching edge masks",
+    "ar/ur keep the ltr-pinned plot with stable svg text geometry",
+    "active-filter label follows all twelve locales without doc-lang churn",
+    "the English first paint downloads no locale chunk",
+    "switching language fetches exactly the one chunk it needs",
+    "a locale chunk that cannot be fetched falls back to English"
+  ],
+  "failures": [],
+  "errors": []
+}

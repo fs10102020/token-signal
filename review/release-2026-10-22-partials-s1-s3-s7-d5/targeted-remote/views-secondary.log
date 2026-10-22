@@ -1,0 +1,15 @@
+PASS Watchlist stars persist on the device with pressed state and no URL leakage
+PASS Watching filters ranking, stats and bars, and un-starring updates in place
+PASS Watched offers missing from the snapshot get an explanation
+PASS Empty-state and toolbar resets leave the watching view instead of dead-ending it
+PASS Saved views capture filters, apply exactly and survive reload
+PASS Duplicate names are rejected and views can be deleted
+PASS Export, confirmed clear-all and a validated import round-trip
+PASS Invalid imports are rejected without replacing stored records
+PASS Detail-dialog watch button stays in sync with the ranking star
+PASS Budget presets are editable, validated and persisted per device
+PASS Mobile active-filter chips and section resets restore defaults
+PASS Ranking view menu hides columns, changes density, sticks headers and copies rows
+PASS Sharing stays honest about watchlists and oversized links
+PASS Ranking view menu opens inside the card below its header trigger
+PASS Opening Views does not shift the page sideways

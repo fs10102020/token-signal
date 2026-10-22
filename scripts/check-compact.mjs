@@ -58,12 +58,14 @@ try{
     const hover=await p.locator('.toolbar .button').first().evaluate(el=>{
       const cs=getComputedStyle(el),probe=document.createElement('i');
       probe.style.color='var(--accent)';document.body.append(probe);const accent=getComputedStyle(probe).color;probe.remove();
-      const line=document.createElement('i');line.style.color='var(--line)';document.body.append(line);const lineColor=getComputedStyle(line).color;line.remove();
+      // Interactive boundaries read --control-line since U5; --line stays for
+      // decorative rules, so probe the token the control actually uses.
+      const line=document.createElement('i');line.style.color='var(--control-line)';document.body.append(line);const lineColor=getComputedStyle(line).color;line.remove();
       return {color:cs.color,background:cs.backgroundColor,border:cs.borderTopColor,accent,line:lineColor};
     });
     assert.equal(hover.color,hover.accent,`toolbar hover should use accent text: ${JSON.stringify(hover)}`);
     assert.equal(hover.background,'rgba(0, 0, 0, 0)',`toolbar hover should not add a fill: ${JSON.stringify(hover)}`);
-    assert.equal(hover.border,hover.line,`toolbar hover should keep the resting line border: ${JSON.stringify(hover)}`);
+    assert.equal(hover.border,hover.line,`toolbar hover should keep the resting control border: ${JSON.stringify(hover)}`);
   });
   await check('Allowance rows keep a compact natural rhythm beside either chart size',async p=>{
     for(const expanded of [false,true]){

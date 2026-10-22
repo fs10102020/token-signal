@@ -1,0 +1,312 @@
+{
+  "generatedAt": "2026-10-18T06:22:04.714Z",
+  "revision": {
+    "head": "95dd9fd",
+    "i18nBytes": 718688
+  },
+  "firstLoad": [
+    {
+      "file": "app-core.js",
+      "raw": 3734,
+      "gzip": 1612,
+      "gzip9": 1606,
+      "brotli": 1385
+    },
+    {
+      "file": "app.js",
+      "raw": 162366,
+      "gzip": 50280,
+      "gzip9": 49755,
+      "brotli": 42334
+    },
+    {
+      "file": "chart.js",
+      "raw": 6627,
+      "gzip": 2899,
+      "gzip9": 2855,
+      "brotli": 2541
+    },
+    {
+      "file": "i18n.js",
+      "raw": 718688,
+      "gzip": 184966,
+      "gzip9": 183187,
+      "brotli": 127483
+    },
+    {
+      "file": "index.html",
+      "raw": 33643,
+      "gzip": 8577,
+      "gzip9": 8478,
+      "brotli": 6986
+    },
+    {
+      "file": "model.js",
+      "raw": 34834,
+      "gzip": 11082,
+      "gzip9": 10980,
+      "brotli": 9800
+    },
+    {
+      "file": "providers.js",
+      "raw": 1447,
+      "gzip": 632,
+      "gzip9": 632,
+      "brotli": 551
+    },
+    {
+      "file": "styles.css",
+      "raw": 72739,
+      "gzip": 15637,
+      "gzip9": 15577,
+      "brotli": 13373
+    },
+    {
+      "file": "views.js",
+      "raw": 5180,
+      "gzip": 1761,
+      "gzip9": 1753,
+      "brotli": 1495
+    }
+  ],
+  "firstLoadTotal": {
+    "raw": 1039258,
+    "gzip": 277446,
+    "gzip9": 274823,
+    "brotli": 205948
+  },
+  "i18n": {
+    "file": "i18n.js",
+    "raw": 718688,
+    "gzip": 184966,
+    "gzip9": 183187,
+    "brotli": 127483,
+    "shareOfFirstLoad": {
+      "rawPct": 69.2,
+      "gzipPct": 66.7,
+      "brotliPct": 61.9
+    },
+    "core": {
+      "raw": 7136,
+      "gzip": 2906,
+      "brotli": 2452
+    },
+    "locales": [
+      {
+        "code": "en",
+        "startLine": 164,
+        "endLine": 907,
+        "raw": 46114,
+        "gzip": 14037,
+        "gzip9": 13983,
+        "brotli": 11842,
+        "keys": 669
+      },
+      {
+        "code": "zh-CN",
+        "startLine": 908,
+        "endLine": 1613,
+        "raw": 43270,
+        "gzip": 14573,
+        "gzip9": 14204,
+        "brotli": 12029,
+        "keys": 669
+      },
+      {
+        "code": "es",
+        "startLine": 1614,
+        "endLine": 2285,
+        "raw": 51747,
+        "gzip": 15040,
+        "gzip9": 15007,
+        "brotli": 13077,
+        "keys": 669
+      },
+      {
+        "code": "hi",
+        "startLine": 2286,
+        "endLine": 2957,
+        "raw": 83804,
+        "gzip": 16292,
+        "gzip9": 16270,
+        "brotli": 13743,
+        "keys": 669
+      },
+      {
+        "code": "ar",
+        "startLine": 2958,
+        "endLine": 3629,
+        "raw": 62341,
+        "gzip": 16037,
+        "gzip9": 15912,
+        "brotli": 13608,
+        "keys": 669
+      },
+      {
+        "code": "bn",
+        "startLine": 3630,
+        "endLine": 4301,
+        "raw": 82786,
+        "gzip": 15792,
+        "gzip9": 15766,
+        "brotli": 13634,
+        "keys": 669
+      },
+      {
+        "code": "pt-BR",
+        "startLine": 4302,
+        "endLine": 4973,
+        "raw": 50116,
+        "gzip": 14943,
+        "gzip9": 14910,
+        "brotli": 13171,
+        "keys": 669
+      },
+      {
+        "code": "ru",
+        "startLine": 4974,
+        "endLine": 5660,
+        "raw": 70477,
+        "gzip": 17512,
+        "gzip9": 17403,
+        "brotli": 14793,
+        "keys": 684
+      },
+      {
+        "code": "ur",
+        "startLine": 5661,
+        "endLine": 6332,
+        "raw": 64200,
+        "gzip": 15673,
+        "gzip9": 15534,
+        "brotli": 13421,
+        "keys": 669
+      },
+      {
+        "code": "id",
+        "startLine": 6333,
+        "endLine": 7004,
+        "raw": 47775,
+        "gzip": 13967,
+        "gzip9": 13938,
+        "brotli": 12367,
+        "keys": 669
+      },
+      {
+        "code": "de",
+        "startLine": 7005,
+        "endLine": 7676,
+        "raw": 49723,
+        "gzip": 15174,
+        "gzip9": 15134,
+        "brotli": 13501,
+        "keys": 669
+      },
+      {
+        "code": "ja",
+        "startLine": 7677,
+        "endLine": 8347,
+        "raw": 59187,
+        "gzip": 15723,
+        "gzip9": 15482,
+        "brotli": 13481,
+        "keys": 669
+      }
+    ],
+    "localeTotals": {
+      "raw": 711540,
+      "gzip": 184763,
+      "gzip9": 183543,
+      "brotli": 158667
+    },
+    "enOnly": {
+      "raw": 53250,
+      "gzip": 16943,
+      "brotli": 14294
+    },
+    "enOnlyShareOfFirstLoad": {
+      "rawPct": 5.1,
+      "gzipPct": 6.1,
+      "brotliPct": 6.9
+    },
+    "savingsIfEnOnly": {
+      "raw": 665438,
+      "gzip": 168023,
+      "brotli": 113189
+    },
+    "perLocaleFirstVisit": [
+      {
+        "code": "en",
+        "raw": 53250,
+        "gzip": 16943,
+        "brotli": 14294
+      },
+      {
+        "code": "zh-CN",
+        "raw": 96520,
+        "gzip": 31516,
+        "brotli": 26323
+      },
+      {
+        "code": "es",
+        "raw": 104997,
+        "gzip": 31983,
+        "brotli": 27371
+      },
+      {
+        "code": "hi",
+        "raw": 137054,
+        "gzip": 33235,
+        "brotli": 28037
+      },
+      {
+        "code": "ar",
+        "raw": 115591,
+        "gzip": 32980,
+        "brotli": 27902
+      },
+      {
+        "code": "bn",
+        "raw": 136036,
+        "gzip": 32735,
+        "brotli": 27928
+      },
+      {
+        "code": "pt-BR",
+        "raw": 103366,
+        "gzip": 31886,
+        "brotli": 27465
+      },
+      {
+        "code": "ru",
+        "raw": 123727,
+        "gzip": 34455,
+        "brotli": 29087
+      },
+      {
+        "code": "ur",
+        "raw": 117450,
+        "gzip": 32616,
+        "brotli": 27715
+      },
+      {
+        "code": "id",
+        "raw": 101025,
+        "gzip": 30910,
+        "brotli": 26661
+      },
+      {
+        "code": "de",
+        "raw": 102973,
+        "gzip": 32117,
+        "brotli": 27795
+      },
+      {
+        "code": "ja",
+        "raw": 112437,
+        "gzip": 32666,
+        "brotli": 27775
+      }
+    ]
+  }
+}

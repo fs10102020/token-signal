@@ -1,0 +1,179 @@
+{
+  "base": "http://127.0.0.1:3123",
+  "generatedAt": "2026-10-18T06:07:11.062Z",
+  "checks": [
+    {
+      "name": "en: no per-locale module requested",
+      "ok": true,
+      "detail": "[\"/i18n.js\"]"
+    },
+    {
+      "name": "en: only i18n.js core requested",
+      "ok": true,
+      "detail": "[\"/i18n.js\"]"
+    },
+    {
+      "name": "en: English title rendered",
+      "ok": true,
+      "detail": "Token Signal — Intelligence, priced clearly."
+    },
+    {
+      "name": "en: html lang is en",
+      "ok": true,
+      "detail": "en"
+    },
+    {
+      "name": "en: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "en: no idle prefetch of other locales",
+      "ok": true,
+      "detail": "[\"/i18n.js\"]"
+    },
+    {
+      "name": "zh switch: locale module fetched once",
+      "ok": true,
+      "detail": "[\"/i18n.js\",\"/i18n/zh-CN.js\"]"
+    },
+    {
+      "name": "zh switch: locale response 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "zh switch: Chinese heading rendered",
+      "ok": true,
+      "detail": "浏览订阅"
+    },
+    {
+      "name": "zh switch: html lang is zh-CN",
+      "ok": true,
+      "detail": "zh-CN"
+    },
+    {
+      "name": "zh switch: no other locale fetched",
+      "ok": true,
+      "detail": "[\"/i18n.js\",\"/i18n/zh-CN.js\"]"
+    },
+    {
+      "name": "zh switch: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ar deep link: ar module requested",
+      "ok": true,
+      "detail": "[\"/i18n.js\",\"/i18n/ar.js\"]"
+    },
+    {
+      "name": "ar deep link: only ar requested",
+      "ok": true,
+      "detail": "[\"/i18n.js\",\"/i18n/ar.js\"]"
+    },
+    {
+      "name": "ar deep link: html dir is rtl",
+      "ok": true,
+      "detail": "rtl"
+    },
+    {
+      "name": "ar deep link: html lang is ar",
+      "ok": true,
+      "detail": "ar"
+    },
+    {
+      "name": "ar deep link: Arabic heading rendered",
+      "ok": true,
+      "detail": "استكشف الاشتراكات"
+    },
+    {
+      "name": "ar deep link: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked es: falls back to English title",
+      "ok": true,
+      "detail": "Token Signal — Intelligence, priced clearly."
+    },
+    {
+      "name": "blocked es: html lang falls back to en",
+      "ok": true,
+      "detail": "en"
+    },
+    {
+      "name": "blocked es: picker reflects en",
+      "ok": true,
+      "detail": "en"
+    },
+    {
+      "name": "blocked es: no uncaught page error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "evidence": {
+    "en": {
+      "title": "Token Signal — Intelligence, priced clearly.",
+      "heading": "Explore subscriptions",
+      "htmlLang": "en",
+      "langSelect": "en",
+      "i18nRequests": [
+        "/i18n.js"
+      ],
+      "resources": [
+        {
+          "name": "/i18n.js",
+          "transfer": 54394,
+          "encoded": 54094,
+          "decoded": 54094
+        }
+      ]
+    },
+    "zhSwitch": {
+      "status": 200,
+      "title": "Token Signal — 智能，明码标价。",
+      "heading": "浏览订阅",
+      "htmlLang": "zh-CN",
+      "dir": "ltr",
+      "langSelect": "zh-CN",
+      "i18nRequests": [
+        "/i18n.js",
+        "/i18n/zh-CN.js"
+      ],
+      "resources": [
+        {
+          "name": "/i18n.js",
+          "transfer": 54394,
+          "encoded": 54094,
+          "decoded": 54094
+        },
+        {
+          "name": "/i18n/zh-CN.js",
+          "transfer": 43697,
+          "encoded": 43397,
+          "decoded": 43397
+        }
+      ]
+    },
+    "ar": {
+      "title": "Token Signal — الذكاء بأسعار واضحة.",
+      "heading": "استكشف الاشتراكات",
+      "htmlLang": "ar",
+      "dir": "rtl",
+      "langSelect": "ar",
+      "i18nRequests": [
+        "/i18n.js",
+        "/i18n/ar.js"
+      ]
+    },
+    "esBlocked": {
+      "title": "Token Signal — Intelligence, priced clearly.",
+      "htmlLang": "en",
+      "langSelect": "en",
+      "heading": "Explore subscriptions"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+ .vercelignore               |    1 +
+ app.js                      |   23 +-
+ i18n.js                     | 7461 +------------------------------------------
+ i18n/ar.js                  |  673 ++++
+ i18n/bn.js                  |  673 ++++
+ i18n/de.js                  |  673 ++++
+ i18n/es.js                  |  673 ++++
+ i18n/hi.js                  |  673 ++++
+ i18n/id.js                  |  673 ++++
+ i18n/ja.js                  |  673 ++++
+ i18n/pt-BR.js               |  673 ++++
+ i18n/ru.js                  |  688 ++++
+ i18n/ur.js                  |  673 ++++
+ i18n/zh-CN.js               |  707 ++++
+ scripts/build-standalone.py |   12 +-
+ sw.js                       |    1 +
+ tests/sw.test.mjs           |    1 +
+ 17 files changed, 7500 insertions(+), 7451 deletions(-)

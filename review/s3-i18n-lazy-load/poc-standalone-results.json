@@ -1,0 +1,46 @@
+{
+  "html": "/tmp/s3-standalone-poc.html",
+  "results": {
+    "en": {
+      "title": "Token Signal — Intelligence, priced clearly.",
+      "heading": "Explore subscriptions",
+      "htmlLang": "en",
+      "dir": "ltr",
+      "langSelect": "en",
+      "rows": 5,
+      "localeRequests": [],
+      "errors": []
+    },
+    "zh": {
+      "title": "Token Signal — 智能，明码标价。",
+      "heading": "浏览订阅",
+      "htmlLang": "zh-CN",
+      "dir": "ltr",
+      "langSelect": "zh-CN",
+      "rows": 5,
+      "localeRequests": [],
+      "errors": []
+    },
+    "ja": {
+      "title": "Token Signal — インテリジェンスを、明快な価格で。",
+      "heading": "サブスクリプションを探す",
+      "htmlLang": "ja",
+      "dir": "ltr",
+      "langSelect": "ja",
+      "rows": 5,
+      "localeRequests": [],
+      "errors": []
+    },
+    "ar": {
+      "title": "Token Signal — الذكاء بأسعار واضحة.",
+      "heading": "استكشف الاشتراكات",
+      "htmlLang": "ar",
+      "dir": "rtl",
+      "langSelect": "ar",
+      "rows": 5,
+      "localeRequests": [],
+      "errors": []
+    }
+  },
+  "failures": []
+}

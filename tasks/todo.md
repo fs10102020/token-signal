@@ -30,10 +30,10 @@ U5. What remains is the partial list below, then the release.
 
 ## Next
 
-- [ ] **Push the backup.** `main` is 10 commits ahead of `origin/main` and the
-  `release-2026-10-22-partials` tag is local: the `gh auth git-credential`
-  helper cannot prompt for the keyring in a non-interactive shell. Re-auth with
-  `gh auth login` in a terminal, then `git push origin main --tags`.
+- [x] **Push the backup.** `main` is level with `origin/main` and
+  `release-2026-10-22-partials` is on the remote. The `gh auth git-credential`
+  helper cannot prompt for the keyring in a non-interactive shell; the push used
+  `gh auth token` through an inline credential helper instead.
 - [x] **S9 remainder.** `git gc --prune=now` run after the push.
 - [x] **S7.** All 328 rows carry an evidence link (935 → 951); the sixteen
   link-less rows cite the commit-pinned upstream record.

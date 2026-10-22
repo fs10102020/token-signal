@@ -125,9 +125,15 @@ function applyRankingView(){
 async function copyRow(id){
   const p=rowFor(id);if(!p)return;
   const text=[p.display,p.plan,`$${p.price_usd}/mo`,p.unmetered?t('row.unmetered'):`${precise(costOf(p,state))}/1M`,tokens(allowanceOf(p,state))].join(' | ');
+  let copied=true;
   try{await navigator.clipboard.writeText(text);}
-  catch{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');document.body.append(ta);ta.select();try{document.execCommand('copy');}finally{ta.remove();}}
-  toast(t('toast.rowCopied'));
+  catch{
+    // The execCommand fallback returns false when the browser refuses it, so a
+    // silent failure must not still claim success.
+    const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');document.body.append(ta);ta.select();
+    try{copied=document.execCommand('copy')===true;}catch{copied=false;}finally{ta.remove();}
+  }
+  toast(t(copied?'toast.rowCopied':'toast.copyFailed'));
 }
 let resultsTimer;
 let plot=null;

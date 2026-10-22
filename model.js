@@ -342,7 +342,6 @@ export function conditionsFor(p, asOf=new Date()){
   return out;
 }
 export const rowFlags=(p,asOf)=>conditionsFor(p,asOf).map(c=>c.label);
-export const rowFlag=p=>rowFlags(p)[0]||'';
 export function workloadBasis(p){
   if(p.unmetered)return t('basis.unmetered');
   return ({standard:t('basis.standard'),anthropic:t('basis.anthropic'),lowCache:t('basis.lowCache'),measured:t('basis.measured')})[p.workload]||t('basis.none');

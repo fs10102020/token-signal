@@ -875,3 +875,19 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .scatter-panel, .efficiency-panel { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* color-mix() needs Chromium 111+ / Safari 16.2+. Without it every mixed colour
+   above is invalid at computed-value time, so a tinted chip or control border
+   would fall back to transparent and disappear. These are the nearest solid
+   tokens, and tests/css-fallbacks.test.mjs fails if a new color-mix() rule
+   arrives without a fallback here. */
+@supports not (background: color-mix(in srgb, red, blue)) {
+  :root, :root[data-theme=light] { --tint: var(--panel2); }
+  .button.danger { border-color: var(--bad); }
+  .model-chip { background: var(--panel); }
+  .model-chip.frontier-label { border-color: var(--accent); }
+  .label-dot { background: var(--accent-fill); box-shadow: none; }
+  #label-lock { border-color: var(--muted); }
+  #label-lock[aria-pressed="true"] { border-color: var(--accent); }
+  .stats-card { border-color: var(--line); }
+}

@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { deriveDeployFiles } from './lib/deploy-files.mjs';
 import { repoRoot, stamp, buildTargetedRemote } from './lib/qa.mjs';
-import { archiveCandidate } from './lib/receipts.mjs';
+import { archiveCandidate, releaseReceipt } from './lib/receipts.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -129,8 +129,9 @@ try {
     '--base', 'https://token-signal.vercel.app',
     '--output', path.join(receiptDir, 'rollback'),
   ]);
-  fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify({
+  fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify(releaseReceipt({
     ok: false,
+    releasedAt: new Date().toISOString(),
     candidateId,
     candidateUrl,
     previous,
@@ -138,7 +139,7 @@ try {
     candidateManifest: 'candidate.json',
     targetedRemote: remoteBlockFrom(path.join(receiptDir, 'production', 'verification.json')),
     error: error.message,
-  }, null, 2));
+  }), null, 2));
   throw error;
 }
 
@@ -157,7 +158,7 @@ const remoteText = evidence => {
   const crashed = evidence.totals.suiteCrashed || 0;
   return `${evidence.totals.suitePass} ${label}${set}, ${evidence.totals.suiteFail} failed${crashed ? `, ${crashed} crashed` : ''}`;
 };
-const receipt = {
+const receipt = releaseReceipt({
   ok: true,
   releasedAt: new Date().toISOString(),
   deploymentId: candidateId,
@@ -170,7 +171,10 @@ const receipt = {
   candidate: candidateEvidence.totals,
   production: productionEvidence.totals,
   targetedRemote,
-};
+  // A clean release restores nothing; the field stays in the schema so every
+  // receipt answers "what happened on rollback" without a missing key.
+  rolledBackTo: null,
+});
 fs.writeFileSync(path.join(receiptDir, 'release.json'), JSON.stringify(receipt, null, 2));
 fs.writeFileSync(path.join(receiptDir, 'release-report.md'), [
   `# Release report — ${topic} (${new Date().toISOString().slice(0, 10)})`,

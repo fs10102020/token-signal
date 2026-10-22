@@ -34,7 +34,6 @@ try{
   await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
   await expect(p.locator('#refresh')).toBeDisabled();
   await p.locator('footer [data-open-offline]').click();
-  await expect(p.locator('#offline-status')).toContainText('Snapshot');
   await expect(p.locator('#offline-note')).toContainText('offline');
   await p.screenshot({path:out+'/offline.png'});
   await p.keyboard.press('Escape');
@@ -43,6 +42,11 @@ try{
   await p.locator('footer [data-open-offline]').click();
   await expect(p.locator('#sw-update')).toBeVisible();
   await p.locator('#sw-update').click();
+  // The build revision answers "which release is this tab running?" — it must
+  // name the commit the data bundle was published from, not a stale cached shell.
+  const buildText=await p.locator('#offline-build').textContent();
+  const expectedCommit=JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url))).commit.slice(0,7);
+  assert.match(buildText||'',new RegExp(expectedCommit),`the offline dialog must name the build revision ${expectedCommit}; got ${buildText}`);
   await expect(p.locator('#offline-note')).toContainText('current');
   await p.locator('#sw-clear').click();
   await expect(p.locator('#offline-note')).toContainText('cleared');

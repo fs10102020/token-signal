@@ -46,8 +46,14 @@ try{
   const links=p.locator('#detail-evidence details.evidence-fold').first();
   await links.locator('summary').click();
   await expect(links).toContainText('devin-swe2-round1-2026-09-12.json');
-  const href=await links.locator('a').first().getAttribute('href');
-  assert.match(href,/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/5262576201a2d5b02c3cec79845ed85aecf97401\/data\//);
+  // A fold can cite more than one upstream surface (the Devin promo cites the
+  // vendor's billing doc as well as the pinned dataset), so assert the pinned
+  // revision is present somewhere in the fold instead of pinning the first link.
+  const hrefs=await links.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+  assert.ok(hrefs.length>=1,'the evidence fold lists at least one link');
+  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/5262576201a2d5b02c3cec79845ed85aecf97401\/data\//.test(h));
+  assert.ok(pinned.length>=1,`at least one evidence link is pinned to the upstream revision; got ${JSON.stringify(hrefs)}`);
+  assert.equal(hrefs.filter(h=>!/^https:\/\//.test(String(h))).length,0,'every evidence link is an absolute https URL, never a scheme-less href');
   assert.equal(await links.locator('a[target="_blank"][rel="noopener noreferrer"]').count(),await links.locator('a').count(),'every evidence link is external-safe');
   await p.keyboard.press('Escape');
   ok('Evidence folds list per-point links pinned to the upstream revision');

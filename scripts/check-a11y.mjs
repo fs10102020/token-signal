@@ -272,7 +272,56 @@ try{
     }
   });
 
-  // 10. Reflow at 320px and 200% text.
+  // 10. Control boundaries and the non-color grade marker: WCAG 1.4.11 wants a
+  // 3:1 boundary on interactive controls, and 1.4.1 forbids color-only meaning.
+  await check('contrast: control boundaries reach 3:1 and grade carries a shape, not only a color',async p=>{
+    for(const theme of ['dark','light']){
+      await p.locator('#theme-mode').selectOption(theme);
+      await p.waitForTimeout(120);
+      const result=await p.evaluate(()=>{
+        const norm=v=>{v=String(v).trim();
+          if(v.startsWith('#')){const h=(v.length===4?[...v.slice(1)].map(c=>c+c).join(''):v.slice(1)).match(/[\da-f]{2}/gi);return h?h.map(x=>parseInt(x,16)/255):[0,0,0];}
+          if(v.startsWith('rgb'))return v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255);
+          if(v.startsWith('color(srgb'))return v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x>1?x/255:x);
+          return[0,0,0];};
+        const lum=c=>norm(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+        const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+        const bgOf=el=>{let n=el;while(n){const c=getComputedStyle(n).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c;n=n.parentElement;}return '#ffffff';};
+        const failures=[];
+        for(const sel of ['input#search','select#benchmark','.button','.chip:not(.active)','.fee-band:not(.active)','.icon-button']){
+          const el=document.querySelector(sel);if(!el)continue;
+          const s=getComputedStyle(el);if(parseFloat(s.borderTopWidth)===0)continue;
+          // A selected chip may drop its boundary because the tinted fill is the
+          // boundary; an unselected control must keep a visible one.
+          if(s.borderTopColor==='rgba(0, 0, 0, 0)'){failures.push(`${sel} has no visible boundary`);continue;}
+          // A boundary must be distinguishable from what it sits on and from the
+          // fill it encloses; the weaker of the two ratios is the real one.
+          const ratio=Math.min(pair(s.borderTopColor,bgOf(el)),pair(s.borderTopColor,bgOf(el.parentElement||el)));
+          if(ratio<3)failures.push(`${sel} boundary ${ratio.toFixed(2)}:1`);
+        }
+        const activeFee=document.querySelector('.fee-band.active');
+        if(activeFee){const s=getComputedStyle(activeFee);if(s.backgroundColor==='rgba(0, 0, 0, 0)')failures.push('the selected fee band has neither boundary nor fill');}
+        const marks=[...document.querySelectorAll('.grade-mark')];
+        const graded=[...document.querySelectorAll('.model-name')].filter(n=>/value-(great|okay|poor)/.test(n.className)).length;
+        // A single view renders one grade (grade is relative to the current
+        // selection), so test the stylesheet's three treatments directly.
+        const probe=document.createElement('div');probe.style.display='none';document.body.append(probe);
+        const treatments=new Set();
+        for(const g of ['great','okay','poor']){
+          const s=document.createElement('span');s.className=`grade-mark grade-mark-${g}`;probe.append(s);
+          const c=getComputedStyle(s);treatments.add(`${c.borderTopWidth}|${c.backgroundImage}|${c.backgroundColor}`);
+        }
+        probe.remove();
+        return{failures,marks:marks.length,graded,shapes:treatments.size};
+      });
+      assert.deepEqual(result.failures,[],`${theme}: ${JSON.stringify(result.failures)}`);
+      assert.ok(result.graded>0,'fixture precondition: graded rows are rendered');
+      assert.equal(result.marks,result.graded,'every graded row carries a non-color marker');
+      assert.equal(result.shapes,3,`the three grades differ in shape, got ${result.shapes} distinct treatments`);
+    }
+  });
+
+  // 11. Reflow at 320px and 200% text.
   await check('reflow: 320px and 200% text keep five landmarks without horizontal scrolling',async p=>{
     for(const [width,zoom] of [[320,1],[720,1]]){
       await p.setViewportSize({width,height:900});

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {normalize,selectRows,scoreOf,costOf,defaults} from '../model.js';
+import { UPSTREAM_ADOPTED_CSV } from './generate-downloads.mjs';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
@@ -21,6 +22,16 @@ try{
   const data=await (await context.request.get(base+'/data/points.json')).json();
   const meta=await (await context.request.get(base+'/data/meta.json')).json();
   const all=normalize(data,meta);
+  // Every adopted row carries at least one evidence link and every link is an
+  // absolute https URL, so no fold can ever render a dead or scheme-less href.
+  const bundle=await (await context.request.get(base+'/data/downloads/adopted.json')).json();
+  const bundleEntries=Object.entries(bundle.entries);
+  assert.equal(bundleEntries.length,328,'the evidence bundle carries every adopted row');
+  for(const [id,entry] of bundleEntries){
+    assert.ok(entry.evidence&&entry.evidence.length>=1,`${id} carries no evidence link`);
+    for(const link of entry.evidence)assert.match(link.url,/^https:\/\//,`${id} has a scheme-less evidence link: ${link.url}`);
+  }
+  ok(`All ${bundleEntries.length} adopted rows carry an absolute https evidence link`);
   const unmatchedCount=state=>selectRows(all,state).rows.filter(p=>!(scoreOf(p,state)!=null&&costOf(p,state)>0)).length;
   await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
 
@@ -37,6 +48,13 @@ try{
   await expect(original).not.toHaveAttribute('open','');
   await original.locator('summary').click();
   await expect(original).toContainText('未折算');
+  // This row's own notes name no vendor page, so its fold carries the
+  // commit-pinned upstream record it was adopted from instead of nothing.
+  await expect(folds).toHaveCount(2);
+  const adoptedFold=p.locator('#detail-evidence details.evidence-fold').first();
+  await adoptedFold.locator('summary').click();
+  const adoptedHrefs=await adoptedFold.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+  assert.deepEqual(adoptedHrefs,[`${UPSTREAM_ADOPTED_CSV}`],'the link-less row cites the pinned upstream record');
   ok('Detail evidence shows the English decision note with the original record folded away');
 
   await p.keyboard.press('Escape');

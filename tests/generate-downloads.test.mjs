@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { evidenceFor, upstreamFrom, UPSTREAM } from '../scripts/generate-downloads.mjs';
+import { evidenceFor, evidenceForRow, upstreamFrom, UPSTREAM, UPSTREAM_ADOPTED_CSV } from '../scripts/generate-downloads.mjs';
 
 const urls = links => links.map(link => link.url);
 const VENDOR_RECORD = new URL('../data/vendor/real-api-pricing-5262576/research-files.json', import.meta.url);
 const upstream = upstreamFrom(JSON.parse(fs.readFileSync(VENDOR_RECORD, 'utf8')));
+const read = relative => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 
 test('scheme-less documentation citations become https links', () => {
   assert.deepEqual(urls(evidenceFor('platform.claude.com/docs/en/about-claude/pricing', [])),
@@ -53,4 +54,55 @@ test('the pack cites the upstream revision recorded in the vendored snapshot', (
   // links keep the owner and revision the vendored record states. The runtime
   // owner is canonical (Fei2411); GitHub redirects the retired path.
   assert.deepEqual(UPSTREAM, upstream);
+});
+
+test('a row whose notes name no URL still resolves to the pinned upstream record', () => {
+  const links = evidenceForRow('面板周额度未知，三轮联网均无；未折算：AA 占位值，无实测样本', []);
+  assert.deepEqual(links, [{
+    label: 'data/adopted.csv',
+    url: UPSTREAM_ADOPTED_CSV,
+  }]);
+  assert.match(UPSTREAM_ADOPTED_CSV, /^https:\/\/github\.com\/Fei2411\/real-api-pricing\/blob\/[0-9a-f]{40}\/data\/adopted\.csv$/);
+});
+
+test("a row's own source URL is kept and the upstream record is not forced on it", () => {
+  const links = evidenceForRow('see https://docs.x.ai for the pricing', []);
+  assert.deepEqual(urls(links), ['https://docs.x.ai']);
+});
+
+test('the upstream record is not duplicated when the row already cites one', () => {
+  const links = evidenceForRow('see chatgpt-quotas-round5', ['chatgpt-quotas-round5.json']);
+  assert.equal(links.length, 1);
+  assert.match(links[0].url, /data\/research\/chatgpt-quotas-round5\.json$/);
+});
+
+test('every adopted entry carries an absolute https evidence link', () => {
+  const adopted = read('../data/downloads/adopted.json');
+  const entries = Object.entries(adopted.entries);
+  assert.equal(entries.length, 328);
+  for (const [id, entry] of entries) {
+    assert.ok(Array.isArray(entry.evidence) && entry.evidence.length >= 1, `${id} has no evidence link`);
+    for (const link of entry.evidence) {
+      assert.match(link.url, /^https:\/\//, `${id} has a scheme-less evidence link: ${link.url}`);
+    }
+  }
+});
+
+test('every link in the bundle is the row\'s own source or the pinned upstream record', () => {
+  const adopted = read('../data/downloads/adopted.json');
+  const research = read('../data/vendor/real-api-pricing-5262576/research-files.json');
+  for (const [id, entry] of Object.entries(adopted.entries)) {
+    const own = evidenceForRow(`${entry.source} ${entry.decision_note}`, research.files);
+    assert.deepEqual(entry.evidence, own, `${id} carries a link its own record does not support`);
+  }
+});
+
+test('a row that names no source carries the pinned upstream record and no guessed URL', () => {
+  const adopted = read('../data/downloads/adopted.json');
+  const upstreamOnly = Object.entries(adopted.entries)
+    .filter(([, entry]) => entry.evidence.every(link => link.url === UPSTREAM_ADOPTED_CSV));
+  assert.equal(upstreamOnly.length, 16);
+  for (const [id, entry] of upstreamOnly) {
+    assert.deepEqual(entry.evidence, [{ label: 'data/adopted.csv', url: UPSTREAM_ADOPTED_CSV }], `${id} carries a link beyond the upstream record`);
+  }
 });

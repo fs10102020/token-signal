@@ -39,6 +39,12 @@ function readUpstream(root) {
 }
 
 export const UPSTREAM = readUpstream(repoRoot());
+// The pinned upstream adoption record, on the canonical owner. Every bundle
+// row is one line of this file at this revision, so it is the honest fallback
+// for a row whose own notes name no vendor page: the record it was adopted
+// from, not a guessed per-vendor URL.
+const CANONICAL_UPSTREAM_REPO = 'https://github.com/Fei2411/real-api-pricing';
+export const UPSTREAM_ADOPTED_CSV = `${CANONICAL_UPSTREAM_REPO}/blob/${UPSTREAM.commit}/data/adopted.csv`;
 const CJK = /[\u3400-\u9fff]/;
 const URL_RE = /https?:\/\/[^\s<>"'\u3000-\u9fff\uff00-\uffef]+/g;
 // Upstream notes often cite a documentation site without a scheme
@@ -108,6 +114,18 @@ export function evidenceFor(text, researchFiles, upstream = UPSTREAM) {
   return found;
 }
 
+// Evidence for one adopted row. A row whose source and decision note name a
+// vendor page, a documentation site or an upstream research record keeps
+// exactly those links: they are the more specific provenance and are never
+// replaced. A row that names none still has one upstream record - the line it
+// was adopted from in the pinned adoption table - so the fold shows that
+// record instead of nothing. No per-vendor URL is ever guessed for it.
+export function evidenceForRow(text, researchFiles) {
+  const found = evidenceFor(text, researchFiles);
+  if (found.length) return found;
+  return [{ label: 'data/adopted.csv', url: UPSTREAM_ADOPTED_CSV }];
+}
+
 export function buildDownloads(root = repoRoot()) {
   const read = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
   const points = read('data/points.json');
@@ -169,7 +187,7 @@ export function buildDownloads(root = repoRoot()) {
   let evidenceLinks = 0;
   for (const p of points.points) {
     const text = `${p.source || ''} ${p.note || ''}`;
-    const evidence = evidenceFor(text, research.files, upstream);
+    const evidence = evidenceForRow(text, research.files);
     evidenceLinks += evidence.length;
     entries[p.id] = {
       plan_id: String(p.id).split('::')[0],

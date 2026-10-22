@@ -5,6 +5,9 @@
 !/app-core.js
 !/model.js
 !/i18n.js
+# The per-locale dictionary chunks: the page imports one on demand, so they
+# ship with the release but are not part of the first-load graph.
+!/i18n
 !/chart.js
 !/views.js
 !/providers.js

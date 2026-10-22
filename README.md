@@ -44,7 +44,8 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `app-core.js` | Pure chart/ranking helpers extracted from the explorer (unit-tested) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
-| `i18n.js` | Runtime locale dictionary, interpolation, plurals and number/token formatting (12 locales, RTL) |
+| `i18n.js` | Locale runtime: interpolation, plurals, number/token formatting, DOM hooks, document language/direction and the inline English dictionary |
+| `i18n/<code>.js` | The other eleven locale dictionaries, imported on demand (one chunk per language) |
 | `views.js` | Saved views and watchlist logic (pure helpers) |
 | `providers.js` | Device-local provider-file import, validation and merge |
 | `sw.js` | Offline release cache (hosted edition only) |
@@ -96,7 +97,7 @@ The deployed package also carries a `Content-Security-Policy` in **report-only**
 - Accepted i18n limitation: hi, bn, ar and ur render through the platform's system-font fallback. No webfont subsets are bundled; this is the status quo for the dependency-free runtime, not a regression, and bundling Devanagari/Bengali/Arabic faces stays out of scope.
 - Accepted i18n limitation: de and ru text overflow is not reproduced or chased through screenshots; verification is delegated to the T1 locale-geometry extension (same-row/wrap assertions in the worst-case locales instead of en-only width pins).
 - Accepted i18n limitation: display numbers use `Intl` only for the five decimal-comma locales (de, es, id, pt-BR, ru); every other locale keeps the canonical en-US digit and grouping shape, so a locale outside that set sees en-US numerals even though its text is translated. CLI and JSON exports stay canonical en-US, and CSV headers and provenance columns stay English while descriptive cells follow the active interface language. See [ADR-0007](docs/decisions/0007-date-time-and-locale-display.md).
-- Open decision: per-locale i18n lazy-load is deferred, not cancelled ([ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md)); the spike and plan are committed under `review/plans/`.
+- Per-locale i18n lazy loading is shipped: English ships inline with the runtime, the other eleven dictionaries are fetched as one chunk per language when a visitor opens that language ([ADR-0010](docs/decisions/0010-i18n-lazy-load.md)). The first-load graph fell from 284,676 to 116,633 gzip bytes.
 
 ## Documentation
 

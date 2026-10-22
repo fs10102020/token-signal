@@ -19,6 +19,13 @@ const RELEASE_FILES = [
   EVIDENCE_BUNDLE,
 ];
 const CACHEABLE = new Set(RELEASE_FILES);
+// The locale chunks are not part of the precache: only the English core
+// (i18n.js) ships with the release, so a visitor who never leaves English
+// never downloads the other eleven dictionaries. A chunk is fetched
+// network-first and cached on first use, so switching offline keeps working
+// for the locales that were opened before and falls back to English for the
+// rest.
+const LOCALE_CHUNK = /^\/i18n\/[^/]+\.js$/;
 // Data files only change alongside the hash-derived cache name; the rest of the
 // release can change with identical data, so those are revalidated on load.
 const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/') || path === EVIDENCE_BUNDLE));
@@ -64,6 +71,19 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(PREFIX + await releaseId());
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
+    if (LOCALE_CHUNK.test(path)) {
+      try {
+        const fresh = await fetch(request);
+        if (fresh.ok) await cache.put(path, fresh.clone());
+        return fresh;
+      } catch (error) {
+        const cachedChunk = await cache.match(path);
+        if (cachedChunk) return cachedChunk;
+        // No network and no cached copy: the import rejects and the page falls
+        // back to the inline English dictionary.
+        return new Response('locale unavailable', { status: 504, statusText: 'Locale Unavailable' });
+      }
+    }
     const cached = await cache.match(path);
     if (!cached) {
       const response = await fetch(request);

@@ -10,7 +10,7 @@
 // geometry at 390px (including a de coding-board probe).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {messages, LANGS} from '../i18n.js';
+import {messages, LANGS} from '../i18n-all.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-i18n';fs.mkdirSync(out,{recursive:true});
@@ -34,6 +34,23 @@ async function check(name,run){
 }
 const zh=p=>p.locator('#lang-mode').selectOption('zh-CN');
 const hasCJK=s=>/[\u4e00-\u9fff]/.test(s||'');
+// The per-locale chunks: an English first paint must not download any of them,
+// a switch must fetch exactly the one it needs, and a chunk that cannot be
+// fetched must fall back to English instead of leaving the page untranslated.
+// The service worker is blocked here so the chunk request is the page's own:
+// the SW path is covered by tests/sw.test.mjs.
+async function lazyCheck(name,run,{block=[]}={}){
+  const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark',serviceWorkers:'block'});
+  const p=await context.newPage();
+  const requested=[],consoleErrors=[];
+  p.on('request',r=>{const u=new URL(r.url());if(u.origin===new URL(base).origin&&/^\/i18n\/[^/]+\.js$/.test(u.pathname))requested.push(u.pathname);});
+  p.on('pageerror',e=>errors.push(`${name}: ${e.message}`));
+  p.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
+  if(block.length)await p.route(u=>block.includes(new URL(u).pathname),route=>route.abort('failed'));
+  try{await run(p,requested,consoleErrors);ok(name);}
+  catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
+  finally{await context.close();}
+}
 // The four phone-card labels a ranking row must carry for a locale. The score
 // noun is dictionary text rendered uppercase to match the desktop header; the
 // fee/cost labels keep the short historical English strings.
@@ -368,6 +385,47 @@ try{
     });
     assert.equal(mutations,0,'a filter interaction must not rewrite html lang/dir');
   });
+
+  // 10. Per-locale lazy loading: the English first paint must not download a
+  //     locale chunk, a switch must fetch exactly the chunk it needs, and a
+  //     chunk that cannot be fetched must fall back to English with the page
+  //     still fully translated and no uncaught error.
+  await lazyCheck('the English first paint downloads no locale chunk',async(p,requested,consoleErrors)=>{
+    await p.goto(base);
+    await p.waitForSelector('.bar-row');
+    assert.deepEqual(requested,[],`an English visit must not fetch a locale chunk: ${requested.join(', ')}`);
+    assert.equal(await p.locator('html').getAttribute('lang'),'en');
+    assert.deepEqual(consoleErrors,[],`the English first paint must be error free: ${consoleErrors.join(' | ')}`);
+  });
+
+  await lazyCheck('switching language fetches exactly the one chunk it needs',async(p,requested,consoleErrors)=>{
+    await p.goto(base);await p.waitForSelector('.bar-row');
+    await p.locator('#lang-mode').selectOption('zh-CN');
+    await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
+    assert.deepEqual(requested,['/i18n/zh-CN.js'],`expected exactly the zh-CN chunk: ${requested.join(', ')}`);
+    assert.equal(await p.locator('.toolbar .button').first().textContent(),'筛选');
+    await p.locator('#lang-mode').selectOption('ar');
+    await p.waitForFunction(()=>document.documentElement.lang==='ar');
+    assert.deepEqual(requested,['/i18n/zh-CN.js','/i18n/ar.js'],`expected the ar chunk as well: ${requested.join(', ')}`);
+    assert.equal(await p.locator('html').getAttribute('dir'),'rtl','the RTL locale still flips the document');
+    assert.deepEqual(consoleErrors,[],`a locale switch must not log errors: ${consoleErrors.join(' | ')}`);
+  });
+
+  await lazyCheck('a locale chunk that cannot be fetched falls back to English',async(p,requested,consoleErrors)=>{
+    await p.goto(base);await p.waitForSelector('.bar-row');
+    await p.locator('#lang-mode').selectOption('de');
+    // The toast is announced through its text: it may be rendered off-screen,
+    // so visibility is not a reliable signal here.
+    await p.waitForFunction(()=>{const toast=document.querySelector('#toast');return !!toast&&!toast.hidden&&/could not be loaded/i.test(toast.textContent);});
+    assert.deepEqual(requested,['/i18n/de.js'],`the failed locale must still be requested: ${requested.join(', ')}`);
+    assert.equal(await p.locator('html').getAttribute('lang'),'en','the document stays in English');
+    assert.equal(await p.locator('#lang-mode').inputValue(),'en','the picker falls back to English');
+    assert.equal(await p.locator('.toolbar .button').first().textContent(),'Filters','the shell stays translated');
+    const leaked=await p.evaluate(()=>[...document.querySelectorAll('[data-i18n]')].filter(el=>el.textContent===el.dataset.i18n).map(el=>el.dataset.i18n));
+    assert.deepEqual(leaked,[],'a failed locale must not leave raw keys on the page');
+    assert.match(await p.locator('#toast').textContent(),/could not be loaded/i,'the failure is explained to the visitor');
+    assert.ok(consoleErrors.every(text=>/failed to load (module|resource)|error loading/i.test(text)),`only the module load may fail: ${consoleErrors.join(' | ')}`);
+  },{block:['/i18n/de.js']});
 
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({base,checks,failures,errors},null,2));

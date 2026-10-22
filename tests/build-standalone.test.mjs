@@ -66,6 +66,12 @@ test('standalone build: prose intact, guards present, every anchor fires',{skip:
     assert.ok(!body.includes('<!--'),'raw <!-- would flip the script data state');
     assert.ok(!/^export /m.test(body),'top-level export statements survived the strip');
     assert.ok(!/^import /m.test(body),'import lines survived the strip');
+    // 3b. The standalone edition has no network and no service worker, so it
+    //     must inline every locale: the English core plus all eleven chunks.
+    assert.ok(body.includes('const messages = {'),'the inline English dictionary is missing');
+    for (const locale of ['zh-CN','es','hi','ar','bn','pt-BR','ru','ur','id','de','ja']) {
+      assert.ok(body.includes(`registerLocale('${locale}', {`),`the ${locale} dictionary is missing from the standalone bundle`);
+    }
     const modPath=path.join(dir,'bundle.mjs');
     writeFileSync(modPath,body);
     const check=spawnSync(process.execPath,['--check',modPath],{encoding:'utf8'});

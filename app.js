@@ -1,4 +1,4 @@
-import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS,displayNumber,axisTickLabel} from './i18n.js';
+import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS,displayNumber,axisTickLabel,ensureLocale,hasLocale} from './i18n.js';
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues,dateOnly,timeHTML} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
@@ -95,6 +95,10 @@ function applyDocumentLang(){
 function syncLanguage(){
   const target=validLang(state.lang)||'en';
   if(target===getLang())return;
+  // A locale whose chunk is not loaded yet must not be activated: the caller
+  // loads it first, and switching to an unloaded locale would render the
+  // English strings under a foreign <html lang>.
+  if(!hasLocale(target))return;
   setLang(target);
   applyDocumentLang();
   writeStoredLang(target);
@@ -102,16 +106,26 @@ function syncLanguage(){
   rebuildAll();
   populateProviders();
 }
-function initLanguage(){
+async function initLanguage(){
   const params=new URLSearchParams(location.search);
   const stored=readStoredLang();
   // URL ?lang= is authoritative in this tab load; otherwise the device preference.
   if(!params.has('lang')&&stored)state={...state,lang:stored};
-  setLang(validLang(state.lang)||'en');
-  writeStoredLang(getLang());
+  const target=validLang(state.lang)||'en';
+  // English is inline in i18n.js; every other locale is one chunk fetched on
+  // demand. A failed fetch falls back to English instead of leaving the page
+  // half translated, and the requested locale stays remembered for the next load.
+  const loaded=await ensureLocale(target);
+  if(loaded!==target){
+    state={...state,lang:loaded};
+    toast(t('toast.localeFailed'));
+  }
+  setLang(loaded);
+  writeStoredLang(target);
   applyTranslations(document);
   applyDocumentLang();
   const select=$('#lang-mode');if(select)select.value=getLang();
+  return loaded;
 }
 let rankingView=(()=>{const cols={score:true,fee:true,cost:true,tokens:true,confidence:true};try{const raw=JSON.parse(localStorage.getItem('ts-ranking-view')||'{}');for(const key of Object.keys(cols))if(typeof raw?.columns?.[key]==='boolean')cols[key]=raw.columns[key];return{columns:cols,density:raw?.density==='comfortable'?'comfortable':'compact'};}catch{return{columns:cols,density:'compact'};}})();
 function saveRankingView(){try{localStorage.setItem('ts-ranking-view',JSON.stringify(rankingView));}catch{}}
@@ -1328,7 +1342,8 @@ function bind(){
   bindHorizontalPanners();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
   $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,...normalizeFilterValues({[el.name]:value})};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
-  $('#lang-mode')?.addEventListener('change',e=>{apply({lang:e.target.value});announceResults(0);});
+  $('#lang-mode')?.addEventListener('change',async e=>{const target=validLang(e.target.value)||'en';const loaded=await ensureLocale(target);if(loaded!==target){// The chunk could not be fetched: stay in the current language.
+    e.target.value=getLang();toast(t('toast.localeFailed'));return;}apply({lang:target});announceResults(0);});
   $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
   $('#chart-labels').addEventListener('change',e=>apply({labels:e.target.value},false));
   $('#expand-chart').addEventListener('click',()=>apply({expanded:!state.expanded},false));
@@ -1583,7 +1598,7 @@ function bind(){
     if(plot&&Math.abs(scatter.clientWidth-10-plot.W)>1){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderScatter);}
   }).observe(scatter);
   window.addEventListener('scroll',()=>{ix.geometry=null;},{passive:true,capture:true});
-  window.addEventListener('popstate',()=>{state=stateFromURL(location.search);syncLanguage();syncForm();page=1;barsLimit=5;render();});
+  window.addEventListener('popstate',async()=>{const next=stateFromURL(location.search);const target=validLang(next.lang)||'en';const loaded=await ensureLocale(target);if(loaded!==target)toast(t('toast.localeFailed'));state={...next,lang:loaded};syncLanguage();syncForm();page=1;barsLimit=5;render();});
 }
 // Bundled-data integrity: hash the payloads init already fetched against the
 // sidecar manifest before the first render, so the verified bytes are exactly
@@ -1608,7 +1623,7 @@ async function verifyIntegrity(fetched){
 }
 async function init(){
   initTheme();
-  initLanguage();
+  await initLanguage();
   bindFloatingStats();
   // Reserve the chart box before data arrives so loading does not shift the page.
   try{const scatter=$('#scatter');const width=Math.max(240,scatter.clientWidth-10);scatter.style.setProperty('--plot-height',Math.round(Math.max(310,Math.min(410,width*.6)))+'px');}catch{}

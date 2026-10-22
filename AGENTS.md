@@ -21,7 +21,8 @@ Working guide for the repository rooted here. The user's current instructions ov
 | `app-core.js` | Pure helpers extracted from the explorer (unit-tested) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
 | `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
-| `i18n.js` | Twelve-locale dictionary, interpolation, plurals, DOM hooks and document language/direction |
+| `i18n.js` | Locale runtime: interpolation, plurals, DOM hooks, document language/direction and the inline English dictionary |
+| `i18n/<code>.js` | The other eleven locale dictionaries, imported on demand (one chunk per language) |
 | `views.js` | Saved views and watchlist (pure helpers) |
 | `providers.js` | Device-local provider-file import, validation and merge |
 | `sw.js` | Offline release cache (hosted edition only) |
@@ -132,6 +133,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 - Rebuild the standalone (`python3 scripts/build-standalone.py`) after any HTML/CSS/JS/data/asset change and check it in the general and chart suites.
 - Adding a runtime file is a six-place change: the `.vercelignore` allowlist, the `sw.js` `RELEASE_FILES` list, the standalone build's file set, the pinned `RELEASE_FILES` in `tests/sw.test.mjs`, the syntax/required/text lists in `scripts/preflight.mjs`, and `codeFiles` in `scripts/check-performance.mjs`. Nothing cross-checks the last two, so an omission passes silently. Prefer extending an existing module.
 - i18n dictionary changes: edit English first, then run `npm run i18n:check` and `node --test tests/i18n.test.mjs`. `npm run i18n:stats` reports the payload; reviewed locale JSON merges with `node scripts/i18n-tool.mjs merge <locale> <file.json> --write`. Full workflow: `docs/i18n.md`.
+- The locale dictionaries live in `i18n/<code>.js`, one chunk per language, and are fetched on demand; `i18n.js` carries the runtime plus the inline English dictionary ([ADR-0010](docs/decisions/0010-i18n-lazy-load.md)). `scripts/split-i18n.mjs` owns that layout: `--check` verifies the checked-in chunks, `--split` regenerates them from a monolithic dictionary and `--join` rebuilds that dictionary. `npm run i18n:check` runs the layout check, so a chunk that drifts from the canonical split fails the fast gate. The chunks are deliberately **not** in `sw.js` `RELEASE_FILES` (the worker fetches them network-first and caches them on first use) and **not** in the static first-load graph; `scripts/check-performance.mjs` fails if a chunk ever joins that graph.
 - For UI defects, reproduce the reported viewport/scroll state, add a regression that fails before the fix, and measure at desktop, tablet, 320/390px and enlarged text. Do not weaken assertions.
 - Documentation-only changes need link/path/command checks (including relative Markdown links resolving) and `git diff --check`, not another full browser run.
 - Stop only servers/processes you started for the task.

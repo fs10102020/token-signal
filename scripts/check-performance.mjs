@@ -16,7 +16,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import {chromium} from 'playwright';
 import {repoRoot, stamp, baselineMode, failMissingBaselines} from './lib/qa.mjs';
-import {firstLoadCodeFiles, releaseCodeFiles} from './lib/first-load.mjs';
+import {firstLoadCodeFiles, releaseCodeFiles, lazyCodeFiles} from './lib/first-load.mjs';
 import {startGzipServer} from './lib/static-gzip-server.mjs';
 
 const root = repoRoot();
@@ -30,13 +30,15 @@ const out = process.env.QA_OUTPUT || path.join(root, 'qa', `performance-${stamp(
 fs.mkdirSync(out, { recursive: true });
 
 const profile = { cpuThrottling: 4, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750, latencyMs: 150 };
-const budgets = { codeGzipBytes: 300000, dataGzipBytes: 1200000, lcpMs: 2500, cls: 0.05, navMs: 7000, inpMs: 400, chartMs: 100, expandChartMs: 200, rankingMs: 50, domNodes: 3000 };
+const budgets = { codeGzipBytes: 130000, dataGzipBytes: 1200000, localeGzipBytes: 20000, activeLocaleGzipBytes: 155000, lcpMs: 2500, cls: 0.05, navMs: 7000, inpMs: 400, chartMs: 100, expandChartMs: 200, rankingMs: 50, domNodes: 3000 };
 // Each pin records why its number is what it is. The committed baseline must
 // carry the same text (checked below in compare mode): changing a budget
 // without a reason is a silent weakening, not a deliberate re-pin.
 const budgetRationale = {
-  codeGzipBytes: 'The 8-file first-load graph (index.html, styles.css, app.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 272,861 gzip bytes at the 2026-10-17 re-pin. 300,000 leaves 27,139 bytes (9.9%) for normal growth while still catching a duplicated app bundle or an eagerly loaded locale bundle. The old 250,000 listed only five files and measured ~86k, so it could not fail on the 273k graph that actually ships.',
+  codeGzipBytes: 'The 9-file first-load graph (index.html, styles.css, app.js, app-core.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 116,633 gzip bytes after the per-locale split; i18n.js itself fell from 186,499 to 18,049 gzip bytes because the eleven non-English dictionaries moved into lazy chunks. 130,000 leaves 13,367 bytes (11.5%) for normal growth while still catching a duplicated app bundle or an eagerly imported locale chunk.',
   dataGzipBytes: 'data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.',
+  localeGzipBytes: 'The largest per-locale chunk is i18n/ru.js (the Russian plural forms add fifteen keys) at 17,804 gzip bytes; the other ten chunks measure 14,235-16,604. 20,000 leaves ~12% headroom for translation growth while catching a chunk that accidentally inlines more than one dictionary.',
+  activeLocaleGzipBytes: 'The worst non-English first visit is the static graph plus the largest locale chunk: 116,633 + 17,804 = 134,437 gzip bytes. 155,000 leaves ~15% headroom, and still costs a foreign-language visitor about half of the 284,676 gzip bytes the all-locales bundle used to ship.',
   lcpMs: 'The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.',
   cls: '0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.',
   navMs: 'Time to content is measured in-page as performance.now() at the first ranking row (navigation start to usable content). The committed samples were re-expressed as in-page content times (median ~4.46 s) by removing the fixed 600 ms settle wait; the i18n wave added ~21% to this path, so it is budgeted here. 7,000 ms is the outer ceiling; the 20% median-regression rule (threshold ~5.35 s from the 4.46 s pin) is the real drift detector.',
@@ -60,9 +62,22 @@ assert.ok(!pageOnly.length && !swOnly.length, `first-load code files drifted fro
 const dataFiles = ['data/points.json', 'data/meta.json'];
 const codeBytes = codeFiles.reduce((sum, file) => sum + gzipSize(file), 0);
 const dataBytes = dataFiles.reduce((sum, file) => sum + gzipSize(file), 0);
+// The per-locale chunks are fetched on demand, so they are budgeted on their
+// own: one chunk must stay small, and the worst non-English first visit (the
+// static graph plus the largest chunk) must stay well under the old
+// all-locales bundle.
+const lazyFiles = lazyCodeFiles(root);
+const lazySizes = lazyFiles.map(file => ({ file, gzip: gzipSize(file) }));
+const localeBytes = lazySizes.reduce((sum, entry) => sum + entry.gzip, 0);
+const largestLocale = lazySizes.reduce((max, entry) => (entry.gzip > max.gzip ? entry : max), { file: '(none)', gzip: 0 });
+const activeLocaleBytes = codeBytes + largestLocale.gzip;
+const lazyInGraph = lazyFiles.filter(file => codeFiles.includes(file));
 if (codeBytes > budgets.codeGzipBytes) failures.push(`application code is ${codeBytes} gzip bytes over ${codeFiles.length} files (budget ${budgets.codeGzipBytes})`);
 if (dataBytes > budgets.dataGzipBytes) failures.push(`initial data is ${dataBytes} gzip bytes (budget ${budgets.dataGzipBytes})`);
-console.log(`compressed code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files, initial data ${(dataBytes / 1024).toFixed(1)}KB`);
+if (largestLocale.gzip > budgets.localeGzipBytes) failures.push(`largest locale chunk ${largestLocale.file} is ${largestLocale.gzip} gzip bytes (budget ${budgets.localeGzipBytes})`);
+if (activeLocaleBytes > budgets.activeLocaleGzipBytes) failures.push(`worst non-English first visit is ${activeLocaleBytes} gzip bytes (budget ${budgets.activeLocaleGzipBytes})`);
+if (lazyInGraph.length) failures.push(`locale chunks entered the static first-load graph: ${lazyInGraph.join(', ')}`);
+console.log(`compressed code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files, initial data ${(dataBytes / 1024).toFixed(1)}KB, locale chunks ${(localeBytes / 1024).toFixed(1)}KB over ${lazyFiles.length} files (largest ${largestLocale.file} ${(largestLocale.gzip / 1024).toFixed(1)}KB)`);
 
 // The baseline is the durable record of the pin; a budget change without a
 // matching rationale or a stale copy of the numbers is a gate about to lie.
@@ -176,7 +191,7 @@ server.close();
 const nav = coldLoads.map(s => s.navMs);
 const medians = { lcpMs: median(lcp), cls: median(cls), navMs: median(nav), inpMs: interaction.inpMs, chartMs: +Math.max(interaction.initial.chart, interaction.search.chart).toFixed(2), expandChartMs: +interaction.expanded.chart.toFixed(2), rankingMs: +Math.max(interaction.initial.ranking, interaction.search.ranking).toFixed(2), domNodes: interaction.domNodes };
 const ranges = { lcpMs: [Math.min(...lcp), Math.max(...lcp)], cls: [Math.min(...cls), Math.max(...cls)], navMs: [Math.min(...nav), Math.max(...nav)] };
-const report = { recordedAt: new Date().toISOString(), profile, budgets, budgetRationale, codeFiles, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
+const report = { recordedAt: new Date().toISOString(), profile, budgets, budgetRationale, codeFiles, lazyFiles, sizes: { codeGzipBytes: codeBytes, dataGzipBytes: dataBytes, localeGzipBytes: largestLocale.gzip, activeLocaleGzipBytes: activeLocaleBytes }, samples: { coldLoads }, medians, ranges, longTasks: interaction.longTasks };
 if (previous) {
   const regressions = [];
   // Noise floors keep sub-millisecond render jitter from tripping the 20% rule.
@@ -198,5 +213,5 @@ assert.deepEqual(errors, []);
 assert.deepEqual(failures, []);
 // The runner counts `PASS`/`FAIL` lines; this suite's evidence is prose and
 // assertion throws, so without a summary line its checks vanish from totals.
-console.log(`PASS Performance budgets hold: code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files (budget ${budgets.codeGzipBytes} bytes), data ${(dataBytes / 1024).toFixed(1)}KB (budget ${budgets.dataGzipBytes} bytes), median LCP ${medians.lcpMs}ms, CLS ${medians.cls}, chart ${medians.chartMs}ms, ranking ${medians.rankingMs}ms, DOM ${medians.domNodes} nodes`);
+console.log(`PASS Performance budgets hold: code ${(codeBytes / 1024).toFixed(1)}KB over ${codeFiles.length} files (budget ${budgets.codeGzipBytes} bytes), data ${(dataBytes / 1024).toFixed(1)}KB (budget ${budgets.dataGzipBytes} bytes), largest locale chunk ${(largestLocale.gzip / 1024).toFixed(1)}KB (budget ${budgets.localeGzipBytes} bytes), worst non-English visit ${(activeLocaleBytes / 1024).toFixed(1)}KB (budget ${budgets.activeLocaleGzipBytes} bytes), median LCP ${medians.lcpMs}ms, CLS ${medians.cls}, chart ${medians.chartMs}ms, ranking ${medians.rankingMs}ms, DOM ${medians.domNodes} nodes`);
 console.log('PERFORMANCE OK');

@@ -2,6 +2,36 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-10-22 — per-locale i18n lazy loading: English inline, the other eleven on demand
+
+- The first-load graph fell from **284,676 to 116,633 gzip bytes (−59%)**.
+  `i18n.js` now carries the runtime plus the inline English dictionary
+  (725,512 → 56,689 bytes raw, 186,499 → 18,049 gzip) and the other eleven
+  dictionaries ship as one chunk per language in `i18n/<code>.js`, fetched
+  when a visitor opens that language. An English visitor downloads no
+  dictionary at all; a visitor who opens another language pays one extra
+  13.9-17.8 KB gzip chunk.
+- A locale is loaded before the first render, so the page never paints English
+  labels under a foreign `<html lang>`. If a chunk cannot be fetched the page
+  stays in its current language, the picker reverts, and the new
+  `toast.localeFailed` string explains why. English needs no fetch at all.
+- The service worker precaches the English core only and serves a locale chunk
+  network-first, caching it on first use: offline switching keeps working for
+  the locales that were opened before, and a locale that was never opened
+  falls back to English instead of breaking the page.
+- The standalone single-file build inlines every locale, so the `file://`
+  edition keeps all twelve languages; the build now asserts that each one is
+  present in the bundle.
+- `npm run i18n:check` proves the dictionary contract *and* the file layout:
+  one chunk per locale, the complete English key set in each, and the
+  checked-in files exactly as `scripts/split-i18n.mjs` produces them. The
+  reviewed-JSON merge tool now rewrites `i18n/<locale>.js`.
+- New performance budgets pin the largest chunk (20,000 gzip bytes) and the
+  worst non-English first visit (155,000 gzip bytes); the first-load budget is
+  re-pinned from 300,000 to 130,000. The timing medians are untouched.
+- Decision and rationale: [ADR-0010](docs/decisions/0010-i18n-lazy-load.md),
+  which supersedes [ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md).
+
 ## 2026-10-21 — locale number display, UTC date policy and language-safe saved views
 
 - Display numbers format through `Intl` for the decimal-comma locales (de, es,

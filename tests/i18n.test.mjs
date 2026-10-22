@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate,displayNumber,axisTickLabel,DECIMAL_COMMA_LANGS} from '../i18n.js';
-import {RTL_LANGS} from '../i18n.js';
-import {messages} from '../i18n.js';
+import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate,displayNumber,axisTickLabel,DECIMAL_COMMA_LANGS,applyTranslations} from '../i18n-all.js';
+import {RTL_LANGS} from '../i18n-all.js';
+import {messages} from '../i18n-all.js';
 import {escapeHTML as esc, confidenceLevelLabel} from '../model.js';
 
 // The shipped locale set. Every locale must carry the identical base key set
@@ -209,9 +209,54 @@ test('tokensFor formats token counts in yi/wan units for zh and keeps the en uni
   assert.equal(tokensFor(9500, 'zh-CN'), '9,500');
   assert.equal(tokensFor(18334000000, 'en'), '18.33B');
   assert.equal(tokensFor(305000000, 'en'), '305M');
+  assert.equal(tokensFor(4200, 'en'), '4K', 'the thousands step keeps its own unit');
+  assert.equal(tokensFor(950, 'en'), '950', 'below a thousand the count stays plain');
   assert.equal(tokensFor(null, 'zh-CN'), '—');
   assert.equal(tokensFor(Infinity, 'zh-CN'), '不限量');
   assert.equal(tokensFor(Infinity, 'en'), 'Unmetered');
+});
+
+test('applyTranslations fills every hook attribute and ignores a root without one', () => {
+  // The DOM-free contract of the shell painter: each hook attribute carries a
+  // key, and the key resolves through the active dictionary.
+  const element = {
+    dataset: {
+      i18n: 'doc.title',
+      i18nAriaLabel: 'filter.activeAria',
+      i18nTitle: 'chart.expand',
+      i18nPlaceholder: 'placeholder.search',
+      i18nLabel: 'benchmark.aaGroup',
+      i18nContent: 'doc.description',
+    },
+    textContent: '',
+    title: '',
+    placeholder: '',
+    label: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+  };
+  const root = {
+    querySelectorAll(selector) {
+      // The shell painter asks for one hook family per call; the fake element
+      // answers all six.
+      return selector.startsWith('[data-i18n') ? [element] : [];
+    },
+  };
+  try {
+    setLang('en');
+    applyTranslations(root);
+    assert.equal(element.textContent, messages.en['doc.title']);
+    assert.equal(element.attributes['aria-label'], messages.en['filter.activeAria']);
+    assert.equal(element.title, messages.en['chart.expand']);
+    assert.equal(element.placeholder, messages.en['placeholder.search']);
+    assert.equal(element.label, messages.en['benchmark.aaGroup']);
+    assert.equal(element.attributes.content, messages.en['doc.description']);
+    // A root without the hook API is a no-op, not a crash.
+    applyTranslations(null);
+    applyTranslations({});
+  } finally {
+    setLang('en');
+  }
 });
 
 test('display numbers follow the decimal-comma locales and keep en-US byte-identical', () => {

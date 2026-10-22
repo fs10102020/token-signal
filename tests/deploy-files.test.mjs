@@ -120,9 +120,12 @@ test('the repository deploy set carries every required runtime and data file, an
     'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json',
     'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json',
     'data/downloads/adopted.json',
+    // The per-locale chunks ship with the release: the page imports one on demand.
+    'i18n/zh-CN.js', 'i18n/es.js', 'i18n/hi.js', 'i18n/ar.js', 'i18n/bn.js', 'i18n/pt-BR.js',
+    'i18n/ru.js', 'i18n/ur.js', 'i18n/id.js', 'i18n/de.js', 'i18n/ja.js',
   ];
   for (const file of required) assert.ok(present.has(file), `deploy allowlist must include ${file}`);
-  for (const file of ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md', 'data/UPSTREAM-LICENSE', 'data/UPSTREAM-SOURCES.md']) {
+  for (const file of ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md', 'data/UPSTREAM-LICENSE', 'data/UPSTREAM-SOURCES.md', 'i18n-all.js']) {
     assert.ok(!present.has(file), `deploy allowlist must exclude ${file}`);
   }
   assert.deepEqual(deployed.filter(file => /^(qa|review|scripts|tests|docs|cli)\//.test(file)), []);

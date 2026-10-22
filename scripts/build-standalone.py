@@ -35,8 +35,11 @@ def resub_once(text, pattern, new, what, flags=0):
 # never be matched mid-line, e.g. 'There is no chart to export in this view.'
 EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
 IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
-EXPORTS_EXPECTED = {'i18n.js': 19, 'model.js': 59, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 15, 'app.js': 0}
+EXPORTS_EXPECTED = {'i18n.js': 22, 'model.js': 59, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 15, 'app.js': 0}
 IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 1, 'app-core.js': 3, 'app.js': 6}
+# The locale list is read from i18n.js so the standalone bundle can assert that
+# every locale it ships is actually inlined.
+LANGS_RE = re.compile(r"^export const LANGS = \[(.*?)\];", re.M)
 # English copy that the old mid-line `\bexport ` strip corrupted. If a future
 # strip eats them again the build stops instead of shipping broken strings.
 I18N_PROSE = [
@@ -47,13 +50,13 @@ I18N_PROSE = [
 ]
 
 
-def strip_module_syntax(name, js):
+def strip_module_syntax(name, js, exports_expected=None, imports_expected=None):
     """Remove top-level ESM syntax only; everything else must survive byte-for-byte."""
     assert not re.search(r'^export(?! )', js, re.M), f'{name}: unhandled export form (export{{ / export*); extend the stripper'
     js, n_exports = EXPORT_STMT.subn('', js)
-    assert n_exports == EXPORTS_EXPECTED[name], f'{name}: stripped {n_exports} export statements, expected {EXPORTS_EXPECTED[name]}'
+    assert n_exports == (EXPORTS_EXPECTED[name] if exports_expected is None else exports_expected), f'{name}: stripped {n_exports} export statements, expected {EXPORTS_EXPECTED[name] if exports_expected is None else exports_expected}'
     js, n_imports = IMPORT_STMT.subn('', js)
-    assert n_imports == IMPORTS_EXPECTED[name], f'{name}: stripped {n_imports} import lines, expected {IMPORTS_EXPECTED[name]}'
+    assert n_imports == (IMPORTS_EXPECTED[name] if imports_expected is None else imports_expected), f'{name}: stripped {n_imports} import lines, expected {IMPORTS_EXPECTED[name] if imports_expected is None else imports_expected}'
     for m in re.finditer(r'\bexport ', js):
         assert m.start() != js.rfind('\n', 0, m.start()) + 1, f'{name}: a top-level "export " survived the strip'
     return js
@@ -77,9 +80,21 @@ def escape_inline_text(text, tag):
 def build():
     html = (root / 'index.html').read_text()
     css = (root / 'styles.css').read_text()
-    i18n = strip_module_syntax('i18n.js', (root / 'i18n.js').read_text())
+    i18n_source = (root / 'i18n.js').read_text()
+    i18n = strip_module_syntax('i18n.js', i18n_source)
     for needle in I18N_PROSE:
         assert needle in i18n, f'i18n prose corrupted by export strip: {needle!r}'
+    # The standalone edition must stay usable offline in every language, so all
+    # eleven locale chunks are inlined after the English core: each one
+    # registers itself into the same dictionary table the runtime reads, so no
+    # locale ever needs a network fetch.
+    locale_modules = []
+    for path in sorted((root / 'i18n').glob('*.js')):
+        locale_modules.append(strip_module_syntax(f'i18n/{path.name}', path.read_text(), exports_expected=0, imports_expected=1))
+    langs_match = LANGS_RE.search(i18n_source)
+    assert langs_match is not None, 'i18n.js: `export const LANGS = [...]` not found'
+    langs = re.findall(r"'([^']+)'", langs_match.group(1))
+    assert len(locale_modules) == len(langs) - 1, f'expected {len(langs) - 1} locale modules, found {len(locale_modules)}'
     core = strip_module_syntax('model.js', (root / 'model.js').read_text())
     chart = strip_module_syntax('chart.js', (root / 'chart.js').read_text())
     views = strip_module_syntax('views.js', (root / 'views.js').read_text())
@@ -140,9 +155,13 @@ def build():
     html = resub_once(html, r'<link rel="apple-touch-icon"[^>]*>', '', 'apple-touch-icon removal')
     html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
     html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
-    bundle = escape_inline_text('\n'.join([i18n, core, chart, views, providers, appcore, app]), 'script')
+    bundle = escape_inline_text('\n'.join([i18n, *locale_modules, core, chart, views, providers, appcore, app]), 'script')
     for needle in I18N_PROSE:
         assert needle in bundle, f'i18n prose lost during embedding: {needle!r}'
+    for locale in langs:
+        if locale == 'en':
+            continue
+        assert f"registerLocale('{locale}', {{" in bundle, f'standalone bundle is missing the {locale} dictionary'
     html = sub_once(html, '<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + bundle + '</script>', 'module embedding')
     html = sub_once(html, 'href="/"', 'href="#"', 'internal home link')
     opens, closes = html.lower().count('<script'), html.lower().count('</script')

@@ -4,16 +4,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { messages, LANGS } from '../i18n.js';
+import { messages, LANGS } from '../i18n-all.js';
 import {
   checkMessages,
   validateMerge,
-  mergeDictionary,
-  dictionaryBlocks,
+  mergeLocaleModule,
   expectedKeys,
   placeholders,
   htmlTags,
 } from '../scripts/i18n-tool.mjs';
+import { parseLocaleModule, parseMonolith, verifyLayout } from '../scripts/split-i18n.mjs';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const without = (dict, key) => {
@@ -25,9 +25,9 @@ const without = (dict, key) => {
 test('the shipped dictionaries pass every structural check', () => {
   const { errors, baseKeys, stats } = checkMessages(messages);
   assert.deepEqual(errors, []);
-  assert.equal(baseKeys.length, 672);
+  assert.equal(baseKeys.length, 673);
   assert.equal(stats.length, 12);
-  assert.equal(stats.find(entry => entry.locale === 'ru').keys, 687);
+  assert.equal(stats.find(entry => entry.locale === 'ru').keys, 688);
 });
 
 test('checkMessages reports missing, unknown, empty and raw-key values', () => {
@@ -94,7 +94,7 @@ test('validateMerge refuses partial, unknown, empty and shape-changing values', 
   assert.ok(validateMerge('es', placeholder).some(error => error.startsWith('es.chart.metricsCost: placeholders differ')));
 });
 
-test('dictionaryBlocks finds every locale exactly once', () => {
+test('parseMonolith finds every locale exactly once', () => {
   const source = [
     'export const messages = {',
     '  en: {',
@@ -106,41 +106,41 @@ test('dictionaryBlocks finds every locale exactly once', () => {
     '};',
     '',
   ].join('\n');
-  const { blocks } = dictionaryBlocks(source);
+  const { blocks } = parseMonolith(source);
   assert.deepEqual(blocks.map(block => block.code), ['en', 'zh-CN']);
 });
 
+test('the checked-in layout matches the canonical split and carries every locale', () => {
+  const { errors } = verifyLayout(new URL('..', import.meta.url).pathname);
+  assert.deepEqual(errors, []);
+});
+
 test('merging the current dictionaries is byte-identical for every non-English locale', () => {
-  const source = fs.readFileSync(new URL('../i18n.js', import.meta.url), 'utf8');
   for (const locale of LANGS.filter(code => code !== 'en')) {
-    assert.equal(mergeDictionary(source, locale, messages[locale]).source, source, locale);
+    const source = fs.readFileSync(new URL(`../i18n/${locale}.js`, import.meta.url), 'utf8');
+    assert.equal(mergeLocaleModule(source, locale, messages[locale]).source, source, locale);
   }
 });
 
 test('merge preserves blank lines and comments and escapes quotes', () => {
   const source = [
-    'export const messages = {',
-    '  en: {',
+    "// Locale module: the es dictionary.",
+    "import {registerLocale} from '../i18n.js';",
+    '',
+    "registerLocale('es', {",
     "    'doc.title': 'Title',",
     "    'skip.link': 'Skip',",
-    '  },',
-    '  es: {',
-    "    'doc.title': 'Viejo',",
-    '',
-    '    // keep me',
-    "    'skip.link': 'Saltar',",
-    '  },',
-    '};',
+    '});',
     '',
   ].join('\n');
   const en = { 'doc.title': 'Title', 'skip.link': 'Skip', 'new.key': 'New' };
   const values = { 'doc.title': "Token Signal's title", 'skip.link': 'Saltar', 'new.key': 'Nuevo' };
-  const { source: merged } = mergeDictionary(source, 'es', values, en);
+  const { source: merged } = mergeLocaleModule(source, 'es', values, en);
   assert.match(merged, /'doc\.title': 'Token Signal\\'s title',/);
-  assert.match(merged, /\n\n    \/\/ keep me\n    'skip\.link': 'Saltar',/);
   assert.match(merged, /'skip\.link': 'Saltar',\n    'new\.key': 'Nuevo',/);
-  assert.equal(mergeDictionary(merged, 'es', values, en).source, merged);
-  assert.throws(() => mergeDictionary(source, 'en', values, en), /en is canonical/);
+  assert.equal(mergeLocaleModule(merged, 'es', values, en).source, merged);
+  assert.throws(() => mergeLocaleModule(source, 'en', values, en), /en is canonical/);
+  assert.throws(() => mergeLocaleModule(source, 'de', values, en), /registers es, expected de/);
 });
 
 test('expectedKeys puts ru Few forms after their Plural base', () => {

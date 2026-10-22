@@ -24,6 +24,25 @@ const DOWNLOAD_EXPORTS = [
   '/data/downloads/benchmark-points.csv',
   '/data/downloads/benchmark-configurations.csv',
 ];
+// The per-locale dictionary chunks are not precached either: only the English
+// core (i18n.js) ships with the release, so a visitor who never leaves English
+// never downloads the other eleven dictionaries.
+const LOCALE_CHUNKS = [
+  '/i18n/ar.js', '/i18n/bn.js', '/i18n/de.js', '/i18n/es.js', '/i18n/hi.js', '/i18n/id.js',
+  '/i18n/ja.js', '/i18n/pt-BR.js', '/i18n/ru.js', '/i18n/ur.js', '/i18n/zh-CN.js',
+];
+
+// The worker builds a Response itself when a chunk is neither reachable nor
+// cached, so the sandbox needs a minimal Response.
+class FakeResponse {
+  constructor(body, init = {}) {
+    this.body = body;
+    this.status = init.status || 200;
+    this.statusText = init.statusText || '';
+    this.ok = this.status >= 200 && this.status < 300;
+  }
+  clone() { return new FakeResponse(this.body, { status: this.status, statusText: this.statusText }); }
+}
 
 function response(body, ok = true) {
   return { ok, body, clone() { return response(body, ok); }, json: async () => INTEGRITY };
@@ -62,7 +81,7 @@ function harness({ seed = {}, network } = {}) {
     skipWaiting: () => { events.skipped += 1; },
     addEventListener: (type, handler) => { handlers[type] = handler; },
   };
-  vm.runInContext(SW_SOURCE, vm.createContext({ self, caches, fetch: sandboxFetch, URL, console }));
+  vm.runInContext(SW_SOURCE, vm.createContext({ self, caches, fetch: sandboxFetch, URL, console, Response: FakeResponse }));
   return { handlers, stores, events, fetches, self };
 }
 
@@ -195,4 +214,46 @@ test('download exports fall through to the network and are never stored', async 
     assert.equal(h.stores.get(CACHE).has(file), false, `${file} must never be cached`);
   }
   assert.deepEqual(h.fetches.filter(f => f.url.includes('/data/downloads/')).map(f => f.cache), [undefined, undefined, undefined]);
+});
+
+test('install precaches the English core but not the locale chunks', async () => {
+  const h = harness();
+  const waits = [];
+  h.handlers.install({ waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  const precached = h.events.addAll[0].paths;
+  assert.ok(precached.includes('/i18n.js'), 'the English core ships with the release');
+  for (const file of LOCALE_CHUNKS) {
+    assert.ok(!precached.includes(file), `${file} must not be precached`);
+    assert.ok(!h.stores.get(CACHE).has(file), `${file} must not be in the release cache`);
+  }
+});
+
+test('a locale chunk is fetched network-first and cached for the next visit', async () => {
+  const h = harness({ network: url => response('chunk:' + url.split('/').pop()) });
+  const { event, waits } = fetchEvent('https://token-signal.test/i18n/zh-CN.js');
+  h.handlers.fetch(event);
+  const served = await event.responded;
+  assert.equal(served.body, 'chunk:zh-CN.js');
+  assert.equal(waits.length, 0, 'a chunk is not revalidated in the background');
+  assert.equal(h.stores.get(CACHE).get('/i18n/zh-CN.js').body, 'chunk:zh-CN.js', 'the chunk is cached for the offline path');
+});
+
+test('an offline locale chunk falls back to the cached copy', async () => {
+  const h = harness({
+    seed: { [CACHE]: { '/i18n/ru.js': response('cached-ru') } },
+    network: () => { throw new Error('offline'); },
+  });
+  const { event } = fetchEvent('https://token-signal.test/i18n/ru.js');
+  h.handlers.fetch(event);
+  assert.equal((await event.responded).body, 'cached-ru');
+});
+
+test('an unreachable and uncached locale chunk answers 504 so the page falls back to English', async () => {
+  const h = harness({ network: () => { throw new Error('offline'); } });
+  const { event } = fetchEvent('https://token-signal.test/i18n/de.js');
+  h.handlers.fetch(event);
+  const served = await event.responded;
+  assert.equal(served.status, 504);
+  assert.equal(served.ok, false, 'the import must reject so the runtime can fall back');
 });

@@ -8,13 +8,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {codeFileDrift, firstLoadCodeFiles, releaseCodeFiles} from '../scripts/lib/first-load.mjs';
+import {codeFileDrift, firstLoadCodeFiles, lazyCodeFiles, releaseCodeFiles} from '../scripts/lib/first-load.mjs';
 
 const root = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const EXPECTED = ['app-core.js', 'app.js', 'chart.js', 'i18n.js', 'index.html', 'model.js', 'providers.js', 'styles.css', 'views.js'];
+const EXPECTED_LAZY = ['i18n/ar.js', 'i18n/bn.js', 'i18n/de.js', 'i18n/es.js', 'i18n/hi.js', 'i18n/id.js', 'i18n/ja.js', 'i18n/pt-BR.js', 'i18n/ru.js', 'i18n/ur.js', 'i18n/zh-CN.js'];
 
 test('the shipped first-load graph is the full nine-file code set', () => {
   assert.deepEqual(firstLoadCodeFiles(root), EXPECTED);
+});
+
+test('the per-locale chunks stay out of the static first-load graph', () => {
+  assert.deepEqual(lazyCodeFiles(root), EXPECTED_LAZY);
+  // A dynamic import with a runtime-built specifier is invisible to the
+  // static graph walk, so the chunks must not show up in it.
+  for (const file of EXPECTED_LAZY) assert.ok(!EXPECTED.includes(file), `${file} must not be a first-load file`);
 });
 
 test('sw.js RELEASE_FILES names exactly the same code files', () => {
@@ -22,8 +30,10 @@ test('sw.js RELEASE_FILES names exactly the same code files', () => {
   assert.deepEqual(codeFileDrift(root), {
     firstLoad: EXPECTED,
     release: EXPECTED,
+    lazy: EXPECTED_LAZY,
     missingFromGate: [],
     missingFromRelease: [],
+    lazyInFirstLoad: [],
   });
 });
 

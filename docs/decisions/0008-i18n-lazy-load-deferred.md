@@ -2,9 +2,10 @@
 
 ## Status
 
-Accepted — deferral. The runtime is unchanged in this wave. The implementation
-plan for a future wave is a working document at
-`.hermes/plans/2026-10-18_s3-i18n-lazy-load.md`.
+Superseded by [ADR-0010](0010-i18n-lazy-load.md) (2026-10-22). The deferral
+held until the gate work it named was done; the per-locale split is now
+shipped. This record stays as written — see ADR-0010 for the decision, the
+measured numbers and the rollback.
 
 ## Date
 

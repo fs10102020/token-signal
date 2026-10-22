@@ -8,11 +8,13 @@
 //
 // `check` is the DOM-free half of scripts/check-i18n.mjs: identical base key
 // sets, non-empty strings, matching {placeholders} and inline HTML tags, the
-// Russian Few forms, and an autonym for every picker option. `stats` measures
-// the shipped first-load graph and the dictionary share of it. `merge` takes a
-// flat reviewed JSON object for one non-English locale, validates it against
-// English, and rewrites only that locale block in i18n.js in English key order.
-// English is canonical and must be edited by hand.
+// Russian Few forms, an autonym for every picker option, and the per-locale
+// file layout itself (scripts/split-i18n.mjs). `stats` measures the shipped
+// first-load graph, the lazy locale chunks and the dictionary share of it.
+// `merge` takes a flat reviewed JSON object for one non-English locale,
+// validates it against English, and rewrites only that locale module in
+// i18n/<locale>.js in English key order. English is canonical and must be
+// edited by hand in i18n.js.
 //
 // The merge is deliberately strict: a partial dictionary, an unknown key, a
 // changed placeholder or a changed HTML tag aborts before anything is written.
@@ -23,11 +25,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { firstLoadCodeFiles } from './lib/first-load.mjs';
-import { messages, LANGS, RTL_LANGS } from '../i18n.js';
+import { firstLoadCodeFiles, lazyCodeFiles } from './lib/first-load.mjs';
+import { ENTRY_LINE, LOCALE_DIR, expectedKeys, parseLocaleModule, verifyLayout } from './split-i18n.mjs';
+import { messages, LANGS, RTL_LANGS } from '../i18n-all.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(HERE, '..');
+
+export { expectedKeys };
 
 export const PICKER_CODE = code => (code === 'zh-CN' ? 'zh' : code);
 const isFew = key => key.endsWith('Few');
@@ -120,16 +125,8 @@ export function checkMessages(dicts, langs = LANGS) {
 
 // English key order is authoritative for newly introduced keys. Existing
 // entries keep their position, so a no-op merge stays byte-identical.
-export function expectedKeys(locale, en = messages.en) {
-  const keys = [];
-  for (const key of Object.keys(en)) {
-    if (isFew(key)) continue;
-    keys.push(key);
-    if (locale === 'ru' && key.endsWith('Plural')) keys.push(key.slice(0, -'Plural'.length) + 'Few');
-  }
-  return keys;
-}
-
+// (expectedKeys lives in scripts/split-i18n.mjs: the split tool and the merge
+// tool must agree on the key space.)
 function renderEntry(key, value) {
   return `    '${key}': ${quote(value)},`;
 }
@@ -144,36 +141,22 @@ function quote(value) {
     .replace(/\u2029/g, '\\u2029')}'`;
 }
 
-export function dictionaryBlocks(source) {
-  const lines = source.split('\n');
-  const start = lines.indexOf('export const messages = {');
-  if (start < 0) throw new Error('i18n.js: `export const messages = {` not found');
-  const blocks = [];
-  for (let i = start + 1; i < lines.length; i += 1) {
-    const match = /^  (?:'([^']+)'|([A-Za-z][A-Za-z-]*)): \{$/.exec(lines[i]);
-    if (!match) continue;
-    const code = match[1] || match[2];
-    let close = i + 1;
-    while (close < lines.length && lines[close] !== '  },') close += 1;
-    if (close >= lines.length) throw new Error(`i18n.js: ${code} block has no closing brace`);
-    blocks.push({ code, header: i, close });
-    i = close;
-  }
-  return { lines, blocks };
-}
-
-export function mergeDictionary(source, locale, values, en = messages.en) {
-  if (locale === 'en') throw new Error('en is canonical: edit the en block by hand');
-  const { lines, blocks } = dictionaryBlocks(source);
-  const block = blocks.find(entry => entry.code === locale);
-  if (!block) throw new Error(`i18n.js: ${locale} dictionary block not found`);
+// Rewrite one locale module with a reviewed dictionary. The module body keeps
+// the position of every key it already has (comments and blank lines survive),
+// and keys that English gained since the last merge are appended in English
+// key order. A key that is missing from the reviewed JSON aborts the merge.
+export function mergeLocaleModule(source, locale, values, en = messages.en) {
+  if (locale === 'en') throw new Error('en is canonical: edit the en block in i18n.js by hand');
+  const module = parseLocaleModule(source);
+  if (!module.code) throw new Error('i18n module: no registerLocale() call found');
+  if (module.code !== locale) throw new Error(`i18n module: registers ${module.code}, expected ${locale}`);
   const order = expectedKeys(locale, en);
   const seen = new Set();
   const body = [];
-  for (let line = block.header + 1; line < block.close; line += 1) {
-    const match = /^    '([^']+)': (.*),$/.exec(lines[line]);
+  for (const line of module.body) {
+    const match = ENTRY_LINE.exec(line);
     if (!match) {
-      body.push(lines[line]);
+      body.push(line);
       continue;
     }
     const key = match[1];
@@ -186,8 +169,8 @@ export function mergeDictionary(source, locale, values, en = messages.en) {
     if (!Object.prototype.hasOwnProperty.call(values, key)) throw new Error(`${locale}.${key}: missing from the reviewed JSON`);
     body.push(renderEntry(key, values[key]));
   }
-  const next = [...lines.slice(0, block.header + 1), ...body, ...lines.slice(block.close)];
-  return { source: next.join('\n'), lines: order.length };
+  const lines = [...module.lines.slice(0, module.openIndex + 1), ...body, ...module.lines.slice(module.closeIndex)];
+  return { source: lines.join('\n'), lines: order.length };
 }
 
 export function validateMerge(locale, values) {
@@ -232,12 +215,20 @@ function readStats(root) {
   });
   const total = files.reduce((acc, file) => ({ raw: acc.raw + file.raw, gzip: acc.gzip + file.gzip }), { raw: 0, gzip: 0 });
   const i18n = files.find(file => file.file === 'i18n.js');
+  // The non-English dictionaries ship as lazy chunks: they are fetched when a
+  // visitor opens that language, so they are measured separately.
+  const chunks = lazyCodeFiles(root).map(file => {
+    const buffer = fs.readFileSync(path.join(root, file));
+    return { file, locale: file.replace(/^i18n\//, '').replace(/\.js$/, ''), raw: buffer.length, gzip: zlib.gzipSync(buffer).length };
+  });
+  const chunkTotal = chunks.reduce((acc, chunk) => ({ raw: acc.raw + chunk.raw, gzip: acc.gzip + chunk.gzip }), { raw: 0, gzip: 0 });
   const perLocale = LANGS.map(locale => {
     const dict = messages[locale];
     const raw = Buffer.byteLength(JSON.stringify(dict));
-    return { locale, keys: Object.keys(dict).length, raw, gzip: zlib.gzipSync(Buffer.from(JSON.stringify(dict))).length };
+    const chunk = chunks.find(entry => entry.locale === locale);
+    return { locale, keys: Object.keys(dict).length, raw, gzip: zlib.gzipSync(Buffer.from(JSON.stringify(dict))).length, chunk: chunk ? chunk.file : 'inline (en)' };
   });
-  return { files, total, i18n, perLocale };
+  return { files, total, i18n, chunks, chunkTotal, perLocale };
 }
 
 const kb = value => `${(value / 1024).toFixed(1)} KB`;
@@ -263,23 +254,28 @@ function main() {
 
   if (command === 'check') {
     const { errors, baseKeys, stats } = checkMessages(messages);
+    // The layout check extends the dictionary contract to the new file
+    // structure: every locale must have exactly one module, and the modules
+    // must carry the English key space in English key order.
+    const layout = verifyLayout(DEFAULT_ROOT);
+    const allErrors = [...errors, ...layout.errors];
     if (json) {
-      console.log(JSON.stringify({ ok: errors.length === 0, baseKeys: baseKeys.length, locales: stats, errors }, null, 2));
-    } else if (errors.length) {
-      console.error(`I18N CHECK FAILED — ${errors.length} error(s)`);
-      printErrors(errors);
+      console.log(JSON.stringify({ ok: allErrors.length === 0, baseKeys: baseKeys.length, locales: stats, layout: layout.errors, errors: allErrors }, null, 2));
+    } else if (allErrors.length) {
+      console.error(`I18N CHECK FAILED — ${allErrors.length} error(s)`);
+      printErrors(allErrors);
     } else {
       const ru = stats.find(entry => entry.locale === 'ru');
-      console.log(`I18N OK — ${stats.length} locales × ${baseKeys.length} base keys${ru ? ` (+${ru.keys - ru.baseKeys} ru Few forms)` : ''}; placeholders and inline HTML match en`);
+      console.log(`I18N OK — ${stats.length} locales × ${baseKeys.length} base keys${ru ? ` (+${ru.keys - ru.baseKeys} ru Few forms)` : ''}; placeholders and inline HTML match en; ${LANGS.length - 1} locale modules match the canonical split`);
     }
-    process.exitCode = errors.length ? 1 : 0;
+    process.exitCode = allErrors.length ? 1 : 0;
     return;
   }
 
   if (command === 'stats') {
-    const { files, total, i18n, perLocale } = readStats(DEFAULT_ROOT);
+    const { files, total, i18n, chunks, chunkTotal, perLocale } = readStats(DEFAULT_ROOT);
     if (json) {
-      console.log(JSON.stringify({ firstLoad: files, total, i18n, locales: perLocale }, null, 2));
+      console.log(JSON.stringify({ firstLoad: files, total, i18n, chunks, chunkTotal, locales: perLocale }, null, 2));
       return;
     }
     console.log('| file | raw | gzip |');
@@ -289,9 +285,14 @@ function main() {
     console.log('');
     console.log(`i18n.js: ${kb(i18n.raw)} raw / ${kb(i18n.gzip)} gzip — ${pct(i18n.gzip, total.gzip)} of the gzip first-load code.`);
     console.log('');
-    console.log('| locale | keys | raw | gzip |');
-    console.log('| --- | ---: | ---: | ---: |');
-    for (const entry of perLocale) console.log(`| ${entry.locale} | ${entry.keys} | ${kb(entry.raw)} | ${kb(entry.gzip)} |`);
+    console.log('| locale chunk | raw | gzip |');
+    console.log('| --- | ---: | ---: |');
+    for (const chunk of chunks) console.log(`| ${chunk.file} | ${kb(chunk.raw)} | ${kb(chunk.gzip)} |`);
+    console.log(`| **total** | **${kb(chunkTotal.raw)}** | **${kb(chunkTotal.gzip)}** |`);
+    console.log('');
+    console.log('| locale | keys | raw | gzip | chunk |');
+    console.log('| --- | ---: | ---: | ---: | --- |');
+    for (const entry of perLocale) console.log(`| ${entry.locale} | ${entry.keys} | ${kb(entry.raw)} | ${kb(entry.gzip)} | ${entry.chunk} |`);
     return;
   }
 
@@ -303,7 +304,7 @@ function main() {
       return;
     }
     if (locale === 'en') {
-      console.error('en is canonical: edit the en block by hand');
+      console.error('en is canonical: edit the en block in i18n.js by hand');
       process.exitCode = 1;
       return;
     }
@@ -327,15 +328,15 @@ function main() {
       process.exitCode = 1;
       return;
     }
-    const target = path.join(DEFAULT_ROOT, 'i18n.js');
+    const target = path.join(DEFAULT_ROOT, LOCALE_DIR, `${locale}.js`);
     const source = fs.readFileSync(target, 'utf8');
-    const merged = mergeDictionary(source, locale, values);
+    const merged = mergeLocaleModule(source, locale, values);
     if (!write) {
-      console.log(`${locale}: ${merged.lines} keys validated; would rewrite the ${locale} block in i18n.js (dry run — pass --write)`);
+      console.log(`${locale}: ${merged.lines} keys validated; would rewrite ${LOCALE_DIR}/${locale}.js (dry run — pass --write)`);
       return;
     }
     fs.writeFileSync(target, merged.source);
-    console.log(`${locale}: rewrote ${merged.lines} keys in i18n.js`);
+    console.log(`${locale}: rewrote ${merged.lines} keys in ${LOCALE_DIR}/${locale}.js`);
     return;
   }
 

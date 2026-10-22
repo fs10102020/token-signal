@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sanitizeProviders, loadProviders, saveProviders, exportProviders, parseProviders, providerPoints } from '../providers.js';
-import { setLang } from '../i18n.js';
+import { setLang } from '../i18n-all.js';
 
 const fakeStorage=()=>{const map=new Map();return{getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
 const src=[{ id:'a', name:'Relay', models:[{name:'Claude Opus 5.5', input:1, output:2, cache:0}] }];

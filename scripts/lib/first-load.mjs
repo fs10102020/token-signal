@@ -74,13 +74,29 @@ export function releaseCodeFiles(root) {
   return paths.filter(file => CODE_EXTENSION.test(file)).sort();
 }
 
+// The per-locale dictionary chunks. They are imported with a runtime-built
+// specifier, so they are not part of the static first-load graph and are not
+// precached by the service worker: a visitor downloads only the locale they
+// actually open.
+export function lazyCodeFiles(root) {
+  const dir = path.join(root, 'i18n');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && /^i18n\/[^/]+\.js$/.test(`i18n/${entry.name}`))
+    .map(entry => `i18n/${entry.name}`)
+    .sort();
+}
+
 export function codeFileDrift(root) {
   const firstLoad = firstLoadCodeFiles(root);
   const release = releaseCodeFiles(root);
+  const lazy = lazyCodeFiles(root);
   return {
     firstLoad,
     release,
+    lazy,
     missingFromGate: release.filter(file => !firstLoad.includes(file)),
     missingFromRelease: firstLoad.filter(file => !release.includes(file)),
+    lazyInFirstLoad: lazy.filter(file => firstLoad.includes(file)),
   };
 }

@@ -157,7 +157,19 @@ def build():
     html = resub_once(html, r'<link rel="apple-touch-icon"[^>]*>', '', 'apple-touch-icon removal')
     html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
     html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
-    bundle = escape_inline_text('\n'.join([i18n, *locale_modules, core, chart, views, providers, appcore, app]), 'script')
+    # One explicit parts list: every stripped module must appear here or the
+    # page loads with an undefined binding (the 2026-10-22 regression: app-pip.js
+    # was stripped and counted but never concatenated, so nothing rendered).
+    parts = [i18n, *locale_modules, core, chart, views, providers, appcore, apppip, appdetail, app]
+    assert len(parts) == 1 + len(locale_modules) + 8, f'module list lost an entry: {len(parts)} parts'
+    bundle = escape_inline_text('\n'.join(parts), 'script')
+    for label, needle in [
+        ('English dictionary', "'toast.rowCopied'"),
+        ('PiP binder', 'ts-stats-card'),
+        ('detail notes', 'function detailNotes('),
+        ('explorer', 'function renderBars('),
+    ]:
+        assert needle in bundle, f'the inlined bundle is missing {label}'
     for needle in I18N_PROSE:
         assert needle in bundle, f'i18n prose lost during embedding: {needle!r}'
     for locale in langs:

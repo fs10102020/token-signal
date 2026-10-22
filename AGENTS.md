@@ -56,7 +56,7 @@ Serve this directory, not its parent. `../token-signal.html` is a separate stand
 
 ## Data and economics invariants
 
-- Pricing comes from FeiZhuLulu/real-api-pricing; read `data/meta.json` for the adopted revision — never assume documentation is current. Inspect with `npm run data:diff`; adopt only a reviewed 40-hex commit with `--write` (see `docs/data-update.md`).
+- Pricing comes from Fei2411/real-api-pricing; read `data/meta.json` for the adopted revision — never assume documentation is current. Inspect with `npm run data:diff`; adopt only a reviewed 40-hex commit with `--write` (see `docs/data-update.md`).
 - Transactional refresh: older or malformed snapshots, unknown benchmark transitions and unreviewed offers must not silently replace a working dataset.
 - Keep benchmark versions separate. Intelligence and Coding scores are different measures; never fill a missing score from another version or fuzzy-match model names into unsupported configurations. Preserve archived catalogues, exact tested configurations and inferred-alias warnings.
 - The subscription seller/provider is distinct from the model's developer/company; preserve both identities in filters, artwork, details, comparisons and exports.

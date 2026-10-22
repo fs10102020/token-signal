@@ -1,7 +1,7 @@
 # Vendored upstream records (read-only)
 
 Frozen inputs for `scripts/generate-downloads.mjs`. These files are copies of
-records published by the upstream [real-api-pricing](https://github.com/FeiZhuLulu/real-api-pricing)
+records published by the upstream [real-api-pricing](https://github.com/Fei2411/real-api-pricing)
 project at pinned commit `5262576201a2d5b02c3cec79845ed85aecf97401` (the
 revision this site's `data/meta.json` pins). They are never modified and never
 deployed: `.vercelignore` denies `/data/vendor`, so nothing here is served or

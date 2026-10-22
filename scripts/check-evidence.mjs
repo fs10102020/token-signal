@@ -96,7 +96,7 @@ try{
   await expect(method).toContainText('cache writes');
   await expect(method).toContainText('five-minute cache rate');
   await expect(method).toContainText('Archived revisions');
-  assert.ok(await method.locator('a[href="https://github.com/FeiZhuLulu/real-api-pricing"]').count()>=1,'upstream source link');
+  assert.ok(await method.locator('a[href="https://github.com/Fei2411/real-api-pricing"]').count()>=1,'upstream source link');
   assert.ok(await method.locator('a[href="https://artificialanalysis.ai/leaderboards/models"]').count()>=1,'AA source link');
   assert.equal(await method.locator('.method-box').count(),7,'the floor box joins the six existing methodology boxes');
   await p.keyboard.press('Escape');

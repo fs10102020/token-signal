@@ -67,7 +67,7 @@ Type is the platform UI stack (`ui-sans-serif, system-ui, sans-serif`) with a mo
 
 ## Data
 
-- Pricing: [FeiZhuLulu/real-api-pricing](https://github.com/FeiZhuLulu/real-api-pricing), pinned revision and audit in `data/meta.json`. Latest adopted revision `5262576201a2d5b02c3cec79845ed85aecf97401` (2026-10-08): 328 entries, 307 subscriptions and 21 API references. Refresh with `npm run data:diff`, adopt a reviewed revision per `docs/data-update.md`.
+- Pricing: [Fei2411/real-api-pricing](https://github.com/Fei2411/real-api-pricing), pinned revision and audit in `data/meta.json`. Latest adopted revision `5262576201a2d5b02c3cec79845ed85aecf97401` (2026-10-08): 328 entries, 307 subscriptions and 21 API references. Refresh with `npm run data:diff`, adopt a reviewed revision per `docs/data-update.md`.
 - Artificial Analysis: `data/aa-catalogue.json` is the v4.3.2 leaderboard extract (697 variants); the v4.3 (646) and v4.2 (643) catalogues are preserved. Default scores are v4.3.2 with 65/75 served families matched; selectors v4.3, v4.2, v4.1.1, Coding v1.5 and v1.4 remain separate. Different index versions must not be compared directly; missing scores are never filled from another version.
 - Integrity: `data/integrity.json` hashes the pricing, metadata and catalogue files. It is checked in preflight, before the first render and during production verification. Adoption snapshots are retained under `data/snapshots/` and never deployed.
 

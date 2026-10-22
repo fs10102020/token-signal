@@ -1024,10 +1024,10 @@ async function refreshPricing(){
   const b=$('#refresh');b.disabled=true;b.classList.add('is-busy');b.setAttribute('aria-busy','true');
   let prev;
   try{
-    const r=await fetch('https://api.github.com/repos/FeiZhuLulu/real-api-pricing/commits/main',{signal:AbortSignal.timeout(15000),cache:'no-store'});
+    const r=await fetch('https://api.github.com/repos/Fei2411/real-api-pricing/commits/main',{signal:AbortSignal.timeout(15000),cache:'no-store'});
     if(!r.ok)throw new Error('GitHub unavailable');
     const c=await r.json();if(!/^[a-f0-9]{40}$/.test(c.sha))throw new Error('Invalid source revision');
-    const res=await fetch(`https://raw.githubusercontent.com/FeiZhuLulu/real-api-pricing/${c.sha}/derived/points.json`,{signal:AbortSignal.timeout(15000),cache:'no-store'});
+    const res=await fetch(`https://raw.githubusercontent.com/Fei2411/real-api-pricing/${c.sha}/derived/points.json`,{signal:AbortSignal.timeout(15000),cache:'no-store'});
     if(!res.ok)throw new Error('Dataset unavailable');
     const next=validateRefresh(await res.json(),data);
     validateMeta({...meta,commit:c.sha,pricingDate:next.generatedAt});

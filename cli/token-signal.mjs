@@ -4,7 +4,7 @@
 // Read-only import of model.js: every row set, score, cost, condition and CSV
 // cell comes from the same functions the app runs, so CLI output cannot drift
 // from the site. No network access, no dependencies, Node >= 20.
-// Docs: docs/cli.md. Full upstream CLI: https://github.com/FeiZhuLulu/real-api-pricing
+// Docs: docs/cli.md. Full upstream CLI: https://github.com/Fei2411/real-api-pricing
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

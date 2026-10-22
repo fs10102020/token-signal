@@ -17,13 +17,15 @@ because a receipt says so.
 | i18n (I) | 6 | 6 | 0 | 0 |
 | Assertion hardening (T) | 5 | 5 | 0 | 0 |
 | UX consistency (U) | 5 | 5 | 0 | 0 |
-| Docs/skill (D) | 5 | 4 | 1 | 0 |
+| Docs/skill (D) | 5 | 5 | 0 | 0 |
 | Test/contract (Q) | 7 | 7 | 0 | 0 |
 | Structural (S) | 14 | 11 | 2 | 1 |
-| **Total** | **50** | **46** | **3** | **1** |
+| **Total** | **50** | **47** | **2** | **1** |
 
-Six items were closed in this audit pass; three remain partial for stated
-reasons (S1 staged, S7 data-blocked, D5 cosmetic) and S3 waits on a decision.
+Six items were closed in this audit pass; two remain partial for stated
+reasons (S1 staged, S7 data-blocked) and S3 waits on a decision. D5 was
+closed later, in the owner-slug reconciliation recorded in
+`review/plans/2026-10-22-d5-EVIDENCE.md`.
 
 ## P0 — correctness and budget integrity
 
@@ -77,7 +79,7 @@ reasons (S1 staged, S7 data-blocked, D5 cosmetic) and S3 waits on a decision.
 | D2 skill maintenance | done | profile skill carries `platforms: [linux]`, a current-state entry for this release and the prune/baseline lessons; the broken repo copy under `.agents/` is gone; `release-workflow.md` says 24 suites and forbids quoting counts from memory; `design-intent.md`'s stale "Inter/system stack" line is corrected in this pass |
 | D3 ADRs | done | `docs/decisions/0001`–`0009` plus `open-questions.md` and an index |
 | D4 publish authority | done | `AGENTS.md:163` standing authorization; contradicts nothing else |
-| D5 data tooling | **partial** | `--` fixed, `build-board-configs` has a timeout, the AA gate is methodology/flag-driven with an adoption receipt, `meta.json` is all-Fei2411; **but** five scripts still cite the legacy `FeiZhuLulu` slug that `model.js:1-4` documents as intentional for links (GitHub 301s to Fei2411) — reconciled by rationale, not unified |
+| D5 data tooling | done | `--` fixed, `build-board-configs` has a timeout, the AA gate is methodology/flag-driven with an adoption receipt, `meta.json` is all-Fei2411; the owner slug is now unified on the canonical `Fei2411` across every live code path, the docs and the assertions — `model.js` `SOURCE_REPO`, the refresh/adoption fetches, the footer and methodology links, the CLI and the `check-browser`/`check-evidence`/`check-redesign` assertions all cite `Fei2411`, and `tests/owner-slug.test.mjs` fails the build if a live path ever builds a retired-owner URL again. The retired spelling survives only in frozen snapshots (the generated downloads pack and the vendored upstream records), whose bytes are hashed into the release receipt |
 
 ## P2 — test and contract gaps
 
@@ -139,7 +141,9 @@ reasons (S1 staged, S7 data-blocked, D5 cosmetic) and S3 waits on a decision.
 2. **S3** — blocked on a go/no-go for per-locale i18n lazy-load.
 3. **S7** — 16 entries carry no upstream link because the upstream snapshot has
    none for them; adding one would mean inventing provenance.
-4. **D5** — the two owner slugs resolve to the same repository (301) and the
-   split is documented in `model.js`; unifying them is cosmetic.
+4. **D5** — closed. The owner slug is unified on the canonical `Fei2411` in
+   every live code path, the docs and the assertions; the retired spelling
+   survives only in frozen snapshots whose bytes are hashed into the release
+   receipt. See `review/plans/2026-10-22-d5-EVIDENCE.md`.
 5. **R1/R3** — the rollback proof's blind spots are documented in the tabletop,
    not fixed.

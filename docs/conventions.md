@@ -1,12 +1,12 @@
 # Conventions
 
 The computation conventions this explorer follows come from the upstream
-[real-api-pricing](https://github.com/FeiZhuLulu/real-api-pricing) project,
+[real-api-pricing](https://github.com/Fei2411/real-api-pricing) project,
 inherited with the data. This page is the English working summary of the
 pinned upstream
-[`CONVENTIONS.md`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/CONVENTIONS.md)
+[`CONVENTIONS.md`](https://github.com/Fei2411/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/CONVENTIONS.md)
 (whose numeric values live in upstream
-[`data/conventions.json`](https://github.com/FeiZhuLulu/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/conventions.json)),
+[`data/conventions.json`](https://github.com/Fei2411/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/conventions.json)),
 followed by the contract under which upstream data is imported. The adopted
 mirror of the numeric conventions lives in `data/meta.json` under
 `pricingConventions`; where this page and the pinned upstream source
@@ -123,7 +123,7 @@ never alters adopted values or scores):
 How this repository consumes upstream:
 
 - **Pinned revisions only.** Bundled data comes from one reviewed 40-hex
-  commit of `FeiZhuLulu/real-api-pricing`, adopted a revision at a time with
+  commit of `Fei2411/real-api-pricing`, adopted a revision at a time with
   `npm run data:adopt -- --commit <40-hex> --write`; `main` is valid for dry
   runs only. The current pin lives in `data/meta.json` (`commit`,
   `pricingDate`) and the previous pair is archived under `data/snapshots/`.

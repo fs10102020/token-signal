@@ -37,8 +37,11 @@ U5. What remains is the partial list below, then the release.
   the audit's B1/B2/C1–C3/D2/D3 citation nits are unverified.
 - [ ] **D2 remainder.** `platforms: [linux]` in the profile skill, and the
   skill's Current State trails the last releases.
-- [ ] **D5 remainder.** Four scripts still cite the retired `FeiZhuLulu` owner
-  slug instead of the canonical `Fei2411`.
+- [x] **D5 remainder.** The upstream owner slug is unified on the canonical
+  `Fei2411` in every live code path, the docs and the assertions; the retired
+  `FeiZhuLulu` spelling survives only in the frozen downloads pack and the
+  vendored upstream records, whose bytes are hashed into the release receipt.
+  See `review/plans/2026-10-22-d5-EVIDENCE.md`.
 - [ ] **S12 remainder.** No definition-of-done reference in `AGENTS.md`; no
   `external_dirs` collision audit.
 - [ ] **S14 remainder.** `showPricing` is unreachable but still defined;

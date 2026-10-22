@@ -29,7 +29,7 @@ only places where network behavior needs a stated boundary.
   fetch the same-origin evidence bundle or board-configuration file. Nothing is
   sent to a third party.
 - `Refresh` is user-initiated. It sends a request to
-  `api.github.com/repos/FeiZhuLulu/real-api-pricing/commits/main` and then
+  `api.github.com/repos/Fei2411/real-api-pricing/commits/main` and then
   `raw.githubusercontent.com/.../derived/points.json`. The request carries no
   app or account data; like any HTTP request, it exposes the client's IP to
   GitHub.

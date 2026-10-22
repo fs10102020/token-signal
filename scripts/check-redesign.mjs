@@ -39,7 +39,7 @@ try{
  }
  const footer=await p.locator('footer').evaluate(el=>({position:getComputedStyle(el).position,groups:[el.querySelector('.brand'),el.querySelector('nav'),el.querySelector('.appearance'),...el.querySelector('.footer-grid').children].map(e=>{const r=e.getBoundingClientRect();return r.y+r.height/2})}));
  assert.equal(footer.position,'static');assert.equal(footer.groups.length,4);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
- await expect(p.locator('footer a[href="https://github.com/FeiZhuLulu/real-api-pricing"]')).toHaveCount(1);
+ await expect(p.locator('footer a[href="https://github.com/Fei2411/real-api-pricing"]')).toHaveCount(1);
  ok('One compact document footer with four inline groups, unique controls and one pricing-source link');
  await tapTopmostPoint(p);
  const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');

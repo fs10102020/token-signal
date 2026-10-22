@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evidenceFor } from '../scripts/generate-downloads.mjs';
+import fs from 'node:fs';
+import { evidenceFor, upstreamFrom, UPSTREAM } from '../scripts/generate-downloads.mjs';
 
 const urls = links => links.map(link => link.url);
+const VENDOR_RECORD = new URL('../data/vendor/real-api-pricing-5262576/research-files.json', import.meta.url);
+const upstream = upstreamFrom(JSON.parse(fs.readFileSync(VENDOR_RECORD, 'utf8')));
 
 test('scheme-less documentation citations become https links', () => {
   assert.deepEqual(urls(evidenceFor('platform.claude.com/docs/en/about-claude/pricing', [])),
@@ -41,5 +44,13 @@ test('a bare host is not repeated when a deeper page on that host is already lin
 test('research-file references still resolve against the pinned upstream revision', () => {
   const [link] = evidenceFor('see chatgpt-quotas-round5', ['chatgpt-quotas-round5.json']);
   assert.equal(link.label, 'data/research/chatgpt-quotas-round5.json');
-  assert.match(link.url, /^https:\/\/github\.com\/FeiZhuLulu\/real-api-pricing\/blob\/[0-9a-f]{40}\/data\/research\/chatgpt-quotas-round5\.json$/);
+  assert.equal(link.url, `${upstream.repo}/blob/${upstream.commit}/data/research/chatgpt-quotas-round5.json`);
+  assert.match(upstream.commit, /^[0-9a-f]{40}$/,'the vendored record pins a 40-hex revision');
+});
+
+test('the pack cites the upstream revision recorded in the vendored snapshot', () => {
+  // The generated pack is byte-pinned by the release receipt, so its upstream
+  // links keep the owner and revision the vendored record states. The runtime
+  // owner is canonical (Fei2411); GitHub redirects the retired path.
+  assert.deepEqual(UPSTREAM, upstream);
 });

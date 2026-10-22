@@ -15,11 +15,6 @@ import path from 'node:path';
 import { repoRoot } from './lib/qa.mjs';
 import { BOARD_BENCHMARKS, csvCell } from '../model.js';
 
-export const UPSTREAM = {
-  repo: 'https://github.com/FeiZhuLulu/real-api-pricing',
-  commit: '5262576201a2d5b02c3cec79845ed85aecf97401',
-};
-
 export const DOWNLOAD_FILES = [
   'data/downloads/points.csv',
   'data/downloads/benchmark-points.csv',
@@ -28,6 +23,22 @@ export const DOWNLOAD_FILES = [
 ];
 
 const VENDOR_DIR = 'data/vendor/real-api-pricing-5262576';
+const VENDOR_RECORD = `${VENDOR_DIR}/research-files.json`;
+
+// The upstream repo and revision the vendored records were copied from. Both
+// come from the vendored record itself instead of a second literal here, so
+// the links this generator emits and the records they cite cannot drift
+// apart. The record states the owner as upstream published it at that
+// revision; GitHub redirects the renamed owner, so both spellings resolve.
+export function upstreamFrom(record) {
+  return { repo: record.repo, commit: record.commit };
+}
+
+function readUpstream(root) {
+  return upstreamFrom(JSON.parse(fs.readFileSync(path.join(root, VENDOR_RECORD), 'utf8')));
+}
+
+export const UPSTREAM = readUpstream(repoRoot());
 const CJK = /[\u3400-\u9fff]/;
 const URL_RE = /https?:\/\/[^\s<>"'\u3000-\u9fff\uff00-\uffef]+/g;
 // Upstream notes often cite a documentation site without a scheme
@@ -67,7 +78,7 @@ function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 // Evidence: external URLs from the note text plus references to upstream's
 // archived research records, linked to the pinned revision. Scheme-less
 // documentation citations are promoted to https:// links.
-export function evidenceFor(text, researchFiles) {
+export function evidenceFor(text, researchFiles, upstream = UPSTREAM) {
   const found = [];
   for (const url of text.match(URL_RE) || []) {
     const clean = url.replace(TRAILING_PUNCT, '');
@@ -90,7 +101,7 @@ export function evidenceFor(text, researchFiles) {
     const stem = name.replace(/\.json$/, '');
     const re = new RegExp(`(?<![0-9A-Za-z-])${escapeRe(stem)}(?:\\.json)?(?![0-9A-Za-z-])`);
     const index = text.search(re);
-    if (index >= 0) fileHits.push({ index, label: `data/research/${name}`, url: `${UPSTREAM.repo}/blob/${UPSTREAM.commit}/data/research/${name}` });
+    if (index >= 0) fileHits.push({ index, label: `data/research/${name}`, url: `${upstream.repo}/blob/${upstream.commit}/data/research/${name}` });
   }
   fileHits.sort((a, b) => a.index - b.index || a.label.localeCompare(b.label));
   for (const hit of fileHits) if (!found.some(item => item.url === hit.url)) found.push({ label: hit.label, url: hit.url });
@@ -103,7 +114,8 @@ export function buildDownloads(root = repoRoot()) {
   const meta = read('data/meta.json');
   const configurations = read('data/board-configurations.json');
   const i18n = read(`${VENDOR_DIR}/adopted.en.json`);
-  const research = read(`${VENDOR_DIR}/research-files.json`);
+  const research = read(VENDOR_RECORD);
+  const upstream = upstreamFrom(research);
   const enOf = translationLookup(i18n.entries, `${VENDOR_DIR}/adopted.en.json`);
 
   const boards = Object.entries(BOARD_BENCHMARKS);
@@ -157,7 +169,7 @@ export function buildDownloads(root = repoRoot()) {
   let evidenceLinks = 0;
   for (const p of points.points) {
     const text = `${p.source || ''} ${p.note || ''}`;
-    const evidence = evidenceFor(text, research.files);
+    const evidence = evidenceFor(text, research.files, upstream);
     evidenceLinks += evidence.length;
     entries[p.id] = {
       plan_id: String(p.id).split('::')[0],
@@ -175,7 +187,7 @@ export function buildDownloads(root = repoRoot()) {
   const adopted = {
     generatedAt: points.generatedAt,
     pricingCommit: meta.commit,
-    upstream: UPSTREAM,
+    upstream,
     counts: {
       points: points.points.length,
       benchmarkPoints: mappingRows.length,

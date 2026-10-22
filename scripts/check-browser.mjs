@@ -443,7 +443,7 @@ const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[r
 }
 let expectedCoverage=`${bundledFamilies.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${bundledFamilies.length}`;
 if(process.env.LIVE_REFRESH==='1'){
- const refreshed=p.waitForResponse(r=>r.url().startsWith('https://raw.githubusercontent.com/FeiZhuLulu/real-api-pricing/')&&r.url().endsWith('/derived/points.json'));
+ const refreshed=p.waitForResponse(r=>r.url().startsWith('https://raw.githubusercontent.com/Fei2411/real-api-pricing/')&&r.url().endsWith('/derived/points.json'));
  await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,{},{timeout:40000});assert.match(await p.locator('#toast').textContent(),/Pricing checked/);
  const payload=await (await refreshed).json(),metadata=await (await context.request.get(base+'/data/meta.json')).json();
  const families=[...new Map(normalize(payload,metadata).map(row=>[row.model,row])).values()];

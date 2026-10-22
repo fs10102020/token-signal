@@ -18,9 +18,9 @@ const get=async url=>{
   if(!r.ok)throw new Error(`${r.status} fetching ${url}`);
   return r.text();
 };
-const commit=JSON.parse(await get(`https://api.github.com/repos/FeiZhuLulu/real-api-pricing/commits/${requested}`));
+const commit=JSON.parse(await get(`https://api.github.com/repos/Fei2411/real-api-pricing/commits/${requested}`));
 if(!/^[a-f0-9]{40}$/.test(commit.sha))throw new Error('Invalid upstream revision');
-const raw=await get(`https://raw.githubusercontent.com/FeiZhuLulu/real-api-pricing/${commit.sha}/derived/points.json`);
+const raw=await get(`https://raw.githubusercontent.com/Fei2411/real-api-pricing/${commit.sha}/derived/points.json`);
 const next=validatePayload(JSON.parse(raw));
 const oldRaw=await fs.readFile(new URL('data/points.json',root),'utf8');
 const oldMetaRaw=await fs.readFile(new URL('data/meta.json',root),'utf8');

@@ -91,6 +91,28 @@ The `scripts/check-*.mjs` suites encode the approved layout and behavior; keep t
 - Screenshot baselines live in `review/screenshots`; refresh only with `npm run screenshots` after an intentional UI change. Selecting or clearing chart content must not shift the plot.
 - Timing and screenshot baselines (`review/performance-baseline.json`, `review/motion-baseline.json`, `review/screenshots/`) are fail-closed: a check run never creates a missing baseline — it exits 1 and names the file — so a lost baseline cannot silently re-pin the gate. Create a missing baseline deliberately with `--init-baseline`; `--update-baseline` re-pins an existing one and never creates.
 
+## Definition of done
+
+A change is done only when every line below holds; a report that skips one says
+which and why.
+
+- The behaviour lives in the runtime files, not only in a plan, a test or a
+  receipt.
+- A demonstrated defect gets a focused regression; a new UI rule gets a suite
+  assertion that can actually fail.
+- `npm run preflight` passes. `npm run verify` passes whenever HTML, CSS, JS,
+  data or assets changed; a docs-only change needs link/path/command checks and
+  `git diff --check` instead.
+- The standalone is rebuilt and `tests/build-standalone.test.mjs` passes after
+  any runtime edit.
+- An intentional visual change carries refreshed baselines with a localization
+  proof (`review/baselines-<date>.md`) and a note separating browser churn from
+  the code delta.
+- Every count, command and file list a doc quotes matches the code, and
+  `CHANGELOG.md` names the release.
+- The work is committed under a message naming its plan item; nothing needed to
+  reproduce it is left only in `~/.hermes/cache/scratch` (pruned at 24 h).
+
 ## Local validation
 
 No package installation or build is required to serve the site:

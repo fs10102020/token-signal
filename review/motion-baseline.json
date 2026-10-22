@@ -12,11 +12,11 @@
     "taskCeilingBudgetMs": 300,
     "longTaskMedianBudgetMs": {
       "normal": 250,
-      "throttled": 750
+      "throttled": 820
     },
     "longTaskCeilingBudgetMs": {
       "normal": 300,
-      "throttled": 800
+      "throttled": 880
     }
   },
   "budgetJustification": {

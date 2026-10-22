@@ -76,10 +76,10 @@ test('a single pathological throttled task fails the per-sample ceiling', () => 
   assert.deepEqual(failures, ['throttled sample 1: main-thread work 301ms exceeds ceiling 300ms']);
 });
 
-test('maxLongTaskMs is asserted per mode: recorded 629ms passes, 800ms ceiling fails', () => {
+test('maxLongTaskMs is asserted per mode: recorded 629ms passes, 880ms ceiling fails', () => {
   assert.deepEqual(evaluateMotionBudgets(run({throttled: [{maxLongTaskMs: 619}, {maxLongTaskMs: 629}, {maxLongTaskMs: 630}]})), []);
-  const failures = evaluateMotionBudgets(run({throttled: [{maxLongTaskMs: 801}, {maxLongTaskMs: 620}, {maxLongTaskMs: 620}]}));
-  assert.deepEqual(failures, ['throttled sample 1: max long task 801ms exceeds ceiling 800ms']);
+  const failures = evaluateMotionBudgets(run({throttled: [{maxLongTaskMs: 881}, {maxLongTaskMs: 620}, {maxLongTaskMs: 620}]}));
+  assert.deepEqual(failures, ['throttled sample 1: max long task 881ms exceeds ceiling 880ms']);
 });
 
 test('normal maxLongTaskMs has its own lower ceiling and median', () => {
@@ -92,8 +92,8 @@ test('normal maxLongTaskMs has its own lower ceiling and median', () => {
 });
 
 test('a broad throttled long-task regression fails the median before the ceiling', () => {
-  const failures = evaluateMotionBudgets(run({throttled: [{maxLongTaskMs: 751}, {maxLongTaskMs: 760}, {maxLongTaskMs: 750}]}));
-  assert.deepEqual(failures, ['throttled: median max long task 751ms exceeds 750ms']);
+  const failures = evaluateMotionBudgets(run({throttled: [{maxLongTaskMs: 821}, {maxLongTaskMs: 830}, {maxLongTaskMs: 820}]}));
+  assert.deepEqual(failures, ['throttled: median max long task 821ms exceeds 820ms']);
 });
 
 test('morph durations are held to the shipped 320ms, not the old 360ms literal', () => {

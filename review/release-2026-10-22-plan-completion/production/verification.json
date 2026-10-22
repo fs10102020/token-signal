@@ -1,0 +1,102 @@
+{
+  "checkedAt": "2026-10-22T05:25:13.007Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "candidate": null,
+  "suiteMode": null,
+  "suiteSet": [],
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 47,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "ok": 47,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "cspReportOnly": "default-src 'none'; script-src 'self' 'sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "csp": null,
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains",
+      "xFrameOptions": "DENY",
+      "permissionsPolicy": "camera=(), microphone=(), geolocation=()"
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 75435,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 159401,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3197374,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [],
+  "integrity": {
+    "base": {
+      "files": 6,
+      "checked": 6,
+      "generatedAt": "2026-10-18T06:05:34.036Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 6,
+      "checked": 6,
+      "generatedAt": "2026-10-18T06:05:34.036Z"
+    }
+  },
+  "targetedRemote": {
+    "mode": "skipped",
+    "set": [],
+    "checks": 0,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": []
+  },
+  "totals": {
+    "deployFiles": 48,
+    "publicFiles": 47,
+    "fileMatches": 94,
+    "fileChecks": 94,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 12,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "failures": [],
+  "ok": true
+}

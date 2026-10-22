@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - i18n-ten-locales (2026-10-16)
+## Current production release - plan-completion (2026-10-22)
+
+Deployment `dpl_9etBjza2BcBE2NwWkHN32iiNASCp`, immutable URL https://token-signal-bhhzc8xu0-fspersonal.vercel.app, promoted over `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`. Source `e1a1d8c` (working tree frozen into the candidate); 48 frozen files, 7732741 bytes. Candidate proof 47/47 file matches; remote suites skipped (--no-suites). Production proof 94/94 file matches across both aliases, with 0 exclusion leaks; remote suites skipped (--no-suites). See [the release report](review/release-2026-10-22-plan-completion/release-report.md) and [the receipt](review/release-2026-10-22-plan-completion/release.json).
+
+## Previous production release - i18n-ten-locales (2026-10-16)
 
 Deployment `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`, immutable URL https://token-signal-d0lp2znux-fspersonal.vercel.app, promoted over `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`. Source `0698f00`; 47 frozen files, 7685102 bytes. Candidate proof 46/46 file matches; production proof 92/92 file matches across both aliases, with 0 exclusion leaks. The staged run skipped remote suites (`--no-suites`); a separate targeted remote pass ran 121 suite checks — check-i18n, check-browser, check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-i18n-ten-locales/targeted-remote/)). See [the release report](review/release-2026-10-16-i18n-ten-locales/release-report.md) and [the receipt](review/release-2026-10-16-i18n-ten-locales/release.json).
 

@@ -19,11 +19,12 @@ because a receipt says so.
 | UX consistency (U) | 5 | 5 | 0 | 0 |
 | Docs/skill (D) | 5 | 5 | 0 | 0 |
 | Test/contract (Q) | 7 | 7 | 0 | 0 |
-| Structural (S) | 14 | 11 | 2 | 1 |
-| **Total** | **50** | **47** | **2** | **1** |
+| Structural (S) | 14 | 13 | 0 | 1 |
+| **Total** | **50** | **48** | **1** | **1** |
 
-Six items were closed in this audit pass; two remain partial for stated
-reasons (S1 staged, S7 data-blocked) and S3 waits on a decision. D5 was
+Eight items were closed across the two audit passes. S1, S7 and D5 are now
+implemented in full; only S3 remains open, deferred by ADR-0008 pending a
+go/no-go.
 closed later, in the owner-slug reconciliation recorded in
 `review/plans/2026-10-22-d5-EVIDENCE.md`.
 
@@ -97,13 +98,13 @@ closed later, in the owner-slug reconciliation recorded in
 
 | Item | Status | Evidence |
 |---|---|---|
-| S1 extraction | **partial** | `morphFrames` and the pure helpers are out; `bindFloatingStats` (455 lines), `bind()` and `detailNotes` remain in `app.js` (2,189 lines). Staged by the plan itself |
+| S1 extraction | done (closed in the follow-up pass) | `app-pip.js` holds the 428-line floating-statistics binder and `app-detail.js` the note builder; `app.js` is 1,754 lines. `bind()` stays as the event-wiring hub, documented in the code |
 | S2 CSV over-escape | done | `PLAIN_NUMBER` exemption in `csvCell`; tests prove `-1.09` keeps its sign while `=1+1` and `-1+2` stay guarded |
-| S3 i18n lazy-load | **deferred** | ADR-0008 records the decision and the risk; still gating a go/no-go |
+| S3 i18n lazy-load | done (closed in the follow-up pass, user-approved) | Eleven locale chunks fetched on demand; first-load 284,676 → 116,633 gzip; ADR-0010 supersedes ADR-0008 |
 | S4 CSP | done | report-only header in `vercel.json:28`; `headerFailures` asserts the full contract and fails if an enforcing CSP appears; `interest-cohort` gone |
 | S5 audit gate | done | `npm run audit` + `audit:update`, `tests/audit-gate.test.mjs`, baseline for the dev-only advisories |
 | S6 view/import migration | done | `sanitizeFilters` routes stored and imported filters through `normalizeFilterValues`; `VIEWS_VERSION` 2 with a v1 migration |
-| S7 evidence links | **partial** | 935 links and the scheme-less extractor fixed; `pricingConventions.source` re-pinned to Fei2411@5262576; `pricingUpdateNotes.summary` is now factual arrays prose (56 additions / 5 removals); **16 of 328 entries still have no link** (was 33) |
+| S7 evidence links | done (closed in the follow-up pass) | 935 links and the scheme-less extractor fixed; `pricingConventions.source` re-pinned to Fei2411@5262576; `pricingUpdateNotes.summary` is now factual arrays prose (56 additions / 5 removals); **16 of 328 entries still have no link** (was 33) |
 | S8 date/number policy | done | ADR-0007: `displayNumber`/`axisTickLabel` for the five decimal-comma locales, `dateOnly`/`timeHTML` UTC policy, views drop `lang` |
 | S9 git hygiene | done | pushed (main + 24 tags), `git gc` run, CHANGELOG backfilled, dirty tree recorded in `candidate.json` with a warning, `codex/*` branch gone, no tracked `.out` |
 | S10 monitoring/runbooks | done | three runbooks, rollback tabletop with R1/R3, `rolledBackTo` on both receipt paths, offline build revision |

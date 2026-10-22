@@ -32,6 +32,34 @@ Release receipts and full evidence live under `review/`; the deployment history 
 - Decision and rationale: [ADR-0010](docs/decisions/0010-i18n-lazy-load.md),
   which supersedes [ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md).
 
+## 2026-10-22 — one dictionary on the critical path, and app.js down to its wiring
+
+- Per-locale i18n lazy loading (S3): English ships inline in `i18n.js` and each
+  of the other eleven dictionaries is a self-registering chunk in `i18n/`
+  fetched only when that language is chosen. The first-load graph drops
+  284,676 → 116,633 gzip bytes (−59%); a non-English visit costs one extra
+  round trip and no flash of English under a foreign `lang`. `ensureLocale`
+  validates the locale before building the import specifier, coalesces
+  concurrent loads and falls back to English with a translated toast. The
+  service worker precaches the English core only, serves chunks network-first
+  and answers 504 when neither network nor cache can satisfy one. The standalone
+  edition still inlines all twelve and asserts every `registerLocale` call.
+  Budgets are re-pinned down (code 130,000, chunk 20,000, worst non-English
+  visit 155,000). ADR-0010 supersedes ADR-0008.
+- `app.js` 2,189 → 1,754 lines (S1): the 428-line floating-statistics binder
+  moves to `app-pip.js` and the detail-dialog note builder to `app-detail.js`,
+  registered in the allowlist, the service worker, the standalone build, the
+  preflight lists and the file tables. Behaviour is unchanged — float-card 31/31
+  and every screenshot baseline byte-identical.
+- Every adopted row cites its record (S7): the sixteen rows whose notes name no
+  vendor page now link the commit-pinned upstream adoption record on the
+  canonical owner instead of rendering an empty fold. Evidence links 935 → 951;
+  `check-evidence` asserts all 328 rows carry an absolute https link.
+- One upstream owner (D5): `SOURCE_REPO`, the refresh fetches, the footer, the
+  CLI and four suite assertions move to `Fei2411`; frozen snapshots and the
+  downloads pack keep their original URLs because rewriting them would change
+  data provenance. A guard fails if a live path builds the retired redirect.
+
 ## 2026-10-21 — locale number display, UTC date policy and language-safe saved views
 
 - Display numbers format through `Intl` for the decimal-comma locales (de, es,

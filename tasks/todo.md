@@ -33,8 +33,8 @@ U5. What remains is the partial list below, then the release.
 - [x] **Push the backup.** `main` is level with `origin/main` as of the
   2026-10-22 release, and 24 release tags are pushed.
 - [x] **S9 remainder.** `git gc --prune=now` run after the push.
-- [ ] **S7 remainder.** 16 of 328 rows still carry no clickable evidence link;
-  the audit's B1/B2/C1–C3/D2/D3 citation nits are unverified.
+- [x] **S7.** All 328 rows carry an evidence link (935 → 951); the sixteen
+  link-less rows cite the commit-pinned upstream record.
 - [ ] **D2 remainder.** `platforms: [linux]` in the profile skill, and the
   skill's Current State trails the last releases.
 - [x] **D5 remainder.** The upstream owner slug is unified on the canonical
@@ -47,17 +47,16 @@ U5. What remains is the partial list below, then the release.
 - [ ] **S14 remainder.** `showPricing` is unreachable but still defined;
   `model.js` `rowFlag` is dead; the `execCommand` copy fallback never reports
   failure; no `@supports` fallback for the nine `color-mix()` uses.
-- [ ] **Q1/S1 remainder.** The staged extraction stops at `morphFrames`;
-  `bindFloatingStats` (428 lines), `bind()` (263), `detailNotes` (88) and the
-  modal templates are still inline in `app.js`.
+- [x] **S1.** `app-pip.js` (PiP binder) and `app-detail.js` (note builder) are
+  out; `app.js` is 1,754 lines. `bind()` remains the event-wiring hub.
 - [ ] **Q6 remainder.** Browser CSV vs the English-pinned pack diverges by
   locale; documented, not reconciled.
 
 ## Waiting on a decision
 
-- [ ] **S3 — per-locale i18n lazy-load.** Deferred by
-      [ADR-0008](../docs/decisions/0008-i18n-lazy-load-deferred.md); needs an
-      explicit go/no-go. `i18n.js` is ~62% of the first-load budget.
+- [x] **S3 — per-locale i18n lazy-load.** Shipped: English inline, eleven
+      chunks on demand, first-load 284,676 → 116,633 gzip.
+      [ADR-0010](../docs/decisions/0010-i18n-lazy-load.md) supersedes ADR-0008.
 - [ ] **R1 / R3 — rollback proof.** The automatic proof compares against the
       failed candidate's local tree and verifies only the primary alias. Both
       are documented in the tabletop; neither is fixed.

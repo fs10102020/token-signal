@@ -19,10 +19,11 @@ because a receipt says so.
 | UX consistency (U) | 5 | 5 | 0 | 0 |
 | Docs/skill (D) | 5 | 4 | 1 | 0 |
 | Test/contract (Q) | 7 | 7 | 0 | 0 |
-| Structural (S) | 14 | 9 | 4 | 1 |
+| Structural (S) | 14 | 11 | 2 | 1 |
+| **Total** | **50** | **46** | **3** | **1** |
 
-Nine items were closed in this audit pass (below); the four remaining partials
-are staged or data-blocked by design, and S3 waits on a decision.
+Six items were closed in this audit pass; three remain partial for stated
+reasons (S1 staged, S7 data-blocked, D5 cosmetic) and S3 waits on a decision.
 
 ## P0 — correctness and budget integrity
 
@@ -105,9 +106,9 @@ are staged or data-blocked by design, and S3 waits on a decision.
 | S9 git hygiene | done | pushed (main + 24 tags), `git gc` run, CHANGELOG backfilled, dirty tree recorded in `candidate.json` with a warning, `codex/*` branch gone, no tracked `.out` |
 | S10 monitoring/runbooks | done | three runbooks, rollback tabletop with R1/R3, `rolledBackTo` on both receipt paths, offline build revision |
 | S11 plan system | done | plans under `docs/plans` + `review/plans`, i18n tooling in `scripts/` with `docs/i18n.md`, flake playbook in AGENTS, plan template, `tasks/todo.md` |
-| S12 delegation/skill hygiene | **partial** | `opencode-go` pitfall sharpened in AGENTS:140; **no definition-of-done reference** was present — added in this pass (`## Definition of done`) |
+| S12 delegation/skill hygiene | done (closed in this pass) | `opencode-go` pitfall sharpened in AGENTS:140; the missing definition-of-done reference is added (`## Definition of done`) |
 | S13 document exports | done | `@page` + `@media print`, `tests/print-css.test.mjs`, ADR-0009 records the pdf/docx/pptx/xlsx verdicts |
-| S14 misc | **partial → closed in this pass** | dead `aspect-ratio` trio gone, `showPricing` made reachable, Inter dropped from the stack, fee >$300 stated, score>max and compare caps handled; **closed here:** dead `rowFlag` export removed, `execCommand` failure now reports `toast.copyFailed` (new key ×12 locales) instead of claiming success, and the nine `color-mix()` uses gained solid-token fallbacks guarded by `tests/css-fallbacks.test.mjs` |
+| S14 misc | done (closed in this pass) | dead `aspect-ratio` trio gone, `showPricing` made reachable, Inter dropped from the stack, fee >$300 stated, score>max and compare caps handled; **closed here:** dead `rowFlag` export removed, `execCommand` failure now reports `toast.copyFailed` (new key ×12 locales) instead of claiming success, and the nine `color-mix()` uses gained solid-token fallbacks guarded by `tests/css-fallbacks.test.mjs` |
 
 ## Decision-record open items
 

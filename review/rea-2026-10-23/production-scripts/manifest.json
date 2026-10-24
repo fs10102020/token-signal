@@ -1,0 +1,389 @@
+{
+  "capture_path": "/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/review/rea-2026-10-23/production-coldload.json",
+  "capture_sha256": "154ff1430eefa318aa0ba5ab4b11dca8dc3defabce42dd4407771d42803216dc",
+  "capture_kind": "browser-scenario",
+  "source_evidence_id": "ev_3725002b21da3432563cd9a063ac96e1c3689c1cc537a120cb1e76586a3151e1",
+  "capture_completeness": {
+    "status": "incomplete",
+    "equality_eligible": false,
+    "missing_sections": [
+      "accessibility",
+      "action",
+      "dom",
+      "events",
+      "history",
+      "screenshot",
+      "storage",
+      "url"
+    ],
+    "truncated_sections": []
+  },
+  "output_directory": "/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/review/rea-2026-10-23/production-scripts",
+  "analysis_input": {
+    "input_path": "/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source/review/rea-2026-10-23/production-scripts/files",
+    "format": "directory"
+  },
+  "scripts": [
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-4",
+        "request_sequence": 8,
+        "response_sequence": 18,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/app.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-1-2fb81563c57e20defc1332c04e931288c2f8471e6d0acd01e47367c8c4d11ff8.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "363c99600fc9f26fe9c984dd1234d78f190165e69abd2a67bccdd932db20bae3",
+        "bytes": 134280,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-5",
+        "request_sequence": 21,
+        "response_sequence": 38,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/i18n.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-2-e24ea76c2225542a6dce41d397ea2a423f9a4517b48c01bdc6375aace0a09396.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "6d22b0af337897a5487d9aece238b4d05279094f8716a0e896bc0360a4cc31b4",
+        "bytes": 56689,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-6",
+        "request_sequence": 22,
+        "response_sequence": 49,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/model.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-3-4c50fd2c6be056542849ff39a1c918b5a2c821c2360f8992b607af5b6f77f640.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "6f8499b822cfd274eee5d6bec06324e368007fc4ef3a06c011d40ddf0cf1151c",
+        "bytes": 38716,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-7",
+        "request_sequence": 23,
+        "response_sequence": 42,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/views.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-4-ee27f4762c22cf4a199379f0e55e83ce2bd800cf8f279facb7a74ab962b0464b.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "8de072f78bce73e4aa2e18d48673e517ab239483f3c9046d86406b33ef830d71",
+        "bytes": 6571,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-8",
+        "request_sequence": 24,
+        "response_sequence": 46,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/providers.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-5-415d5e58c083860ddbc6aa759a0e240a4a5b7b7010b9d5959dfbb4588ebb7e6f.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "0193b237878b30ea42b44b3a1e746ce6c3556450dd9d5a5bf2872c2c1208e0d5",
+        "bytes": 4729,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-9",
+        "request_sequence": 25,
+        "response_sequence": 54,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/chart.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-6-9d9d681431ceb1a76091a76f36b24104a5cbcb7d157df972156089817a93365a.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "415b97467b62629edb7b678e87e4b5623f8540050d31fc7a86956bbbb64cb96a",
+        "bytes": 6829,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-10",
+        "request_sequence": 26,
+        "response_sequence": 30,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/app-core.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-7-7a55faf1decdc51b52396a7a7c758980377b5f597822d251f8c237e18acf2ecb.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "eef793ca1fcaf59cec8de2f07a9d035cf5e06dd31601b028ee531f4c5cb94d61",
+        "bytes": 7818,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-11",
+        "request_sequence": 27,
+        "response_sequence": 58,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/app-pip.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-8-9f55c6e7581d1a77997bccc8a80c328fbf65712c32974f19d6be0c43cc1f1e44.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "7299a0ce34ca07775e8c9ee22caadc8609dcbd23323921ccd1b90ae258f02ea3",
+        "bytes": 24637,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-12",
+        "request_sequence": 28,
+        "response_sequence": 33,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/app-detail.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-9-ecdcd673433b4f465435e26c0ddf2c7315cf5b588bbda274e508e04857397b4b.js",
+        "layout": "isolated",
+        "layout_reason": "Captured paths collide by content version or file/directory prefix.",
+        "sha256": "f9c307a27371f82392f42dde43761fa642b331b48ddeeb90a98d842145a5f66b",
+        "bytes": 2732,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-19",
+        "request_sequence": 83,
+        "response_sequence": 93,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/app.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-21",
+        "request_sequence": 99,
+        "response_sequence": 109,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/i18n.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-22",
+        "request_sequence": 100,
+        "response_sequence": 113,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/model.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-23",
+        "request_sequence": 101,
+        "response_sequence": 116,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/views.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-24",
+        "request_sequence": 102,
+        "response_sequence": 128,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/providers.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-25",
+        "request_sequence": 103,
+        "response_sequence": 122,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/chart.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-26",
+        "request_sequence": 104,
+        "response_sequence": 125,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/app-core.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-27",
+        "request_sequence": 105,
+        "response_sequence": 131,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/app-pip.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-28",
+        "request_sequence": 106,
+        "response_sequence": 119,
+        "status": 304
+      },
+      "url": "https://token-signal.vercel.app/app-detail.js",
+      "content": {
+        "state": "unavailable",
+        "reason": "body-read-failed",
+        "message": "response.body: Response body is unavailable for redirect responses"
+      }
+    },
+    {
+      "source": {
+        "kind": "scenario-response",
+        "transaction_id": "request-40",
+        "request_sequence": 174,
+        "response_sequence": 189,
+        "status": 200
+      },
+      "url": "https://token-signal.vercel.app/sw.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/a3be7a068b2d22f1c6759e8b8ffb2353241af9f44b839e0e3c1bce10b4afb8aa/sw.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "6906c7673d31b5eace7b39e2f9a909e423e8d10ee3a0367d33ccea4fdc38a833",
+        "bytes": 5071,
+        "media_type": "application/javascript; charset=utf-8",
+        "redacted": false,
+        "representation": "playwright-response-body-bytes"
+      }
+    }
+  ],
+  "limitations": [
+    "Event sequence records provider receipt order; simultaneous browser causality is not inferred.",
+    "Network content is retained only when selected; Playwright response-body bytes are API results and are not guaranteed to match wire bytes.",
+    "Request bytes are limited to what Playwright exposes; not_exposed does not establish body absence or multipart file coverage.",
+    "Network content reads settle within 5 seconds each and the observer does not request bodies from unfinished responses.",
+    "Captured response-body bytes are the result of Playwright's Response.body() API. Playwright may satisfy that API with a credentialed follow-up load of the request URL when CDP has no body, so transaction and event links do not verify that retained bytes came from the original network transaction.",
+    "Playwright scenario events do not expose request initiator stacks; receipt order does not prove causality.",
+    "Storage values are hashed only after declared-secret redaction.",
+    "Some selected network content was unavailable; per-transaction content states retain the reason.",
+    "Some network requests had not completed when capture ended; later activity is unknown.",
+    "Only script bytes retained in this capture are exported. Sources are not refetched or executed, and a response or Debugger source does not prove execution.",
+    "Ordinary unambiguous URL paths preserve relative module layouts by origin, including case-distinct spellings. Query variants, exact path collisions, file/directory prefixes, inline sources, and unrepresentable paths are isolated. A case-distinct pair is isolated only when the destination filesystem cannot store both spellings; the record names that pair. Browser module relationships of isolated paths remain unknown.",
+    "Local JavaScript analysis does not implement browser import maps, root-relative URL resolution, remote URL loading, or browser runtime behavior. It may strip import queries and fragments; isolated variants are not canonical targets.",
+    "Source-map declarations are retained as metadata. No source maps or missing dependencies are fetched or reconstructed.",
+    "Scenario response bytes preserve the output of Playwright's Response.body() API; any source-body provenance caveat from the capture is retained in this manifest. Debugger sources are the exposed text encoded as UTF-8. Redacted bytes are exported exactly as retained, and may no longer parse as JavaScript."
+  ]
+}

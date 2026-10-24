@@ -65,6 +65,37 @@ test('csvFor stops guarding negative scores but keeps guarding negative interval
   assert.ok(interval, 'negative score intervals keep the apostrophe');
 });
 
+test('csvFor pins offer conditions to the asOf it is given, not the wall clock', () => {
+  // The bundled dataset carries no live promo window, so the dependency is
+  // latent there; a synthetic introductory offer makes it observable. Before
+  // the asOf parameter existed both calls read the clock and the in-window
+  // assertion failed.
+  const base = normalize(data, meta)[0];
+  const synthetic = {
+    ...base,
+    offer: {
+      classification: 'introductory',
+      eligibility: ['individual'],
+      promoPrice: 1,
+      renewalPrice: 10,
+      source: 'https://example.com/promo',
+      startsOn: '2026-11-01',
+      endsOn: '2026-11-30',
+    },
+  };
+  const conditionsAt = asOf => {
+    const parsed = parseCsv(csvFor([synthetic], defaults, meta, asOf));
+    const header = parsed.shift();
+    const at = header.indexOf('Offer conditions');
+    assert.ok(at >= 0, 'the export carries an Offer conditions column');
+    return parsed[0][at];
+  };
+  const inside = conditionsAt(new Date('2026-11-15T12:00:00Z'));
+  const outside = conditionsAt(new Date('2026-12-15T12:00:00Z'));
+  assert.match(inside, /introductory/i, 'the offer reads as introductory inside its window');
+  assert.doesNotMatch(outside, /introductory/i, 'the offer stops being introductory after its window');
+});
+
 test('toCSV shares the model.js guard byte-for-byte', () => {
   const csv = toCSV([['-1.09', '+1.09', '-1.09e-7', '=1+1', '-1+2', 'a"b']]);
   assert.equal(csv, '\ufeff"-1.09","+1.09","-1.09e-7","\'=1+1","\'-1+2","a""b"\n');

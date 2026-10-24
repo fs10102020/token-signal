@@ -49,6 +49,10 @@ export function contentSecurityPolicy(hash) {
     "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
     "img-src 'self' data: blob:",
     "worker-src 'self'",
+    // The document links /manifest.webmanifest. Without an explicit
+    // manifest-src the fetch inherits default-src 'none' and the browser blocks
+    // the PWA manifest (two report-only violations in the 2026-10-23 capture).
+    "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

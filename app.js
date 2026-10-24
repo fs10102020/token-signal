@@ -1,4 +1,4 @@
-import {t,tCount,getLang,setLang,validLang,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS,displayNumber,axisTickLabel,ensureLocale,hasLocale} from './i18n.js';
+import {t,tCount,getLang,setLang,validLang,storedLangValue,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS,displayNumber,axisTickLabel,ensureLocale,hasLocale} from './i18n.js';
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues,dateOnly,timeHTML} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
@@ -80,7 +80,7 @@ function refreshCustomPoints(){
 // Device-local language preference; the URL param wins when present and is
 // persisted, mirroring how the other shareable state round-trips. The html
 // lang attribute, the document title and every rendered string follow.
-function readStoredLang(){try{return validLang(localStorage.getItem(LANG_KEY));}catch{return null;}}
+function readStoredLang(){try{return storedLangValue(localStorage.getItem(LANG_KEY));}catch{return null;}}
 function writeStoredLang(value){try{localStorage.setItem(LANG_KEY,value);}catch{}}
 // The html lang/dir attributes follow the active locale. ar and ur render
 // right-to-left; every other locale stays ltr. The chart axis arrow and the

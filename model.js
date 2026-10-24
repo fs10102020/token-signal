@@ -503,11 +503,14 @@ export function csvCell(value){
 // descriptive cells (localized plan, conditions, workload basis) resolve in the
 // active UI locale at call time. The CLI never changes `lang`, so its output
 // stays canonical English. Documented in docs/features.md.
-export function csvFor(rows,s,meta){
+// `asOf` is threaded through the Offer-conditions column so an export is
+// reproducible at a chosen instant instead of silently following the wall
+// clock (the same pin `selectRows` takes). Callers omit it in production.
+export function csvFor(rows,s,meta,asOf=new Date()){
   const b=normalizeBenchmark(s.benchmark);
   const headers=['Model','Subscription','Provider','Monthly USD','Effective USD per million tokens','Usable tokens at selected utilization','Utilization percent','Benchmark','Benchmark version','Benchmark date','Benchmark score','Benchmark variant','Score interval','Self-reported','Mapping confidence','Score match','AA estimated','Allowance confidence','Offer conditions','GLM scenario','Pricing snapshot','Pricing commit','Benchmark source','Match notes','Allowance period','Model developer','Workload basis','Allowance evidence date','Allowance evidence kind','Derived from','Billing cycle','Upfront price','Upfront currency','Allowance review notes','Pricing source'];
   const vals=rows.map(p=>{
-    const conds=conditionsFor(p).map(c=>c.label).join('; ');
+    const conds=conditionsFor(p,asOf).map(c=>c.label).join('; ');
     const range=scoreRangeOf(p,{benchmark:b});
     return [p.display,p.plan,p.vendor,p.price_usd,p.unmetered?'Unmetered':costOf(p,s).toFixed(8),p.unmetered?'Unmetered':Math.round(allowanceOf(p,s)),s.usage,benchmarkLabel(s,meta),(BENCHMARKS[b]||{}).version||'',meta?.benchmarks?.[b]?.date||meta?.aaDate||'',scoreOf(p,{benchmark:b})??'',variantOf(p,{benchmark:b}),range?range.map(v=>v??'').join('-'):'',selfReportedOf(p,{benchmark:b})?'yes':'',confidenceOf(p,{benchmark:b}),b==='aa-intelligence-4.1.1'?'archived':matchOf(p,{benchmark:b}),estimatedOf(p,{benchmark:b})?'yes':'',p.confidence,conds,p.scenario||'',meta.pricingDate,meta.commit,sourceOf(p,{benchmark:b},meta),noteOf(p,{benchmark:b}),p.allowancePeriod,p.company,workloadBasis(p),p.data_date||'',p.data_date_kind||'',p.data_date_from||'',p.offer?.billingCycle||(p.billing==='metered'?'metered':'monthly'),p.offer?.upfrontPrice??'',p.offer?.upfrontCurrency||'',(p.offer?.notes||[]).join('; '),SOURCE_REPO+'/blob/'+meta.commit+'/data/adopted.csv'];
   });

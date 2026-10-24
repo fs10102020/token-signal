@@ -24,6 +24,23 @@ export function validLang(value) {
   return ALIASES[raw.toLowerCase()] || null;
 }
 
+// Stored-language read. An earlier build persisted the value through
+// JSON.stringify, so a returning visitor's `ts-lang` can still hold `"de"`
+// (quotes included); validLang alone rejects that shape and the visitor's
+// choice is silently dropped. Strip one JSON-quoted wrapper before validating.
+export function storedLangValue(raw) {
+  if (raw == null) return null;
+  const text = String(raw).trim();
+  if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+    try {
+      return validLang(JSON.parse(text));
+    } catch {
+      return null;
+    }
+  }
+  return validLang(text);
+}
+
 let lang = DEFAULT_LANG;
 export const getLang = () => lang;
 export function setLang(next) {

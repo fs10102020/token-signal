@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate,displayNumber,axisTickLabel,DECIMAL_COMMA_LANGS,applyTranslations} from '../i18n-all.js';
+import {LANGS,DEFAULT_LANG,LANG_KEY,validLang,storedLangValue,t,tCount,countForm,setLang,getLang,tokensFor,planZh,interpolate,displayNumber,axisTickLabel,DECIMAL_COMMA_LANGS,applyTranslations} from '../i18n-all.js';
 import {RTL_LANGS} from '../i18n-all.js';
 import {messages} from '../i18n-all.js';
 import {escapeHTML as esc, confidenceLevelLabel} from '../model.js';
@@ -200,6 +200,21 @@ test('setLang accepts only supported locales and normalizes aliases', () => {
   assert.equal(getLang(), 'zh-CN');
   setLang('en');
   assert.equal(LANG_KEY, 'ts-lang');
+});
+
+test('a JSON-quoted legacy stored language still resolves instead of being dropped', () => {
+  // An earlier build wrote the stored value through JSON.stringify, so a
+  // returning visitor's `ts-lang` can read `"de"` (quotes included). The
+  // production capture on 2026-10-23 found exactly that shape; validLang alone
+  // rejects it and the visitor silently falls back to English.
+  assert.equal(storedLangValue('"de"'), 'de');
+  assert.equal(storedLangValue('de'), 'de');
+  assert.equal(storedLangValue('zh'), 'zh-CN');
+  assert.equal(storedLangValue('"pt"'), 'pt-BR');
+  assert.equal(storedLangValue('"fr"'), null);
+  assert.equal(storedLangValue(''), null);
+  assert.equal(storedLangValue(null), null);
+  assert.equal(storedLangValue(undefined), null);
 });
 
 test('tokensFor formats token counts in yi/wan units for zh and keeps the en units', () => {

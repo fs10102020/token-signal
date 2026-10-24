@@ -19,6 +19,10 @@ const CSP = [
   "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
   "img-src 'self' data: blob:",
   "worker-src 'self'",
+  // The page links /manifest.webmanifest; without an explicit manifest-src the
+  // fetch falls back to default-src 'none' and the browser blocks it (two
+  // report-only violations landed in the 2026-10-23 production capture).
+  "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",

@@ -42,3 +42,10 @@ upgrade candidate, `vercel@64.5.0`, still pins `tar@7.5.11` in
 `@vercel/container` and reports 33 vulnerable packages / 38 advisory records,
 still with 1 critical, so the upgrade alone does not clear the exception.
 See `review/s5-audit-gate/REVIEW.md`.
+
+**Re-review trigger:** review this exception again by **2026-11-18**, or earlier
+if `vercel@64.x` clears `tar` (check with `npm audit --omit=dev` against the
+candidate CLI in a scratch tree), or if Vercel publishes a CLI release that
+drops `@vercel/container`/`@vercel/fun`. Never run `audit:update` to make the
+gate green without a reviewed reason; the baseline records the reason per
+advisory.

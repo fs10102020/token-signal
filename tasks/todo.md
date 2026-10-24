@@ -1,64 +1,51 @@
 # Open work
 
-Updated 2026-10-22. Full backlog and evidence:
-[59-skill review consolidation](../review/plans/2026-10-16-59-skill-review-consolidation.md)
-and the independent status audit
-[review/audit-2026-10-20/PLAN_STATUS.md](../review/audit-2026-10-20/PLAN_STATUS.md).
+Updated 2026-10-24. Full backlog and evidence:
+[59-skill review consolidation](../review/plans/2026-10-16-59-skill-review-consolidation.md),
+the independent status audit
+[review/audit-2026-10-22/PLAN_AUDIT.md](../review/audit-2026-10-22/PLAN_AUDIT.md)
+and the adversarial re-derivation in
+[review/rea-2026-10-23/reports/](../review/rea-2026-10-23/reports/).
 Plans: [`docs/plans/`](../docs/plans/README.md). Keep this file short; move
 detail into a plan.
 
 ## Goal
 
-Ship the remaining plan items and publish. The audit found 36/50 items
-implemented, 11 partial, 1 missing (U5), 1 deferred (S3) and S10 in progress.
-Waves 8–10 closed S1, S2, S5, S8, S10, S12, S14, the `check-evidence` crash and
-U5. What remains is the partial list below, then the release.
+`FINAL_plan.md` is fully implemented — 50/50 items, re-derived against the code
+and the production capture on 2026-10-24. No plan item is open.
 
-## Closed in this arc
+## Closed in the 2026-10-24 audit wave
 
-- **S8** — locale number display, UTC date policy and `<time>` provenance
-  (ADR-0007), saved views drop `lang`.
-- **S10** — runbooks (`docs/runbooks/`), rollback tabletop with R1/R3,
-  `rolledBackTo` on both receipt paths, offline-dialog build revision.
-- **U5** — `--control-line` at 3:1+ for every interactive boundary plus a
-  filled/half-filled/hollow grade marker, both asserted in `check-a11y`.
-- **S7 (blocker)** — `check-evidence` asserts a pinned link is present in the
-  fold instead of being the first link.
-- **S9 (partial)** — 23 release tags exist; the seven pre-2026-10-04 receipts
-  were tagged by date, and the annotation records that their receipts name no
-  head commit.
-
-## Next
-
-- [x] **Push the backup.** `main` is level with `origin/main` and
-  `release-2026-10-22-partials` is on the remote. The `gh auth git-credential`
-  helper cannot prompt for the keyring in a non-interactive shell; the push used
-  `gh auth token` through an inline credential helper instead.
-- [x] **S9 remainder.** `git gc --prune=now` run after the push.
-- [x] **S7.** All 328 rows carry an evidence link (935 → 951); the sixteen
-  link-less rows cite the commit-pinned upstream record.
-- [ ] **D2 remainder.** `platforms: [linux]` in the profile skill, and the
-  skill's Current State trails the last releases.
-- [x] **D5 remainder.** The upstream owner slug is unified on the canonical
-  `Fei2411` in every live code path, the docs and the assertions; the retired
-  `FeiZhuLulu` spelling survives only in the frozen downloads pack and the
-  vendored upstream records, whose bytes are hashed into the release receipt.
-  See `review/plans/2026-10-22-d5-EVIDENCE.md`.
-- [ ] **S12 remainder.** No definition-of-done reference in `AGENTS.md`; no
-  `external_dirs` collision audit.
-- [ ] **S14 remainder.** `showPricing` is unreachable but still defined;
-  `model.js` `rowFlag` is dead; the `execCommand` copy fallback never reports
-  failure; no `@supports` fallback for the nine `color-mix()` uses.
-- [x] **S1.** `app-pip.js` (PiP binder) and `app-detail.js` (note builder) are
-  out; `app.js` is 1,754 lines. `bind()` remains the event-wiring hub.
-- [ ] **Q6 remainder.** Browser CSV vs the English-pinned pack diverges by
-  locale; documented, not reconciled.
+- **D2** — the profile skill carries `platforms: [linux]`, a current-state entry
+  through the last releases and the prune/baseline lessons; the broken repo copy
+  is gone, and `references/data-adoption.md` states the closed owner decision
+  instead of calling it open.
+- **S12** — `AGENTS.md` carries `## Definition of done`; `external_dirs` stays
+  disabled, which is correct per the item's own condition.
+- **S14** — dead `rowFlag` removed, `execCommand` failure reports
+  `toast.copyFailed`, every `color-mix()` use carries an `@supports` fallback
+  (asserted by `tests/css-fallbacks.test.mjs`), `showPricing` is reachable, and
+  `viewport-fit=cover` is paired with the `env(safe-area-inset-bottom)` uses.
+- **Q6** — the CSV scope is a documented contract (`docs/features.md`,
+  ADR-0007), not an open reconciliation.
+- **U1 remainder** — every fee-band chip carries `aria-describedby="bar-note"`,
+  so the band note (including the unbanded >$300 tail) is its accessible
+  description; `check-fee-bands` asserts the wiring.
+- **Promo re-check** — the 2026-10-31 devin promo line is in README *Pending
+  work*; `npm run data:diff` is the follow-up after that date.
+- **S9 remainder** — `scripts/release.mjs` refuses a tree whose tracked files
+  differ from HEAD unless `--allow-dirty` is passed; untracked plan/evidence
+  files only warn. The frozen `candidate.json` records which case applied.
+- **Audit findings** — CSP gained `manifest-src 'self'` (the production capture
+  showed the manifest blocked under `default-src 'none'`); the performance
+  baseline is re-pinned to the 11-file graph and the gate now fails on file-set
+  or >2% size drift; the deploy required-list is single-sourced in
+  `scripts/lib/deploy-files.mjs`; `check-a11y` no longer skips a zero-width
+  control boundary; `csvFor` takes an `asOf`; a JSON-quoted legacy `ts-lang`
+  resolves.
 
 ## Waiting on a decision
 
-- [x] **S3 — per-locale i18n lazy-load.** Shipped: English inline, eleven
-      chunks on demand, first-load 284,676 → 116,633 gzip.
-      [ADR-0010](../docs/decisions/0010-i18n-lazy-load.md) supersedes ADR-0008.
-- [ ] **R1 / R3 — rollback proof.** The automatic proof compares against the
-      failed candidate's local tree and verifies only the primary alias. Both
-      are documented in the tabletop; neither is fixed.
+Nothing. R1/R3 stay documented limitations of the rollback proof
+(`docs/runbooks/rollback.md`), not deferred plan work: closing them changes the
+rollback procedure, not a `FINAL_plan.md` item.

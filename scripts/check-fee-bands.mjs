@@ -65,6 +65,13 @@ try{
     assert.equal(chip,spec.label,`${band} chip label`);
     assert.equal(chip.startsWith('>'),band!=='0-30',`${band} keeps the > prefix on open-low bands only`);
   }
+  // The band note is the accessible description of every chip, so a screen
+  // reader announces the band scope (including the unbanded >$300 tail) when a
+  // chip takes focus. The U1 decision made this the fee-vocabulary mechanism.
+  for(const band of ['all','0-30','30-100','100-300']){
+    assert.equal(await p.locator(`[data-fee-band="${band}"]`).getAttribute('aria-describedby'),'bar-note',`${band} chip is described by the band note`);
+  }
+  assert.ok((await p.locator('#bar-note').textContent()).trim().length>0,'#bar-note exists and carries text to describe the chips');
   ok('Selector renders four options with the undivided view active by default');
 
   for(const band of ['0-30','30-100','100-300']){

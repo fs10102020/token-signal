@@ -35,10 +35,10 @@ const budgets = { codeGzipBytes: 130000, dataGzipBytes: 1200000, localeGzipBytes
 // carry the same text (checked below in compare mode): changing a budget
 // without a reason is a silent weakening, not a deliberate re-pin.
 const budgetRationale = {
-  codeGzipBytes: 'The 9-file first-load graph (index.html, styles.css, app.js, app-core.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 116,633 gzip bytes after the per-locale split; i18n.js itself fell from 186,499 to 18,049 gzip bytes because the eleven non-English dictionaries moved into lazy chunks. 130,000 leaves 13,367 bytes (11.5%) for normal growth while still catching a duplicated app bundle or an eagerly imported locale chunk.',
-  dataGzipBytes: 'data/points.json plus data/meta.json measured 209,456 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.',
-  localeGzipBytes: 'The largest per-locale chunk is i18n/ru.js (the Russian plural forms add fifteen keys) at 17,804 gzip bytes; the other ten chunks measure 14,235-16,604. 20,000 leaves ~12% headroom for translation growth while catching a chunk that accidentally inlines more than one dictionary.',
-  activeLocaleGzipBytes: 'The worst non-English first visit is the static graph plus the largest locale chunk: 116,633 + 17,804 = 134,437 gzip bytes. 155,000 leaves ~15% headroom, and still costs a foreign-language visitor about half of the 284,676 gzip bytes the all-locales bundle used to ship.',
+  codeGzipBytes: 'The 11-file first-load graph (index.html, styles.css, app.js, app-core.js, app-pip.js, app-detail.js, model.js, chart.js, views.js, providers.js, i18n.js) measured 118,092 gzip bytes at the 2026-10-24 pin; i18n.js is ~18 KB of that because the eleven non-English dictionaries are lazy chunks. 130,000 leaves 11,908 bytes (9.2%) for normal growth while still catching a duplicated app bundle or an eagerly imported locale chunk. The recorded file set and size are asserted against this baseline, so a graph change must be re-pinned deliberately.',
+  dataGzipBytes: 'data/points.json plus data/meta.json measured 209,422 gzip bytes at the pin. 1,200,000 leaves ~5.7x room for upstream snapshot growth while still catching an accidental second copy inside the measured files; duplicate network fetches are a runtime concern handled by the M2 fetch-once path, not by a transfer-size ceiling.',
+  localeGzipBytes: 'The largest per-locale chunk is i18n/ru.js (the Russian plural forms add fifteen keys) at 17,804 gzip bytes; the other ten chunks measure ~14-17 KB. 20,000 leaves ~11% headroom for translation growth while catching a chunk that accidentally inlines more than one dictionary.',
+  activeLocaleGzipBytes: 'The worst non-English first visit is the static graph plus the largest locale chunk: 118,092 + 17,804 = 135,896 gzip bytes. 155,000 leaves ~12% headroom, and still costs a foreign-language visitor well under half of the 284,676 gzip bytes the all-locales bundle used to ship.',
   lcpMs: 'The pinned median LCP is ~0.8 s under the documented 4x CPU / 200 kB/s / 150 ms RTT profile. 2,500 ms leaves ~3x for host and CI variance without accepting a multi-second first paint.',
   cls: '0.05 is the Core Web Vitals good ceiling. The pinned median is 0.024, so ordinary layout work has about 2x room while a structural jump still fails.',
   navMs: 'Time to content is measured in-page as performance.now() at the first ranking row (navigation start to usable content). The committed samples were re-expressed as in-page content times (median ~4.46 s) by removing the fixed 600 ms settle wait; the i18n wave added ~21% to this path, so it is budgeted here. 7,000 ms is the outer ceiling; the 20% median-regression rule (threshold ~5.35 s from the 4.46 s pin) is the real drift detector.',
@@ -88,6 +88,15 @@ if (previous && mode === 'compare') {
   if (missingRationale.length) failures.push(`baseline is missing per-metric budget justification for: ${missingRationale.join(', ')}; add it to review/performance-baseline.json`);
   const driftedBudgets = Object.keys(budgets).filter(key => previous.budgets?.[key] !== budgets[key]);
   if (driftedBudgets.length) failures.push(`baseline budgets disagree with scripts/check-performance.mjs: ${driftedBudgets.map(key => `${key} ${previous.budgets?.[key]} -> ${budgets[key]}`).join(', ')}; re-pin deliberately with --update-baseline`);
+  // The recorded file set and measured size ARE the pin. Without these two
+  // checks a module added to the first-load graph (or a 2%+ size move) leaves a
+  // stale baseline that silently shrinks the headroom — exactly how the S1
+  // split left a 9-file/116,633 record behind an 11-file graph.
+  const recordedFiles = previous.codeFiles ?? [];
+  const graphChanged = recordedFiles.length !== codeFiles.length || recordedFiles.some((file, index) => file !== codeFiles[index]);
+  if (graphChanged) failures.push(`the first-load graph changed since the baseline (${recordedFiles.length} -> ${codeFiles.length} files); re-pin deliberately with --update-baseline`);
+  const recordedCode = previous.sizes?.codeGzipBytes;
+  if (Number.isFinite(recordedCode) && recordedCode > 0 && Math.abs(codeBytes - recordedCode) / recordedCode > 0.02) failures.push(`first-load code moved ${recordedCode} -> ${codeBytes} gzip bytes (over 2% since the baseline); re-pin deliberately with --update-baseline`);
 }
 if (failures.length) assert.deepEqual(failures, []);
 

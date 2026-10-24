@@ -8,6 +8,36 @@ import { createHash } from 'node:crypto';
 
 const SKIP_DIRS = new Set(['.git', '.vercel', 'node_modules', 'qa']);
 
+// The locale chunks ship with the release: the page imports one on demand, so
+// a missing chunk breaks exactly that language.
+export const LOCALE_CHUNK_FILES = ['zh-CN', 'es', 'hi', 'ar', 'bn', 'pt-BR', 'ru', 'ur', 'id', 'de', 'ja']
+  .map(code => `i18n/${code}.js`);
+
+// The required deploy set, named ONCE. preflight and
+// tests/deploy-files.test.mjs both consume this list, so a file cannot be
+// required by one and forgotten by the other — which is how app-pip.js,
+// app-detail.js and the three shipped data/downloads/*.csv exports stayed
+// outside the unit test while preflight (or the release parity check) carried
+// them.
+export const REQUIRED_DEPLOY_FILES = [
+  'index.html', 'app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js',
+  'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css',
+  'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json',
+  'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png',
+  'data/points.json', 'data/meta.json', 'data/integrity.json',
+  'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json',
+  'data/board-configurations.json',
+  'data/downloads/adopted.json', 'data/downloads/points.csv',
+  'data/downloads/benchmark-points.csv', 'data/downloads/benchmark-configurations.csv',
+  ...LOCALE_CHUNK_FILES,
+];
+
+// Internal files that must never reach the deploy set.
+export const FORBIDDEN_DEPLOY_FILES = [
+  'package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md',
+  'i18n-all.js', 'data/UPSTREAM-LICENSE', 'data/UPSTREAM-SOURCES.md',
+];
+
 export function deployRules(root) {
   const text = fs.readFileSync(path.join(root, '.vercelignore'), 'utf8');
   return text

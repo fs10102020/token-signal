@@ -9,7 +9,9 @@
 // `--topic <slug>` names the receipt directory; `--no-suites` skips remote
 // browser suites; `--targeted` runs the curated remote subset (which includes
 // check-views, the confidence-toggle/density owner) instead of the full
-// matrix; `--no-commit` leaves the receipts uncommitted.
+// matrix; `--no-commit` leaves the receipts uncommitted; `--allow-dirty`
+// freezes a tree whose tracked files differ from HEAD (refused by default,
+// because such a receipt cannot be reproduced from the commit it names).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -17,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { deriveDeployFiles } from './lib/deploy-files.mjs';
 import { repoRoot, stamp, buildTargetedRemote } from './lib/qa.mjs';
 import { archiveCandidate, releaseReceipt } from './lib/receipts.mjs';
+import { classifyWorktreeStatus } from './lib/worktree.mjs';
 
 const root = repoRoot();
 const argv = process.argv.slice(2);
@@ -62,10 +65,29 @@ const hashDeploySet = () => Object.fromEntries(deriveDeployFiles(root).map(file 
 const workDir = path.join(root, 'qa', `release-${stamp()}`);
 fs.mkdirSync(workDir, { recursive: true });
 const head = run('git rev-parse', 'git', ['rev-parse', 'HEAD']).trim();
-const dirty = run('git status', 'git', ['status', '--porcelain']).trim().length > 0;
+const status = run('git status', 'git', ['status', '--porcelain']).trim();
+const worktree = classifyWorktreeStatus(status);
+const allowDirty = argv.includes('--allow-dirty');
+const dirty = worktree.tracked.length > 0 || worktree.untracked.length > 0;
+// A tracked change means the receipt cannot be reproduced from the commit it
+// names. Refuse by default; --allow-dirty is the deliberate escape hatch.
+if (worktree.tracked.length && !allowDirty) {
+  const shown = worktree.tracked.slice(0, 8).join(', ');
+  const more = worktree.tracked.length > 8 ? ` (+${worktree.tracked.length - 8} more)` : '';
+  throw new Error(`tracked files differ from HEAD: ${shown}${more}\nCommit them, or pass --allow-dirty to freeze an uncommitted tree deliberately.`);
+}
 const frozen = hashDeploySet();
-fs.writeFileSync(path.join(workDir, 'candidate.json'), JSON.stringify({ createdAt: new Date().toISOString(), head, dirty, files: frozen }, null, 2));
-if (dirty) console.warn('warning: the working tree has uncommitted changes; the candidate is the working tree as frozen now.');
+fs.writeFileSync(path.join(workDir, 'candidate.json'), JSON.stringify({
+  createdAt: new Date().toISOString(),
+  head,
+  dirty,
+  allowDirty,
+  trackedChanges: worktree.tracked,
+  untrackedFiles: worktree.untracked,
+  files: frozen,
+}, null, 2));
+if (worktree.tracked.length) console.warn(`warning: --allow-dirty froze ${worktree.tracked.length} tracked change(s) that are not in ${head.slice(0, 7)}: ${worktree.tracked.slice(0, 5).join(', ')}`);
+else if (worktree.untracked.length) console.warn(`note: ${worktree.untracked.length} untracked file(s) in the tree; they are not part of the committed source and only ship if the allowlist includes them.`);
 console.log(`candidate frozen: ${Object.keys(frozen).length} files at ${head.slice(0, 7)}${dirty ? '+dirty' : ''}`);
 
 // 2. Local gates.

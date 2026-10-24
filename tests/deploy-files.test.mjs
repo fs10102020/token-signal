@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deployRules, isDeployedPath, deriveDeployFiles, publicFiles, sha256Map } from '../scripts/lib/deploy-files.mjs';
+import { deployRules, isDeployedPath, deriveDeployFiles, publicFiles, sha256Map, REQUIRED_DEPLOY_FILES } from '../scripts/lib/deploy-files.mjs';
 
 const root = path.dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 
@@ -113,18 +113,10 @@ test('sha256Map hashes exactly the requested files', () => {
 test('the repository deploy set carries every required runtime and data file, and nothing internal', () => {
   const deployed = deriveDeployFiles(root);
   const present = new Set(deployed);
-  const required = [
-    'index.html', 'app.js', 'app-core.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css',
-    'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json',
-    'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png',
-    'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json',
-    'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json',
-    'data/downloads/adopted.json',
-    // The per-locale chunks ship with the release: the page imports one on demand.
-    'i18n/zh-CN.js', 'i18n/es.js', 'i18n/hi.js', 'i18n/ar.js', 'i18n/bn.js', 'i18n/pt-BR.js',
-    'i18n/ru.js', 'i18n/ur.js', 'i18n/id.js', 'i18n/de.js', 'i18n/ja.js',
-  ];
-  for (const file of required) assert.ok(present.has(file), `deploy allowlist must include ${file}`);
+  // Same constants preflight uses: a required file cannot be added to one list
+  // and forgotten in the other (the drift that hid app-pip.js/app-detail.js and
+  // the shipped CSV exports from this test).
+  for (const file of REQUIRED_DEPLOY_FILES) assert.ok(present.has(file), `deploy allowlist must include ${file}`);
   for (const file of ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md', 'data/UPSTREAM-LICENSE', 'data/UPSTREAM-SOURCES.md', 'i18n-all.js']) {
     assert.ok(!present.has(file), `deploy allowlist must exclude ${file}`);
   }

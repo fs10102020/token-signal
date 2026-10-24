@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { repoRoot } from './lib/qa.mjs';
-import { deriveDeployFiles } from './lib/deploy-files.mjs';
+import { deriveDeployFiles, FORBIDDEN_DEPLOY_FILES, REQUIRED_DEPLOY_FILES } from './lib/deploy-files.mjs';
 import { unlistedDataFiles } from './write-integrity.mjs';
 import { validateMeta, validatePayload } from '../model.js';
 
@@ -103,13 +103,12 @@ for (const file of textFiles) {
 try {
   const deployed = deriveDeployFiles(root);
   const present = new Set(deployed);
-  const required = ['index.html', 'app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js', 'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json', 'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'data/points.json', 'data/meta.json', 'data/integrity.json', 'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/board-configurations.json', 'data/downloads/adopted.json'];
-  // The per-locale chunks ship with the release: the page imports them on
-  // demand, so a missing chunk would break exactly that language.
-  for (const locale of ['zh-CN', 'es', 'hi', 'ar', 'bn', 'pt-BR', 'ru', 'ur', 'id', 'de', 'ja']) required.push(`i18n/${locale}.js`);
-  const missing = required.filter(file => !present.has(file));
+  // One source of truth for both lists: tests/deploy-files.test.mjs imports the
+  // same constants, so a required file cannot be added to one and forgotten in
+  // the other.
+  const missing = REQUIRED_DEPLOY_FILES.filter(file => !present.has(file));
   if (missing.length) failures.push(`deploy allowlist is missing: ${missing.join(', ')}`);
-  const forbidden = ['package.json', '.vercelignore', 'README.md', 'AGENTS.md', 'DEPLOYMENT.md', 'CHANGELOG.md', 'i18n-all.js'];
+  const forbidden = FORBIDDEN_DEPLOY_FILES;
   const leaked = deployed.filter(file => forbidden.includes(file) || /^(qa|review|scripts|tests)\//.test(file));
   if (leaked.length) failures.push(`deploy allowlist leaks: ${leaked.join(', ')}`);
   notes.push(`deploy allowlist (${deployed.length} files)`);

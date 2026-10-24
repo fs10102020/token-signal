@@ -20,7 +20,8 @@ export const MOTION_BUDGETS = {
   taskCeilingBudgetMs: 300,
   // Throttled long-task budgets are host-calibrated: the desktop app hosting
   // the session holds ~1.5 of four cores, and both this tree and pristine
-  // 74e5fed measure 766-781 ms. See review/motion-host-calibration-2026-10-22.md.
+  // 74e5fed land in the same band (recorded medians 153 ms normal / 628 ms
+  // throttled). See review/motion-host-calibration-2026-10-22.md.
   longTaskMedianBudgetMs: { normal: 250, throttled: 820 },
   longTaskCeilingBudgetMs: { normal: 300, throttled: 880 },
 };
@@ -31,15 +32,15 @@ export const MOTION_BUDGET_JUSTIFICATION = {
   frameBudgetMs:
     'Per sample. At 60 Hz a frame is 16.7 ms and every recorded sample measured 16.7-16.8 ms p95. 50 ms permits three dropped frames before flagging a jank regression.',
   morphBudgetMs:
-    'Per animation. app.js MORPH_MS is 320 and the span-scaled duration has a 180 ms floor, so 320 ms is the shipped maximum. The old profile declared 300 but asserted <=360; both are replaced by this exact limit. Animation duration is deterministic, so it is asserted per animation rather than as a median.',
+    'Per animation. app-pip.js MORPH_MS is 320 and the span-scaled duration has a 180 ms floor, so 320 ms is the shipped maximum. The old profile declared 300 but asserted <=360; both are replaced by this exact limit. Animation duration is deterministic, so it is asserted per animation rather than as a median.',
   taskMedianBudgetMs:
     'Throttled mode (4x CPU), median of three samples. Six later runs give 18 samples: median 183.3 ms, worst run median 197 ms, worst sample 211.3 ms. The old per-sample 200 ms rule reds 3/18 samples here; across the review history that became roughly 25% of three-sample runs on a green tree because one over-budget sample was enough. The median keeps the original 200 ms threshold as a systemic-regression signal.',
   taskCeilingBudgetMs:
     'Throttled mode (4x CPU), every sample. 300 ms is 42% above the worst observed sample (211.3 ms), so one host-contention spike no longer reds the run, while a real stall of 300 ms or more still fails immediately.',
   longTaskMedianBudgetMs:
-    'Per mode, median of the per-sample maxima. The observer is installed before navigation, so this spans load through the dock; recorded medians are 153 ms normal and 628 ms throttled. Budgets of 250/750 ms sit 63%/19% above them: this metric is dominated by initial-render work and host jitter, so the median is deliberately loose enough not to become a new flake while still catching a broad main-thread regression.',
+    'Per mode, median of the per-sample maxima. The observer is installed before navigation, so this spans load through the dock; recorded medians are 153 ms normal and 628 ms throttled. Budgets of 250/820 ms sit 63%/31% above them: this metric is dominated by initial-render work and host jitter, so the median is deliberately loose enough not to become a new flake while still catching a broad main-thread regression.',
   longTaskCeilingBudgetMs:
-    'Per mode, every sample. Recorded maxima are 151-182 ms normal and 619-630 ms throttled; 300/800 ms sit 65%/27% above the worst recorded sample. The 600+ ms 4x task is expected initial-render work and is now asserted rather than merely recorded; anything above 800 ms is a new stall class.',
+    'Per mode, every sample. Recorded maxima are 151-182 ms normal and 619-630 ms throttled; 300/880 ms sit 65%/40% above the worst recorded sample. The 600+ ms 4x task is expected initial-render work and is now asserted rather than merely recorded; anything above 880 ms is a new stall class.',
 };
 
 export function median(values) {

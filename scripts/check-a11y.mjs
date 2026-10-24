@@ -290,7 +290,11 @@ try{
         const failures=[];
         for(const sel of ['input#search','select#benchmark','.button','.chip:not(.active)','.fee-band:not(.active)','.icon-button']){
           const el=document.querySelector(sel);if(!el)continue;
-          const s=getComputedStyle(el);if(parseFloat(s.borderTopWidth)===0)continue;
+          const s=getComputedStyle(el);
+          // A zero-width border is as invisible as a transparent one, so it is a
+          // failure rather than a skip: skipping let a regression that deleted a
+          // control's boundary pass this check vacuously.
+          if(parseFloat(s.borderTopWidth)===0){failures.push(`${sel} has no boundary width (a zero-width border is not a visible boundary)`);continue;}
           // A selected chip may drop its boundary because the tinted fill is the
           // boundary; an unselected control must keep a visible one.
           if(s.borderTopColor==='rgba(0, 0, 0, 0)'){failures.push(`${sel} has no visible boundary`);continue;}

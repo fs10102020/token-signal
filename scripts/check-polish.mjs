@@ -10,6 +10,18 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-polish-20260928';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],failures=[],errors=[];
+// A CDP capture can fail with "Unable to capture screenshot" under compositor
+// pressure (large full-page frames on a loaded host). The capture is evidence,
+// not an assertion, so one delayed retry keeps a protocol hiccup from reading
+// as a layout regression; a real render failure fails both attempts.
+async function capture(p,opts){
+  try{return await p.screenshot(opts);}
+  catch(error){
+    if(!/Unable to capture screenshot|Page\.captureScreenshot/.test(error.message||''))throw error;
+    await p.waitForTimeout(250);
+    return p.screenshot(opts);
+  }
+}
 async function check(name,run){
   const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
@@ -19,7 +31,7 @@ async function check(name,run){
 }
 try{
   await check('Page header keeps title left and actions right; presets align to the graph edge',async p=>{
-    await p.screenshot({path:out+'/desktop.png',fullPage:true});
+    await capture(p,{path:out+'/desktop.png',fullPage:true});
     for(const width of [1920,1440,1250,1100,820,390,320]){
       await p.setViewportSize({width,height:1000});
       for(let toggle=0;toggle<2;toggle++){
@@ -354,7 +366,7 @@ try{
         if(width===1440&&kind==='method')assert.ok(layout.grid>Math.max(...layout.paragraphs.map(p=>p.width)),'Reading cap must not narrow method grid');
         await p.locator('#modal').evaluate(el=>el.scrollTop=el.scrollHeight);
         await expect(p.locator('#close-modal')).toBeInViewport();
-        await p.screenshot({path:out+`/dialog-${width}-${theme}-${kind}.png`});await p.keyboard.press('Escape');
+        await capture(p,{path:out+`/dialog-${width}-${theme}-${kind}.png`});await p.keyboard.press('Escape');
         evidence.push({width,theme,kind,layout});
       }
     }

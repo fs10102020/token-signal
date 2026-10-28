@@ -1,7 +1,7 @@
 {
-  "commit": "5262576201a2d5b02c3cec79845ed85aecf97401",
-  "pricingDate": "2026-10-08",
-  "retrievedAt": "2026-10-12T06:32:35.672Z",
+  "commit": "63e8bee05d1a944c722e6c90935b840fc2c2e882",
+  "pricingDate": "2026-10-27",
+  "retrievedAt": "2026-10-28T07:13:46.336Z",
   "aaDate": "2026-09-06",
   "aaVersion": "4.2",
   "aaUrl": "https://artificialanalysis.ai/leaderboards/models",
@@ -807,7 +807,7 @@
     "source": "https://docs.z.ai/devpack/notice/usage-revision",
     "glm": "Legacy GLM plans are no longer sold to new users. The repository lists China Lite at ¥118 for new customers versus ¥49 for eligible existing customers. These are different eligibility prices, not evidence of a dated price increase. Global Z.AI Lite starts at $18; do not substitute it for the China plan.",
     "globalSource": "https://docs.z.ai/devpack/overview",
-    "historyStatus": "Pricing snapshot 2026-10-08, pinned to 5262576. Pricing and allowance changes are reviewed against upstream evidence; this is not a complete per-plan price history.",
+    "historyStatus": "Pricing snapshot 2026-10-27, pinned to 63e8bee. Pricing and allowance changes are reviewed against upstream evidence; this is not a complete per-plan price history.",
     "historyCommits": [
       "7f7ce49757d0d6486d576fadb460c32150aeab5a",
       "a7e22b93e341e0d75dcb106d8cd29e2fc8f709a1",
@@ -1067,7 +1067,7 @@
       "name": "Terminal-Bench 4.0",
       "metric": "Resolution Rate %",
       "url": "https://www.tbench.ai/leaderboard",
-      "snapshot": "2026-09-21"
+      "snapshot": "2026-10-06"
     },
     "aa_terminal_bench_4": {
       "name": "Terminal-Bench 4.0 (AA)",
@@ -1079,13 +1079,13 @@
       "name": "Code Arena | WebDev Overall",
       "metric": "Arena Score",
       "url": "https://arena.ai/leaderboard/code",
-      "snapshot": "2026-09-30"
+      "snapshot": "2026-10-19"
     },
     "arena_agent_mode": {
       "name": "Agent Arena · Overall (Ranking / Pareto)",
       "metric": "Net Improvement %",
       "url": "https://arena.ai/leaderboard/agent",
-      "snapshot": "2026-09-30"
+      "snapshot": "2026-10-19"
     },
     "aa_coding_agent_index": {
       "name": "Artificial Analysis Coding Agent Index v1.5",
@@ -1106,7 +1106,7 @@
       "snapshot": "2026-09-03"
     }
   },
-  "pricingPoints": 328,
+  "pricingPoints": 337,
   "modelScoresV43": {
     "gpt-5.6-sol": {
       "name": "GPT-5.6 Sol (max)",
@@ -2037,7 +2037,7 @@
       "version": "1.5",
       "kind": "coding",
       "date": "2026-10-01",
-      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
     },
     "aa-intelligence-4.3.2": {
       "label": "AA Intelligence v4.3.2",
@@ -2119,6 +2119,15 @@
       "kind": "agentic",
       "metric": "Pass@1 %",
       "count": 195
+    },
+    "aa-intelligence-5.0": {
+      "label": "AA Intelligence v5.0",
+      "short": "v5.0",
+      "version": "5.0",
+      "date": "2026-10-28",
+      "count": 272,
+      "kind": "intelligence",
+      "methodology": "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
     }
   },
   "archivedScores": {
@@ -2219,6 +2228,12 @@
       "codingVariant": null
     },
     "google_ai_pro_us::gemini-3.6-flash": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "google_ai_pro_us::gemini-4-argon": {
       "intelligence": null,
       "intelligenceVariant": null,
       "coding": null,
@@ -2393,6 +2408,54 @@
       "codingVariant": null
     },
     "kimi_allegro_cn::kimi-k2.7-code": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_plus_cn::kimi-k3": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_pro_cn::kimi-k3": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_max_cn::kimi-k3": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_ultra_cn::kimi-k3": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_plus_cn::kimi-k2.7-code": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_pro_cn::kimi-k2.7-code": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_max_cn::kimi-k2.7-code": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "kimi_ultra_cn::kimi-k2.7-code": {
       "intelligence": null,
       "intelligenceVariant": null,
       "coding": null,
@@ -2662,12 +2725,6 @@
       "coding": 38.1218,
       "codingVariant": "Claude Code - Qwen3.7 Plus (thinking)"
     },
-    "opencode_go::grok-4.6": {
-      "intelligence": 61,
-      "intelligenceVariant": "Grok 4.6 (high)",
-      "coding": null,
-      "codingVariant": null
-    },
     "opencode_go::grok-4.7": {
       "intelligence": null,
       "intelligenceVariant": null,
@@ -2679,6 +2736,12 @@
       "intelligenceVariant": "GPT-5.6 Luna (max)",
       "coding": 57.1661,
       "codingVariant": "Codex - GPT-5.6 Luna (max)"
+    },
+    "opencode_go::claude-haiku-5.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
     },
     "opencode_go::gpt-6-luna": {
       "intelligence": null,
@@ -2716,12 +2779,6 @@
       "coding": null,
       "codingVariant": null
     },
-    "opencode_go::kimi-k2.6": {
-      "intelligence": null,
-      "intelligenceVariant": null,
-      "coding": null,
-      "codingVariant": null
-    },
     "opencode_go::longcat-2.0": {
       "intelligence": null,
       "intelligenceVariant": null,
@@ -2755,12 +2812,6 @@
     "opencode_go::minimax-m3": {
       "intelligence": 45,
       "intelligenceVariant": "MiniMax-M3",
-      "coding": null,
-      "codingVariant": null
-    },
-    "opencode_go::minimax-m2.7": {
-      "intelligence": null,
-      "intelligenceVariant": null,
       "coding": null,
       "codingVariant": null
     },
@@ -2806,18 +2857,6 @@
       "coding": 42.7797,
       "codingVariant": "Codex - DeepSeek V4 Pro 0813 (max)"
     },
-    "opencode_go::deepseek-v4-flash": {
-      "intelligence": null,
-      "intelligenceVariant": null,
-      "coding": null,
-      "codingVariant": null
-    },
-    "opencode_go::deepseek-v4-flash-vision-exp": {
-      "intelligence": null,
-      "intelligenceVariant": null,
-      "coding": null,
-      "codingVariant": null
-    },
     "opencode_go::hy4-preview": {
       "intelligence": null,
       "intelligenceVariant": null,
@@ -2827,6 +2866,18 @@
     "opencode_go::hy3": {
       "intelligence": 42,
       "intelligenceVariant": "Hy3",
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::gemini-4-argon-contributor": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "opencode_go::step-5-preview": {
+      "intelligence": null,
+      "intelligenceVariant": null,
       "coding": null,
       "codingVariant": null
     },
@@ -3130,6 +3181,12 @@
       "coding": null,
       "codingVariant": null
     },
+    "command_code_goat::claude-haiku-5.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
     "command_code_goat::kimi-k2.6": {
       "intelligence": null,
       "intelligenceVariant": null,
@@ -3173,6 +3230,12 @@
       "codingVariant": null
     },
     "command_code_goat::minimax-m2.5": {
+      "intelligence": null,
+      "intelligenceVariant": null,
+      "coding": null,
+      "codingVariant": null
+    },
+    "command_code_goat::ling-3.1-flash": {
       "intelligence": null,
       "intelligenceVariant": null,
       "coding": null,
@@ -4302,6 +4365,21 @@
         "Community sample: 95.60 million raw tokens covered 21.70 percentage points of weekly usage, restricted to segments with at least 95% Gemini 3.6 Flash. Converted API list-price worth gives 2.489B tokens over four weeks at the low-cache workload. One contributor and a partial quota window support medium confidence; Ultra tiers were not derived."
       ]
     },
+    "google_ai_pro_us::gemini-4-argon": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Single third-party gateway measurement (7-day window, 15.1% of quota, 90% cache-hit rate) converted at the low-cache workload tier. Confidence is low: this is one report, not a vendor-documented allowance.",
+        "The conversion uses the introductory API list price, which runs to 2026-11-30 and must be re-checked after that date.",
+        "An official forum post (2026-10-15) confirms Argon is an independent weekly allowance on this plan."
+      ]
+    },
     "google_ai_ultra_5x_us::gemini-3.8-flash": {
       "classification": "standard",
       "eligibility": [],
@@ -4653,6 +4731,144 @@
       "endsOn": null,
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
+    },
+    "kimi_plus_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.95 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($19); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_pro_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (9.73 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($39); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_max_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (29.19 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($99); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_ultra_cn::kimi-k3": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (58.38 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($199); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Ultra has no v1 tier at the same fee; its allowance follows the official Agent quota ratio of 2x Max.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_plus_cn::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.57 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($19); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_pro_cn::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (7.84 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($39); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_max_cn::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (23.52 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($99); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
+    },
+    "kimi_ultra_cn::kimi-k2.7-code": {
+      "classification": "standard",
+      "eligibility": [
+        "china"
+      ],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (47.04 × 10^8 tokens per month), and the value is not independently measured.",
+        "Fee and unit price use the international list price ($199); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
+        "Ultra has no v1 tier at the same fee; its allowance follows the official Agent quota ratio of 2x Max.",
+        "Models on one plan share this pool; allowances cannot be added."
+      ]
     },
     "glm_coding_lite_cn_new_peak::glm-5.3": {
       "classification": "standard",
@@ -5184,20 +5400,6 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01"
     },
-    "opencode_go::grok-4.6": {
-      "classification": "standard",
-      "eligibility": [],
-      "promoPrice": null,
-      "renewalPrice": null,
-      "startsOn": null,
-      "endsOn": null,
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01",
-      "notes": [
-        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
-        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
-      ]
-    },
     "opencode_go::grok-4.7": {
       "classification": "standard",
       "eligibility": [],
@@ -5223,6 +5425,21 @@
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
+        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
+      ]
+    },
+    "opencode_go::claude-haiku-5.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Official per-model monthly Usage ($15) divided by the source standard-workload blended rate. Models on one plan share the pool; allowances cannot be added.",
+        "Official request counts are a cross-check only and are not the allowance basis.",
         "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
       ]
     },
@@ -5310,20 +5527,6 @@
         "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
       ]
     },
-    "opencode_go::kimi-k2.6": {
-      "classification": "standard",
-      "eligibility": [],
-      "promoPrice": null,
-      "renewalPrice": null,
-      "startsOn": null,
-      "endsOn": null,
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01",
-      "notes": [
-        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
-        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
-      ]
-    },
     "opencode_go::longcat-2.0": {
       "classification": "standard",
       "eligibility": [],
@@ -5395,20 +5598,6 @@
       ]
     },
     "opencode_go::minimax-m3": {
-      "classification": "standard",
-      "eligibility": [],
-      "promoPrice": null,
-      "renewalPrice": null,
-      "startsOn": null,
-      "endsOn": null,
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01",
-      "notes": [
-        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
-        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
-      ]
-    },
-    "opencode_go::minimax-m2.7": {
       "classification": "standard",
       "eligibility": [],
       "promoPrice": null,
@@ -5528,36 +5717,6 @@
         "The adopted conversion uses off-peak prices. Peak pricing may halve the token allowance; this is not a measured peak/off-peak guarantee."
       ]
     },
-    "opencode_go::deepseek-v4-flash": {
-      "classification": "standard",
-      "eligibility": [],
-      "promoPrice": null,
-      "renewalPrice": null,
-      "startsOn": null,
-      "endsOn": null,
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01",
-      "notes": [
-        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
-        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage.",
-        "The adopted conversion uses off-peak prices. Peak pricing may halve the token allowance; this is not a measured peak/off-peak guarantee."
-      ]
-    },
-    "opencode_go::deepseek-v4-flash-vision-exp": {
-      "classification": "standard",
-      "eligibility": [],
-      "promoPrice": null,
-      "renewalPrice": null,
-      "startsOn": null,
-      "endsOn": null,
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01",
-      "notes": [
-        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
-        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage.",
-        "The adopted conversion uses off-peak prices. Peak pricing may halve the token allowance; this is not a measured peak/off-peak guarantee."
-      ]
-    },
     "opencode_go::hy4-preview": {
       "classification": "standard",
       "eligibility": [],
@@ -5583,6 +5742,36 @@
       "checkedAt": "2026-10-01",
       "notes": [
         "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
+        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
+      ]
+    },
+    "opencode_go::gemini-4-argon-contributor": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Official per-model monthly Usage ($30) divided by the source standard-workload blended rate. A limited-time 2x boost with no stated end date is excluded from the allowance.",
+        "Models on one plan share the pool; allowances cannot be added.",
+        "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
+      ]
+    },
+    "opencode_go::step-5-preview": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "Official paid per-model row ($15 monthly Usage); the earlier free unlimited promotion ended 2026-10-15. A 4x limited-time boost with no stated end date is excluded.",
+        "Official per-model limit within a shared $10 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
         "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
       ]
     },
@@ -6348,6 +6537,20 @@
         "The source excludes any processing fee from the allowance conversion."
       ]
     },
+    "command_code_goat::claude-haiku-5.5": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "The smaller of the shared $70 monthly pool and the model allowance ($20), divided by the standard-workload blended rate. Allowances on one plan cannot be added.",
+        "The cache-write rate is excluded from the standard workload; the source ignores the processing fee."
+      ]
+    },
     "command_code_goat::kimi-k2.6": {
       "classification": "standard",
       "eligibility": [],
@@ -6466,6 +6669,20 @@
         "Official per-model limit within a shared $70 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
         "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage.",
         "The source excludes any processing fee from the allowance conversion."
+      ]
+    },
+    "command_code_goat::ling-3.1-flash": {
+      "classification": "standard",
+      "eligibility": [],
+      "promoPrice": null,
+      "renewalPrice": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
+      "checkedAt": "2026-10-27",
+      "notes": [
+        "The smaller of the shared $70 monthly pool and the model allowance ($100), divided by the standard-workload blended rate. Allowances on one plan cannot be added.",
+        "The credits table was re-verified on 2026-10-16 (flat $100, no promotional wording) against the page payload. The source ignores the processing fee."
       ]
     },
     "ollama_pro::deepseek-v4.1-flash": {
@@ -8415,15 +8632,20 @@
     "plan:minimax_m_plan_build_cn_annual": "hsl(317.45 70% 46%)",
     "plan:claude_team": "hsl(59.19 77% 68%)",
     "plan:anthropic_sonnet55_api": "hsl(200.63 74% 58%)",
-    "plan:anthropic_haiku55_api": "hsl(101.88 75% 58%)"
+    "plan:anthropic_haiku55_api": "hsl(101.88 75% 58%)",
+    "plan:kimi_plus_cn": "hsl(238.25 65% 58%)",
+    "plan:kimi_pro_cn": "hsl(59.74 72% 68%)",
+    "plan:kimi_max_cn": "hsl(120.46 66% 58%)",
+    "plan:kimi_ultra_cn": "hsl(28.26 63% 68%)",
+    "company:inclusionAI": "hsl(261.93 62% 58%)"
   },
   "categoricalPaletteAudit": {
     "method": "Greedy maximin CIELAB over bounded HSL candidates; permanent identity assignments",
     "entries": 121,
     "minimumDeltaE76": 12.34,
     "note": "Color alone cannot reliably identify dozens of points. Keyboard/touch legend highlighting and explicit overlap lists provide identification.",
-    "count": 160,
-    "checkedAt": "2026-10-12"
+    "count": 165,
+    "checkedAt": "2026-10-28"
   },
   "modelBranding": {
     "omen-alpha": {
@@ -8435,79 +8657,36 @@
     }
   },
   "pricingUpdateNotes": {
-    "date": "2026-10-08",
-    "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+    "date": "2026-10-27",
+    "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882",
     "addedIds": [
-      "chatgpt_plus::gpt-6.1-sol",
-      "command_code_goat::claude-sonnet-5.5",
-      "command_code_goat::deepseek-v4-flash",
-      "command_code_goat::deepseek-v4-flash-vision-exp",
-      "command_code_goat::deepseek-v4.1-flash-fast",
-      "command_code_goat::glm-5",
-      "command_code_goat::glm-5.1",
-      "command_code_goat::glm-5.3-flashx",
-      "command_code_goat::gpt-6-luna",
-      "command_code_goat::kimi-k2.5",
-      "command_code_goat::kimi-k2.6",
-      "command_code_goat::longcat-2.0",
-      "command_code_goat::minimax-m2.5",
-      "command_code_goat::minimax-m2.7",
-      "command_code_goat::qwen3.6-max-preview",
-      "command_code_goat::qwen3.7-flash",
-      "command_code_goat::qwen3.8-omni-flash",
-      "command_code_goat::step-5-preview",
-      "droid_max::claude-fable-5",
-      "droid_max::claude-fable-5.1",
-      "droid_max::claude-opus-4.8",
-      "droid_max::claude-opus-5",
-      "droid_max::claude-opus-5.5",
-      "droid_max::claude-sonnet-5.5",
-      "droid_max::deepseek-v4.1-flash",
-      "droid_max::gemini-3.7-flash",
-      "droid_max::gemini-3.8-flash",
-      "droid_max::glm-5.2",
-      "droid_max::glm-5.2-fast",
-      "droid_max::glm-5.3",
-      "droid_max::glm-5.3-flash",
-      "droid_max::gpt-5.6-luna",
-      "droid_max::gpt-5.6-sol",
-      "droid_max::gpt-5.6-terra",
-      "droid_max::gpt-6-astra",
-      "droid_max::gpt-6-luna",
-      "droid_max::gpt-6-sol",
-      "droid_max::grok-4.6",
-      "droid_max::grok-4.7",
-      "droid_max::inkling",
-      "droid_max::kimi-k3",
-      "droid_max::minimax-m3",
-      "droid_max::mistral-medium-3.5",
-      "droid_max::nemotron-3-ultra",
-      "droid_max::qwen3.8-max",
-      "droid_pro::claude-opus-5.5",
-      "google_ai_pro_us::gemini-3.6-flash",
-      "minimax_m_plan_build_cn::minimax-m3.1-flash-preview",
-      "minimax_m_plan_build_cn_annual::minimax-m3.1-flash-preview",
-      "minimax_m_plan_explore_cn::minimax-m3.1-flash-preview",
-      "minimax_m_plan_explore_cn_annual::minimax-m3.1-flash-preview",
-      "minimax_m_plan_go_cn::minimax-m3.1-flash-preview",
-      "minimax_m_plan_go_cn_annual::minimax-m3.1-flash-preview",
-      "opencode_go::deepseek-v4-flash",
-      "opencode_go::deepseek-v4-flash-vision-exp",
-      "opencode_go::gpt-6-luna"
+      "command_code_goat::claude-haiku-5.5",
+      "command_code_goat::ling-3.1-flash",
+      "google_ai_pro_us::gemini-4-argon",
+      "kimi_max_cn::kimi-k2.7-code",
+      "kimi_max_cn::kimi-k3",
+      "kimi_plus_cn::kimi-k2.7-code",
+      "kimi_plus_cn::kimi-k3",
+      "kimi_pro_cn::kimi-k2.7-code",
+      "kimi_pro_cn::kimi-k3",
+      "kimi_ultra_cn::kimi-k2.7-code",
+      "kimi_ultra_cn::kimi-k3",
+      "opencode_go::claude-haiku-5.5",
+      "opencode_go::gemini-4-argon-contributor",
+      "opencode_go::step-5-preview"
     ],
     "removedIds": [
-      "opencode_go::glm-5.1",
-      "opencode_go::minimax-m2.5",
-      "opencode_go::omen-alpha",
-      "opencode_go::qwen3.6-plus",
-      "opencode_go::qwen3.7-max"
+      "opencode_go::deepseek-v4-flash",
+      "opencode_go::deepseek-v4-flash-vision-exp",
+      "opencode_go::grok-4.6",
+      "opencode_go::kimi-k2.6",
+      "opencode_go::minimax-m2.7"
     ],
     "summary": [
-      "328 entries: 307 subscription combinations and 21 metered API references. The update records 56 additions and 5 removals; 29 existing records changed and existing monthly fees are unchanged.",
-      "Factory/Droid provider added with one Max sample, one low-confidence Pro report and 26 shared-pool model-multiplier estimates.",
-      "MiniMax M3.1 Flash Preview China M Plan has six provisional raw-token rows. Annual options disclose prepayment; no M3 score or price is substituted.",
-      "Token-breakdown samples are normalized through source list-price worth. Raw totals, evidence dates, derived anchors, annual terms and workload bases are retained.",
-      "AA v4.3.2 refreshed to 697 variants; Claude Haiku 5.5 gains an exact reviewed mapping. All older Intelligence and Coding versions remain separate."
+      "337 entries: 316 subscription combinations and 21 metered API references. The update records 14 additions and 5 removals; 22 existing allowances or prices changed and the metered API list is unchanged.",
+      "Kimi v2 (Plus/Pro/Max/Ultra) replaces the weekly cap with a 5-hour window plus a monthly pool, and each tier draws at half the same-price v1 allowance; the fee and unit price use the international list fee while price and currency keep the domestic charge.",
+      "Google AI Pro gains a Gemini 4 Argon point measured on a third-party gateway panel (low confidence, low-cache workload tier, introductory API list price through 2026-11-30).",
+      "OpenCode Go and Command Code GOAT gained five model rows between them; five OpenCode Go rows retired and their terms moved with them. Allowance changes carry upstream decision notes and are reviewed offer terms, not silent edits."
     ]
   },
   "codingScores": {
@@ -11360,6 +11539,19 @@
       "selection": null,
       "configurationId": null
     },
+    "google_ai_pro_us::gemini-4-argon": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
     "google_ai_ultra_5x_us::gemini-3.8-flash": {
       "version": "1.5",
       "score": 41.8632,
@@ -11725,6 +11917,110 @@
       "configurationId": null
     },
     "kimi_allegro_cn::kimi-k2.7-code": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "kimi_plus_cn::kimi-k3": {
+      "version": "1.5",
+      "score": 51.9259,
+      "variant": "Kimi Code CLI - Kimi K3",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "estimated": false,
+      "match": "agent_configuration_reference",
+      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
+      "harness": "Kimi Code CLI",
+      "effort": null,
+      "selection": "highest_archived_reference",
+      "configurationId": "aa_coding_agent_index:4a7256426ed97ee6"
+    },
+    "kimi_pro_cn::kimi-k3": {
+      "version": "1.5",
+      "score": 51.9259,
+      "variant": "Kimi Code CLI - Kimi K3",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "estimated": false,
+      "match": "agent_configuration_reference",
+      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
+      "harness": "Kimi Code CLI",
+      "effort": null,
+      "selection": "highest_archived_reference",
+      "configurationId": "aa_coding_agent_index:4a7256426ed97ee6"
+    },
+    "kimi_max_cn::kimi-k3": {
+      "version": "1.5",
+      "score": 51.9259,
+      "variant": "Kimi Code CLI - Kimi K3",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "estimated": false,
+      "match": "agent_configuration_reference",
+      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
+      "harness": "Kimi Code CLI",
+      "effort": null,
+      "selection": "highest_archived_reference",
+      "configurationId": "aa_coding_agent_index:4a7256426ed97ee6"
+    },
+    "kimi_ultra_cn::kimi-k3": {
+      "version": "1.5",
+      "score": 51.9259,
+      "variant": "Kimi Code CLI - Kimi K3",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "estimated": false,
+      "match": "agent_configuration_reference",
+      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
+      "harness": "Kimi Code CLI",
+      "effort": null,
+      "selection": "highest_archived_reference",
+      "configurationId": "aa_coding_agent_index:4a7256426ed97ee6"
+    },
+    "kimi_plus_cn::kimi-k2.7-code": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "kimi_pro_cn::kimi-k2.7-code": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "kimi_max_cn::kimi-k2.7-code": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "kimi_ultra_cn::kimi-k2.7-code": {
       "version": "1.5",
       "score": null,
       "variant": null,
@@ -12309,19 +12605,6 @@
       "selection": null,
       "configurationId": null
     },
-    "opencode_go::grok-4.6": {
-      "version": "1.5",
-      "score": 46.969,
-      "variant": "Grok Build - Grok 4.6 (xhigh)",
-      "source": "https://artificialanalysis.ai/agents/coding-agents",
-      "estimated": false,
-      "match": "agent_configuration_reference",
-      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
-      "harness": "Grok Build",
-      "effort": "xhigh",
-      "selection": "highest_archived_reference",
-      "configurationId": "aa_coding_agent_index:1157285386872e0a"
-    },
     "opencode_go::grok-4.7": {
       "version": "1.5",
       "score": 56.2676,
@@ -12347,6 +12630,19 @@
       "effort": "max",
       "selection": "highest_archived_reference",
       "configurationId": "aa_coding_agent_index:cdca4b328af5e088"
+    },
+    "opencode_go::claude-haiku-5.5": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
     },
     "opencode_go::gpt-6-luna": {
       "version": "1.5",
@@ -12426,19 +12722,6 @@
       "selection": null,
       "configurationId": null
     },
-    "opencode_go::kimi-k2.6": {
-      "version": "1.5",
-      "score": null,
-      "variant": null,
-      "source": null,
-      "estimated": false,
-      "match": "unmatched",
-      "note": "No verified Coding Agent configuration for this model.",
-      "harness": null,
-      "effort": null,
-      "selection": null,
-      "configurationId": null
-    },
     "opencode_go::longcat-2.0": {
       "version": "1.5",
       "score": null,
@@ -12505,19 +12788,6 @@
       "configurationId": null
     },
     "opencode_go::minimax-m3": {
-      "version": "1.5",
-      "score": null,
-      "variant": null,
-      "source": null,
-      "estimated": false,
-      "match": "unmatched",
-      "note": "No verified Coding Agent configuration for this model.",
-      "harness": null,
-      "effort": null,
-      "selection": null,
-      "configurationId": null
-    },
-    "opencode_go::minimax-m2.7": {
       "version": "1.5",
       "score": null,
       "variant": null,
@@ -12621,32 +12891,6 @@
       "selection": "highest_archived_reference",
       "configurationId": "aa_coding_agent_index:d18f5779019b6787"
     },
-    "opencode_go::deepseek-v4-flash": {
-      "version": "1.5",
-      "score": 38.7425,
-      "variant": "Codex - DeepSeek V4 Flash 0731 (max)",
-      "source": "https://artificialanalysis.ai/agents/coding-agents",
-      "estimated": false,
-      "match": "agent_configuration_reference",
-      "note": "Exact served-model reference only; product harness and quota-measurement effort are unverified. Not a benchmark measurement of this subscription or API channel.",
-      "harness": "Codex",
-      "effort": "max",
-      "selection": "highest_archived_reference",
-      "configurationId": "aa_coding_agent_index:77cf38495a1886a0"
-    },
-    "opencode_go::deepseek-v4-flash-vision-exp": {
-      "version": "1.5",
-      "score": null,
-      "variant": null,
-      "source": null,
-      "estimated": false,
-      "match": "unmatched",
-      "note": "No verified Coding Agent configuration for this model.",
-      "harness": null,
-      "effort": null,
-      "selection": null,
-      "configurationId": null
-    },
     "opencode_go::hy4-preview": {
       "version": "1.5",
       "score": null,
@@ -12661,6 +12905,32 @@
       "configurationId": null
     },
     "opencode_go::hy3": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "opencode_go::gemini-4-argon-contributor": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "opencode_go::step-5-preview": {
       "version": "1.5",
       "score": null,
       "variant": null,
@@ -13323,6 +13593,19 @@
       "selection": "highest_archived_reference",
       "configurationId": "aa_coding_agent_index:608ea08d36d3bc63"
     },
+    "command_code_goat::claude-haiku-5.5": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
     "command_code_goat::kimi-k2.6": {
       "version": "1.5",
       "score": null,
@@ -13415,6 +13698,19 @@
       "configurationId": null
     },
     "command_code_goat::minimax-m2.5": {
+      "version": "1.5",
+      "score": null,
+      "variant": null,
+      "source": null,
+      "estimated": false,
+      "match": "unmatched",
+      "note": "No verified Coding Agent configuration for this model.",
+      "harness": null,
+      "effort": null,
+      "selection": null,
+      "configurationId": null
+    },
+    "command_code_goat::ling-3.1-flash": {
       "version": "1.5",
       "score": null,
       "variant": null,
@@ -16564,7 +16860,1197 @@
     }
   },
   "previousPricing": {
-    "commit": "35b06e01ea25dd0ee0d34cf43e4654042c286f84",
-    "pricingDate": "2026-10-01"
-  }
+    "commit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+    "pricingDate": "2026-10-08"
+  },
+  "modelScoresV5": {
+    "gpt-5.6-sol": {
+      "name": "GPT-5.6 Sol (Max)",
+      "slug": "gpt-5-6-sol",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-sol",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "kimi-k3": {
+      "name": "Kimi K3 (Max)",
+      "slug": "kimi-k3",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k3",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "name": "DeepSeek V4 Flash Vision (Max)",
+      "slug": "deepseek-v4-flash-vision",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash-vision",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "glm-5.1": {
+      "name": "GLM-5.1 (Reasoning)",
+      "slug": "glm-5-1",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-1",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "qwen3.8-max-0902": {
+      "name": "Qwen3.8 Max (0902)",
+      "slug": "qwen3-8-max",
+      "score": 34,
+      "rawScore": 33.5545627367888,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "claude-opus-5": {
+      "name": "Claude Opus 5 (Max)",
+      "slug": "claude-opus-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gemini-3.7-flash": {
+      "name": "Gemini 3.7 Flash (Medium)",
+      "slug": "gemini-3-7-flash-medium",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-7-flash-medium",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "hy3": {
+      "name": "Hy3",
+      "slug": "hy3",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Tencent",
+      "color": "#5CB9FF",
+      "logo": "tencent_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/hy3",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "step-3.7-flash": {
+      "name": "Step 3.7 Flash",
+      "slug": "step-3-7-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "StepFun",
+      "color": "#00F5E7",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-7-flash",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "minimax-m2.5": {
+      "name": "MiniMax-M2.5",
+      "slug": "minimax-m2-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gpt-5.6-terra": {
+      "name": "GPT-5.6 Terra (Max)",
+      "slug": "gpt-5-6-terra",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-terra",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "qwen3.7-plus": {
+      "name": "Qwen3.7 Plus",
+      "slug": "qwen3-7-plus",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-plus",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "deepseek-v4.1-flash": {
+      "score": 32,
+      "rawScore": 32.4896393532027,
+      "estimated": false,
+      "version": "5.0",
+      "checkedAt": "2026-10-28",
+      "name": "DeepSeek V4.1 Flash 1017 (Max)",
+      "slug": "deepseek-v4-1-flash-1017",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
+      "match": "variant",
+      "note": "Upstream maps this plan model to the DeepSeek V4.1 Flash 1017 (max) configuration, and AA publishes the v5 score on the dated slug only (the undated slug carries no score). Reasoning effort is unverified.",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "claude-opus-4.8": {
+      "name": "Claude Opus 4.8 (Max)",
+      "slug": "claude-opus-4-8",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-4-8",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "longcat-2.0": {
+      "name": "LongCat 2.0",
+      "slug": "longcat-2-0",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "LongCat",
+      "color": "#2adb65",
+      "logo": "longcat_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/longcat-2-0",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "mimo-v2.5": {
+      "name": "MiMo-V2.5",
+      "slug": "mimo-v2-5-0424",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-0424",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "minimax-m2.7": {
+      "name": "MiniMax-M2.7",
+      "slug": "minimax-m2-7",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m2-7",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "grok-4.6": {
+      "name": "Grok 4.6 (High)",
+      "slug": "grok-4-6",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-6",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gemini-3.8-flash": {
+      "name": "Gemini 3.8 Flash (High)",
+      "slug": "gemini-3-8-flash",
+      "score": 31,
+      "rawScore": 30.5468119957291,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-8-flash",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "qwen3.8-27b": {
+      "name": "Qwen3.8 27B (Xhigh)",
+      "slug": "qwen3-8-27b",
+      "score": 20,
+      "rawScore": 20.1068756031705,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-27b",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "glm-5.3": {
+      "name": "GLM-5.3 (Max)",
+      "slug": "glm-5-3",
+      "score": 32,
+      "rawScore": 31.653381843882,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "nemotron-3-ultra": {
+      "name": "Nemotron 3 Ultra 550B A55B (Reasoning)",
+      "slug": "nvidia-nemotron-3-ultra-550b-a55b",
+      "score": 12,
+      "rawScore": 11.7592726308177,
+      "estimated": false,
+      "version": "5.0",
+      "company": "NVIDIA",
+      "color": "#76b900",
+      "logo": "nvidia_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/nvidia-nemotron-3-ultra-550b-a55b",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "muse-spark-1.3": {
+      "name": "Muse Spark 1.3 (Max)",
+      "slug": "muse-spark-1-3",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "muse-spark-1.2": {
+      "name": "Muse Spark 1.2 (Xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "deepseek-v4-flash-fast": {
+      "name": "DeepSeek V4 Flash 0731 (Max)",
+      "slug": "deepseek-v4-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "kimi-k2.6": {
+      "name": "Kimi K2.6 (Reasoning)",
+      "slug": "kimi-k2-6",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-6",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "kimi-k2.7-code-highspeed": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "glm-5.2": {
+      "name": "GLM-5.2 (Max)",
+      "slug": "glm-5-2",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "claude-fable-5": {
+      "name": "Claude Fable 5 (Max, Opus 4.8 Fallback)",
+      "slug": "claude-fable-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-fable-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "glm-5.3-flash": {
+      "name": "GLM-5.3-Flash",
+      "slug": "glm-5-3-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-3-flash",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "muse-spark-1.2-contributor": {
+      "name": "Muse Spark 1.2 (Xhigh)",
+      "slug": "muse-spark-1-2",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-2",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gpt-5.6-luna": {
+      "name": "GPT-5.6 Luna (Max)",
+      "slug": "gpt-5-6-luna",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-6-luna",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "step-3.5-flash": {
+      "name": "Step 3.5 Flash 2603",
+      "slug": "step-3-5-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "StepFun",
+      "color": "#00F5E7",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-3-5-flash",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "deepseek-v4-flash": {
+      "name": "DeepSeek V4 Flash 0731 (Max)",
+      "slug": "deepseek-v4-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-flash",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gpt-6-astra": {
+      "name": "GPT-6 Astra (Max)",
+      "slug": "gpt-6-astra",
+      "score": 57,
+      "rawScore": 56.8538559596797,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-6-astra",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "gpt-5.5": {
+      "name": "GPT-5.5 (Xhigh)",
+      "slug": "gpt-5-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-5-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "qwen3.7-max": {
+      "name": "Qwen3.7 Max",
+      "slug": "qwen3-7-max",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-7-max",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "claude-fable-5.1": {
+      "name": "Claude Fable 5.1 (Max, Default Fallback)",
+      "slug": "claude-fable-5-1",
+      "score": 49,
+      "rawScore": 49.0102124158081,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "grok-4.5": {
+      "name": "Grok 4.5 (High)",
+      "slug": "grok-4-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "kimi-k2.7-code": {
+      "name": "Kimi K2.7 Code",
+      "slug": "kimi-k2-7-code",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-7-code",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "qwen3.6-plus": {
+      "name": "Qwen3.6 Plus",
+      "slug": "qwen3-6-plus",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-6-plus",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "glm-5.2-fast": {
+      "name": "GLM-5.2 (Max)",
+      "slug": "glm-5-2",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5-2",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "inkling": {
+      "name": "Inkling (Xhigh)",
+      "slug": "inkling",
+      "score": 12,
+      "rawScore": 12.4781698715401,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "minimax-m3": {
+      "name": "MiniMax-M3",
+      "slug": "minimax-m3",
+      "score": 19,
+      "rawScore": 18.7289083859255,
+      "estimated": false,
+      "version": "5.0",
+      "company": "MiniMax",
+      "color": "#EB3568",
+      "logo": "minimax_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/minimax-m3",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "deepseek-v4-pro": {
+      "name": "DeepSeek V4 Pro 0813 (Max)",
+      "slug": "deepseek-v4-pro",
+      "score": 23,
+      "rawScore": 23.0632981493003,
+      "estimated": false,
+      "version": "5.0",
+      "company": "DeepSeek",
+      "color": "#2243e6",
+      "logo": "deepseek_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-pro",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "claude-sonnet-5": {
+      "name": "Claude Sonnet 5 (Max)",
+      "slug": "claude-sonnet-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "muse-spark-1.3-contributor": {
+      "name": "Muse Spark 1.3 (Max)",
+      "slug": "muse-spark-1-3",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Meta",
+      "color": "#0089f4",
+      "logo": "meta_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "qwen3.8-max": {
+      "name": "Qwen3.8 Max",
+      "slug": "qwen3-8-max-0803",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max-0803",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "inkling-small": {
+      "name": "Inkling Small",
+      "slug": "inkling-small",
+      "score": 13,
+      "rawScore": 12.9101620926084,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Thinking Machines",
+      "color": "#676767",
+      "logo": "thinking_machines.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/inkling-small",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "mimo-v2.5-pro": {
+      "name": "MiMo-V2.5-Pro (Reasoning)",
+      "slug": "mimo-v2-5-pro",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-5-pro",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "step-5-preview": {
+      "name": "Step 5 Preview",
+      "slug": "step-5",
+      "score": 29,
+      "rawScore": 28.5283090216016,
+      "estimated": false,
+      "version": "5.0",
+      "company": "StepFun",
+      "color": "#00F5E7",
+      "logo": "stepfun_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/step-5",
+      "match": "variant",
+      "note": "Upstream explicit model-to-configuration mapping. Subscription reasoning effort is unverified; this is a benchmark reference, not a measurement of this plan.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "grok-4.7": {
+      "name": "Grok 4.7 (Xhigh)",
+      "slug": "grok-4-7",
+      "score": 34,
+      "rawScore": 34.3350117067196,
+      "estimated": false,
+      "version": "5.0",
+      "company": "SpaceXAI",
+      "color": "#736cd3",
+      "logo": "spacexai.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/grok-4-7",
+      "match": "variant",
+      "note": "Exact Grok 4.7 xhigh benchmark configuration. Subscription effort is not verified.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "gpt-6-sol": {
+      "name": "GPT-6 Sol (Max)",
+      "slug": "gpt-6-sol",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-6-sol",
+      "match": "unmatched",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401"
+    },
+    "gpt-6-luna": {
+      "name": "GPT-6 Luna (Max)",
+      "slug": "gpt-6-luna",
+      "score": 28,
+      "rawScore": 27.7552004938153,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-6-luna",
+      "match": "variant",
+      "note": "Exact model-family AA configuration. Subscription reasoning effort, fallback and service mode are not verified; this is a benchmark reference, not a measured subscription score.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "claude-opus-5.5": {
+      "name": "Claude Opus 5.5 (Max, Default Fallback)",
+      "slug": "claude-opus-5-5",
+      "score": 58,
+      "rawScore": 58.4060336078904,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-opus-5-5",
+      "match": "variant",
+      "note": "Exact model-family AA configuration. Subscription reasoning effort, fallback and service mode are not verified; this is a benchmark reference, not a measured subscription score.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "mimo-v2.6-pro": {
+      "name": "MiMo-V2.6-Pro",
+      "slug": "mimo-v2-6-pro",
+      "score": 30,
+      "rawScore": 29.8897833093321,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-6-pro",
+      "match": "variant",
+      "note": "Exact model-family AA configuration. Subscription reasoning effort, fallback and service mode are not verified; this is a benchmark reference, not a measured subscription score.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "mimo-v2.6-flash": {
+      "name": "MiMo-V2.6-Flash",
+      "slug": "mimo-v2-6-flash",
+      "score": 27,
+      "rawScore": 26.7276981444568,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Xiaomi",
+      "color": "#ff6900",
+      "logo": "xiaomi_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mimo-v2-6-flash",
+      "match": "variant",
+      "note": "Exact model-family AA configuration. Subscription reasoning effort, fallback and service mode are not verified; this is a benchmark reference, not a measured subscription score.",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "gpt-6.1-sol": {
+      "name": "GPT-6.1 Sol (Max)",
+      "slug": "gpt-6-1-sol",
+      "score": 55,
+      "rawScore": 54.5087338138148,
+      "estimated": false,
+      "version": "5.0",
+      "company": "OpenAI",
+      "color": "#1f1f1f",
+      "logo": "openai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gpt-6-1-sol",
+      "match": "variant",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882",
+      "note": "Exact model family and AA configuration reviewed against the public model page. Subscription reasoning effort and harness are unverified; this is a benchmark reference, not a measurement of this plan."
+    },
+    "gemini-3.6-flash": {
+      "name": "Gemini 3.6 Flash (High)",
+      "slug": "gemini-3-6-flash",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-3-6-flash",
+      "match": "unmatched",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions."
+    },
+    "claude-sonnet-5.5": {
+      "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+      "slug": "claude-sonnet-5-5",
+      "score": 54,
+      "rawScore": 54.24133407109,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "match": "variant",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882",
+      "note": "Exact model family and AA configuration reviewed against the public model page. Subscription reasoning effort and harness are unverified; this is a benchmark reference, not a measurement of this plan."
+    },
+    "kimi-k2.5": {
+      "name": "Kimi K2.5 (Reasoning)",
+      "slug": "kimi-k2-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Kimi",
+      "color": "#047AFE",
+      "logo": "kimi.jpg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/kimi-k2-5",
+      "match": "unmatched",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions."
+    },
+    "glm-5": {
+      "name": "GLM-5 (Reasoning)",
+      "slug": "glm-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Z AI",
+      "color": "#1c7ff8",
+      "logo": "zai_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/glm-5",
+      "match": "unmatched",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions."
+    },
+    "qwen3.6-max-preview": {
+      "name": "Qwen3.6 Max Preview",
+      "slug": "qwen3-6-max",
+      "score": null,
+      "rawScore": null,
+      "estimated": true,
+      "version": "5.0",
+      "company": "Alibaba",
+      "color": "#ff7018",
+      "logo": "alibaba_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/qwen3-6-max",
+      "match": "unmatched",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions."
+    },
+    "mistral-medium-3.5": {
+      "name": "Mistral Medium 3.5",
+      "slug": "mistral-medium-3-5",
+      "score": null,
+      "rawScore": null,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Mistral",
+      "color": "#f32e02",
+      "logo": "mistral_small.png",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/mistral-medium-3-5",
+      "match": "unmatched",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "5262576201a2d5b02c3cec79845ed85aecf97401",
+      "note": "No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions."
+    },
+    "claude-haiku-5.5": {
+      "name": "Claude Haiku 5.5 (Max)",
+      "slug": "claude-haiku-5-5",
+      "score": 36,
+      "rawScore": 36.2345435880142,
+      "estimated": false,
+      "version": "5.0",
+      "company": "Anthropic",
+      "color": "#cc785c",
+      "logo": "anthropic_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "match": "variant",
+      "checkedAt": "2026-10-28",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882",
+      "note": "Exact model-family AA configuration reviewed against the live leaderboard payload and the public model page on 2026-10-12 (non-estimated). Subscription reasoning effort and harness are unverified; this is a benchmark reference, not a measurement of this plan."
+    },
+    "gemini-4-argon": {
+      "score": 50,
+      "rawScore": 50.4121935905389,
+      "estimated": false,
+      "version": "5.0",
+      "checkedAt": "2026-10-28",
+      "name": "Gemini 4 Argon (High)",
+      "slug": "gemini-4-argon",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-4-argon",
+      "match": "variant",
+      "note": "Exact AA slug for the served model. The reviewed score is the (high) configuration; plan reasoning effort is unverified, so this is a benchmark reference, not a measurement of this plan.",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    },
+    "gemini-4-argon-contributor": {
+      "score": 50,
+      "rawScore": 50.4121935905389,
+      "estimated": false,
+      "version": "5.0",
+      "checkedAt": "2026-10-28",
+      "name": "Gemini 4 Argon (High)",
+      "slug": "gemini-4-argon",
+      "company": "Google",
+      "color": "#34A853",
+      "logo": "google_small.svg",
+      "reasoning": true,
+      "source": "https://artificialanalysis.ai/models/gemini-4-argon",
+      "match": "alias",
+      "note": "Contributor is treated as a data-sharing tier of the base Gemini 4 Argon, following the same alias treatment as the Muse Spark contributor tiers. Equivalence and effort are unverified.",
+      "sourceCommit": "63e8bee05d1a944c722e6c90935b840fc2c2e882"
+    }
+  },
+  "aaVersionV5": "5.0",
+  "aaDateV5": "2026-10-28",
+  "aaCatalogueV5Count": 272,
+  "aaV5Unmatched": [
+    "claude-fable-5",
+    "claude-opus-4.8",
+    "claude-opus-5",
+    "claude-sonnet-5",
+    "deepseek-v4-flash",
+    "deepseek-v4-flash-fast",
+    "deepseek-v4-flash-vision-exp",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "glm-5",
+    "glm-5.1",
+    "glm-5.2",
+    "glm-5.2-fast",
+    "glm-5.3-flash",
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-sol",
+    "grok-4.5",
+    "grok-4.6",
+    "hy3",
+    "kimi-k2.5",
+    "kimi-k2.6",
+    "kimi-k2.7-code",
+    "kimi-k2.7-code-highspeed",
+    "kimi-k3",
+    "longcat-2.0",
+    "mimo-v2.5",
+    "mimo-v2.5-pro",
+    "minimax-m2.5",
+    "minimax-m2.7",
+    "mistral-medium-3.5",
+    "muse-spark-1.2",
+    "muse-spark-1.2-contributor",
+    "muse-spark-1.3",
+    "muse-spark-1.3-contributor",
+    "qwen3.6-max-preview",
+    "qwen3.6-plus",
+    "qwen3.7-max",
+    "qwen3.7-plus",
+    "qwen3.8-max",
+    "step-3.5-flash",
+    "step-3.7-flash"
+  ]
 }

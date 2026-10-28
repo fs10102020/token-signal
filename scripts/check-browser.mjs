@@ -402,8 +402,9 @@ for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
   await p.locator('.site-footer [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
   const links=p.locator('#modal a[download]');
-  assert.equal(await links.count(),4,'coverage downloads missing at '+width+'px');
-  for(let i=0;i<4;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
+  // Four catalogue extracts (v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
+  assert.equal(await links.count(),5,'coverage downloads missing at '+width+'px');
+  for(let i=0;i<5;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
   await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
 ok('Catalogue and mapping downloads reachable from Score coverage at 390–1440px');

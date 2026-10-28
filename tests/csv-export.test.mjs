@@ -50,13 +50,13 @@ test('csvFor stops guarding negative scores but keeps guarding negative interval
   const intervalAt = header.indexOf('Score interval');
   assert.ok(scoreAt >= 0 && intervalAt >= 0);
 
-  // Frozen bundle: 67 Agent-Arena score cells are plain negative numbers and
-  // are now numeric. The 78 score intervals that begin with a negative bound
+  // Frozen bundle: 80 Agent-Arena score cells are plain negative numbers and
+  // are now numeric. The 96 score intervals that begin with a negative bound
   // (`-1.79--0.39`) are not numeric literals and stay guarded.
   const scored = parsed.filter(row => row[scoreAt] !== '');
-  assert.equal(scored.filter(row => row[scoreAt].startsWith('-')).length, 67);
-  assert.ok(scored.some(row => row[scoreAt] === '-1.09'));
-  assert.equal(parsed.flat().filter(cell => cell.startsWith("'")).length, 78);
+  assert.equal(scored.filter(row => row[scoreAt].startsWith('-')).length, 80);
+  assert.ok(scored.some(row => row[scoreAt] === '-2.23'));
+  assert.equal(parsed.flat().filter(cell => cell.startsWith("'")).length, 96);
 
   for (const row of parsed) {
     for (const cell of row) assert.ok(!(cell.startsWith("'") && PLAIN_NUMBER.test(cell.slice(1))), `guarded plain number: ${cell}`);
@@ -111,7 +111,7 @@ test('generated downloads no longer apostrophe-prefix negative numbers', () => {
   const mapping = parseCsv(files.get('data/downloads/benchmark-points.csv'));
   const configurations = parseCsv(files.get('data/downloads/benchmark-configurations.csv'));
   const minus = rows => rows.flat().filter(cell => /^-\d/.test(cell)).length;
-  assert.equal(minus(mapping), 189);
+  assert.equal(minus(mapping), 250);
   assert.equal(minus(configurations), 46);
   for (const rows of [mapping, configurations]) {
     for (const row of rows) {
@@ -124,7 +124,7 @@ test('CLI price, show and list all use the numeric-safe cell guard', () => {
   const show = run(['show', 'chatgpt_plus::gpt-5.6-luna', '--board', 'board-agent-arena', '--format', 'csv']);
   assert.equal(show.status, 0, show.stderr);
   const showRows = parseCsv(show.stdout);
-  assert.deepEqual(showRows.find(([key]) => key === 'score'), ['score', '-1.09']);
+  assert.deepEqual(showRows.find(([key]) => key === 'score'), ['score', '-2.23']);
 
   const price = run(['price', '--board', 'board-agent-arena', '--format', 'csv', '--as-of', '2026-10-13']);
   assert.equal(price.status, 0, price.stderr);

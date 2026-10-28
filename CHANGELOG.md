@@ -2,6 +2,41 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-10-28 — upstream pricing refresh and the AA Intelligence Index v5.0
+
+- **Pricing adopted at `63e8bee0` (2026-10-27), 328 → 337 points.** Fourteen new
+  plan × model points: the Kimi v2 tiers (Plus/Pro/Max/Ultra on K3 and
+  K2.7 Code, weekly cap replaced by a 5-hour window plus a monthly pool, drawn
+  at the international list fee), Google AI Pro · Gemini 4 Argon,
+  OpenCode Go · Claude Haiku 5.5 / Gemini 4 Argon Contributor / Step 5 Preview,
+  and Command Code GOAT · Claude Haiku 5.5 / Ling 3.1 Flash. Five OpenCode Go
+  points retired (Grok 4.6, Kimi K2.6, MiniMax M2.7, DeepSeek V4 Flash and its
+  vision variant) and 22 allowances or prices revised, each with upstream's
+  dated decision note. Every new point carries reviewed offer terms; the 21
+  metered API references are unchanged.
+- **AA Intelligence Index v5.0 is selectable** ([ADR-0011](docs/decisions/0011-aa-v5-index-version.md)).
+  The 2026-10-27 revision changes nine evaluations, so its scores are not
+  comparable with v4.x (GPT-6 Astra 53 → 57, GLM-5.3 45 → 32, Claude Sonnet 5.5
+  56 → 54). AA has re-scored 77 of its 715 models, which covers 23 of the 65
+  reviewed models here and 131 of 337 rows, so **v4.3.2 stays the default** and
+  v5.0 ships first in the selector. A v5 refresh records the 44 unscored
+  reviewed slots as explicit `unmatched` gaps — a v4.x number never crosses the
+  version boundary — and `meta.aaV5Unmatched` names them.
+- **Catalogue and receipts.** `data/aa-catalogue.json` is the v5.0 extract (272
+  models, 77 scored); the v4.3.2 extract is preserved at
+  `data/aa-catalogue-v4.3.2.json` and all four are linked from the coverage
+  dialog. The refresh receipt is `review/aa-2026-10-28/catalogue-adoption-v5.0.json`
+  (23 refreshed / 67 reviewed, methodology v5.0 proven).
+- **Upstream records re-vendored** at the new commit: `adopted.en.json` and the
+  research-file list moved to `data/vendor/real-api-pricing-63e8bee/`, the
+  downloads pack was regenerated (337 points, 1,669 mappings, 525
+  configurations, 970 evidence links), and `tests/owner-slug.test.mjs` now fails
+  if the vendor record, the pack and `data/meta.json` disagree about the pinned
+  revision instead of pinning a historical owner spelling.
+- Two new dictionary keys (`bench.aa5`, `coverage.catalogue5`) ship in all
+  twelve locales: 675 base keys / 690 Russian keys. The deploy set grows to 62
+  files with the preserved catalogue extract.
+
 ## 2026-10-22 — per-locale i18n lazy loading: English inline, the other eleven on demand
 
 - The first-load graph fell from **284,676 to 116,633 gzip bytes (−59%)**.

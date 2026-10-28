@@ -26,7 +26,7 @@ try{
   // absolute https URL, so no fold can ever render a dead or scheme-less href.
   const bundle=await (await context.request.get(base+'/data/downloads/adopted.json')).json();
   const bundleEntries=Object.entries(bundle.entries);
-  assert.equal(bundleEntries.length,328,'the evidence bundle carries every adopted row');
+  assert.equal(bundleEntries.length,337,'the evidence bundle carries every adopted row');
   for(const [id,entry] of bundleEntries){
     assert.ok(entry.evidence&&entry.evidence.length>=1,`${id} carries no evidence link`);
     for(const link of entry.evidence)assert.match(link.url,/^https:\/\//,`${id} has a scheme-less evidence link: ${link.url}`);
@@ -69,7 +69,7 @@ try{
   // revision is present somewhere in the fold instead of pinning the first link.
   const hrefs=await links.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
   assert.ok(hrefs.length>=1,'the evidence fold lists at least one link');
-  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/5262576201a2d5b02c3cec79845ed85aecf97401\/data\//.test(h));
+  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/63e8bee05d1a944c722e6c90935b840fc2c2e882\/data\//.test(h));
   assert.ok(pinned.length>=1,`at least one evidence link is pinned to the upstream revision; got ${JSON.stringify(hrefs)}`);
   assert.equal(hrefs.filter(h=>!/^https:\/\//.test(String(h))).length,0,'every evidence link is an absolute https URL, never a scheme-less href');
   assert.equal(await links.locator('a[target="_blank"][rel="noopener noreferrer"]').count(),await links.locator('a').count(),'every evidence link is external-safe');

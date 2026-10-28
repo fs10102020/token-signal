@@ -85,13 +85,34 @@ try{
  await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  ok('Dialog focus has a visible fallback when filtering removes its invoking option');
  await p.locator('#show-api').check();
+ // The panel groups points by their TARGET geometry (chartGeometry() maps each
+ // point's cx/cy through the svg's screen CTM at render time), not by the
+ // animated rect, so a settling spring cannot move a mark across the 14px
+ // boundary. The probe necessarily re-reads the LIVE CTM, which can differ from
+ // the cached one by a fraction of a pixel after a layout shift, so a member
+ // sitting exactly on the 14px edge may land either side: measure a band
+ // instead of a knife edge, and hold the panel to its own group list.
  const group=await p.evaluate(()=>{
-  const points=[...document.querySelectorAll('.point')],origin=points.find(e=>Number(e.dataset.overlap)>1),r=origin.getBoundingClientRect();
-  const count=points.filter(e=>{const q=e.getBoundingClientRect();return Math.hypot(q.x+q.width/2-r.x-r.width/2,q.y+q.height/2-r.y-r.height/2)<14}).reduce((sum,e)=>sum+Number(e.dataset.overlap),0);
-  return{id:origin.dataset.point,count};
+  const svg=document.querySelector('#scatter>svg'),m=svg.getScreenCTM();
+  const pts=[...svg.querySelectorAll('.point')].map(e=>{
+    const cx=Number(e.getAttribute('cx')),cy=Number(e.getAttribute('cy'));
+    return{el:e,n:Number(e.dataset.overlap),x:m.a*cx+m.c*cy+m.e,y:m.b*cx+m.d*cy+m.f};
+  });
+  const uncovered=p=>document.elementFromPoint(p.x,p.y)===p.el;
+  const origin=pts.find(p=>p.n>1&&uncovered(p))||pts.find(p=>p.n>1);
+  const rowsAt=radius=>pts.filter(p=>Math.hypot(p.x-origin.x,p.y-origin.y)<radius).reduce((sum,p)=>sum+p.n,0);
+  return{id:origin.el.dataset.point,inner:rowsAt(13.4),exact:rowsAt(14),outer:rowsAt(14.6)};
  });
- await p.locator(`.point[data-point="${group.id}"]`).click();await expect(p.locator('#chart-selection h3')).toHaveText(`${group.count} options near this point`);
- await p.locator('#chart-selection-detail').click();await expect(p.locator('.overlap-list button')).toHaveCount(group.count);await p.keyboard.press('Escape');
+ await p.locator(`.point[data-point="${group.id}"]`).click();
+ // The click must land on the measured point, never on a mark covering it.
+ assert.equal(await p.locator('.point-selected').getAttribute('data-point'),group.id,'the click selected a different mark');
+ const heading=await p.locator('#chart-selection h3').textContent();
+ const shown=Number((heading.match(/^(\d+)/)||[])[1]);
+ assert.ok(Number.isInteger(shown),`panel heading names a group size: ${heading}`);
+ assert.ok(shown>=group.inner&&shown<=group.outer,`panel group ${shown} outside the 14px band ${group.inner}..${group.outer} (exact ${group.exact})`);
+ assert.ok(shown>1,'the measured neighbourhood is a real cluster');
+ await p.locator('#chart-selection-detail').click();await expect(p.locator('.overlap-list button')).toHaveCount(shown);
+ await p.keyboard.press('Escape');
  ok('Panel and chooser share the exact 14 CSS-pixel group including visible API references');
  await p.goto(base+'?labels=all&usage=50#landscape');
  // The select exists in HTML before the async pricing snapshot has loaded and bound its change handler.

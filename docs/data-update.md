@@ -26,18 +26,23 @@ reviewed adoption. Upstream movement alone is never a reason to adopt.
    release through `npm run release -- --execute`.
 
 Catalogue refreshes follow the same rule: `python3 scripts/catalogue-aa.py
-<saved-leaderboard.html> --version 4.3.2` requires the explicit reviewed
+<saved-leaderboard.html> --version 5.0` requires the explicit reviewed
 version, verifies it against AA's live methodology page (or
 `--methodology <saved-page>` for an offline run), refreshes only previously
 reviewed slugs, preserves the previous catalogue, and refuses partial pages,
 version mismatches or an unverifiable methodology. A successful refresh writes
 `data/catalogue-adoption.json` (or `--receipt <path>`) recording the input
 hash, methodology source and version, previous catalogue, reviewed/refreshed/
-unmatched counts and changed mappings; run `node scripts/write-integrity.mjs`
-afterwards because the receipt is a new adopted data file. Evidence depth
-follows the capture: v4.3.2 records the input page's `htmlSha256` and
+unmatched counts and changed mappings. Keep that receipt out of `data/`
+(`--receipt review/aa-<date>/...`): it is an internal record, not adopted data,
+and a stray copy fails the integrity gate as an unlisted `data/*.json`. Evidence depth
+follows the capture: v5.0 and v4.3.2 record the input page's `htmlSha256` and
 methodology URL, v4.3 records its `sourceCommit` and research evidence file,
-and v4.2 records only the source URL and retrieval time. Fixture regressions
+and v4.2 records only the source URL and retrieval time. A v5.0 refresh seeds
+its reviewed slots from the v4.3.2 map, refreshes only slugs AA actually scored
+under v5, and writes every other reviewed slot as `score: null` /
+`match: 'unmatched'` — a v4.x number must never cross an index-version
+boundary. Fixture regressions
 live in `tests/catalogue.test.mjs` under `tests/fixtures/`.
 
 Live upstream Refresh in the browser is separate from this pipeline: it
@@ -82,13 +87,15 @@ different index versions are therefore not comparable and are never filled
 from one another. Guards in place:
 
 - `scripts/catalogue-aa.py` refuses to mix scales: `--version` is required,
-  must be one of 4.2, 4.3 or 4.3.2, and must equal the version named by AA's
+  must be one of 4.2, 4.3, 4.3.2 or 5.0, and must equal the version named by AA's
   methodology page. The script refuses when the methodology page cannot be
   read or names no version, and records the methodology source and hash in the
   catalogue and adoption receipt. It no longer depends on the leaderboard's
   removed "Updated to Intelligence Index" banner.
 - Catalogue refreshes update only previously reviewed slugs, by exact match;
-  a new release is never fuzzy-matched.
+  a new release is never fuzzy-matched. v5.0 covers only the models AA has
+  re-scored, so most reviewed slots are recorded as explicit gaps
+  (`meta.aaV5Unmatched`), which is why v4.3.2 remains the default benchmark.
 - The app keeps per-version selectors and score maps separate and renders
   missing scores as unscored (see the matching rule in `README.md`).
 

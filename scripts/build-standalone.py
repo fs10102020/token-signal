@@ -137,7 +137,7 @@ def build():
     assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir()}
     app = 'const assetMap=' + json.dumps(assets) + ';\n' + app
     app = sub_once(app, 'src="/assets/${esc(p.logo)}"', 'src="${assetMap[p.logo]}"', 'asset map swap')
-    for cat_file, dl in [('data/aa-catalogue.json', 'aa-catalogue.json'), ('data/aa-catalogue-v4.3.json', 'aa-catalogue-v4.3.json'), ('data/aa-catalogue-v4.2.json', 'aa-catalogue-v4.2.json')]:
+    for cat_file, dl in [('data/aa-catalogue.json', 'aa-catalogue.json'), ('data/aa-catalogue-v4.3.2.json', 'aa-catalogue-v4.3.2.json'), ('data/aa-catalogue-v4.3.json', 'aa-catalogue-v4.3.json'), ('data/aa-catalogue-v4.2.json', 'aa-catalogue-v4.2.json')]:
         p = root / cat_file
         if p.exists():
             catalogue = 'data:application/json;base64,' + base64.b64encode(p.read_bytes()).decode()

@@ -15,21 +15,21 @@ const row=id=>{const p=all.find(q=>q.id===id);assert.ok(p,id);return p;};
 const models=[...new Map(all.map(p=>[p.model,p])).values()];
 
 test('adopted revision identity and row composition',()=>{
-  assert.equal(meta.commit,'5262576201a2d5b02c3cec79845ed85aecf97401');
-  assert.equal(meta.pricingDate,'2026-10-08');
-  assert.equal(data.points.length,328);
-  assert.equal(all.length,328);
-  assert.equal(all.filter(p=>p.billing==='subscription').length,307);
+  assert.equal(meta.commit,'63e8bee05d1a944c722e6c90935b840fc2c2e882');
+  assert.equal(meta.pricingDate,'2026-10-27');
+  assert.equal(data.points.length,337);
+  assert.equal(all.length,337);
+  assert.equal(all.filter(p=>p.billing==='subscription').length,316);
   assert.equal(all.filter(p=>p.billing==='metered').length,21);
 });
 
 test('adopted plan composition pins',()=>{
-  assert.equal(all.filter(p=>p.plan_en).length,38);
+  assert.equal(all.filter(p=>p.plan_en).length,46);
   assert.equal(all.filter(p=>p.id.startsWith('stepfun_')).length,12);
   assert.equal(all.filter(p=>p.vendor==='Factory').length,28);
   assert.equal(all.filter(p=>p.offer.billingCycle==='annual').length,3);
   const kimi=all.filter(p=>p.id.startsWith('kimi_')&&p.model==='kimi-k2.7-code');
-  assert.equal(kimi.length,4);
+  assert.equal(kimi.length,8);
   assert.ok(kimi.every(p=>p.offer.classification==='standard'&&p.archivedScore===null));
 });
 
@@ -48,12 +48,12 @@ test('adopted allowance and confidence pins',()=>{
     'chatgpt_plus::gpt-6-luna':9.203e9,
     'devin_max::claude-opus-5.5':6.69e9,
     'chatgpt_plus::gpt-6.1-sol':870e6,
-    'opencode_go::deepseek-v4-flash':3.1056e9,
+    'opencode_go::deepseek-v4.1-flash':8.2816e9,
     'claude_team::claude-opus-5.5':12.605e9,
     'claude_max_5x::claude-opus-5.5':18.334e9,
     'chatgpt_plus::gpt-5.6-luna':7.058e9,
     'chatgpt_pro_20x::gpt-5.6-luna':141.163e9,
-    'kimi_allegretto_cn::kimi-k3':1.451e9,
+    'kimi_allegretto_cn::kimi-k3':1.946e9,
     'droid_max::claude-opus-5.5':2.526e9,
     'droid_max::gpt-6-luna':101.04e9,
     'chatgpt_pro_20x::gpt-6-astra':3.812e9,
@@ -112,18 +112,34 @@ test('adopted score pins',()=>{
 
 test('adopted benchmark catalogue pins and mapping integrity',()=>{
   const catalogue=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue.json',import.meta.url)));
-  assert.equal(catalogue.version,'4.3.2');
-  assert.equal(catalogue.models.length,697);
+  assert.equal(catalogue.version,'5.0');
+  assert.equal(catalogue.models.length,272);
+  assert.equal(meta.aaCatalogueV5Count,272);
   assert.equal(meta.aaCatalogueV432Count,697);
+  const archived=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue-v4.3.2.json',import.meta.url)));
+  assert.equal(archived.version,'4.3.2');
+  assert.equal(archived.models.length,697);
   assert.equal(Object.keys(meta.modelScoresV432).length,65);
   assert.equal(models.filter(p=>p.v432Score!=null).length,65);
   assert.equal(Object.keys(meta.modelScores).length,47);
   assert.equal(Object.keys(meta.modelScoresV43).length,52);
   assert.equal(models.filter(p=>p.currentScore!=null).length,47);
   assert.equal(models.filter(p=>p.v43Score!=null).length,52);
+  // v5.0 is a new index scale: only AA's scored subset is recorded and every
+  // other reviewed slot stays an explicit gap, never a carried-over v4.x number.
+  assert.equal(Object.keys(meta.modelScoresV5).length,67);
+  assert.equal(Object.values(meta.modelScoresV5).filter(r=>r.score!=null).length,23);
+  assert.equal(models.filter(p=>p.v5Score!=null).length,23);
+  assert.ok(Object.values(meta.modelScoresV5).every(r=>r.score!=null||r.match==='unmatched'));
   const bySlug=new Map(catalogue.models.map(record=>[record.slug,record]));
-  for(const match of Object.values(meta.modelScoresV432)){
+  for(const match of Object.values(meta.modelScoresV5)){
+    if(match.score==null)continue;
     const record=bySlug.get(match.slug);assert.ok(record,match.slug);
+    assert.equal(match.score,record.score);assert.equal(match.rawScore,record.rawScore);
+  }
+  const v432BySlug=new Map(archived.models.map(record=>[record.slug,record]));
+  for(const match of Object.values(meta.modelScoresV432)){
+    const record=v432BySlug.get(match.slug);assert.ok(record,match.slug);
     assert.equal(match.score,record.score);assert.equal(match.rawScore,record.rawScore);
     assert.ok(fs.existsSync(new URL('../assets/'+match.logo,import.meta.url)),match.logo);
   }
@@ -133,6 +149,13 @@ test('adopted benchmark catalogue pins and mapping integrity',()=>{
   assert.equal(scoreOf(models.find(p=>p.model==='mimo-v2.6-pro-ultraspeed'),defaults),null);
   assert.equal(scoreOf(models.find(p=>p.model==='qwen3.8-flash'),defaults),null);
   assert.equal(scoreOf(row('anthropic_haiku55_api::claude-haiku-5.5'),{benchmark:'aa-coding-1.5'}),null);
+  // The v5.0 scale moved for every model (GLM-5.3 45 -> 32, GPT-6 Astra 53 ->
+  // 57), and a model AA has not re-scored yet stays unscored instead of
+  // borrowing its v4.3.2 number.
+  assert.equal(scoreOf(models.find(p=>p.model==='claude-opus-5.5'),{benchmark:'aa-intelligence-5.0'}),58);
+  assert.equal(scoreOf(models.find(p=>p.model==='glm-5.3'),{benchmark:'aa-intelligence-5.0'}),32);
+  assert.equal(scoreOf(models.find(p=>p.model==='gpt-6-astra'),{benchmark:'aa-intelligence-5.0'}),57);
+  assert.equal(scoreOf(models.find(p=>p.model==='kimi-k3'),{benchmark:'aa-intelligence-5.0'}),null);
 });
 
 test('adopted benchmark dates, audit copy and offer labels',()=>{

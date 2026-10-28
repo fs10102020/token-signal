@@ -1,12 +1,13 @@
 {
-  "generatedAt": "2026-10-18T06:05:34.036Z",
+  "generatedAt": "2026-10-28T07:47:34.725Z",
   "algorithm": "sha256",
   "files": {
     "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
+    "data/aa-catalogue-v4.3.2.json": "7a95c346033825e37b1ab0edc8a9dd30caa4c4f5f866775c831777e8b12cac04",
     "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
-    "data/aa-catalogue.json": "7a95c346033825e37b1ab0edc8a9dd30caa4c4f5f866775c831777e8b12cac04",
+    "data/aa-catalogue.json": "552fb0f1e7a788d198d1ccb59d83dd657df41beb44c4ed71a9b2ce7c087b499c",
     "data/board-configurations.json": "7276b814d2c826093907feb820ce7dcb090e1ad3fa9483c7195f1e8ff80374e1",
-    "data/meta.json": "f733a27353aa08e958dfe00ff4be4cd6a3a0fa6d09428e270e1791d71ebc0013",
-    "data/points.json": "43e2092ae363c12cbaa1d4a7a5b1cc5fdd68e22a295f531f513e3492949c9263"
+    "data/meta.json": "d34aba77e37a33ab1975e507d8468e512396bd02b8d665484dbd452ddf9b123f",
+    "data/points.json": "0c23bc02d4e0bee1861b48499619805c4293878095336efdedf19eee4762e3b6"
   }
 }

@@ -1,8 +1,8 @@
 // Owner-slug guard. The upstream owner was renamed FeiZhuLulu -> Fei2411 and
 // GitHub redirects the retired path, so both spellings resolve; the canonical
 // one is Fei2411 and every URL this repo *builds* must use it. The retired
-// spelling survives only where it records history: the frozen data snapshots
-// and the vendored upstream records that the generated pack is pinned to.
+// spelling now survives only in git history: a pricing re-vendor re-copied the
+// records and regenerated the pack under the canonical owner.
 //
 // A live code path that still builds a legacy URL is a regression: the site
 // would keep pointing readers at a redirect instead of the canonical repo.
@@ -55,11 +55,19 @@ test('the retired owner appears in live sources only as a named explanation', ()
   }
 });
 
-test('the frozen pack and vendored records keep their historical owner', () => {
-  // These are snapshots, not code paths: the pack's upstream links are hashed
-  // into the release receipt, so rewriting them would change released bytes.
-  const pack = fs.readFileSync(path.join(root, 'data/downloads/adopted.json'), 'utf8');
-  assert.ok(pack.includes(RETIRED_OWNER),'the frozen pack still cites the owner it was generated with');
-  const record = JSON.parse(fs.readFileSync(path.join(root, 'data/vendor/real-api-pricing-5262576/research-files.json'), 'utf8'));
-  assert.equal(record.repo, `https://github.com/${RETIRED_OWNER}/real-api-pricing`);
+test('the vendored record and the generated pack cite the same canonical revision', () => {
+  // A pricing revision re-vendors both records from the new pinned commit and
+  // regenerates the pack, so the pack, the vendor record and the adopted
+  // snapshot must name one owner and one revision. The retired spelling is no
+  // longer referenced by any shipped artifact; it survives only in git history.
+  const record = JSON.parse(fs.readFileSync(path.join(root, 'data/vendor/real-api-pricing-63e8bee/research-files.json'), 'utf8'));
+  const meta = JSON.parse(fs.readFileSync(path.join(root, 'data/meta.json'), 'utf8'));
+  assert.equal(record.repo, SOURCE_REPO);
+  assert.equal(record.commit, meta.commit, 'the vendored records must be pinned to the adopted pricing revision');
+  const pack = JSON.parse(fs.readFileSync(path.join(root, 'data/downloads/adopted.json'), 'utf8'));
+  assert.equal(pack.upstream.commit, record.commit);
+  assert.equal(pack.upstream.repo, record.repo);
+  assert.equal(pack.pricingCommit, meta.commit);
+  const owners = new Set([...JSON.stringify(pack).matchAll(/github\.com\/([^/"]+)\/real-api-pricing/g)].map(match => match[1]));
+  assert.deepEqual([...owners], [CANONICAL_OWNER], 'every pack link cites the canonical owner');
 });

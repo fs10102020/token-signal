@@ -19,10 +19,10 @@ try{
   const goto=async query=>{await p.goto(base+query);await p.locator('.bar-row').first().waitFor();};
   const detail=async id=>{await p.locator(`.model-link[data-detail="${id}"]`).click();await p.locator('#modal[open]').waitFor();return p.locator('#modal-content').textContent();};
   await goto('');
-  assert.equal(data.points.length,328);assert.equal(meta.commit,'5262576201a2d5b02c3cec79845ed85aecf97401');
+  assert.equal(data.points.length,337);assert.equal(meta.commit,'63e8bee05d1a944c722e6c90935b840fc2c2e882');
   assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),selectRows(all,defaults).rows.length);
-  await p.locator('[data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/65 \/ 75 model families/);await p.keyboard.press('Escape');
-  ok('Published snapshot has 328 entries and 65/75 reviewed model-family coverage');
+  await p.locator('[data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/65 \/ 78 model families/);await p.keyboard.press('Escape');
+  ok('Published snapshot has 337 entries and 65/78 reviewed model-family coverage');
   await goto('?provider=Factory');await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label').textContent));assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),28);
   const factoryText=await detail('droid_max::gpt-6-luna');
   assert.match(factoryText,/not a direct measurement/);assert.match(factoryText,/Anthropic workload/);
@@ -59,7 +59,7 @@ try{
   assert.ok(csv.includes(meta.commit)&&csv.includes('Allowance evidence date')&&csv.includes('Model developer'));
   ok('Annual billing, raw estimates and evidence survive ranking, details, comparison and CSV');
   const added=all.filter(x=>meta.pricingUpdateNotes.addedIds.includes(x.id));
-  assert.equal(added.length,56);
+  assert.equal(added.length,14);
   for(const row of added){
     await goto('?'+new URLSearchParams({provider:row.vendor,q:row.display,special:'1',scenario:'all'}));
     const text=await detail(row.id);

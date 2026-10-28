@@ -25,7 +25,7 @@ export const REQUIRED_DEPLOY_FILES = [
   'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json',
   'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png',
   'data/points.json', 'data/meta.json', 'data/integrity.json',
-  'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json',
+  'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.2.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json',
   'data/board-configurations.json',
   'data/downloads/adopted.json', 'data/downloads/points.csv',
   'data/downloads/benchmark-points.csv', 'data/downloads/benchmark-configurations.csv',

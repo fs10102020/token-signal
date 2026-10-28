@@ -17,6 +17,7 @@ rejected, and what it costs to reverse.
 | [ADR-0008](0008-i18n-lazy-load-deferred.md) | Per-locale i18n lazy loading deferred; keep the bundled dictionary | Superseded by ADR-0010 | 2026-10-18 |
 | [ADR-0009](0009-print-and-document-exports.md) | Print CSS is the document-export surface; generated Office artifacts deferred | Accepted; print slice implemented 2026-10-18 | 2026-10-18 |
 | [ADR-0010](0010-i18n-lazy-load.md) | Per-locale i18n lazy loading; English inline, the other eleven on demand | Accepted | 2026-10-22 |
+| [ADR-0011](0011-aa-v5-index-version.md) | AA Intelligence Index v5.0 ships as a selectable version, v4.3.2 stays the default | Accepted | 2026-10-28 |
 
 Resolved planning questions that did not need their own ADR are recorded in
 [open-questions.md](open-questions.md).

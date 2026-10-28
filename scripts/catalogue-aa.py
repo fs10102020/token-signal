@@ -15,7 +15,7 @@ import argparse,datetime,hashlib,json,pathlib,re,shutil,urllib.request
 root=pathlib.Path(__file__).resolve().parents[1]
 url='https://artificialanalysis.ai/leaderboards/models'
 methodology_url='https://artificialanalysis.ai/methodology/intelligence-benchmarking'
-supported=('4.2','4.3','4.3.2')
+supported=('4.2','4.3','4.3.2','5.0')
 
 def sha256_text(text):
   return hashlib.sha256(text.encode()).hexdigest()
@@ -39,7 +39,7 @@ def methodology_version(raw):
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('html',nargs='?')
-parser.add_argument('--version',help='Reviewed AA index version: 4.2, 4.3 or 4.3.2')
+parser.add_argument('--version',help='Reviewed AA index version: 4.2, 4.3, 4.3.2 or 5.0')
 parser.add_argument('--methodology',help='Saved methodology page (path or URL) used to verify the index version; defaults to the live AA methodology page')
 parser.add_argument('--out-dir',help='Isolated data directory for fixture tests; defaults to ./data')
 parser.add_argument('--receipt',help='Adoption receipt path; defaults to <out-dir>/catalogue-adoption.json')
@@ -48,7 +48,7 @@ version_arg=args.version
 data_dir=pathlib.Path(args.out_dir).resolve() if args.out_dir else root/'data'
 html_arg=args.html
 if not version_arg:
-  raise ValueError('Pass --version after review (4.2, 4.3 or 4.3.2); the AA methodology page must confirm it')
+  raise ValueError('Pass --version after review (4.2, 4.3, 4.3.2 or 5.0); the AA methodology page must confirm it')
 want=version_arg
 if want not in supported:
   raise ValueError(f'Unsupported AA index version v{want}; review catalogue mappings before updating')
@@ -77,11 +77,12 @@ for m in re.finditer(r'\{"',s):
   records[o['slug']]={'name':o['name'],'slug':o['slug'],'score':None if score is None else round(score),'rawScore':score,'estimated':o.get('intelligenceIndexIsEstimated',False),'version':want,'company':o['modelCreatorName'],'color':o.get('modelCreatorColor'),'logo':o.get('modelCreatorLogo'),'reasoning':o.get('isReasoning'),'source':'https://artificialanalysis.ai/models/'+o['slug']}
 if len(records)<100:raise ValueError('Unexpected catalogue schema; refusing to replace snapshot')
 result={'source':url,'retrievedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'htmlSha256':sha256_text(raw),'version':want,'models':sorted(records.values(),key=lambda x:x['name'])}
-if want=='4.3.2':
+if want in ('4.3.2','5.0'):
   result['methodology']=methodology_url
   result['methodologyVersion']=method_version
   result['methodologySha256']=sha256_text(methodology_raw)
-  result['note']='AA labels the leaderboard v4.3 while its current methodology identifies the v4.3.2 revision.'
+  result['note']=('AA labels the leaderboard v4.3 while its current methodology identifies the v4.3.2 revision.' if want=='4.3.2'
+    else 'AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload carries the scored subset only.')
 # Preserve previous catalogue before replacing, and record what it was for the receipt.
 prev_path=data_dir/'aa-catalogue.json'
 previous=None
@@ -99,14 +100,23 @@ print(len(records),'catalogued variants v'+want)
 # Refresh only previously reviewed mappings by exact AA slug. Never fuzzy-match a new release.
 meta_path=data_dir/'meta.json'
 meta=json.loads(meta_path.read_text())
-target_key={'4.3.2':'modelScoresV432','4.3':'modelScoresV43','4.2':'modelScores'}[want]
+target_key={'4.3.2':'modelScoresV432','4.3':'modelScoresV43','4.2':'modelScores','5.0':'modelScoresV5'}[want]
 target=meta.get(target_key,{})
 if want=='4.3.2' and not target:
   target={key:{**match,'version':'4.3.2'} for key,match in meta.get('modelScoresV43',{}).items()}
+# A new index version starts from the previous reviewed slot set: the slugs are
+# the same models, only the scale changed. Reviewed v5-only entries added by
+# hand (new plan models) survive the seed.
+if want=='5.0':
+  seeded={key:{**match,'version':'5.0'} for key,match in meta.get('modelScoresV432',{}).items()}
+  seeded.update(target)
+  target=seeded
 refreshed=0;unmatched=[];changes=[]
 for model,match in target.items():
-  if match.get('slug') in records:
-    fresh=records[match['slug']]
+  fresh=records.get(match.get('slug')) if match.get('slug') else None
+  # A v5 score is the only admissible value: an unscored upstream row must not
+  # borrow the v4.x number, so the lookup fails instead of refreshing.
+  if fresh is not None and (want!='5.0' or fresh['score'] is not None):
     # The public payload now uses /img/logos paths; the static site only serves bundled assets.
     archived=meta.get('modelScoresV43',{}).get(model,{})
     candidates=[match.get('logo'),archived.get('logo'),meta.get('companies',{}).get(fresh['company'],{}).get('logo')]
@@ -120,10 +130,20 @@ for model,match in target.items():
     refreshed+=1
   else:
     unmatched.append(model)
+    if want=='5.0':
+      # Keep the reviewed slot (slug, note, source) but record the gap instead
+      # of a score: missing stays missing across index versions.
+      target[model]={**match,'score':None,'rawScore':None,'version':'5.0','match':'unmatched',
+        'note':'No Artificial Analysis Intelligence Index v5 score is published for this configuration; the v4.x score is not carried across index versions.',
+        'checkedAt':result['retrievedAt'][:10]}
 meta[target_key]=target
 if want=='4.3.2':
   meta['aaVersionV432']='4.3.2';meta['aaDateV432']=result['retrievedAt'][:10];meta['aaCatalogueV432Count']=len(records)
   meta.setdefault('benchmarks',{})['aa-intelligence-4.3.2']={'label':'AA Intelligence v4.3.2','short':'v4.3.2','version':'4.3.2','date':meta['aaDateV432'],'count':len(records),'kind':'intelligence','methodology':methodology_url}
+elif want=='5.0':
+  meta['aaVersionV5']='5.0';meta['aaDateV5']=result['retrievedAt'][:10];meta['aaCatalogueV5Count']=len(records)
+  meta['aaV5Unmatched']=sorted(unmatched)
+  meta.setdefault('benchmarks',{})['aa-intelligence-5.0']={'label':'AA Intelligence v5.0','short':'v5.0','version':'5.0','date':meta['aaDateV5'],'count':len(records),'kind':'intelligence','methodology':methodology_url}
 elif want=='4.3':
   meta['aaVersionV43']='4.3';meta['aaDateV43']=result['retrievedAt'][:10];meta['aaCatalogueV43Count']=len(records)
   meta.setdefault('benchmarks',{})['aa-intelligence-4.3']={'label':'AA Intelligence v4.3','short':'v4.3','version':'4.3','date':meta['aaDateV43'],'count':len(records),'kind':'intelligence'}

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T08:51:27.122Z",
+  "generatedAt": "2026-10-28T08:57:47.257Z",
   "algorithm": "sha256",
   "files": {
     "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
     "data/aa-catalogue-v4.3.2.json": "7a95c346033825e37b1ab0edc8a9dd30caa4c4f5f866775c831777e8b12cac04",
     "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
-    "data/aa-catalogue.json": "552fb0f1e7a788d198d1ccb59d83dd657df41beb44c4ed71a9b2ce7c087b499c",
+    "data/aa-catalogue.json": "e7596f21d7e97a061f03237820d37fd30bc88a991c0415d7c3638307a14185a4",
     "data/board-configurations.json": "7276b814d2c826093907feb820ce7dcb090e1ad3fa9483c7195f1e8ff80374e1",
     "data/meta.json": "a21c2a7190ac705eea82f04fa74504594fafbcd11aa97b322f9d926f549eb5f6",
     "data/points.json": "0c23bc02d4e0bee1861b48499619805c4293878095336efdedf19eee4762e3b6"

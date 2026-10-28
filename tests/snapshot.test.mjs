@@ -133,7 +133,13 @@ test('adopted benchmark catalogue pins and mapping integrity',()=>{
   assert.ok(Object.values(meta.modelScoresV5).every(r=>r.score!=null||r.match==='unmatched'));
   const bySlug=new Map(catalogue.models.map(record=>[record.slug,record]));
   for(const match of Object.values(meta.modelScoresV5)){
-    if(match.score==null)continue;
+    if(match.score==null){
+      // A recorded gap must still be a gap in the catalogue: a score that
+      // appeared upstream may never sit behind an "unmatched" row.
+      const record=bySlug.get(match.slug);
+      assert.ok(!record||record.score==null,`${match.slug} is recorded unscored but the catalogue scores it`);
+      continue;
+    }
     const record=bySlug.get(match.slug);assert.ok(record,match.slug);
     assert.equal(match.score,record.score);assert.equal(match.rawScore,record.rawScore);
   }

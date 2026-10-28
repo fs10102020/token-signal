@@ -82,7 +82,7 @@ if want in ('4.3.2','5.0'):
   result['methodologyVersion']=method_version
   result['methodologySha256']=sha256_text(methodology_raw)
   result['note']=('AA labels the leaderboard v4.3 while its current methodology identifies the v4.3.2 revision.' if want=='4.3.2'
-    else 'AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload carries the scored subset only.')
+    else 'AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload lists a subset of AA\'s models, scored and unscored.')
 # Preserve previous catalogue before replacing, and record what it was for the receipt.
 prev_path=data_dir/'aa-catalogue.json'
 previous=None

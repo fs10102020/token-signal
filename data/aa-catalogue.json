@@ -3544,5 +3544,5 @@
   "methodology": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
   "methodologyVersion": "5.0",
   "methodologySha256": "a978a1145681ddcd393ab3c3907ecb67af7fe5e0f6e04cfde8403cc8643bbec3",
-  "note": "AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload carries the scored subset only."
+  "note": "AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload lists 272 models, 76 of them carrying a v5 score."
 }

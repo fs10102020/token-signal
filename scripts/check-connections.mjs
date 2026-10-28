@@ -34,7 +34,7 @@ try{
   for(const logo of new Set(all.map(p=>p.logo).filter(Boolean))){
     assert.equal((await context.request.get(base+'/assets/'+logo)).status(),200,logo);
   }
-  for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
+  for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v4.3.2.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
   ok('Every referenced logo, runtime module and catalogue is reachable');
   await pickProvider('OpenAI');await p.locator('#search').fill('astra');
   await p.locator('#benchmark').selectOption('aa-coding-1.5');

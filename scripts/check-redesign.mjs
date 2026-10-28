@@ -85,33 +85,40 @@ try{
  await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  ok('Dialog focus has a visible fallback when filtering removes its invoking option');
  await p.locator('#show-api').check();
- // The panel groups points by their TARGET geometry (chartGeometry() maps each
- // point's cx/cy through the svg's screen CTM at render time), not by the
- // animated rect, so a settling spring cannot move a mark across the 14px
- // boundary. The probe necessarily re-reads the LIVE CTM, which can differ from
- // the cached one by a fraction of a pixel after a layout shift, so a member
- // sitting exactly on the 14px edge may land either side: measure a band
- // instead of a knife edge, and hold the panel to its own group list.
+ // The panel groups points by their TARGET geometry: chartGeometry() maps each
+ // point's unrounded cx/cy through the svg's screen CTM, while the DOM only
+ // exposes those coordinates rounded to 0.1px and the app caches the map per
+ // render. A member sitting within a fraction of a pixel of the 14px boundary
+ // can therefore land either side of a DOM-side recount, so this asserts plan
+ // MEMBERSHIP rather than a knife-edge count: the panel must list exactly the
+ // rows of the neighbourhood, every listed row must come from a circle in the
+ // outer band, and every circle in the inner band must be represented. The
+ // plan key is the id prefix and is read from each circle's own member list.
+ await p.evaluate(()=>window.dispatchEvent(new Event('scroll')));
  const group=await p.evaluate(()=>{
   const svg=document.querySelector('#scatter>svg'),m=svg.getScreenCTM();
   const pts=[...svg.querySelectorAll('.point')].map(e=>{
     const cx=Number(e.getAttribute('cx')),cy=Number(e.getAttribute('cy'));
-    return{el:e,n:Number(e.dataset.overlap),x:m.a*cx+m.c*cy+m.e,y:m.b*cx+m.d*cy+m.f};
+    return{el:e,n:Number(e.dataset.overlap),members:JSON.parse(e.dataset.members||'[]').map(q=>q.plan),x:m.a*cx+m.c*cy+m.e,y:m.b*cx+m.d*cy+m.f};
   });
   const uncovered=p=>document.elementFromPoint(p.x,p.y)===p.el;
   const origin=pts.find(p=>p.n>1&&uncovered(p))||pts.find(p=>p.n>1);
-  const rowsAt=radius=>pts.filter(p=>Math.hypot(p.x-origin.x,p.y-origin.y)<radius).reduce((sum,p)=>sum+p.n,0);
-  return{id:origin.el.dataset.point,inner:rowsAt(13.4),exact:rowsAt(14),outer:rowsAt(14.6)};
+  const keysAt=radius=>[...new Set(pts.filter(p=>Math.hypot(p.x-origin.x,p.y-origin.y)<radius).flatMap(p=>p.members))].sort();
+  return{id:origin.el.dataset.point,inner:keysAt(13.4),outer:keysAt(14.6)};
  });
  await p.locator(`.point[data-point="${group.id}"]`).click();
  // The click must land on the measured point, never on a mark covering it.
  assert.equal(await p.locator('.point-selected').getAttribute('data-point'),group.id,'the click selected a different mark');
+ assert.ok(group.inner.length>1,`the measured neighbourhood is a real cluster: ${JSON.stringify(group)}`);
  const heading=await p.locator('#chart-selection h3').textContent();
  const shown=Number((heading.match(/^(\d+)/)||[])[1]);
  assert.ok(Number.isInteger(shown),`panel heading names a group size: ${heading}`);
- assert.ok(shown>=group.inner&&shown<=group.outer,`panel group ${shown} outside the 14px band ${group.inner}..${group.outer} (exact ${group.exact})`);
- assert.ok(shown>1,'the measured neighbourhood is a real cluster');
- await p.locator('#chart-selection-detail').click();await expect(p.locator('.overlap-list button')).toHaveCount(shown);
+ await p.locator('#chart-selection-detail').click();
+ await expect(p.locator('.overlap-list button')).toHaveCount(shown);
+ const listed=await p.locator('.overlap-list button').evaluateAll(els=>els.map(e=>e.getAttribute('data-detail').split('::')[0]));
+ const listedKeys=[...new Set(listed)].sort();
+ for(const key of listedKeys)assert.ok(group.outer.includes(key),`listed row from "${key}" is outside the 14px neighbourhood ${JSON.stringify(group.outer)}`);
+ for(const key of group.inner)assert.ok(listedKeys.includes(key),`plan "${key}" sits inside the 14px neighbourhood but is not listed`);
  await p.keyboard.press('Escape');
  ok('Panel and chooser share the exact 14 CSS-pixel group including visible API references');
  await p.goto(base+'?labels=all&usage=50#landscape');

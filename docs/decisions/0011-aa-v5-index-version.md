@@ -13,10 +13,10 @@ changed, the numbers are **not comparable** with v4.x: on matched models the new
 scale moved both ways (GPT-6 Astra 53 → 57, GLM-5.3 45 → 32, Claude Sonnet 5.5
 56 → 54).
 
-At the moment of adoption AA had re-scored 77 of its 715 listed models. Of the 65
-models this site has reviewed for the plans it tracks, 23 carry a v5 score; those
-23 cover 131 of the 337 adopted plan rows (39%). The v4.3.2 map covers 311 rows
-(92%).
+At the moment of adoption AA had re-scored 76 of its 715 listed models. Of the 67
+reviewed slots this site tracks (65 reviewed models plus two plan-specific
+aliases), 23 carry a v5 score; those 23 cover 131 of the 337 adopted plan rows
+(39%). The v4.3.2 map covers 311 rows (92%).
 
 ## Decision
 
@@ -39,7 +39,7 @@ models this site has reviewed for the plans it tracks, 23 carry a v5 score; thos
 ## Alternatives Considered
 
 - **Make v5.0 the default.** Rejected for now: it would leave 206 of 337 rows
-  unscored, because AA has re-scored only 77 models. Revisit when the plans in
+  unscored, because AA has re-scored only 76 models. Revisit when the plans in
   scope are covered.
 - **Keep v5.0 out of the app until AA finishes.** Rejected: the index is
   published and the apex scores (GPT-6 Astra 57, Claude Opus 5.5 58, GPT-6.1 Sol

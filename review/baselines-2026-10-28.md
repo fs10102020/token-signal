@@ -23,23 +23,28 @@ requires, and every number below is decoded-pixel difference (not file hashes).
    that appears only on a re-capture of the same commit is run-to-run rasterizer
    noise, not a browser bump.
 
-2. **Code + data delta — previous commit capture vs this tree on the same browser.**
+2. **Code + data delta.** Two comparisons are reported because they measure
+   different things: old baseline -> new tree is the end-to-end change a reader
+   sees, and previous-commit capture -> new tree isolates this wave's code and
+   data from the 0.012% re-render noise above (the HEAD capture differs from the
+   old baseline in one column, so the HEAD->new figure carries those 166 px).
 
-   | capture | changed px | share | bbox |
-   |---|---:|---:|---|
-   | ranking-dark-1440 | 5,263 | 0.365% | 305,138–1205,1000 |
-   | ranking-light-1440 | 5,175 | 0.359% | 57,16–1368,986 |
-   | ranking-dark-390 | 3,732 | 1.134% | 29,221–314,817 |
-   | views-dark-1440 | 7,706 | 0.535% | 562,128–1213,506 |
-   | compare-dark-1440 | 788 | 0.055% | 296,2–1213,991 |
-   | detail-dark-1440 | 405 | 0.028% | 1183,470–1213,498 |
+   | capture | old -> new px | % | previous commit -> new px | % |
+   |---|---:|---:|---:|---:|
+   | ranking-dark-1440 | 5,097 | 0.354% | 5,263 | 0.365% |
+   | ranking-light-1440 | 5,175 | 0.359% | 5,175 | 0.359% |
+   | ranking-dark-390 | 3,732 | 1.134% | 3,732 | 1.134% |
+   | views-dark-1440 | 7,706 | 0.535% | 7,706 | 0.535% |
+   | compare-dark-1440 | 788 | 0.055% | 788 | 0.055% |
+   | detail-dark-1440 | 405 | 0.028% | 405 | 0.028% |
 
    The diffs are distributed across rows and markers, as a data adoption
-   produces: 22 allowances re-sorted rows, nine new rows entered the ranking, and
-   the chart's markers moved to their new cost/score positions. A red-pixel
-   overlay over the chart area shows the changes landing on marker blobs only —
-   axis labels, tick labels and table text are untouched — so this is the
-   intended data delta, not a layout regression.
+   produces: 22 rows changed allowance or price (14 new rows entering the
+   ranking, 8 existing rows re-sorted), and the chart's markers moved to their
+   new cost/score positions. A red-pixel overlay over the chart area shows the
+   changes landing on marker blobs only — axis labels, tick labels and table
+   text are untouched — so this is the intended data delta, not a layout
+   regression.
 
 3. **Stability.** Two unmodified compare-mode runs after the refresh reported
    `changed: 0, strong: 0` for all six scenarios.

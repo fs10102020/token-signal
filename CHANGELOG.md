@@ -11,14 +11,14 @@ Release receipts and full evidence live under `review/`; the deployment history 
   OpenCode Go · Claude Haiku 5.5 / Gemini 4 Argon Contributor / Step 5 Preview,
   and Command Code GOAT · Claude Haiku 5.5 / Ling 3.1 Flash. Five OpenCode Go
   points retired (Grok 4.6, Kimi K2.6, MiniMax M2.7, DeepSeek V4 Flash and its
-  vision variant) and 22 allowances or prices revised, each with upstream's
+  vision variant) and 22 rows whose allowance or price moved (8 of them revisions of existing rows), each with upstream's
   dated decision note. Every new point carries reviewed offer terms; the 21
   metered API references are unchanged.
 - **AA Intelligence Index v5.0 is selectable** ([ADR-0011](docs/decisions/0011-aa-v5-index-version.md)).
   The 2026-10-27 revision changes nine evaluations, so its scores are not
   comparable with v4.x (GPT-6 Astra 53 → 57, GLM-5.3 45 → 32, Claude Sonnet 5.5
-  56 → 54). AA has re-scored 77 of its 715 models, which covers 23 of the 65
-  reviewed models here and 131 of 337 rows, so **v4.3.2 stays the default** and
+  56 → 54). AA has re-scored 76 of its 715 models, which covers 23 of the 67
+  reviewed slots here and 131 of 337 rows, so **v4.3.2 stays the default** and
   v5.0 ships first in the selector. A v5 refresh records the 44 unscored
   reviewed slots as explicit `unmatched` gaps — a v4.x number never crosses the
   version boundary — and `meta.aaV5Unmatched` names them.

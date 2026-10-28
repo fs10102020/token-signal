@@ -3,7 +3,11 @@ import { pathToFileURL } from 'node:url';
 
 // Canonical upstream owner (the former FeiZhuLulu path redirects here).
 export const UPSTREAM_OWNER = 'Fei2411';
-export const COMMIT = process.env.PRICING_COMMIT || '5262576201a2d5b02c3cec79845ed85aecf97401';
+// Follow the adopted snapshot instead of a second literal: a pricing adoption
+// moves data/meta.json's commit, and a stale default here would rebuild the
+// board table from the revision the site no longer pins.
+const PINNED = JSON.parse(fs.readFileSync(new URL('../data/meta.json', import.meta.url), 'utf8')).commit;
+export const COMMIT = process.env.PRICING_COMMIT || PINNED;
 // Row count of derived/benchmark-configurations.json at the pinned revision.
 // A different count means the upstream payload was revised; review before regenerating.
 export const EXPECTED_ROWS = 525;

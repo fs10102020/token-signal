@@ -528,7 +528,7 @@
       "reasoning": true,
       "source": "https://artificialanalysis.ai/models/deepseek-v4-flash-vision",
       "match": "alias",
-      "note": "Experimental Vision listing is mapped to AA’s DeepSeek V4 Flash Vision (Max Effort). Release/configuration equivalence is inferred."
+      "note": "Experimental Vision listing is mapped to AA\u2019s DeepSeek V4 Flash Vision (Max Effort). Release/configuration equivalence is inferred."
     },
     "hy3": {
       "name": "Hy3",
@@ -805,7 +805,7 @@
   "pricingAudit": {
     "checkedAt": "2026-09-24",
     "source": "https://docs.z.ai/devpack/notice/usage-revision",
-    "glm": "Legacy GLM plans are no longer sold to new users. The repository lists China Lite at ¥118 for new customers versus ¥49 for eligible existing customers. These are different eligibility prices, not evidence of a dated price increase. Global Z.AI Lite starts at $18; do not substitute it for the China plan.",
+    "glm": "Legacy GLM plans are no longer sold to new users. The repository lists China Lite at \u00a5118 for new customers versus \u00a549 for eligible existing customers. These are different eligibility prices, not evidence of a dated price increase. Global Z.AI Lite starts at $18; do not substitute it for the China plan.",
     "globalSource": "https://docs.z.ai/devpack/overview",
     "historyStatus": "Pricing snapshot 2026-10-27, pinned to 63e8bee. Pricing and allowance changes are reviewed against upstream evidence; this is not a complete per-plan price history.",
     "historyCommits": [
@@ -1082,7 +1082,7 @@
       "snapshot": "2026-10-19"
     },
     "arena_agent_mode": {
-      "name": "Agent Arena · Overall (Ranking / Pareto)",
+      "name": "Agent Arena \u00b7 Overall (Ranking / Pareto)",
       "metric": "Net Improvement %",
       "url": "https://arena.ai/leaderboard/agent",
       "snapshot": "2026-10-19"
@@ -1094,7 +1094,7 @@
       "snapshot": "2026-10-01"
     },
     "open_design_arena": {
-      "name": "OpenDesign Arena · Quality ranking",
+      "name": "OpenDesign Arena \u00b7 Quality ranking",
       "metric": "Average task score",
       "url": "https://open-design.ai/zh/llm-arena-for-design/",
       "snapshot": "2026-10-01"
@@ -2076,7 +2076,7 @@
       "count": 278
     },
     "board-code-arena": {
-      "label": "Code Arena · WebDev Overall",
+      "label": "Code Arena \u00b7 WebDev Overall",
       "short": "Code Arena",
       "version": "",
       "date": "2026-09-30",
@@ -2085,7 +2085,7 @@
       "count": 264
     },
     "board-agent-arena": {
-      "label": "Agent Arena · Overall",
+      "label": "Agent Arena \u00b7 Overall",
       "short": "Agent Arena",
       "version": "",
       "date": "2026-09-30",
@@ -2103,7 +2103,7 @@
       "count": 120
     },
     "board-open-design-arena": {
-      "label": "OpenDesign Arena · Quality",
+      "label": "OpenDesign Arena \u00b7 Quality",
       "short": "OpenDesign",
       "version": "",
       "date": "2026-10-01",
@@ -4744,7 +4744,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.95 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.95 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($19); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4761,7 +4761,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (9.73 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (9.73 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($39); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4778,7 +4778,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (29.19 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (29.19 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($99); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4795,7 +4795,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (58.38 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (58.38 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($199); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Ultra has no v1 tier at the same fee; its allowance follows the official Agent quota ratio of 2x Max.",
         "Models on one plan share this pool; allowances cannot be added."
@@ -4813,7 +4813,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.57 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Plus 99 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (1.57 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($19); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4830,7 +4830,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (7.84 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Pro 199 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (7.84 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($39); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4847,7 +4847,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (23.52 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Max 699 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (23.52 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($99); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Models on one plan share this pool; allowances cannot be added."
       ]
@@ -4864,7 +4864,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/63e8bee05d1a944c722e6c90935b840fc2c2e882/data/adopted.csv",
       "checkedAt": "2026-10-27",
       "notes": [
-        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (47.04 × 10^8 tokens per month), and the value is not independently measured.",
+        "Kimi v2 plan page: the Ultra 1399 allowance is half the same-price v1 tier, the weekly cap is replaced by a 5-hour window plus a monthly pool (47.04 \u00d7 10^8 tokens per month), and the value is not independently measured.",
         "Fee and unit price use the international list price ($199); price and currency keep the domestic charge. The domestic and international tiers of the same name are drawn as one point, so only the price position is comparable.",
         "Ultra has no v1 tier at the same fee; its allowance follows the official Agent quota ratio of 2x Max.",
         "Models on one plan share this pool; allowances cannot be added."
@@ -5771,7 +5771,7 @@
       "checkedAt": "2026-10-27",
       "notes": [
         "Official paid per-model row ($15 monthly Usage); the earlier free unlimited promotion ended 2026-10-15. A 4x limited-time boost with no stated end date is excluded.",
-        "Official per-model limit within a shared $10 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
+        "Official per-model limit within a shared $60 monthly pool, divided by the source blended token rate. Models on one plan share this pool; allowances cannot be added. Shorter rolling limits can reduce usable capacity.",
         "The source uses a fixed workload, not a measured allowance. Context bands and cache-write charges can change realized usage."
       ]
     },
@@ -7816,7 +7816,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.1.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.1.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7831,7 +7831,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Fable 5.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7846,7 +7846,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 5.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 5.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7861,7 +7861,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 4.8.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Opus 4.8.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7876,7 +7876,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Sonnet 5.5.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Claude Sonnet 5.5.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7891,7 +7891,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Astra.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Astra.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7906,7 +7906,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Sol.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Sol.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7921,7 +7921,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.04 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Luna.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.04 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT-6 Luna.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7936,7 +7936,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 1.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Sol.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 1.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Sol.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7951,7 +7951,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Terra.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Terra.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7966,7 +7966,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.08 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Luna.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.08 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GPT 5.6 Luna.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7981,7 +7981,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.8 Flash.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.8 Flash.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -7996,7 +7996,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.7 Flash.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.3 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Gemini 3.7 Flash.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8011,7 +8011,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.7.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.7.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8026,7 +8026,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.6.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Grok 4.6.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8041,7 +8041,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Inkling.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.4 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Inkling.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8056,7 +8056,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Mistral Medium 3.5.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.6 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Mistral Medium 3.5.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8071,7 +8071,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.06 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3 Flash.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.06 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3 Flash.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8086,7 +8086,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.3.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8101,7 +8101,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.56 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8116,7 +8116,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.84 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2 Fast.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.84 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of GLM 5.2 Fast.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8131,7 +8131,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 1.2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Kimi K3.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 1.2 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Kimi K3.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8146,7 +8146,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Qwen3.8 Max.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.8 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Qwen3.8 Max.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8161,7 +8161,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.24 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Nemotron 3 Ultra.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.24 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of Nemotron 3 Ultra.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8176,7 +8176,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of DeepSeek V4.1 Flash.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of DeepSeek V4.1 Flash.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -8191,7 +8191,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
       "checkedAt": "2026-10-01",
       "notes": [
-        "Derived from Droid Max Opus 5.5: 5.052B tokens × 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of MiniMax M3.",
+        "Derived from Droid Max Opus 5.5: 5.052B tokens \u00d7 1.6 / 0.12 official model multiplier. This is a shared Standard Usage pool, not a direct measurement of MiniMax M3.",
         "The source retains the Anthropic workload of the Opus anchor for every model; model-specific cache discounts and price structures are unverified. Very large token estimates depend on that assumption.",
         "Five-hour, seven-day and 30-day rolling limits also apply. Extra Droid Core capacity after Standard Usage is exhausted was not measured and is excluded. Models on this plan share the same pool; their allowances cannot be added."
       ]
@@ -16826,37 +16826,37 @@
       "date": "2026-09-04",
       "pair": "USD/CNY",
       "units": "CNY per USD; legacy field usdPerCny stores this direction",
-      "kind": "人民币汇率中间价",
-      "labelZh": "中国外汇交易中心中间价，新华社转载",
+      "kind": "\u4eba\u6c11\u5e01\u6c47\u7387\u4e2d\u95f4\u4ef7",
+      "labelZh": "\u4e2d\u56fd\u5916\u6c47\u4ea4\u6613\u4e2d\u5fc3\u4e2d\u95f4\u4ef7\uff0c\u65b0\u534e\u793e\u8f6c\u8f7d",
       "labelEn": "CFETS central parity, via Xinhua",
       "source": "https://www.xinhuanet.com/20260904/4c1ce1cbf39d416997cb9c237d6f5024/c.html",
       "evidence": "data/research/fx-caijing-round5-2026-09-05.json",
       "previousRate": 7.2,
-      "note": "2026-09-05为周六，采用最近交易日9月4日中间价；非银行卡实际结算价。100美元=677.87人民币。"
+      "note": "2026-09-05\u4e3a\u5468\u516d\uff0c\u91c7\u7528\u6700\u8fd1\u4ea4\u6613\u65e59\u67084\u65e5\u4e2d\u95f4\u4ef7\uff1b\u975e\u94f6\u884c\u5361\u5b9e\u9645\u7ed3\u7b97\u4ef7\u3002100\u7f8e\u5143=677.87\u4eba\u6c11\u5e01\u3002"
     },
     "standardTokenMix": {
       "cache": 0.97,
       "input": 0.025,
       "output": 0.005,
-      "labelZh": "项目统一标准负载：缓存读取97% / 普通输入2.5% / 输出0.5%",
+      "labelZh": "\u9879\u76ee\u7edf\u4e00\u6807\u51c6\u8d1f\u8f7d\uff1a\u7f13\u5b58\u8bfb\u53d697% / \u666e\u901a\u8f93\u51652.5% / \u8f93\u51fa0.5%",
       "labelEn": "Project standard workload: 97% cache reads / 2.5% fresh input / 0.5% output",
-      "note": "固定比较口径，不代表任何平台或用户的实际负载；三项合计100%。当前不单列cache write；厂商另收缓存写入费时，换算可能偏高估token。2026-09-23 由 97.5%/2.15%/0.35% 修订为本值：standard-token-mix-round2-2026-09-23.json 14样本审计（输出中位0.51%、输入中位2.79%、剔除网关池化96.89/2.57/0.54），用户裁定。"
+      "note": "\u56fa\u5b9a\u6bd4\u8f83\u53e3\u5f84\uff0c\u4e0d\u4ee3\u8868\u4efb\u4f55\u5e73\u53f0\u6216\u7528\u6237\u7684\u5b9e\u9645\u8d1f\u8f7d\uff1b\u4e09\u9879\u5408\u8ba1100%\u3002\u5f53\u524d\u4e0d\u5355\u5217cache write\uff1b\u5382\u5546\u53e6\u6536\u7f13\u5b58\u5199\u5165\u8d39\u65f6\uff0c\u6362\u7b97\u53ef\u80fd\u504f\u9ad8\u4f30token\u30022026-09-23 \u7531 97.5%/2.15%/0.35% \u4fee\u8ba2\u4e3a\u672c\u503c\uff1astandard-token-mix-round2-2026-09-23.json 14\u6837\u672c\u5ba1\u8ba1\uff08\u8f93\u51fa\u4e2d\u4f4d0.51%\u3001\u8f93\u5165\u4e2d\u4f4d2.79%\u3001\u5254\u9664\u7f51\u5173\u6c60\u531696.89/2.57/0.54\uff09\uff0c\u7528\u6237\u88c1\u5b9a\u3002"
     },
     "lowCacheTokenMix": {
       "cache": 0.85,
       "input": 0.145,
       "output": 0.005,
-      "labelZh": "低缓存负载：缓存读取85% / 普通输入14.5% / 输出0.5%",
+      "labelZh": "\u4f4e\u7f13\u5b58\u8d1f\u8f7d\uff1a\u7f13\u5b58\u8bfb\u53d685% / \u666e\u901a\u8f93\u516514.5% / \u8f93\u51fa0.5%",
       "labelEn": "Low-cache workload: 85% cache reads / 14.5% fresh input / 0.5% output",
-      "note": "2026-09-22 用户裁定的第二档统一负载，用于实测打不到标准 97% cache 的渠道（当前：Step 全系、Google——Gemini 实测 82.6% 属同族，2026-09-30 用户裁定其实测样本按标价折 worth 后用本档换算）。锚点：step-5-preview 本机实测 mix 79.0%/20.7%/0.34%（210.17M tokens，stepfun-step5-panel-round5-2026-09-21.json）与 Google AI Pro 实测 82.6%，统一取 85% 档；step5 采用值的 decision_note 内保留 79% 实测口径对照数。非cache部分输出占比 0.5% 跟随标准负载、余量归输入。2026-09-23 随标准档由 85%/14.65%/0.35% 修订（standard-token-mix-round2-2026-09-23.json）。"
+      "note": "2026-09-22 \u7528\u6237\u88c1\u5b9a\u7684\u7b2c\u4e8c\u6863\u7edf\u4e00\u8d1f\u8f7d\uff0c\u7528\u4e8e\u5b9e\u6d4b\u6253\u4e0d\u5230\u6807\u51c6 97% cache \u7684\u6e20\u9053\uff08\u5f53\u524d\uff1aStep \u5168\u7cfb\u3001Google\u2014\u2014Gemini \u5b9e\u6d4b 82.6% \u5c5e\u540c\u65cf\uff0c2026-09-30 \u7528\u6237\u88c1\u5b9a\u5176\u5b9e\u6d4b\u6837\u672c\u6309\u6807\u4ef7\u6298 worth \u540e\u7528\u672c\u6863\u6362\u7b97\uff09\u3002\u951a\u70b9\uff1astep-5-preview \u672c\u673a\u5b9e\u6d4b mix 79.0%/20.7%/0.34%\uff08210.17M tokens\uff0cstepfun-step5-panel-round5-2026-09-21.json\uff09\u4e0e Google AI Pro \u5b9e\u6d4b 82.6%\uff0c\u7edf\u4e00\u53d6 85% \u6863\uff1bstep5 \u91c7\u7528\u503c\u7684 decision_note \u5185\u4fdd\u7559 79% \u5b9e\u6d4b\u53e3\u5f84\u5bf9\u7167\u6570\u3002\u975ecache\u90e8\u5206\u8f93\u51fa\u5360\u6bd4 0.5% \u8ddf\u968f\u6807\u51c6\u8d1f\u8f7d\u3001\u4f59\u91cf\u5f52\u8f93\u5165\u30022026-09-23 \u968f\u6807\u51c6\u6863\u7531 85%/14.65%/0.35% \u4fee\u8ba2\uff08standard-token-mix-round2-2026-09-23.json\uff09\u3002"
     },
     "anthropicTokenMix": {
       "cache": 0.97,
       "cacheWrite": 0.025,
       "output": 0.005,
-      "labelZh": "Anthropic 统一负载：缓存读97% / 缓存写2.5% / 输出0.5%",
+      "labelZh": "Anthropic \u7edf\u4e00\u8d1f\u8f7d\uff1a\u7f13\u5b58\u8bfb97% / \u7f13\u5b58\u51992.5% / \u8f93\u51fa0.5%",
       "labelEn": "Anthropic workload: 97% cache reads / 2.5% cache writes / 0.5% output",
-      "note": "Anthropic 单独收缓存写入费，未命中缓存的输入几乎全部走缓存写（Devin 面板 input 0.001%/write 7.67%；MiaAI Claude Code 样本 input 0.14%/write 2.05%），故标准档的普通输入份额对 Anthropic 按 5 分钟缓存写入价计；份额与 standardTokenMix 联动（cacheWrite = standard.input）。2026-09-24 用户裁定。"
+      "note": "Anthropic \u5355\u72ec\u6536\u7f13\u5b58\u5199\u5165\u8d39\uff0c\u672a\u547d\u4e2d\u7f13\u5b58\u7684\u8f93\u5165\u51e0\u4e4e\u5168\u90e8\u8d70\u7f13\u5b58\u5199\uff08Devin \u9762\u677f input 0.001%/write 7.67%\uff1bMiaAI Claude Code \u6837\u672c input 0.14%/write 2.05%\uff09\uff0c\u6545\u6807\u51c6\u6863\u7684\u666e\u901a\u8f93\u5165\u4efd\u989d\u5bf9 Anthropic \u6309 5 \u5206\u949f\u7f13\u5b58\u5199\u5165\u4ef7\u8ba1\uff1b\u4efd\u989d\u4e0e standardTokenMix \u8054\u52a8\uff08cacheWrite = standard.input\uff09\u30022026-09-24 \u7528\u6237\u88c1\u5b9a\u3002"
     }
   },
   "previousPricing": {

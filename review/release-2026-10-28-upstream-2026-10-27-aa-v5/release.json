@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "ok": true,
+  "releasedAt": "2026-10-28T09:34:50.018Z",
+  "deploymentId": "dpl_2fbS4bf4Sd7cCR6D4JbbKGnXQ4az",
+  "immutableUrl": "https://token-signal-71h3f8yhf-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "previousDeployment": "dpl_J2CRFgfLMaDB6AsbZzfQ5KCNNa2R",
+  "head": "eb5456836176ba98f5636413be1d6667c80a624e",
+  "dirty": false,
+  "files": 62,
+  "candidateManifest": "candidate.json",
+  "candidate": {
+    "deployFiles": 62,
+    "publicFiles": 61,
+    "fileMatches": 61,
+    "fileChecks": 61,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 7,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "production": {
+    "deployFiles": 62,
+    "publicFiles": 61,
+    "fileMatches": 122,
+    "fileChecks": 122,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 14,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "targetedRemote": {
+    "mode": "skipped",
+    "set": [],
+    "checks": 0,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": []
+  },
+  "rolledBackTo": null
+}

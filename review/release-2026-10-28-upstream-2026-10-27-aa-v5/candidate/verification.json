@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-10-28T09:34:19.309Z",
+  "base": null,
+  "extraHosts": [],
+  "candidate": "https://token-signal-71h3f8yhf-fspersonal.vercel.app",
+  "suiteMode": null,
+  "suiteSet": [],
+  "files": {
+    "candidate": {
+      "host": "https://token-signal-71h3f8yhf-fspersonal.vercel.app",
+      "ok": 61,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal-71h3f8yhf-fspersonal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal-71h3f8yhf-fspersonal.vercel.app": {
+      "cspReportOnly": "default-src 'none'; script-src 'self' 'sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "csp": null,
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains",
+      "xFrameOptions": "DENY",
+      "permissionsPolicy": "camera=(), microphone=(), geolocation=()"
+    }
+  },
+  "compression": {
+    "https://token-signal-71h3f8yhf-fspersonal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 76289,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-71h3f8yhf-fspersonal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 134392,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-71h3f8yhf-fspersonal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3312160,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [],
+  "integrity": {
+    "candidate": {
+      "files": 7,
+      "checked": 7,
+      "generatedAt": "2026-10-28T08:57:47.257Z"
+    }
+  },
+  "targetedRemote": {
+    "mode": "skipped",
+    "set": [],
+    "checks": 0,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": []
+  },
+  "totals": {
+    "deployFiles": 62,
+    "publicFiles": 61,
+    "fileMatches": 61,
+    "fileChecks": 61,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 7,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "failures": [],
+  "ok": true
+}

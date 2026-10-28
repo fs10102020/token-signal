@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - 2026-10-24-audit-wave (2026-10-24)
+## Current production release - upstream-2026-10-27-aa-v5 (2026-10-28)
+
+Deployment `dpl_2fbS4bf4Sd7cCR6D4JbbKGnXQ4az`, immutable URL https://token-signal-71h3f8yhf-fspersonal.vercel.app, promoted over `dpl_J2CRFgfLMaDB6AsbZzfQ5KCNNa2R`. Source `eb54568`; 62 frozen files, 8109678 bytes. Candidate proof 61/61 file matches; remote suites skipped (--no-suites). Production proof 122/122 file matches across both aliases, with 0 exclusion leaks; remote suites skipped (--no-suites). See [the release report](review/release-2026-10-28-upstream-2026-10-27-aa-v5/release-report.md) and [the receipt](review/release-2026-10-28-upstream-2026-10-27-aa-v5/release.json).
+
+## Previous production release - 2026-10-24-audit-wave (2026-10-24)
 
 Deployment `dpl_J2CRFgfLMaDB6AsbZzfQ5KCNNa2R`, immutable URL https://token-signal-1evzfp0fb-fspersonal.vercel.app, promoted over `dpl_GKs2c6nU6M4gH4p4wxRWtncRe8T2`. Source `5495273`; 61 frozen files, 7747151 bytes. Candidate proof 60/60 file matches; remote suites skipped (--no-suites). Production proof 120/120 file matches across both aliases, with 0 exclusion leaks; remote suites skipped (--no-suites). A separate paced targeted remote pass ran 83 suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([evidence](review/release-2026-10-24-2026-10-24-audit-wave/targeted-remote/)). Ships the 2026-10-24 adversarial-audit wave: CSP `manifest-src 'self'` (the PWA manifest was being blocked under `default-src 'none'`), `csvFor` pinned to an `asOf`, a JSON-quoted legacy `ts-lang` now resolving, the release dirty-tree guard, perf-baseline drift assertions and the a11y zero-width-boundary fix. See [the release report](review/release-2026-10-24-2026-10-24-audit-wave/release-report.md) and [the receipt](review/release-2026-10-24-2026-10-24-audit-wave/release.json).
 

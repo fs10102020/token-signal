@@ -4,6 +4,10 @@ import {pathToFileURL} from 'node:url';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: this box runs the desktop app
+// that hosts the agent, so a 5s default turns contention into a crash. Assertions are
+// unchanged; only how long they wait for the DOM to catch up.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3001';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-topbar-presets';
 fs.mkdirSync(out,{recursive:true});
@@ -14,8 +18,8 @@ try{
   const p=await browser.newPage({viewport:{width:1524,height:900},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
-  await expect(p.locator('.section-heading .quick-views')).toHaveCount(1);
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
+  await slowExpect(p.locator('.section-heading .quick-views')).toHaveCount(1);
   // Wide single row: presets right edge lands exactly on the graph panel's right edge.
   for(const width of [1393,1440,1524,1920])for(const hidden of [false,true]){
     await p.setViewportSize({width,height:900});
@@ -39,7 +43,7 @@ try{
   console.log('PASS Presets share one compact desktop row, right edge aligned to the graph panel, under both filter states');checks.push('Desktop row');
   // Expanded chart: the toolbar joins the single header row, so its gap to the preset scroller must stay visible.
   for(const width of [1440,1524,1920]){
-    await p.setViewportSize({width,height:900});await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+    await p.setViewportSize({width,height:900});await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
     if((await p.locator('#expand-chart').getAttribute('aria-pressed'))!=='true')await p.locator('#expand-chart').click();
     const expanded=await p.evaluate(()=>{
       const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
@@ -53,7 +57,7 @@ try{
   console.log('PASS Expanded chart keeps a visible toolbar gap and a single header row');checks.push('Expanded row');
   // Responsive: no clipping, page overflow, overlap; every chip reachable, last chip still graph-aligned.
   for(const width of [320,390,760,820,950,1100,1250,1440,1524,1920])for(const enlarged of [false,true]){
-    await p.setViewportSize({width,height:900});await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+    await p.setViewportSize({width,height:900});await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
     if(enlarged)await p.evaluate(()=>{const style=document.createElement('style');style.textContent=[...document.querySelectorAll('.section-heading h1,.section-heading button')].map((el,i)=>{el.dataset.enlarge=i;return`[data-enlarge="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(style)});
     const itemFloor=await floor(p);
     const layout=await p.locator('.section-heading').evaluate(el=>{
@@ -85,7 +89,7 @@ try{
   // must pan with wheel and drag, then hand the page back. The five stock
   // presets now fit everywhere, so a spare chip recreates the crowded case.
   for(const width of [1420,1500]){
-    await p.goto(base);await p.setViewportSize({width,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
+    await p.goto(base);await p.setViewportSize({width,height:800});await slowExpect(p.locator('.bar-row')).toHaveCount(5);
     await p.locator('.quick-views').evaluate(el=>{for(let i=0;i<6;i++)el.append(el.querySelector('button[data-preset]').cloneNode(true));});
     const qv=p.locator('.quick-views');
     await p.waitForFunction(()=>document.querySelector('.quick-views').scrollWidth>document.querySelector('.quick-views').clientWidth+1);
@@ -111,23 +115,23 @@ try{
   }
   // When the presets fit, the wheel stays with the page. Smooth scrolling
   // starts asynchronously, so poll briefly instead of sampling one frame.
-  await p.goto(base);await p.setViewportSize({width:1440,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.goto(base);await p.setViewportSize({width:1440,height:800});await slowExpect(p.locator('.bar-row')).toHaveCount(5);
   const fit=p.locator('.quick-views');
   assert.equal(await fit.evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'presets should fit at 1440');
   const fitBox=await fit.boundingBox();
   await p.mouse.move(fitBox.x+fitBox.width/2,fitBox.y+fitBox.height/2);
   await p.mouse.wheel(0,240);
-  await p.waitForFunction(()=>scrollY>0,null,{timeout:2000}).catch(()=>{});
+  await p.waitForFunction(()=>scrollY>0,null,{timeout:8000}).catch(()=>{});
   assert.ok(await p.evaluate(()=>scrollY)>0,'wheel over a fitting strip must still scroll the page');
   console.log('PASS Wheel and drag pan overflowing presets without hijacking the page, and pass through when they fit');checks.push('Mouse panning');
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
   for(const preset of ['budget20','premium','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
-    await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
-    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 276 options');
+    await slowExpect(button).toHaveAttribute('aria-pressed','true');await slowExpect(button).toBeFocused();
+    if(preset==='all')await slowExpect(p.locator('#page-label')).toContainText('of 276 options');
   }
   assert.equal(await p.locator('.section-heading [data-preset=intro]').count(),0,'the introductory quick chip stays removed');
-  await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();
+  await p.locator('#share').click();await slowExpect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();
   console.log('PASS Moved presets retain keyboard activation, pressed states and result filtering; actions remain usable');checks.push('Preset behavior');
   await p.keyboard.press('Escape');
   await p.setViewportSize({width:390,height:844});

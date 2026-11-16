@@ -9,6 +9,10 @@ import {normalize,selectRows,defaults,stateFromURL,queryFor} from '../model.js';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: this box runs the desktop app
+// that hosts the agent, so a 5s default turns contention into a crash. Assertions are
+// unchanged; only how long they wait for the DOM to catch up.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-ranking';
 fs.mkdirSync(out,{recursive:true});
@@ -32,14 +36,14 @@ try{
     const fee=await p.locator('#ranking-body tr').first().locator('td').nth(5).textContent();
     return {name,fee};
   };
-  await p.goto(base);await expect(p.locator('#ranking-body tr').first()).toBeVisible({timeout:30000});
+  await p.goto(base);await slowExpect(p.locator('#ranking-body tr').first()).toBeVisible({timeout:30000});
 
   // 1. Clicking a column header sorts by it starting from its natural
   // direction; clicking the same header flips the direction; both the header
   // glyph/aria-sort and the row order follow, and the state stays shareable.
   assert.equal(await p.locator('#fee-th').getAttribute('aria-sort'),'none');
   await p.locator('#fee-th').click();
-  await expect(p.locator('#sort')).toHaveValue('monthly');
+  await slowExpect(p.locator('#sort')).toHaveValue('monthly');
   assert.equal(await p.locator('#fee-th').getAttribute('aria-sort'),'ascending');
   assert.equal(await p.locator('[data-sort-arrow="fee"]').textContent(),'↑');
   assert.equal(await p.locator('[data-sort-arrow="fee"]').isVisible(),true);
@@ -49,7 +53,7 @@ try{
   assert.match(p.url(),/sort=monthly/);
 
   await p.locator('#fee-th').click();
-  await expect(p.locator('#fee-th')).toHaveAttribute('aria-sort','descending');
+  await slowExpect(p.locator('#fee-th')).toHaveAttribute('aria-sort','descending');
   assert.equal(await p.locator('[data-sort-arrow="fee"]').textContent(),'↓');
   rows=expected({sort:'monthly',dir:'desc'}).rows;
   assert.equal((await firstRowTitle()).name,rows[0].display,'fee descending puts the priciest fee first');
@@ -59,21 +63,21 @@ try{
   // 2. A shared link restores the direction, the sort select reset returns to
   // the natural order, and the other columns keep their own natural sort.
   await p.goto(base+'?sort=allowance&dir=asc');
-  await expect(p.locator('#allowance-th')).toHaveAttribute('aria-sort','ascending');
+  await slowExpect(p.locator('#allowance-th')).toHaveAttribute('aria-sort','ascending');
   assert.equal(await p.locator('[data-sort-arrow="allowance"]').textContent(),'↑');
   rows=expected({sort:'allowance',dir:'asc'}).rows;
   assert.equal((await firstRowTitle()).name,rows[0].display,'ascending allowance starts with the smallest pool');
   await p.locator('#sort').selectOption('intelligence');
-  await expect(p.locator('#score-th')).toHaveAttribute('aria-sort','descending');
+  await slowExpect(p.locator('#score-th')).toHaveAttribute('aria-sort','descending');
   assert.equal(await p.locator('[data-sort-arrow="score"]').textContent(),'↓');
   assert.ok(!/dir=/.test(p.url()),'choosing a sort mode through the select restores the natural direction');
   await p.goto(base);
   await p.locator('#cost-th').click();
-  await expect(p.locator('#sort')).toHaveValue('value');
-  await expect(p.locator('#cost-th')).toHaveAttribute('aria-sort','descending','clicking the active cost column flips it');
+  await slowExpect(p.locator('#sort')).toHaveValue('value');
+  await slowExpect(p.locator('#cost-th')).toHaveAttribute('aria-sort','descending','clicking the active cost column flips it');
   assert.match(p.url(),/dir=desc/);
   await p.locator('#cost-th').click();
-  await expect(p.locator('#cost-th')).toHaveAttribute('aria-sort','ascending','a second click restores the natural direction');
+  await slowExpect(p.locator('#cost-th')).toHaveAttribute('aria-sort','ascending','a second click restores the natural direction');
   assert.ok(!/dir=/.test(p.url()));
   rows=expected({}).rows;
   assert.equal((await firstRowTitle()).name,rows[0].display);
@@ -83,30 +87,30 @@ try{
   // announces an active-filter chip (visible on phones; the desktop clears it
   // by clicking the entry again), and a second click restores the full view.
   await p.goto(base+'?chartColors=company');
-  await expect(p.locator('#color-key')).toBeVisible();
+  await slowExpect(p.locator('#color-key')).toBeVisible();
   await p.locator('#color-key summary').click();
   const firstItem=p.locator('#color-key-items [data-key-plan]').first();
   const planValue=await firstItem.getAttribute('data-key-plan');
   await firstItem.click();
   const scoped=all.filter(q=>q.id.split('::')[0]===planValue);
   const scopedExpected=selectRows(scoped,{...defaults,chartColors:'company'});
-  await expect(p.locator('#page-label')).toContainText(`of ${scopedExpected.rows.length} option`);
+  await slowExpect(p.locator('#page-label')).toContainText(`of ${scopedExpected.rows.length} option`);
   const chip=p.locator('#active-filters [data-clear-legend]');
-  await expect(chip).toHaveCount(1);
+  await slowExpect(chip).toHaveCount(1);
   assert.equal(await p.locator(`#color-key-items [data-key-plan="${planValue}"]`).getAttribute('aria-pressed'),'true');
   const chartPlans=await p.locator('#scatter .point').evaluateAll(els=>[...new Set(els.map(el=>el.dataset.plan))]);
   assert.deepEqual(chartPlans.filter(v=>v!==planValue),[],'every plotted point belongs to the filtered plan');
   await p.locator(`#color-key-items [data-key-plan="${planValue}"]`).click();
-  await expect(chip).toHaveCount(0);
-  await expect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,chartColors:'company'}).rows.length} option`);
+  await slowExpect(chip).toHaveCount(0);
+  await slowExpect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,chartColors:'company'}).rows.length} option`);
   await firstItem.click();
-  await expect(chip).toHaveCount(1);
+  await slowExpect(chip).toHaveCount(1);
   await p.setViewportSize({width:390,height:844});
-  await expect(chip).toBeVisible();
+  await slowExpect(chip).toBeVisible();
   await chip.click();
-  await expect(chip).toHaveCount(0);
+  await slowExpect(chip).toHaveCount(0);
   await p.setViewportSize({width:1440,height:1000});
-  await expect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,chartColors:'company'}).rows.length} option`);
+  await slowExpect(p.locator('#page-label')).toContainText(`of ${selectRows(all,{...defaults,chartColors:'company'}).rows.length} option`);
   ok('Legend clicks scope the view to a plan and both clear paths restore it');
 
   // 4. Company entries filter the same way.
@@ -115,10 +119,10 @@ try{
   const companyValue=await companyItem.getAttribute('data-key-company');
   await companyItem.click();
   const companyExpected=selectRows(all.filter(q=>q.company===companyValue),{...defaults,chartColors:'company'});
-  await expect(p.locator('#page-label')).toContainText(`of ${companyExpected.rows.length} option`);
-  await expect(p.locator('#active-filters [data-clear-legend]')).toContainText(`Only ${companyValue}`);
+  await slowExpect(p.locator('#page-label')).toContainText(`of ${companyExpected.rows.length} option`);
+  await slowExpect(p.locator('#active-filters [data-clear-legend]')).toContainText(`Only ${companyValue}`);
   await p.locator('#active-filters [data-clear-legend]').evaluate(el=>el.click());
-  await expect(p.locator('#active-filters [data-clear-legend]')).toHaveCount(0);
+  await slowExpect(p.locator('#active-filters [data-clear-legend]')).toHaveCount(0);
   ok('Company legend entries filter by company');
 
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');

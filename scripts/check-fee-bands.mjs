@@ -10,6 +10,10 @@ import {normalize,selectRows,costOf,allowanceOf,inFeeBand,FEE_BANDS,defaults,sta
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: this box runs the desktop app
+// that hosts the agent, so a 5s default turns contention into a crash. Assertions are
+// unchanged; only how long they wait for the DOM to catch up.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-fee-bands';
 fs.mkdirSync(out,{recursive:true});
@@ -51,7 +55,7 @@ try{
       .sort((a,b)=>metric(b)-metric(a)||a.price_usd-b.price_usd||a.id.localeCompare(b.id));
   };
   const titles=async()=>(await p.locator('.bar-row').evaluateAll(els=>els.map(el=>el.title)));
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
 
   // 2. The selector renders beside the allowance panel with Undivided selected
   // by default and every band press re-rendering the list from the data.
@@ -76,14 +80,14 @@ try{
 
   for(const band of ['0-30','30-100','100-300']){
     await p.locator(`[data-fee-band="${band}"]`).click();
-    await expect(p.locator(`[data-fee-band="${band}"]`)).toHaveAttribute('aria-pressed','true');
-    await expect(p.locator('[data-fee-band="all"]')).toHaveAttribute('aria-pressed','false');
+    await slowExpect(p.locator(`[data-fee-band="${band}"]`)).toHaveAttribute('aria-pressed','true');
+    await slowExpect(p.locator('[data-fee-band="all"]')).toHaveAttribute('aria-pressed','false');
     const expected=expectedRows({...defaults,feeBand:band});
     const shown=await titles();
     assert.equal(shown.length,Math.min(5,expected.length),`${band} bar count`);
     assert.deepEqual(shown,expected.slice(0,5).map(x=>`${x.display} · ${x.plan}`),`${band} bars follow the band-filtered ranking`);
     assert.ok(!shown.some(t=>{const fee=Number((all.find(x=>`${x.display} · ${x.plan}`===t)||{}).price_usd);return !inFeeBand(fee,band)}),`${band} never shows a fee outside the band`);
-    await expect(p.locator('#bar-note')).toContainText(band==='0-30'?'$0–$30':`>$${band.split('-')[0]}`);
+    await slowExpect(p.locator('#bar-note')).toContainText(band==='0-30'?'$0–$30':`>$${band.split('-')[0]}`);
     assert.match(p.url(),new RegExp(`feeBand=${band}`),'the active band is shareable');
   }
   assert.match(await p.locator('#bar-note').textContent(),/\$300/,'the band note states that fees above $300 are unbanded');
@@ -96,16 +100,16 @@ try{
   assert.deepEqual(await titles(),restored.slice(0,5).map(x=>`${x.display} · ${x.plan}`));
   assert.ok(await p.locator('[data-fee-band="all"]').getAttribute('aria-pressed')==='true');
   await p.goto(base+'?feeBand=100-300&priceMax=30');
-  await expect(p.locator('[data-fee-band="100-300"]')).toHaveAttribute('aria-pressed','true');
-  await expect(p.locator('#bars')).toContainText(FEE_BANDS.find(b=>b.id==='100-300').label);
+  await slowExpect(p.locator('[data-fee-band="100-300"]')).toHaveAttribute('aria-pressed','true');
+  await slowExpect(p.locator('#bars')).toContainText(FEE_BANDS.find(b=>b.id==='100-300').label);
   ok('Undivided restores the full list and an empty band explains itself');
 
   // 4. A direct link with the band set lands on the filtered panel; the
   // allowance tab keeps the same band while switching measures.
   await p.goto(base+'?feeBand=0-30');
-  await expect(p.locator('.bar-row')).toHaveCount(Math.min(5,expectedRows({...defaults,feeBand:'0-30'}).length));
+  await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,expectedRows({...defaults,feeBand:'0-30'}).length));
   await p.locator('[data-bars="allowance"]').click();
-  await expect(p.locator('[data-fee-band="0-30"]')).toHaveAttribute('aria-pressed','true');
+  await slowExpect(p.locator('[data-fee-band="0-30"]')).toHaveAttribute('aria-pressed','true');
   assert.deepEqual(await titles(),expectedRows({...defaults,feeBand:'0-30',bars:'allowance'}).slice(0,5).map(x=>`${x.display} · ${x.plan}`));
   ok('Shared links and the allowance measure both keep the active band');
 

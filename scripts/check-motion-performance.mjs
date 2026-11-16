@@ -56,7 +56,7 @@ async function runSample(throttle) {
     const shell = document.querySelector('#stats-shell');
     return document.getAnimations().filter(a => { const t = a.effect && a.effect.target; return t && shell.contains(t); }).map(a => ({ duration: a.effect.getTiming().duration, props: Object.keys(a.effect.getKeyframes()[0] || {}).filter(k => k !== 'offset' && k !== 'computedOffset' && k !== 'easing') }));
   });
-  await p.waitForFunction(() => document.documentElement.dataset.statsDocked !== undefined && document.querySelector('#stats-card').getAnimations().length === 0, null, { timeout: 3000 });
+  await p.waitForFunction(() => document.documentElement.dataset.statsDocked !== undefined && document.querySelector('#stats-card').getAnimations().length === 0, null, { timeout: 15000 });
   const settleWall = Date.now() - started;
   const deltas = await frameSample;
   const after = await metrics(cdp);

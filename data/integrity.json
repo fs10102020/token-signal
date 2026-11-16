@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T18:44:56.238Z",
+  "generatedAt": "2026-11-16T04:29:49.083Z",
   "algorithm": "sha256",
   "files": {
     "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
@@ -8,7 +8,7 @@
     "data/aa-catalogue-v5.0.json": "e7596f21d7e97a061f03237820d37fd30bc88a991c0415d7c3638307a14185a4",
     "data/aa-catalogue.json": "8cfacf37df0a038412adcd3c73faa505bc47ea00d46d0c3b9c181eb0c7416319",
     "data/board-configurations.json": "d4baa2e690785af382469ff5ce15842e9e11778c0fbfff3d58c0b3b15bbe0ca5",
-    "data/meta.json": "4053824e8b3a144f459c5a60d48138da5e1b5d2a3ed9726ef135b13f7e67169f",
+    "data/meta.json": "78dc1760a20634b5ec8045f171b1cf2fb8425b5274751ef89bc1c5731af406dd",
     "data/points.json": "afb685735d77e9232351685ad5f16361a7b6a142fce8efb67a6406e24a925160"
   }
 }

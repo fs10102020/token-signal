@@ -48,12 +48,13 @@ assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Init
 assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
 assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
 await p.locator('#search').fill('SWE-2');
-// The SWE-2 promotion ran to 2026-10-31 and is retired from current offers at
-// this snapshot; the unmetered ranking invariant itself is unit-tested in
-// tests/model.test.mjs against the raw promotion row.
+// SWE-2 is free on Devin Pro for good (Cognition, 2026-11-12), but the payload still
+// frames it as a promotion ending 2026-10-31, so it stays retired from current offers
+// until upstream republishes it without that framing. The unmetered invariant itself
+// is unit-tested in tests/model.test.mjs against the raw promotion row.
 assert.match(await p.locator('#page-label').textContent(),/0 matching options/);
 await p.locator('#search').fill('');
-ok('An ended promotion leaves current offers instead of lingering as a $0 row');
+ok('A promoted-in-payload row stays retired instead of lingering as a $0 row');
 // Model names keep the original value-grade colors; the effective cost stays plain text.
 {
   const row=p.locator('#ranking-body tr').first();
@@ -194,8 +195,8 @@ await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').c
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-collapse').click();assert.equal(await p.locator('.bar-row').count(),5);assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-more');
 while(await p.locator('#bars-more').isVisible())await p.locator('#bars-more').click();
-// No unmetered promotion is live at this snapshot (SWE-2 ended 2026-10-31), so
-// every option draws a finite bar and the note must not claim an omission.
+// The only unmetered row (SWE-2) is retired, so every option draws a finite bar and
+// the note must not claim an omission.
 const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);assert.equal(await p.locator('.bar-row').count(),total);
 assert.doesNotMatch(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');

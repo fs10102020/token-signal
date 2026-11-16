@@ -952,7 +952,7 @@ export const messages = {
     'cond.chinaPlan': 'China plan',
     'cond.night': 'Night rate · 00:00–08:00 Beijing only',
     'cond.annual': 'Annual prepayment; fee shown as monthly equivalent',
-    'cond.unmetered': 'Unmetered promotion; end date supplied by upstream',
+    'cond.unmetered': 'Unmetered: no finite token allowance',
     'cond.unreviewed': 'Eligibility not yet reviewed',
     'cond.scheduled': 'Scheduled from {date}',
     'cond.active': 'Active since {date}',
@@ -971,7 +971,7 @@ export const messages = {
     'basis.unmetered': 'Unmetered promotion; no finite allowance measured.',
     'period.fourWeeks': 'four weeks',
     'period.monthlyPool': 'monthly pool',
-    'period.unmetered': 'unmetered promotion',
+    'period.unmetered': 'unmetered',
 
     // Range validation (model.js)
     'range.priceLabel': 'Monthly price',

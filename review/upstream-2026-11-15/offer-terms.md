@@ -54,11 +54,11 @@ and no end date. The rows differ in how solid their allowance is, which is upstr
 
 ## What I need you to confirm or overrule
 
-1. **Pro 10x is a plan-level rename, not a new offer.** Upstream replaced the $100
-   "Pro 5x" tier with "Pro 10x" at the same fee, doubling every allowance. I treated
-   the five `chatgpt_pro_10x::*` rows as new rows and left the `$200` Pro 20x rows
-   untouched. Confirm that reading — if the $100 tier is instead a promo that reverts,
-   these rows need `promotion` + an `endsOn`.
+1. **Pro 10x: confirmed as a plan-level change, not a promo.** Upstream replaced the
+   $100 "Pro 5x" tier with "Pro 10x" at the same fee, doubling every allowance. The owner
+   confirmed the history: OpenAI moved the tier 5x → 10x, cut it back to 5x after customer
+   backlash, then restored 10x. The five `chatgpt_pro_10x::*` rows stay `standard` and the
+   `$200` Pro 20x rows are untouched; the Sol row's note now records the reversion.
 2. **Five of those rows are derived, not measured.** Sol and Luna come from the
    measured Plus allowance × 10; Terra, GPT-5.5 and Astra are credit-table ratios off
    the Sol basis. The notes say so on every row. Confirm that wording is enough, or
@@ -66,13 +66,25 @@ and no end date. The rows differ in how solid their allowance is, which is upstr
 3. **Astra 18.2B and Haiku 82.09B are low confidence.** Both are currently shown at the
    upstream midpoint. Keep, or suppress the allowance and show the row as
    "allowance unpublished"?
-4. **Devin Pro carries no eligibility gate.** Upstream models it as a plain $20
-   subscription. If it is actually seat-limited (per developer) or first-account-only,
-   that is an `eligibility` entry I have no source for — tell me and I will add it.
-5. **`devin_pro::swe-2` still has stale terms provenance.** The row remains in the data
-   (its promo ended 2026-10-31, so the board hides it) but its `offerTerms.source`
-   still points at the 2026-10-01 revision with `checkedAt: 2026-10-01`. Keep the row
-   for history, or drop it entirely?
+4. **Devin Pro: answered — no regional or account-type gate, but a hard one-seat scope.**
+   `docs.devin.ai/admin/billing/self-serve` and the pricing page make Pro a single-user plan:
+   one member, and subscribers cannot invite additional members; Max is the same. Sharing a
+   subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100
+   members). Pro also lets you bill GPT-model usage to a linked ChatGPT Go/Plus/Pro plan
+   instead of Devin quota. All five Devin Pro rows now carry that scope in their notes;
+   `eligibility` stays empty because the field tracks who may subscribe (region), and every
+   consumer plan here is single-user.
+5. **`devin_pro::swe-2`: answered — the row stays retired.** Re-checked against Cognition's
+   own pages on 2026-11-16: free SWE-2 launched 2026-09-10 "for the next month", the model
+   page then listed it free through **2026-11-30**, and on **2026-11-12** Cognition made free
+   SWE-2 in Devin Desktop and Devin CLI a **permanent** part of the Pro, Max and Teams plans.
+   The 2026-10-31 date in the pinned payload was an adjudicated estimate, and it no longer
+   describes the offer. The row still cannot return as a standing inclusion, because the
+   payload also supplies the plan label ("promotion through 10/31"), `promo_until`, and the
+   `devinPromo` note, and the reviewed layer has no override for those — re-enabling it
+   printed "promotion through 10/31" next to "permanent" on the same row. It returns when
+   upstream republishes it without the promo framing, or when the reviewed layer gains a
+   label/condition override (a runtime change, not yet made).
 
 ## What is already proven
 

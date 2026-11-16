@@ -682,7 +682,7 @@ registerLocale('zh-CN', {
     'cond.chinaPlan': '中国区计划',
     'cond.night': '夜间费率 · 仅北京时间 00:00–08:00',
     'cond.annual': '年付预付；费用按月度等效显示',
-    'cond.unmetered': '不限量促销；结束日期由上游提供',
+    'cond.unmetered': '不限量：没有有限的 token 配额',
     'cond.unreviewed': '资格尚未审校',
     'cond.scheduled': '{date} 起生效',
     'cond.active': '{date} 起生效',
@@ -700,7 +700,7 @@ registerLocale('zh-CN', {
     'basis.unmetered': '不限量促销；未测得有限额度。',
     'period.fourWeeks': '四周',
     'period.monthlyPool': '每月额度池',
-    'period.unmetered': '不限量促销',
+    'period.unmetered': '不限量',
 
     'range.priceLabel': '月费',
     'range.scoreLabel': '基准分数',

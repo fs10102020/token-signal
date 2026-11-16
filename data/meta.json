@@ -4233,7 +4233,7 @@
       "source": "https://github.com/Fei2411/real-api-pricing/blob/3d1be6c8bd62a74a3b50c10eeace124b7241a5a9/data/adopted.csv",
       "checkedAt": "2026-11-15",
       "notes": [
-        "The official $100 tier carries a 10x multiplier from 2026-10-30, raised from 5x. The monthly fee is unchanged at $100 and the allowance doubles to 6.16B tokens over four weeks.",
+        "The official $100 tier carries a 10x multiplier from 2026-10-30: OpenAI raised it from 5x, briefly cut it back to 5x after customer backlash, then restored 10x. The monthly fee is unchanged at $100 and the allowance doubles to 6.16B tokens over four weeks.",
         "Derived as the measured ChatGPT Plus Sol allowance × 10, not an independent Pro 10x measurement. The $200 Pro 20x rows are unchanged by this revision.",
         "Models on one plan draw from a shared pool; per-model allowances are not additive."
       ]
@@ -4385,7 +4385,8 @@
       "notes": [
         "Measured on Devin Pro ($20/month) with two Devin CLI /usage and /session-stats checkpoints on 2026-10-31: the weekly window moved 47% → 53% over 8.40M tokens of Claude Sonnet 5.5 High (n=1 session).",
         "The weekly window is the binding constraint (the daily window would allow more); the 6pp reading is an integer counter, so the plausible range is 5.94–7.03B.",
-        "Anthropic-tier conversion at published list prices. Models on one plan share one quota pool; per-model allowances are not additive."
+        "Anthropic-tier conversion at published list prices. Models on one plan share one quota pool; per-model allowances are not additive.",
+        "Devin's docs make Pro a single-user plan: one member, and subscribers cannot invite additional members. Sharing one subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100 members), so a Pro allowance cannot be split across a team."
       ]
     },
     "devin_pro::claude-haiku-5.5": {
@@ -4400,7 +4401,8 @@
       "notes": [
         "Measured on Devin Pro ($20/month) on 2026-10-31 over 24.46M tokens of Claude Haiku 5.5 Max, weekly window 53% → 55% (n=1 session).",
         "Low confidence: a 2pp integer reading spans roughly 65.7–109.5B. The row also carries ~2% non-Haiku tokens (a compactor model), so the segment is not purely Haiku.",
-        "Anthropic-tier conversion at the ≤100K band prices. Models on one plan share one quota pool; per-model allowances are not additive."
+        "Anthropic-tier conversion at the ≤100K band prices. Models on one plan share one quota pool; per-model allowances are not additive.",
+        "Devin's docs make Pro a single-user plan: one member, and subscribers cannot invite additional members. Sharing one subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100 members), so a Pro allowance cannot be split across a team."
       ]
     },
     "devin_pro::muse-wonder": {
@@ -4415,7 +4417,8 @@
       "notes": [
         "Measured on Devin Pro ($20/month) on 2026-10-31 over 7.69M tokens of Muse Wonder High, weekly window 55% → 70% — the strongest signal of the five Devin segments (n=1 session).",
         "Recorded as a raw token total, not list-price worth: no adopted API list price exists for Muse Wonder yet. The measured workload (97.6% cache / 1.8% input / 0.6% output) is within 2% of the standard basis.",
-        "Models on one plan share one quota pool; per-model allowances are not additive."
+        "Models on one plan share one quota pool; per-model allowances are not additive.",
+        "Devin's docs make Pro a single-user plan: one member, and subscribers cannot invite additional members. Sharing one subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100 members), so a Pro allowance cannot be split across a team."
       ]
     },
     "devin_pro::claude-fable-5.1": {
@@ -4430,7 +4433,8 @@
       "notes": [
         "Measured on Devin Pro ($20/month) on 2026-10-31 over 4.47M tokens of Claude Fable 5.1 High, weekly window 70% → 83% (n=1 session).",
         "Anthropic-tier conversion at published list prices. The plausible range for the 13pp reading is 1.41–1.52B.",
-        "Models on one plan share one quota pool; per-model allowances are not additive."
+        "Models on one plan share one quota pool; per-model allowances are not additive.",
+        "Devin's docs make Pro a single-user plan: one member, and subscribers cannot invite additional members. Sharing one subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100 members), so a Pro allowance cannot be split across a team."
       ]
     },
     "devin_pro::claude-opus-5.5": {
@@ -4445,7 +4449,8 @@
       "notes": [
         "Measured on Devin Pro ($20/month) on 2026-11-01 from a zeroed weekly window: 0% → 28% over 14.31M tokens of Claude Opus 5.5 High (n=1 session).",
         "High confidence: the 28pp move is one of the strongest single readings in the project, and the derived weekly pool ($30.65) sits inside the $29.44–33.73 range of the other four segments.",
-        "Anthropic-tier conversion at published list prices. Models on one plan share one quota pool; per-model allowances are not additive."
+        "Anthropic-tier conversion at published list prices. Models on one plan share one quota pool; per-model allowances are not additive.",
+        "Devin's docs make Pro a single-user plan: one member, and subscribers cannot invite additional members. Sharing one subscription requires Teams ($80/month minimum plus $40/month per full seat, up to 100 members), so a Pro allowance cannot be split across a team."
       ]
     },
     "droid_max::claude-opus-5.5": {
@@ -8449,8 +8454,14 @@
       "renewalPrice": null,
       "startsOn": null,
       "endsOn": "2026-10-31",
-      "source": "https://github.com/Fei2411/real-api-pricing/blob/35b06e01ea25dd0ee0d34cf43e4654042c286f84/data/adopted.csv",
-      "checkedAt": "2026-10-01"
+      "source": "https://github.com/Fei2411/real-api-pricing/blob/3d1be6c8bd62a74a3b50c10eeace124b7241a5a9/data/adopted.csv",
+      "checkedAt": "2026-11-16",
+      "notes": [
+        "Re-checked 2026-11-16 against devin.ai/blog/devin-teams-plan and docs.devin.ai/desktop/models: free SWE-2 in Devin Desktop and Devin CLI became a permanent part of the Pro, Max and Teams plans on 2026-11-12, so the 2026-10-31 end date no longer describes the offer.",
+        "The earlier date was an adjudicated estimate: the launch post said only 'for the next month', and Cognition's model page listed free SWE-2 through 2026-11-30 before the 2026-11-12 update made it permanent.",
+        "The row stays retired from current offers because the pinned payload still frames it as a promotion (plan label 'promotion through 10/31', promo_until 2026-10-31). It returns as a standing inclusion once upstream republishes it without that framing.",
+        "Scope of the free terms: Devin Desktop and Devin CLI only, not Devin cloud sessions, and voice-mode agent usage is excluded from model promotions. List pricing remains $3.00/1M input and $15.00/1M output."
+      ]
     },
     "deepseek_v41_flash_offpeak::deepseek-v4.1-flash": {
       "classification": "standard",

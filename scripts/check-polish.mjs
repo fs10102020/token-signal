@@ -183,9 +183,10 @@ try{
     await p.keyboard.press('Escape');
     await expect(p.locator('.compare-checkbox').nth(3)).not.toBeChecked();
   });
-  await check('An ended promotion no longer resolves in the allowance panel',async p=>{
-    // The SWE-2 promotion ended 2026-10-31, so the unmetered-only panel has no
-    // live row to explain; the panel must say so rather than render a stale bar.
+  await check('A retired promotion no longer resolves in the allowance panel',async p=>{
+    // SWE-2 is free permanently since 2026-11-12, but the pinned payload still frames
+    // it as a promotion ending 2026-10-31, so the row is retired and the panel says so
+    // rather than rendering a stale bar.
     await p.locator('#search').fill('SWE-2');
     await expect(p.locator('#page-label')).toContainText('0 matching options');
     await expect(p.locator('#bars')).toContainText('No matching subscriptions');

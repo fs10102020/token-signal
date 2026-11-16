@@ -109,20 +109,22 @@ try{
     assert.equal(dragged.pageY,0,`drag also scrolled the page at ${width}: ${JSON.stringify(dragged)}`);
     assert.equal(dragged.dragging,false,`drag state sticks at ${width}: ${JSON.stringify(dragged)}`);
   }
-  // When the presets fit, the wheel stays with the page.
+  // When the presets fit, the wheel stays with the page. Smooth scrolling
+  // starts asynchronously, so poll briefly instead of sampling one frame.
   await p.goto(base);await p.setViewportSize({width:1440,height:800});await expect(p.locator('.bar-row')).toHaveCount(5);
   const fit=p.locator('.quick-views');
   assert.equal(await fit.evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'presets should fit at 1440');
   const fitBox=await fit.boundingBox();
   await p.mouse.move(fitBox.x+fitBox.width/2,fitBox.y+fitBox.height/2);
-  await p.mouse.wheel(0,240);await p.waitForTimeout(120);
+  await p.mouse.wheel(0,240);
+  await p.waitForFunction(()=>scrollY>0,null,{timeout:2000}).catch(()=>{});
   assert.ok(await p.evaluate(()=>scrollY)>0,'wheel over a fitting strip must still scroll the page');
   console.log('PASS Wheel and drag pan overflowing presets without hijacking the page, and pass through when they fit');checks.push('Mouse panning');
   await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
   for(const preset of ['budget20','premium','intelligence','frontier','all']){
     const button=p.locator(`.section-heading [data-preset="${preset}"]`);await button.focus();await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed','true');await expect(button).toBeFocused();
-    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 269 options');
+    if(preset==='all')await expect(p.locator('#page-label')).toContainText('of 276 options');
   }
   assert.equal(await p.locator('.section-heading [data-preset=intro]').count(),0,'the introductory quick chip stays removed');
   await p.locator('#share').click();await expect(p.locator('#toast:not([hidden]),dialog[open]').first()).toBeVisible();

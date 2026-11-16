@@ -60,7 +60,7 @@ test('the vendored record and the generated pack cite the same canonical revisio
   // regenerates the pack, so the pack, the vendor record and the adopted
   // snapshot must name one owner and one revision. The retired spelling is no
   // longer referenced by any shipped artifact; it survives only in git history.
-  const record = JSON.parse(fs.readFileSync(path.join(root, 'data/vendor/real-api-pricing-63e8bee/research-files.json'), 'utf8'));
+  const record = JSON.parse(fs.readFileSync(path.join(root, 'data/vendor/real-api-pricing-3d1be6c/research-files.json'), 'utf8'));
   const meta = JSON.parse(fs.readFileSync(path.join(root, 'data/meta.json'), 'utf8'));
   assert.equal(record.repo, SOURCE_REPO);
   assert.equal(record.commit, meta.commit, 'the vendored records must be pinned to the adopted pricing revision');

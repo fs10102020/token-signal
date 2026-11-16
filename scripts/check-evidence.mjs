@@ -26,7 +26,7 @@ try{
   // absolute https URL, so no fold can ever render a dead or scheme-less href.
   const bundle=await (await context.request.get(base+'/data/downloads/adopted.json')).json();
   const bundleEntries=Object.entries(bundle.entries);
-  assert.equal(bundleEntries.length,337,'the evidence bundle carries every adopted row');
+  assert.equal(bundleEntries.length,345,'the evidence bundle carries every adopted row');
   for(const [id,entry] of bundleEntries){
     assert.ok(entry.evidence&&entry.evidence.length>=1,`${id} carries no evidence link`);
     for(const link of entry.evidence)assert.match(link.url,/^https:\/\//,`${id} has a scheme-less evidence link: ${link.url}`);
@@ -59,17 +59,17 @@ try{
 
   await p.keyboard.press('Escape');
   await p.locator('#search').fill('Devin Pro');
-  await p.locator('.model-link[data-detail="devin_pro::swe-2"]').click();
-  await expect(p.locator('#detail-evidence')).toContainText('SWE-2 promo',{timeout:15000});
+  await p.locator('.model-link[data-detail="devin_pro::claude-opus-5.5"]').click();
+  await expect(p.locator('#detail-evidence')).toContainText('Devin CLI',{timeout:15000});
   const links=p.locator('#detail-evidence details.evidence-fold').first();
   await links.locator('summary').click();
-  await expect(links).toContainText('devin-swe2-round1-2026-09-12.json');
-  // A fold can cite more than one upstream surface (the Devin promo cites the
-  // vendor's billing doc as well as the pinned dataset), so assert the pinned
-  // revision is present somewhere in the fold instead of pinning the first link.
+  await expect(links).toContainText('devin-pro-opus55-round1-2026-11-01.json');
+  // A fold can cite more than one upstream surface (this row cites the vendor's
+  // billing doc as well as the pinned dataset), so assert the pinned revision is
+  // present somewhere in the fold instead of pinning the first link.
   const hrefs=await links.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
   assert.ok(hrefs.length>=1,'the evidence fold lists at least one link');
-  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/63e8bee05d1a944c722e6c90935b840fc2c2e882\/data\//.test(h));
+  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/3d1be6c8bd62a74a3b50c10eeace124b7241a5a9\/data\//.test(h));
   assert.ok(pinned.length>=1,`at least one evidence link is pinned to the upstream revision; got ${JSON.stringify(hrefs)}`);
   assert.equal(hrefs.filter(h=>!/^https:\/\//.test(String(h))).length,0,'every evidence link is an absolute https URL, never a scheme-less href');
   assert.equal(await links.locator('a[target="_blank"][rel="noopener noreferrer"]').count(),await links.locator('a').count(),'every evidence link is external-safe');
@@ -120,29 +120,17 @@ try{
   await p.keyboard.press('Escape');
   ok('Methodology explains the floor, the cache-write caveat, sources and archive handling');
 
-  // 4. The unmetered ≈$0 promotion cannot sit on a log cost axis, so the chart
-  // fences it off at the left edge with its end date, and the ranking row
-  // renders the same ≈$0 · promo-until pair instead of a bare "Unmetered".
+  // 4. No ≈$0 promotion is live at this snapshot (SWE-2 ended 2026-10-31), so
+  // the chart must draw no promo fence and no row may carry a promo note. The
+  // fence, the ≈$0 row pair and the no-finite-rate screen-reader text stay
+  // unit-tested in tests/model.test.mjs against the raw promotion row.
   await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
-  const fence=p.locator('#scatter .promo-fence');
-  await expect(fence).toHaveCount(1);
-  await expect(fence.locator('text')).toContainText('≈$0 · promo until 2026-10-31');
-  assert.equal(await fence.evaluate(el=>getComputedStyle(el).pointerEvents),'none','the fence never intercepts chart pointers');
-  const fenceX=await fence.locator('line').evaluate(el=>Number(el.getAttribute('x1')));
-  const plotX=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('x')));
-  const plotY=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('y')));
-  assert.equal(fenceX,plotX,'the fence line rises from the plot\'s low-cost edge');
-  await expect(fence.locator('text')).toHaveAttribute('y',String(plotY+13));
+  assert.equal(await p.locator('#scatter .promo-fence').count(),0,'no live promotion means no fence');
   await p.locator('#search').fill('SWE-2');
-  const promoRow=p.locator('#ranking-body tr').first();
-  await expect(promoRow.locator('.effective-money')).toHaveText('≈$0');
-  await expect(promoRow.locator('.promo-note')).toHaveText('promo until 2026-10-31');
-  await expect(promoRow.locator('.sr-only').first()).toContainText('No finite token rate');
-  await p.goto(base+'?priceMax=10');
-  await expect(p.locator('#ranking-body tr').first()).toBeVisible();
-  await expect(p.locator('#ranking-body .promo-note')).toHaveCount(0);
-  assert.equal(await p.locator('#scatter .promo-fence').count(),0,'a filtered-out promotion unfences the chart');
-  ok('Promo slot renders ≈$0 with the until date in the row and as a chart fence');
+  await expect(p.locator('#page-label')).toContainText('0 matching options');
+  assert.equal(await p.locator('#ranking-body .promo-note').count(),0,'a retired promotion cannot render a promo note');
+  await p.locator('#search').fill('');
+  ok('An ended promotion draws no chart fence and no promo row');
 
   if(process.env.STANDALONE_PATH){
     const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));

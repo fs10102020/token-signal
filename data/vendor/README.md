@@ -2,7 +2,7 @@
 
 Frozen inputs for `scripts/generate-downloads.mjs`. These files are copies of
 records published by the upstream [real-api-pricing](https://github.com/Fei2411/real-api-pricing)
-project at pinned commit `63e8bee05d1a944c722e6c90935b840fc2c2e882` (the
+project at pinned commit `3d1be6c8bd62a74a3b50c10eeace124b7241a5a9` (the
 revision this site's `data/meta.json` pins). They are never modified and never
 deployed: `.vercelignore` denies `/data/vendor`, so nothing here is served or
 cached.

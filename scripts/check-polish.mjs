@@ -183,11 +183,12 @@ try{
     await p.keyboard.press('Escape');
     await expect(p.locator('.compare-checkbox').nth(3)).not.toBeChecked();
   });
-  await check('Unmetered-only allowance panel explains why its matching offer has no bar',async p=>{
+  await check('An ended promotion no longer resolves in the allowance panel',async p=>{
+    // The SWE-2 promotion ended 2026-10-31, so the unmetered-only panel has no
+    // live row to explain; the panel must say so rather than render a stale bar.
     await p.locator('#search').fill('SWE-2');
-    await expect(p.locator('#page-label')).toContainText('of 1 option');
-    await expect(p.locator('#bars')).toContainText('Unmetered');
-    await expect(p.locator('#bars')).not.toContainText('No matching subscriptions');
+    await expect(p.locator('#page-label')).toContainText('0 matching options');
+    await expect(p.locator('#bars')).toContainText('No matching subscriptions');
   });
   await check('Pressed state is exposed for allowance modes and quick-view presets',async p=>{
     await expect(p.locator('[data-bars="efficiency"]')).toHaveAttribute('aria-pressed','true');

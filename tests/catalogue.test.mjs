@@ -16,16 +16,17 @@ const sha256=file=>createHash('sha256').update(fs.readFileSync(file)).digest('he
 
 function isolatedDataDir(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ts-catalogue-'));
-  for(const name of ['meta.json','aa-catalogue.json','aa-catalogue-v4.3.2.json','aa-catalogue-v4.3.json','aa-catalogue-v4.2.json']){
+  for(const name of ['meta.json','aa-catalogue.json','aa-catalogue-v5.0.json','aa-catalogue-v4.3.2.json','aa-catalogue-v4.3.json','aa-catalogue-v4.2.json']){
     const from=path.join(root,'data',name);
     if(fs.existsSync(from))fs.copyFileSync(from,path.join(dir,name));
   }
   return dir;
 }
-function runParser(fixture,dataDir,{version='4.2',methodology='aa-methodology-4.2.html',receipt}={}){
+function runParser(fixture,dataDir,{version='4.2',methodology='aa-methodology-4.2.html',receipt,extra=[]}={}){
   const args=['scripts/catalogue-aa.py',path.join(fixtures,fixture),'--out-dir',dataDir,'--methodology',path.join(fixtures,methodology)];
   if(version!==null)args.push('--version',version);
   if(receipt)args.push('--receipt',receipt);
+  args.push(...extra);
   return spawnSync('python3',args,{cwd:root,encoding:'utf8'});
 }
 
@@ -148,4 +149,85 @@ test('AA parser records v5.0 gaps instead of carrying a v4 score across index ve
   assert.equal(receipt.version,'5.0');
   assert.equal(receipt.methodology.version,'5.0');
   assert.equal(receipt.catalogue.refreshed,receipt.catalogue.reviewed-receipt.catalogue.unmatched.length);
+});
+
+test('AA parser records a v5.0.1 refresh in its own map and leaves v5.0 intact',()=>{
+  const dataDir=isolatedDataDir();
+  // Start from a v5.0 extract so the refresh exercises the archive-then-replace path.
+  const prevPath=path.join(dataDir,'aa-catalogue.json');
+  const seeded=JSON.parse(fs.readFileSync(prevPath,'utf8'));
+  seeded.version='5.0';
+  fs.writeFileSync(prevPath,JSON.stringify(seeded,null,2)+'\n');
+  const before=JSON.parse(fs.readFileSync(path.join(dataDir,'meta.json'),'utf8'));
+  const result=runParser('aa-v501.html',dataDir,{version:'5.0.1',methodology:'aa-methodology-5.0.1.html'});
+  assert.equal(result.status,0,result.stderr);
+  const after=JSON.parse(fs.readFileSync(path.join(dataDir,'meta.json'),'utf8'));
+  const catalogue=JSON.parse(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'));
+  assert.equal(catalogue.version,'5.0.1');
+  assert.ok(catalogue.models.length>=100,`catalogue has ${catalogue.models.length} models`);
+  // The family slug plus the effort suffix identifies the configuration, and a
+  // reviewed slot resolves through the suffix carried by its own reviewed name.
+  const opus=catalogue.models.find(model=>model.familySlug==='claude-opus-5-5'&&model.suffix==='Max, Default Fallback');
+  assert.ok(opus,'the payload is keyed by family plus suffix');
+  assert.equal(opus.slug,'claude-opus-5-5--max-default-fallback');
+  assert.equal(opus.score,59);
+  const v501=after.modelScoresV501;
+  assert.ok(v501,'the v5.0.1 score map is written');
+  assert.ok(Object.values(v501).every(record=>record.version==='5.0.1'));
+  assert.ok(Object.keys(v501).length>=Object.keys(before.modelScoresV5).length,'v5.0.1 seeds the reviewed v5.0 slot set');
+  // Hand-reviewed slots already in the map survive the seed as slots: this
+  // fixture does not carry Claude Fable 5.2, so the value becomes a gap here.
+  assert.ok(Object.prototype.hasOwnProperty.call(v501,'claude-fable-5.2'),'a hand-added slot survives the seed');
+  assert.equal(v501['claude-opus-5.5'].score,59);
+  assert.equal(v501['claude-opus-5.5'].resolvedSlug,'claude-opus-5-5--max-default-fallback');
+  assert.equal(v501['claude-opus-5.5'].resolvedVia,'leaderboard payload');
+  // An unscored slot stays an explicit gap on the new revision.
+  assert.equal(v501['gpt-5.6-sol'].score,null);
+  assert.equal(v501['gpt-5.6-sol'].match,'unmatched');
+  assert.ok(Object.values(v501).every(record=>record.score!=null||record.match==='unmatched'));
+  // The v5.0 map, the archived extracts and the other versions are untouched.
+  assert.deepEqual(after.modelScoresV5,before.modelScoresV5);
+  assert.deepEqual(after.modelScoresV432,before.modelScoresV432);
+  assert.equal(after.aaVersionV501,'5.0.1');
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(after.aaDateV501));
+  assert.equal(after.aaCatalogueV501Count,catalogue.models.length);
+  assert.equal(after.benchmarks['aa-intelligence-5.0.1'].version,'5.0.1');
+  assert.equal(after.benchmarks['aa-intelligence-5.0'].version,'5.0','the v5.0 selector entry survives');
+  assert.ok(after.aaV501Unmatched.includes('gpt-5.6-sol'));
+  const archived=JSON.parse(fs.readFileSync(path.join(dataDir,'aa-catalogue-v5.0.json'),'utf8'));
+  assert.equal(archived.version,'5.0','the replaced extract is archived, not overwritten');
+});
+
+test('AA parser refuses an older version against a newer methodology unless --allow-older is passed',()=>{
+  const dataDir=isolatedDataDir();
+  const before=fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8');
+  const refused=runParser('aa-v501.html',dataDir,{version:'5.0',methodology:'aa-methodology-5.0.1.html'});
+  assert.notEqual(refused.status,0,'falling back must be explicit');
+  assert.match(refused.stderr,/refusing to mix scales/);
+  assert.equal(fs.readFileSync(path.join(dataDir,'aa-catalogue.json'),'utf8'),before,'catalogue must be untouched');
+  const allowed=runParser('aa-v501.html',dataDir,{version:'5.0',methodology:'aa-methodology-5.0.1.html',extra:['--allow-older']});
+  assert.equal(allowed.status,0,allowed.stderr);
+  const receipt=JSON.parse(fs.readFileSync(path.join(dataDir,'catalogue-adoption.json'),'utf8'));
+  assert.equal(receipt.version,'5.0');
+  assert.match(String(receipt.methodologyOverride),/re-extraction of v5\.0/);
+});
+
+test('AA parser resolves a slot the leaderboard omits from a saved model page',()=>{
+  const dataDir=isolatedDataDir();
+  const result=runParser('aa-v501.html',dataDir,{
+    version:'5.0.1',methodology:'aa-methodology-5.0.1.html',
+    extra:['--page-dir',path.join(fixtures,'aa-pages')],
+  });
+  assert.equal(result.status,0,result.stderr);
+  const after=JSON.parse(fs.readFileSync(path.join(dataDir,'meta.json'),'utf8'));
+  const receipt=JSON.parse(fs.readFileSync(path.join(dataDir,'catalogue-adoption.json'),'utf8'));
+  const slot=after.modelScoresV501['claude-fable-5.1'];
+  assert.equal(slot.score,49,'the model page publishes what the leaderboard omits');
+  assert.equal(slot.resolvedVia,'model page');
+  assert.match(slot.source,/^https:\/\/artificialanalysis\.ai\/models\//);
+  assert.equal(slot.deprecatedTo,'claude-fable-5-2');
+  assert.ok(receipt.modelPages.requested>=1);
+  assert.deepEqual(receipt.modelPages.failures,[],'a missing page is reported, never silently scored');
+  assert.ok(receipt.modelPages.notSaved>=1,'slots without a saved page are counted, not failed');
+  assert.ok(receipt.modelPages.resolved>=1,'the saved page parsed');
 });

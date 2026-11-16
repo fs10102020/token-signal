@@ -308,6 +308,7 @@ export const messages = {
     'benchmark.upstreamGroup': 'Upstream leaderboards',
 
     // Benchmark option labels (kept short: check-polish measures them with canvas metrics)
+    'bench.aa501': 'AA Intelligence · v5.0.1',
     'bench.aa5': 'AA Intelligence · v5.0',
     'bench.aa432': 'AA Intelligence · v4.3.2',
     'bench.aa43': 'AA Intelligence · v4.3',
@@ -749,6 +750,7 @@ export const messages = {
     'coverage.heading': '{matched} / {total} model families matched',
     'coverage.blurb': '{label}{datePart}. ≈ = inferred alias; * = AA estimate.',
     'coverage.datePart': ' · {date}',
+    'coverage.catalogue501': 'Download v5.0.1 catalogue',
     'coverage.catalogue5': 'Download v5.0 catalogue',
     'coverage.catalogue432': 'Download v4.3.2 catalogue',
     'coverage.catalogue43': 'Download v4.3 catalogue',

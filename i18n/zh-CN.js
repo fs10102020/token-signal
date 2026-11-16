@@ -64,6 +64,8 @@ registerLocale('zh-CN', {
     'benchmark.aaGroup': 'AA 审校版本',
     'benchmark.upstreamGroup': '上游排行榜',
 
+    'bench.aa501': 'AA 智能 · v5.0.1',
+
     'bench.aa5': 'AA 智能 · v5.0',
 
     'bench.aa432': 'AA 智能 · v4.3.2',
@@ -487,6 +489,7 @@ registerLocale('zh-CN', {
     'coverage.heading': '{matched} / {total} 个模型系列已匹配',
     'coverage.blurb': '{label}{datePart}。≈ = 推断映射；* = AA 估算。',
     'coverage.datePart': ' · {date}',
+    'coverage.catalogue501': '下载 v5.0.1 目录',
     'coverage.catalogue5': '下载 v5.0 目录',
     'coverage.catalogue432': '下载 v4.3.2 目录',
     'coverage.catalogue43': '下载 v4.3 目录',

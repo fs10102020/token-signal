@@ -1,0 +1,210 @@
+{
+  "action": "aa-catalogue-refresh",
+  "generatedAt": "2026-11-15T18:32:37.352467+00:00",
+  "version": "5.0.1",
+  "source": "https://artificialanalysis.ai/leaderboards/models",
+  "sourceKind": "saved",
+  "inputName": "leaderboard.html",
+  "inputSha256": "dbc406b31190cf9c24458b4d0a84fa68f5e4817186e7b7c99b1f7cb7f51b437e",
+  "leaderboardBannerVersion": null,
+  "methodology": {
+    "source": "/home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/aa/methodology.html",
+    "version": "5.0.1",
+    "sha256": "a11265404459891b708d71ac02a5b5f8a30c470e4a974519549341b401e9a054"
+  },
+  "methodologyOverride": null,
+  "modelPages": {
+    "requested": 35,
+    "failures": [
+      {
+        "slug": "gpt-5-6-sol",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gpt-5-6-sol.html not saved"
+      },
+      {
+        "slug": "kimi-k3",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/kimi-k3.html not saved"
+      },
+      {
+        "slug": "glm-5-1",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/glm-5-1.html not saved"
+      },
+      {
+        "slug": "claude-opus-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/claude-opus-5.html not saved"
+      },
+      {
+        "slug": "gemini-3-7-flash-medium",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gemini-3-7-flash-medium.html not saved"
+      },
+      {
+        "slug": "step-3-7-flash",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/step-3-7-flash.html not saved"
+      },
+      {
+        "slug": "minimax-m2-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/minimax-m2-5.html not saved"
+      },
+      {
+        "slug": "gpt-5-6-terra",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gpt-5-6-terra.html not saved"
+      },
+      {
+        "slug": "claude-opus-4-8",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/claude-opus-4-8.html not saved"
+      },
+      {
+        "slug": "mimo-v2-5-0424",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/mimo-v2-5-0424.html not saved"
+      },
+      {
+        "slug": "minimax-m2-7",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/minimax-m2-7.html not saved"
+      },
+      {
+        "slug": "grok-4-6",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/grok-4-6.html not saved"
+      },
+      {
+        "slug": "muse-spark-1-3",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/muse-spark-1-3.html not saved"
+      },
+      {
+        "slug": "muse-spark-1-2",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/muse-spark-1-2.html not saved"
+      },
+      {
+        "slug": "deepseek-v4-flash",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/deepseek-v4-flash.html not saved"
+      },
+      {
+        "slug": "kimi-k2-6",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/kimi-k2-6.html not saved"
+      },
+      {
+        "slug": "glm-5-2",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/glm-5-2.html not saved"
+      },
+      {
+        "slug": "claude-fable-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/claude-fable-5.html not saved"
+      },
+      {
+        "slug": "gpt-5-6-luna",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gpt-5-6-luna.html not saved"
+      },
+      {
+        "slug": "step-3-5-flash",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/step-3-5-flash.html not saved"
+      },
+      {
+        "slug": "gpt-5-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gpt-5-5.html not saved"
+      },
+      {
+        "slug": "qwen3-7-max",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/qwen3-7-max.html not saved"
+      },
+      {
+        "slug": "grok-4-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/grok-4-5.html not saved"
+      },
+      {
+        "slug": "qwen3-6-plus",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/qwen3-6-plus.html not saved"
+      },
+      {
+        "slug": "claude-sonnet-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/claude-sonnet-5.html not saved"
+      },
+      {
+        "slug": "qwen3-8-max-0803",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/qwen3-8-max-0803.html not saved"
+      },
+      {
+        "slug": "mimo-v2-5-pro",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/mimo-v2-5-pro.html not saved"
+      },
+      {
+        "slug": "gpt-6-sol",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gpt-6-sol.html not saved"
+      },
+      {
+        "slug": "gemini-3-6-flash",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/gemini-3-6-flash.html not saved"
+      },
+      {
+        "slug": "kimi-k2-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/kimi-k2-5.html not saved"
+      },
+      {
+        "slug": "glm-5",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/glm-5.html not saved"
+      },
+      {
+        "slug": "qwen3-6-max",
+        "error": "FileNotFoundError: /home/frontstreet/.hermes/cache/scratch/token-signal-upstream-2026-11-15/pages/qwen3-6-max.html not saved"
+      }
+    ]
+  },
+  "previous": {
+    "version": "5.0.1",
+    "sha256": "6e771b888f54ff70aa36ccbe9964aa6b098d88f9f7d3eaf154513747fb0b2a3d"
+  },
+  "catalogue": {
+    "file": "aa-catalogue.json",
+    "sha256": "8cfacf37df0a038412adcd3c73faa505bc47ea00d46d0c3b9c181eb0c7416319",
+    "variants": 290,
+    "reviewed": 67,
+    "refreshed": 25,
+    "unmatched": [
+      "gpt-5.6-sol",
+      "kimi-k3",
+      "deepseek-v4-flash-vision-exp",
+      "glm-5.1",
+      "claude-opus-5",
+      "gemini-3.7-flash",
+      "hy3",
+      "step-3.7-flash",
+      "minimax-m2.5",
+      "gpt-5.6-terra",
+      "qwen3.7-plus",
+      "claude-opus-4.8",
+      "longcat-2.0",
+      "mimo-v2.5",
+      "minimax-m2.7",
+      "grok-4.6",
+      "muse-spark-1.3",
+      "muse-spark-1.2",
+      "deepseek-v4-flash-fast",
+      "kimi-k2.6",
+      "kimi-k2.7-code-highspeed",
+      "glm-5.2",
+      "claude-fable-5",
+      "muse-spark-1.2-contributor",
+      "gpt-5.6-luna",
+      "step-3.5-flash",
+      "deepseek-v4-flash",
+      "gpt-5.5",
+      "qwen3.7-max",
+      "grok-4.5",
+      "kimi-k2.7-code",
+      "qwen3.6-plus",
+      "glm-5.2-fast",
+      "claude-sonnet-5",
+      "muse-spark-1.3-contributor",
+      "qwen3.8-max",
+      "mimo-v2.5-pro",
+      "gpt-6-sol",
+      "gemini-3.6-flash",
+      "kimi-k2.5",
+      "glm-5",
+      "qwen3.6-max-preview"
+    ],
+    "changed": []
+  },
+  "meta": {
+    "file": "meta.json",
+    "sha256": "9f44f669259afcd0da334ad7d010ac812c771368ddfb2d3761449d83bfc29e19",
+    "target": "modelScoresV501"
+  }
+}

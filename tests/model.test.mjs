@@ -93,7 +93,7 @@ test('eligibility, confidence and unique-model filters operate together',()=>{
   assert.equal(new Set(rows.map(p=>p.model)).size,rows.length);
 });
 test('equal token costs receive the same value grade',()=>{
-  const {rows,grades}=selectRows(all,defaults,atSnapshot());const p=rows.find(p=>p.id==='chatgpt_plus::gpt-5.6-luna'),q=rows.find(p=>p.id==='chatgpt_pro_5x::gpt-5.6-luna');assert.equal(grades.get(p.id),grades.get(q.id));
+  const {rows,grades}=selectRows(all,defaults,atSnapshot());const p=rows.find(p=>p.id==='chatgpt_pro_10x::gpt-5.6-luna'),q=rows.find(p=>p.id==='chatgpt_pro_20x::gpt-5.6-luna');assert.equal(grades.get(p.id),grades.get(q.id));
 });
 test('value grade keeps the Okay/Poor boundary inclusive at two-thirds',()=>{
   const base={billing:'subscription',unmetered:false,display:'x',plan:'p',vendor:'v',company:'c',confidence:'high',scenario:'midpoint',real_usd_per_mtok:null,v432Score:50,offer:{classification:'standard',eligibility:[]}};

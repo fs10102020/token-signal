@@ -106,7 +106,7 @@ try{
   });
   await scenario('A quick throw carries past release, stops in bounds and leaves no recurring frames',{},async p=>{
     const start=await pos(p),from=await handleCenter(p);
-    await drag(p,from,{x:from.x-40,y:from.y-240},{steps:4,hold:0});
+    await drag(p,from,{x:from.x-40,y:from.y-240},{steps:4,delay:8,hold:0});
     const released=await pos(p);
     const settled=await stable(p);
     assert.ok(settled.y<released.y-40,`momentum missing: ${JSON.stringify({released,settled})}`);

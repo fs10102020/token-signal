@@ -11,6 +11,26 @@ const out=process.env.QA_OUTPUT||'/tmp/token-signal-qa';fs.mkdirSync(out,{recurs
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const errors=[],checks=[];
 const ok=(name)=>{checks.push(name);console.log('PASS',name)};
+
+// The app groups points that sit within a few pixels of each other and shows a
+// chooser for the group, so focus a point with no neighbour inside the cluster
+// radius (falling back to the most isolated one) before naming the benchmark.
+const focusIsolatedPoint=async p=>{
+  const id=await p.evaluate(()=>{
+    const pts=[...document.querySelectorAll('#scatter .point')];
+    const centres=pts.map(el=>{const r=el.getBoundingClientRect();return{el,cx:r.x+r.width/2,cy:r.y+r.height/2};});
+    let best=null,bestGap=-1;
+    for(const a of centres){
+      const gap=Math.min(...centres.filter(b=>b!==a).map(b=>Math.hypot(b.cx-a.cx,b.cy-a.cy)),Infinity);
+      if(gap>16&&Number(a.el.dataset.overlap||1)<=1)return a.el.dataset.point;
+      if(gap>bestGap){bestGap=gap;best=a.el.dataset.point;}
+    }
+    return best;
+  });
+  assert.ok(id,'a chart point must exist to focus');
+  await p.locator(`.point[data-point="${id}"]`).focus();
+  return id;
+};
 try{
 const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
 const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
@@ -28,11 +48,12 @@ assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Init
 assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
 assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
 await p.locator('#search').fill('SWE-2');
-assert.match(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/≈\$0/);
-assert.equal(await p.locator('#ranking-body tr').first().locator('.promo-note').textContent(),'promo until 2026-10-31');
-assert.ok(await p.locator('#ranking-body tr').first().locator('.value-unmetered').isVisible());
+// The SWE-2 promotion ran to 2026-10-31 and is retired from current offers at
+// this snapshot; the unmetered ranking invariant itself is unit-tested in
+// tests/model.test.mjs against the raw promotion row.
+assert.match(await p.locator('#page-label').textContent(),/0 matching options/);
 await p.locator('#search').fill('');
-ok('Unmetered promotion remains visible but is unranked against finite token rates');
+ok('An ended promotion leaves current offers instead of lingering as a $0 row');
 // Model names keep the original value-grade colors; the effective cost stays plain text.
 {
   const row=p.locator('#ranking-body tr').first();
@@ -173,9 +194,10 @@ await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').c
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-collapse').click();assert.equal(await p.locator('.bar-row').count(),5);assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-more');
 while(await p.locator('#bars-more').isVisible())await p.locator('#bars-more').click();
-// This snapshot includes one unmetered promotion, which has no finite bar length.
-const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])-1;assert.equal(await p.locator('.bar-row').count(),total);
-assert.match(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
+// No unmetered promotion is live at this snapshot (SWE-2 ended 2026-10-31), so
+// every option draws a finite bar and the note must not claim an omission.
+const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);assert.equal(await p.locator('.bar-row').count(),total);
+assert.doesNotMatch(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(total/5)*5-5);
 await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.bar-row').count(),5);ok('Five-step expansion to total, fewer, collapse, focus and metric reset');
@@ -402,8 +424,8 @@ for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
   await p.locator('.site-footer [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
   const links=p.locator('#modal a[download]');
-  // Four catalogue extracts (v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
-  assert.equal(await links.count(),5,'coverage downloads missing at '+width+'px');
+  // Five catalogue extracts (v5.0.1, v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
+  assert.equal(await links.count(),6,'coverage downloads missing at '+width+'px');
   for(let i=0;i<5;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
   await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
@@ -458,7 +480,7 @@ await p.locator('[data-open-coverage]').click();assert.equal(await p.locator('#m
 ok('Methodology, coverage and eligibility dialogs');
 // Selection panel names the active benchmark without moving cards.
 await p.selectOption('#benchmark','aa-coding-1.5');
-await p.locator('.point').first().focus();
+await focusIsolatedPoint(p);
 assert.match(await p.locator('#chart-selection').textContent(),/Coding score/);
 assert.doesNotMatch(await p.locator('#chart-selection').textContent(),/Intelligence/);
 await p.selectOption('#benchmark','aa-intelligence-4.3.2');

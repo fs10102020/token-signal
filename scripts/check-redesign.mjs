@@ -13,9 +13,16 @@ const results=[],errors=[];
 const ok=name=>{results.push(name);console.log('PASS',name)};
 // Only the topmost marker at a point's own centre is clickable; pick the first
 // hit-testable point rather than a possibly covered first-in-DOM one.
-const hitTestablePoint=`(sel=>{const pts=[...document.querySelectorAll(sel)];
-  return pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
-    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});})`;
+const hitTestablePoint=`(sel=>{const all=[...document.querySelectorAll(sel)];
+  // Prefer a point the app itself does not treat as a cluster: clicking a
+  // clustered coordinate opens the disambiguation list instead of selecting.
+  const pools=[all.filter(el=>Number(el.dataset.overlap||1)<=1),all];
+  for(const pts of pools){
+    const hit=pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+      const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return top===el;});
+    if(hit)return hit;
+  }
+  return undefined;})`;
 async function tapTopmostPoint(p,sel='#scatter .point'){
   const id=await p.evaluate(`${hitTestablePoint}('${sel}')?.dataset.point||null`);
   assert.ok(id,'a hit-testable chart point must exist');
@@ -223,7 +230,7 @@ try{
  ok('Normal/200% HTML text and reduced motion keep the fixed panel and page usable at all nine widths');
  const all=normalize(JSON.parse(fs.readFileSync(new URL('../data/points.json',import.meta.url))),JSON.parse(fs.readFileSync(new URL('../data/meta.json',import.meta.url))));
  const allowanceEvidence=[];
- for(const width of [320,390,760,820,950,1250,1440])for(const query of ['', '?q=step&usage=40','?q=SWE-2','?provider=GLM&special=1&scenario=all&usage=40']){
+ for(const width of [320,390,760,820,950,1250,1440])for(const query of ['', '?q=step&usage=40','?q=Muse Wonder','?provider=GLM&special=1&scenario=all&usage=40']){
   await p.setViewportSize({width,height:1000});await p.goto(base+query);await expect(p.locator('#ranking-body tr').first()).toBeVisible({timeout:30000});
   const state=stateFromURL(new URL(p.url()).search);
   const rows=await p.locator('#ranking-body tr').evaluateAll(els=>els.map(el=>({id:el.querySelector('[data-compare]').dataset.compare,value:el.querySelector('.allowance-text').textContent,cellDisplay:getComputedStyle(el.querySelector('.allowance-col')).display,labelDisplay:getComputedStyle(el.querySelector('.allowance-label')).display,label:el.querySelector('.allowance-label').textContent})));

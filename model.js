@@ -86,11 +86,12 @@ export const BOARD_BENCHMARKS = {
   'board-deepswe-1-1':        {board:'deepswe_1_1',           field:'deepswe',     kind:'agentic',      metric:'Pass@1 %',             label:'DeepSWE v1.1',                          short:'DeepSWE',     version:'1.1', threshold:40,   source:'https://deepswe.datacurve.ai/'},
 };
 export const BENCHMARK_ORDER = [
-  'aa-intelligence-5.0','aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1',
+  'aa-intelligence-5.0.1','aa-intelligence-5.0','aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1',
   'aa-coding-1.5','aa-coding-1.4',
   ...Object.keys(BOARD_BENCHMARKS),
 ];
 export const BENCHMARKS = {
+  'aa-intelligence-5.0.1':{score:'v501Score',variant:'v501Variant',estimated:'v501Estimated',match:'v501Match',note:'v501Note',source:'v501Source',threshold:35,label:'AA Intelligence v5.0.1',short:'v5.0.1',version:'5.0.1',kind:'intelligence'},
   'aa-intelligence-5.0':{score:'v5Score',variant:'v5Variant',estimated:'v5Estimated',match:'v5Match',note:'v5Note',source:'v5Source',threshold:35,label:'AA Intelligence v5.0',short:'v5.0',version:'5.0',kind:'intelligence'},
   'aa-intelligence-4.3.2':{score:'v432Score',variant:'v432Variant',estimated:'v432Estimated',match:'v432Match',note:'v432Note',source:'v432Source',threshold:45,label:'AA Intelligence v4.3.2',short:'v4.3.2',version:'4.3.2',kind:'intelligence'},
   'aa-intelligence-4.3':{score:'v43Score',variant:'v43Variant',estimated:'v43Estimated',match:'v43Match',note:'v43Note',source:'v43Source',threshold:45,label:'AA Intelligence v4.3',short:'v4.3',version:'4.3',kind:'intelligence'},
@@ -211,13 +212,15 @@ export function validateMeta(meta){
   for(const [key,version] of [['modelScores','4.2'],['modelScoresV43','4.3'],['modelScoresV432','4.3.2']]){
     for(const r of Object.values(meta[key]||{}))if(r.version!==version||!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error('Invalid versioned benchmark mapping');
   }
-  for(const r of Object.values(meta.modelScoresV5||{})){
-    // v5.0 is a new index scale: a reviewed slot may be recorded without a
-    // score, but only as an explicit `unmatched` gap. A finite score keeps the
-    // usual range and AA model-URL provenance.
-    if(r.version!=='5.0')throw new Error('Invalid v5.0 benchmark mapping');
-    if(r.score==null){if(r.match!=='unmatched')throw new Error('Invalid v5.0 benchmark mapping');continue;}
-    if(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error('Invalid v5.0 benchmark mapping');
+  for(const [key,version] of [['modelScoresV5','5.0'],['modelScoresV501','5.0.1']]){
+    for(const r of Object.values(meta[key]||{})){
+      // A v5.x index scale: a reviewed slot may be recorded without a
+      // score, but only as an explicit `unmatched` gap. A finite score keeps the
+      // usual range and AA model-URL provenance.
+      if(r.version!==version)throw new Error(`Invalid v${version} benchmark mapping`);
+      if(r.score==null){if(r.match!=='unmatched')throw new Error(`Invalid v${version} benchmark mapping`);continue;}
+      if(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error(`Invalid v${version} benchmark mapping`);
+    }
   }
   for(const [key,version] of [['codingScores','1.4'],['codingScoresV15','1.5']])for(const r of Object.values(meta[key]||{})){
     if(r.version!==version||r.score!=null&&(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/agents\/coding-agents/.test(r.source||'')))throw new Error('Invalid coding benchmark mapping');
@@ -252,13 +255,14 @@ export function normalize(data,meta){
     const v43rec = meta.modelScoresV43?.[p.model] ?? null;
     const v432rec = meta.modelScoresV432?.[p.model] ?? null;
     const v5rec = meta.modelScoresV5?.[p.model] ?? null;
+    const v501rec = meta.modelScoresV501?.[p.model] ?? null;
     const offer=meta.offerTerms?.[p.id]||{classification:'unreviewed',eligibility:[]};
     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
     const scenario=scenarioOf(p.id,p.plan);
     const intro=isIntroductory(offer);
     const branding=meta.modelBranding?.[p.model];
     const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
-    const company=(v432rec||v43rec||v42rec||v5rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
+    const company=(v501rec||v432rec||v43rec||v42rec||v5rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
     const provider=p.id.startsWith('opencode_')?'OpenCode':p.id.startsWith('command_code_')?'Command Code':p.id.startsWith('ollama_')?'Ollama':p.id.startsWith('glm_coding_')?'GLM':p.id.startsWith('cursor_')?'Cursor':p.id.startsWith('devin_')?'Devin':p.id.startsWith('droid_')?'Factory':p.vendor;
     const board = {};
 for (const cfg of Object.values(BOARD_BENCHMARKS)) {
@@ -283,12 +287,21 @@ for (const cfg of Object.values(BOARD_BENCHMARKS)) {
 }
     return {...p, ...board,
       company,
-      companyColor:(v432rec||v43rec||v42rec||v5rec)?.color||companyMeta?.color||'#9ca3af',
-      logo:branding?.logo||(v432rec||v43rec||v42rec||v5rec)?.logo||companyMeta?.logo||null,
+      companyColor:(v501rec||v432rec||v43rec||v42rec||v5rec)?.color||companyMeta?.color||'#9ca3af',
+      logo:branding?.logo||(v501rec||v432rec||v43rec||v42rec||v5rec)?.logo||companyMeta?.logo||null,
       logoLabel:branding?.label||company,
       vendor:provider,
       plan:getLang()==='zh-CN'?planZh(p.plan):englishPlan(p.plan_en||p.plan),
       display:p.model_display||p.model,
+      // AA Intelligence Index v5.0.1 (2026-11 revision of the v5 evaluation
+      // set: same slots, re-scored). Sits first in the selector and never
+      // borrows a v5.0 or v4.x number.
+      v501Score:v501rec?.score??null,
+      v501Estimated:v501rec?.estimated??false,
+      v501Match:v501rec?.match||'unmatched',
+      v501Note:v501rec?.note||meta.unmatchedNotes?.[p.model]||'',
+      v501Variant:v501rec?.name||null,
+      v501Source:v501rec?.source||meta.aaUrl,
       // AA Intelligence Index v5.0 (2026-10-27 revision). A new scale, so an
       // unscored slot never borrows a v4.x number and stays unscored.
       v5Score:v5rec?.score??null,

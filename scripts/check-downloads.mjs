@@ -118,8 +118,10 @@ try{
   assert.ok(svgText.startsWith('<svg'),'svg root element');
   assert.match(svgText,/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svgText,/viewBox="0 0 \d+/);
-  assert.match(svgText,/promo-fence/);
-  assert.match(svgText,/≈\$0 · promo until 2026-10-31/);
+  // No live promotion exists at this snapshot (SWE-2 ended 2026-10-31), so the
+  // ≈$0 fence must be absent rather than drawn against a retired row.
+  assert.doesNotMatch(svgText,/promo-fence/);
+  assert.doesNotMatch(svgText,/≈\$0 · promo until/);
   assert.match(svgText,/style="[^"]*(fill|stroke):/,'computed paint styles are inlined');
   assert.match(svgText,/USD \/ 1M TOKENS/);
   const pngEvent=p.waitForEvent('download');

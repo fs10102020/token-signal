@@ -15,11 +15,11 @@ const row=id=>{const p=all.find(q=>q.id===id);assert.ok(p,id);return p;};
 const models=[...new Map(all.map(p=>[p.model,p])).values()];
 
 test('adopted revision identity and row composition',()=>{
-  assert.equal(meta.commit,'63e8bee05d1a944c722e6c90935b840fc2c2e882');
-  assert.equal(meta.pricingDate,'2026-10-27');
-  assert.equal(data.points.length,337);
-  assert.equal(all.length,337);
-  assert.equal(all.filter(p=>p.billing==='subscription').length,316);
+  assert.equal(meta.commit,'3d1be6c8bd62a74a3b50c10eeace124b7241a5a9');
+  assert.equal(meta.pricingDate,'2026-11-10');
+  assert.equal(data.points.length,345);
+  assert.equal(all.length,345);
+  assert.equal(all.filter(p=>p.billing==='subscription').length,324);
   assert.equal(all.filter(p=>p.billing==='metered').length,21);
 });
 
@@ -35,7 +35,7 @@ test('adopted plan composition pins',()=>{
 
 test('adopted removal, fee and classification pins',()=>{
   for(const model of ['glm-5.1','minimax-m2.5','qwen3.7-max','qwen3.6-plus','omen-alpha'])assert.ok(!all.some(p=>p.id==='opencode_go::'+model),model);
-  for(const id of ['claude_team::claude-opus-5.5','cursor_ultra::claude-opus-5.5','claude_pro::claude-sonnet-5.5','claude_pro::claude-haiku-5.5','claude_max_20x::claude-sonnet-5.5','claude_max_20x::claude-haiku-5.5','claude_max_5x::claude-sonnet-5.5','claude_max_5x::claude-haiku-5.5','anthropic_sonnet55_api::claude-sonnet-5.5','anthropic_haiku55_api::claude-haiku-5.5','chatgpt_plus::gpt-6-sol','chatgpt_plus::gpt-6-luna','devin_max::claude-opus-5.5','chatgpt_plus::gpt-6.1-sol','chatgpt_pro_20x::gpt-6-astra','chatgpt_pro_5x::gpt-6-astra','google_ai_pro_us::gemini-3.8-flash','claude_pro::claude-opus-5'])assert.equal(row(id).offer.classification,'standard',id);
+  for(const id of ['claude_team::claude-opus-5.5','cursor_ultra::claude-opus-5.5','claude_pro::claude-sonnet-5.5','claude_pro::claude-haiku-5.5','claude_max_20x::claude-sonnet-5.5','claude_max_20x::claude-haiku-5.5','claude_max_5x::claude-sonnet-5.5','claude_max_5x::claude-haiku-5.5','anthropic_sonnet55_api::claude-sonnet-5.5','anthropic_haiku55_api::claude-haiku-5.5','chatgpt_plus::gpt-6-sol','chatgpt_plus::gpt-6-luna','devin_max::claude-opus-5.5','chatgpt_plus::gpt-6.1-sol','chatgpt_pro_20x::gpt-6-astra','chatgpt_pro_10x::gpt-6-astra','google_ai_pro_us::gemini-3.8-flash','claude_pro::claude-opus-5'])assert.equal(row(id).offer.classification,'standard',id);
   assert.equal(row('mimo_token_lite_day::mimo-v2.6-pro').price_usd,6);
   assert.equal(row('mimo_token_lite_night::mimo-v2.6-pro').price_usd,6);
 });
@@ -47,8 +47,8 @@ test('adopted allowance and confidence pins',()=>{
     'chatgpt_plus::gpt-6-sol':1.1e9,
     'chatgpt_plus::gpt-6-luna':9.203e9,
     'devin_max::claude-opus-5.5':6.69e9,
-    'chatgpt_plus::gpt-6.1-sol':870e6,
-    'opencode_go::deepseek-v4.1-flash':8.2816e9,
+    'chatgpt_plus::gpt-6.1-sol':1.516e9,
+    'opencode_go::deepseek-v4.1-flash':10.352e9,
     'claude_team::claude-opus-5.5':12.605e9,
     'claude_max_5x::claude-opus-5.5':18.334e9,
     'chatgpt_plus::gpt-5.6-luna':7.058e9,
@@ -57,7 +57,7 @@ test('adopted allowance and confidence pins',()=>{
     'droid_max::claude-opus-5.5':2.526e9,
     'droid_max::gpt-6-luna':101.04e9,
     'chatgpt_pro_20x::gpt-6-astra':3.812e9,
-    'chatgpt_pro_5x::gpt-6-astra':910e6,
+    'chatgpt_pro_10x::gpt-6-astra':1.82e9,
     'google_ai_pro_us::gemini-3.8-flash':2.581e9,
     'claude_pro::claude-opus-5':2.589e9,
   };
@@ -112,10 +112,14 @@ test('adopted score pins',()=>{
 
 test('adopted benchmark catalogue pins and mapping integrity',()=>{
   const catalogue=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue.json',import.meta.url)));
-  assert.equal(catalogue.version,'5.0');
-  assert.equal(catalogue.models.length,272);
+  assert.equal(catalogue.version,'5.0.1');
+  assert.equal(catalogue.models.length,290);
+  assert.equal(meta.aaCatalogueV501Count,290);
   assert.equal(meta.aaCatalogueV5Count,272);
   assert.equal(meta.aaCatalogueV432Count,697);
+  const archivedV5=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue-v5.0.json',import.meta.url)));
+  assert.equal(archivedV5.version,'5.0');
+  assert.equal(archivedV5.models.length,272);
   const archived=JSON.parse(fs.readFileSync(new URL('../data/aa-catalogue-v4.3.2.json',import.meta.url)));
   assert.equal(archived.version,'4.3.2');
   assert.equal(archived.models.length,697);
@@ -131,7 +135,32 @@ test('adopted benchmark catalogue pins and mapping integrity',()=>{
   assert.equal(Object.values(meta.modelScoresV5).filter(r=>r.score!=null).length,23);
   assert.equal(models.filter(p=>p.v5Score!=null).length,23);
   assert.ok(Object.values(meta.modelScoresV5).every(r=>r.score!=null||r.match==='unmatched'));
-  const bySlug=new Map(catalogue.models.map(record=>[record.slug,record]));
+  // v5.0.1 re-scores the same reviewed slots against the 2026-11 payload. The
+  // payload keys a configuration by family + effort suffix, so each resolved
+  // slot records the exact key it resolved to (`resolvedSlug`).
+  assert.equal(Object.keys(meta.modelScoresV501).length,71);
+  assert.equal(Object.values(meta.modelScoresV501).filter(r=>r.score!=null).length,29);
+  assert.equal(models.filter(p=>p.v501Score!=null).length,29);
+  assert.ok(Object.values(meta.modelScoresV501).every(r=>r.score!=null||r.match==='unmatched'));
+  assert.equal(meta.aaVersionV501,'5.0.1');
+  assert.equal(meta.benchmarks['aa-intelligence-5.0.1'].version,'5.0.1');
+  assert.equal(meta.benchmarks['aa-intelligence-5.0'].version,'5.0');
+  const v501Catalogue=Object.fromEntries(catalogue.models.map(record=>[record.slug,record]));
+  for(const match of Object.values(meta.modelScoresV501)){
+    if(match.score==null)continue;
+    // Three slots are absent from the current-generation leaderboard payload and
+    // resolve from AA's own model page instead; their provenance is that page.
+    if(match.resolvedVia==='model page'){
+      assert.match(match.source,/^https:\/\/artificialanalysis\.ai\/models\//,match.slug);
+      continue;
+    }
+    const record=v501Catalogue[match.resolvedSlug];
+    assert.ok(record,`${match.slug} resolved to ${match.resolvedSlug}, absent from the v5.0.1 catalogue`);
+    assert.equal(match.score,record.score,match.slug);
+    assert.equal(match.rawScore,record.rawScore,match.slug);
+  }
+  // The archived v5.0 extract still scores the slots that catalogue carried.
+  const bySlug=new Map(archivedV5.models.map(record=>[record.slug,record]));
   for(const match of Object.values(meta.modelScoresV5)){
     if(match.score==null){
       // A recorded gap must still be a gap in the catalogue: a score that

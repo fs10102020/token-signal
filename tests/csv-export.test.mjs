@@ -112,7 +112,7 @@ test('generated downloads no longer apostrophe-prefix negative numbers', () => {
   const configurations = parseCsv(files.get('data/downloads/benchmark-configurations.csv'));
   const minus = rows => rows.flat().filter(cell => /^-\d/.test(cell)).length;
   assert.equal(minus(mapping), 250);
-  assert.equal(minus(configurations), 46);
+  assert.equal(minus(configurations), 59);
   for (const rows of [mapping, configurations]) {
     for (const row of rows) {
       for (const cell of row) assert.ok(!/^'[+-]?\d/.test(cell), `guarded number in downloads: ${cell}`);

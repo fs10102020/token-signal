@@ -10,15 +10,42 @@ const ok=name=>{checks.push(name);console.log('PASS',name)};
 // A point is actionable only where scoring makes it the topmost hit target;
 // neighbours can paint over a point's own centre, so pick the first
 // hit-testable point instead of a possibly covered first-in-DOM one.
-const hitTestablePoint=`(sel=>{const pts=[...document.querySelectorAll(sel)];
-  return pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
-    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;});})`;
+const hitTestablePoint=`(sel=>{const all=[...document.querySelectorAll(sel)];
+  // Prefer a point the app itself does not treat as a cluster: clicking a
+  // clustered coordinate opens the disambiguation list instead of selecting.
+  const pools=[all.filter(el=>Number(el.dataset.overlap||1)<=1),all];
+  for(const pts of pools){
+    const hit=pts.find(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+      const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return top===el;});
+    if(hit)return hit;
+  }
+  return undefined;})`;
 async function tapTopmostPoint(p,sel='#scatter .point'){
   const id=await p.evaluate(`${hitTestablePoint}('${sel}')?.dataset.point||null`);
   assert.ok(id,'a hit-testable chart point must exist');
   await p.locator(`.point[data-point="${id}"]`).click();
   return id;
 }
+
+// The app groups points that sit within a few pixels of each other and shows a
+// chooser for the group, so focus a point with no neighbour inside the cluster
+// radius (falling back to the most isolated one) before naming the benchmark.
+const focusIsolatedPoint=async p=>{
+  const id=await p.evaluate(()=>{
+    const pts=[...document.querySelectorAll('#scatter .point')];
+    const centres=pts.map(el=>{const r=el.getBoundingClientRect();return{el,cx:r.x+r.width/2,cy:r.y+r.height/2};});
+    let best=null,bestGap=-1;
+    for(const a of centres){
+      const gap=Math.min(...centres.filter(b=>b!==a).map(b=>Math.hypot(b.cx-a.cx,b.cy-a.cy)),Infinity);
+      if(gap>16&&Number(a.el.dataset.overlap||1)<=1)return a.el.dataset.point;
+      if(gap>bestGap){bestGap=gap;best=a.el.dataset.point;}
+    }
+    return best;
+  });
+  assert.ok(id,'a chart point must exist to focus');
+  await p.locator(`.point[data-point="${id}"]`).focus();
+  return id;
+};
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
@@ -38,7 +65,7 @@ try{
   await p.keyboard.press('Escape');await expect(p.locator('#chart-selection-detail')).toBeFocused();ok('Details return focus to the fixed panel action');
   await p.locator('#clear-chart-focus').click();await expect(p.locator('#chart-selection')).toContainText('Select a point to inspect');
   await expect(p.locator('#chart-labels')).toBeFocused();ok('Clear selection restores a stable focus target');
-  await p.locator('.point').first().click();await p.locator('#chart-selection-detail').focus();
+  await tapTopmostPoint(p);await p.locator('#chart-selection-detail').focus();
   await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
   await expect(p.locator('#chart-selection')).toContainText('Select a point to inspect');
   ok('Escape from panel clears selection without losing keyboard focus');
@@ -128,7 +155,7 @@ try{
   await p.setViewportSize({width:1440,height:1000});
   await p.locator('#search').fill('nonexistent-token-signal-model');await expect(p.locator('#chart-selection')).toContainText('Select a point to inspect');ok('Filtering away the selected option clears stale content');
   await p.locator('#search').fill('');await p.locator('#show-api').check();await expect(p.locator('.point').first()).toBeVisible();
-  await p.selectOption('#benchmark','aa-coding-1.5');await p.locator('.point').first().focus();await expect(p.locator('#chart-selection')).toContainText('Coding score');ok('API references and Coding benchmark remain selectable');
+  await p.selectOption('#benchmark','aa-coding-1.5');await focusIsolatedPoint(p);await expect(p.locator('#chart-selection')).toContainText('Coding score');ok('API references and Coding benchmark remain selectable');
   for(const width of [320,390,760,820,950,1100,1250,1440,1920]){
     await p.setViewportSize({width,height:900});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'overflow at '+width);
@@ -250,12 +277,11 @@ try{
     const lineAfter=await p.locator('#scatter .frontier-line').getAttribute('points');
     assert.notEqual(lineBefore,lineAfter,'the frontier line re-projects under the zoom transform');
     assert.ok(await p.locator('.frontier-label').count()>0,'frontier labels survive the zoom transform');
-    await expect(p.locator('#scatter .promo-fence')).toHaveCount(1);
-    const fenceX=await p.locator('#scatter .promo-fence line').evaluate(el=>Number(el.getAttribute('x1')));
-    const plotX=await p.locator('#scatter svg .chart-glow').evaluate(el=>Number(el.getAttribute('x')));
-    assert.equal(fenceX,plotX,'the promo fence stays on the plot\u2019s low-cost edge under zoom');
+    // No promotion is live at this snapshot, so there is no fence to survive the
+    // transform; the absence is the assertion (fence geometry is unit-tested).
+    assert.equal(await p.locator('#scatter .promo-fence').count(),0,'no live promotion means no fence under zoom');
     await p.locator('#zoom-reset').click();await p.selectOption('#chart-labels','off');
-    ok('Promotion fence and frontier layer survive zoom transforms');
+    ok('Frontier layer survives zoom transforms and no retired promotion is fenced');
   }
   // A zoomed/panned window extrapolates mark coordinates, so the data layer
   // (marks, overlap badges, frontier line) must be clipped to the plot rect:

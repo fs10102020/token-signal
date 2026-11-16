@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - upstream-2026-10-27-aa-v5 (2026-10-28)
+## Current production release - upstream-2026-11-10-aa-v5-0-1 (2026-11-16)
+
+Deployment `dpl_GizS8MyigHrrvb1RD24z3q2RSwsv`, immutable URL https://token-signal-l7rx2mvfu-fspersonal.vercel.app, promoted over `dpl_2fbS4bf4Sd7cCR6D4JbbKGnXQ4az`. Source `caa0815`; 63 frozen files, 8467124 bytes. Candidate proof 62/62 file matches; 84 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. Production proof 124/124 file matches across both aliases, with 0 exclusion leaks; 168 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. See [the release report](review/release-2026-11-16-upstream-2026-11-10-aa-v5-0-1/release-report.md) and [the receipt](review/release-2026-11-16-upstream-2026-11-10-aa-v5-0-1/release.json).
+
+## Previous production release - upstream-2026-10-27-aa-v5 (2026-10-28)
 
 Deployment `dpl_2fbS4bf4Sd7cCR6D4JbbKGnXQ4az`, immutable URL https://token-signal-71h3f8yhf-fspersonal.vercel.app, promoted over `dpl_J2CRFgfLMaDB6AsbZzfQ5KCNNa2R`. Source `eb54568`; 62 frozen files, 8109678 bytes. Candidate proof 61/61 file matches; remote suites skipped (--no-suites). Production proof 122/122 file matches across both aliases, with 0 exclusion leaks; remote suites skipped (--no-suites). A separate paced targeted remote pass ran 83 suite checks — check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([evidence](review/release-2026-10-28-upstream-2026-10-27-aa-v5/targeted-remote/)). Ships the 2026-10-27 upstream pricing snapshot (337 points, 14 new plan x model rows, 5 retirements, 8 revised allowances) and the Artificial Analysis Intelligence Index v5.0 as a selectable benchmark (23 of 67 reviewed slots scored, 44 explicit gaps, v4.3.2 still the default per ADR-0011); the pre-publish review found no invariant violation and its six should-fix items landed in `f5e89de`/`f5685c4` ([review](review/audit-2026-10-28/REVIEW.md)). See [the release report](review/release-2026-10-28-upstream-2026-10-27-aa-v5/release-report.md) and [the receipt](review/release-2026-10-28-upstream-2026-10-27-aa-v5/release.json).
 

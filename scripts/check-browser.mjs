@@ -175,7 +175,7 @@ ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned
   assert.equal(names.role,'group',JSON.stringify(names));assert.equal(names.aria,'Monthly subscription, USD',JSON.stringify(names));
   assert.equal(names.priceMin,'Min USD/mo',JSON.stringify(names));assert.equal(names.priceMax,'Max USD/mo',JSON.stringify(names));
   assert.equal(names.provider,'Subscription providers',JSON.stringify(names));assert.equal(names.confidence,'Allowance confidence',JSON.stringify(names));
-  assert.deepEqual(names.visible,['SEARCH','BENCHMARK','CONFIGURATIONS','GLM SCENARIO'],JSON.stringify(names));
+  assert.deepEqual(names.visible,['Search','Benchmark','Configurations','GLM scenario'],JSON.stringify(names));
   assert.ok(names.hiddenHeadings,JSON.stringify(names));
   ok('Redundant headings removed visually; price, provider and confidence keep accessible names');
 }

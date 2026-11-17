@@ -198,11 +198,11 @@ try{
     await expect(p.locator('[data-bars="allowance"]')).toHaveAttribute('aria-pressed','true');
     // The measure switch uses the same short labels at every width now: the
     // old .short/.long viewport swap died with the unboxed restyle.
-    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per $1');
-    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Allowance');
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per dollar');
+    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Total');
     await p.setViewportSize({width:390,height:844});
-    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per $1');
-    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Allowance');
+    await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per dollar');
+    await expect(p.locator('[data-bars="allowance"]')).toHaveText('Total');
     await p.setViewportSize({width:1920,height:1000});
     await p.locator('[data-preset="budget20"]').click();
     await expect(p.locator('[data-preset="budget20"]')).toHaveAttribute('aria-pressed','true');
@@ -222,8 +222,8 @@ try{
       assert.deepEqual(tabs.borders,['0px','0px','0px','0px'],`chart-tabs container must be unboxed at ${width}px: ${JSON.stringify(tabs)}`);
       assert.equal(tabs.background,'rgba(0, 0, 0, 0)',`chart-tabs container must stay transparent at ${width}px: ${JSON.stringify(tabs)}`);
       assert.equal(tabs.shadow,'none',`chart-tabs container must have no shadow at ${width}px: ${JSON.stringify(tabs)}`);
-      await expect(p.locator('.efficiency-panel [data-bars="efficiency"]')).toHaveText('Per $1');
-      await expect(p.locator('.efficiency-panel [data-bars="allowance"]')).toHaveText('Allowance');
+      await expect(p.locator('.efficiency-panel [data-bars="efficiency"]')).toHaveText('Per dollar');
+      await expect(p.locator('.efficiency-panel [data-bars="allowance"]')).toHaveText('Total');
     }
   });
   await check('Keyboard focus in ranking stays above both mobile overlays',async p=>{

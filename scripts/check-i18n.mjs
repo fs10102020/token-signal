@@ -220,7 +220,7 @@ try{
     await p.locator('#lang-mode').selectOption('en');
     await p.waitForFunction(()=>document.documentElement.lang==='en');
     const enLabel=await p.evaluate(()=>getComputedStyle(document.querySelector('#ranking-body tr td:nth-child(4)'),'::before').content);
-    assert.ok(enLabel.includes('INTELLIGENCE'),`en label restored: ${enLabel}`);
+    assert.ok(enLabel.includes(cardLabel('en',4)),`en label restored: ${enLabel}`);
   });
 
   // 4b. The de coding board probe: a non-default score kind in a non-English

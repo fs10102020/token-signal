@@ -232,7 +232,7 @@ function initTheme(){
     if(mode==='system'){resolved=(matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
     root.dataset.theme=resolved;root.dataset.accent=accent;
     root.style.colorScheme=resolved;
-    $('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
+    $('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--ground').trim();
     const mm=$('#theme-mode'), ma=$('#theme-accent');
     if(mm)mm.value=mode; if(ma)ma.value=accent;
     if(instant){void document.body.offsetWidth;themeFrame=requestAnimationFrame(()=>root.classList.remove('theme-changing'));}

@@ -22,7 +22,7 @@ test('print block resets theme tokens to ink-safe paper values', () => {
   assert.match(print, /color-scheme:\s*light\s*!important/);
   assert.match(print, /-webkit-print-color-adjust:\s*exact\s*!important/);
   assert.match(print, /print-color-adjust:\s*exact\s*!important/);
-  for (const token of ['--bg', '--panel', '--panel2', '--line', '--text', '--muted', '--ok', '--warn', '--bad', '--tint']) {
+  for (const token of ['--ground', '--surface', '--surface-2', '--rule', '--ink', '--ink-muted', '--ok', '--warn', '--bad', '--tint']) {
     assert.match(
       print,
       new RegExp(`${token}:\\s*#[0-9a-f]{3,6}\\s*!important`, 'i'),

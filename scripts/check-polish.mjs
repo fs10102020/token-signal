@@ -86,7 +86,7 @@ try{
       const probe=(tag,cls)=>{const el=document.createElement(tag);el.className=cls||'';el.style.cssText='position:absolute;left:-9999px;top:0';document.body.append(el);const r=getComputedStyle(el).borderRadius;el.remove();return r;};
       const present=sel=>{const el=document.querySelector(sel);return el?getComputedStyle(el).borderRadius:null;};
       return{
-        lg:token('--radius-lg'),md:token('--radius-md'),sm:token('--radius-sm'),xs:token('--radius-xs'),pill:token('--radius-pill'),
+        frame:token('--radius-frame'),control:token('--radius-control'),
         panel:present('.panel'),filters:present('.filters'),dialog:probe('dialog'),
         button:probe('button','button'),input:probe('input'),select:probe('select'),chip:probe('span','chip'),brand:present('.brand-mark'),provider:present('.provider-mark'),
         tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
@@ -95,12 +95,17 @@ try{
         budgetTabs:present('.budget-presets'),budgetButton:present('.budget-presets button'),
       };
     });
-    for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.lg,key);
-    for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection'])assert.equal(radius[key],radius.md,key);
-    for(const key of ['scorePill','badge','keyItem','budgetTabs'])assert.equal(radius[key],radius.sm,key);
-    for(const key of ['tabButton','feeBand','toolbarButton','micro','flag','budgetButton'])assert.equal(radius[key],radius.xs,key);
-    for(const key of ['barTrack','barFill'])assert.equal(radius[key],radius.pill,key);
+    // Two radii, one system: frames take --radius-frame, everything you can
+    // press or type into takes --radius-control.
+    for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.frame,key);
+    for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection',
+                      'scorePill','badge','keyItem','budgetTabs','tabButton','feeBand','toolbarButton','micro','flag','budgetButton',
+                      'barTrack','barFill'])assert.equal(radius[key],radius.control,key);
+    assert.equal(radius.frame,'6px',JSON.stringify(radius));
+    assert.equal(radius.control,'2px',JSON.stringify(radius));
     const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+    // A raw px radius is a third radius in everything but name; circles (50%)
+    // are a shape, not a corner treatment.
     const raw=[...css.matchAll(/border-radius:[^;}]*/g)].map(m=>m[0]).filter(r=>/[0-9]+px/.test(r));
     assert.deepEqual(raw,[],'raw pixel radii remain: '+raw.join(', '));
   });
@@ -132,8 +137,11 @@ try{
     for(const width of [1920,390]){
       await p.setViewportSize({width,height:1000});
       const audit=await p.evaluate(()=>{
-        const radius=new Set(['0px','4px','6px','10px','16px','999px','50%']);
-        const fonts=new Set(['10px','11px','12px','13px','14px','16px']);
+        // Two radii plus circles: 6px frames, 2px controls, 50% marks, and 0px
+        // for the resets that intentionally square off an inline element.
+        const radius=new Set(['0px','2px','6px','50%']);
+        // The 11/12/13/15/17/21/28/34 scale. Controls sit at 11-17px.
+        const fonts=new Set(['11px','12px','13px','15px','17px','21px','28px']);
         return [...document.querySelectorAll('main button,main summary,main select,footer button,footer summary,footer select')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility==='visible'}).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {where:(el.id||String(el.className)||el.tagName).slice(0,48),h:Math.round(r.height),font:s.fontSize,radius:s.borderRadius,help:!!el.closest('.term'),inline:el.classList.contains('model-link'),drag:el.classList.contains('stats-handle'),okRadius:radius.has(s.borderRadius),okFont:fonts.has(s.fontSize)};});
       });
       assert.deepEqual(audit.filter(r=>!r.okRadius&&!r.drag).map(r=>({width,where:r.where,radius:r.radius})),[],`non-token radius at ${width}px`);
@@ -274,7 +282,9 @@ try{
     });
     // The toolbar chips are transparent by design; sample a panel-filled chip
     // for the theme repaint and pin the toolbar's transparent resting face.
-    assert.equal(result.background,'rgb(20, 27, 37)');
+    // The chip's resting face is --surface, repainted synchronously by the
+    // theme switch (no transition runs on the .theme-changing frame).
+    assert.equal(result.background,'rgb(26, 26, 23)');
     assert.equal(result.toolbarBackground,'rgba(0, 0, 0, 0)');
     assert.equal(result.animations,0);
   });

@@ -48,6 +48,11 @@ export function contentSecurityPolicy(hash) {
     "style-src 'self' 'unsafe-inline'",
     "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
     "img-src 'self' data: blob:",
+    // The self-hosted Allo webfont is same-origin; without font-src the fetch
+    // inherits default-src 'none' and the face never loads in a browser that
+    // enforces the policy (it is Report-Only today, so this is a violation
+    // report, not a break).
+    "font-src 'self'",
     "worker-src 'self'",
     // The document links /manifest.webmanifest. Without an explicit
     // manifest-src the fetch inherits default-src 'none' and the browser blocks

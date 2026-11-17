@@ -13,7 +13,7 @@ const PREFIX = 'token-signal-';
 const EVIDENCE_BUNDLE = '/data/downloads/adopted.json';
 const RELEASE_FILES = [
   '/index.html', '/styles.css', '/app.js', '/app-core.js', '/app-pip.js', '/app-detail.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
-  '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png',
+  '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/fonts/AlloVariable.woff2',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
   '/data/aa-catalogue.json', '/data/aa-catalogue-v5.0.json', '/data/aa-catalogue-v4.3.2.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
   EVIDENCE_BUNDLE,

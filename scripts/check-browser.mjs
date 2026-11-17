@@ -88,7 +88,7 @@ assert.equal(toolbar.buttons.length,4,JSON.stringify(toolbar));
 assert.ok(toolbar.buttons.every(b=>b.height===40),`toolbar chips keep the 40px desktop floor: ${JSON.stringify(toolbar)}`);
 assert.ok(toolbar.buttons.every(b=>Math.abs(b.width-b.content)<=3),`toolbar chips are intrinsically sized: ${JSON.stringify(toolbar)}`);
 assert.ok(new Set(toolbar.buttons.map(b=>Math.round(b.width))).size>1,`toolbar chips no longer share stretched 1fr tracks: ${JSON.stringify(toolbar)}`);
-assert.ok(toolbar.buttons.every(b=>b.padding==='2px 8px'&&b.radius==='4px'),JSON.stringify(toolbar));
+assert.ok(toolbar.buttons.every(b=>b.padding==='2px 8px'&&b.radius==='2px'),JSON.stringify(toolbar));
 assert.ok(toolbar.rightInset<=17,JSON.stringify(toolbar));
 ok('Toolbar chips are intrinsic, chip-scale and keep the 40px desktop floor');
 // Footer groups form centered rows; navigation and appearance stay reachable.
@@ -362,8 +362,8 @@ for(const accent of ['blue','lime','teal','violet','amber']){
  assert.equal(await p.locator('html').getAttribute('data-accent'),accent);
  const contrast=await p.evaluate(()=>{
   const root=getComputedStyle(document.documentElement);const rgb=x=>{x=x.trim();if(x.startsWith('color(srgb '))return x.match(/[\d.]+/g).slice(0,3).map(Number);return(x.length===4?'#'+[...x.slice(1)].map(c=>c+c).join(''):x).match(/[\da-f]{2}/gi).map(v=>parseInt(v,16)/255)};const lum=c=>rgb(c).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-  const panel=root.getPropertyValue('--panel').trim(),selected=getComputedStyle(document.querySelector('.ranking-table tr.selected')).backgroundColor;
-  return Math.min(...['--text','--muted','--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),panel)),...['--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),selected)));
+  const panel=root.getPropertyValue('--surface').trim(),selected=getComputedStyle(document.querySelector('.ranking-table tr.selected')).backgroundColor;
+  return Math.min(...['--ink','--ink-muted','--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),panel)),...['--accent','--ok','--warn','--bad'].map(name=>pair(root.getPropertyValue(name),selected)));
  });assert.ok(contrast>=4.5,`${accent}: contrast ${contrast}`);
  // Vivid fills carry readable ink and, where they cannot reach 3:1 against a
  // surface, a darker boundary does. Rendered fills must use the fill token.
@@ -379,9 +379,9 @@ for(const accent of ['blue','lime','teal','violet','amber']){
    const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
    const v=n=>root.getPropertyValue(n).trim();
    const sel=document.querySelector('.ranking-table tr.selected')||document.querySelector('.ranking-table tr');
-   return{accentPanel:pair(v('--accent'),v('--panel')),accentTint:pair(v('--accent'),getComputedStyle(sel).backgroundColor),accentPanel2:pair(v('--accent'),v('--panel2')),
+   return{accentPanel:pair(v('--accent'),v('--surface')),accentTint:pair(v('--accent'),getComputedStyle(sel).backgroundColor),accentPanel2:pair(v('--accent'),v('--surface-2')),
      inkOnFill:pair(v('--accent-fill-ink'),v('--accent-fill')),
-     fillPanel:pair(v('--accent-fill'),v('--panel')),
+     fillPanel:pair(v('--accent-fill'),v('--surface')),
      fillTrack:pair(v('--accent-fill'),getComputedStyle(document.querySelector('.bar-track')).backgroundColor),
      boundaryTrack:pair(v('--accent-boundary'),getComputedStyle(document.querySelector('.bar-track')).backgroundColor),
      brand:probe('var(--accent-fill)'),brandBg:getComputedStyle(document.querySelector('.brand-mark')).backgroundColor,

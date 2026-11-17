@@ -256,12 +256,12 @@ try{
         const pair=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
         const probe=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
         const v=n=>probe(`var(${n})`);
-        const surfaces={panel:v('--panel'),panel2:v('--panel2'),tint:v('--tint'),bg:v('--bg')};
-        const text={text:v('--text'),muted:v('--muted'),accent:v('--accent'),ok:v('--ok'),warn:v('--warn'),bad:v('--bad')};
+        const surfaces={surface:v('--surface'),surface2:v('--surface-2'),tint:v('--tint'),ground:v('--ground')};
+        const text={ink:v('--ink'),muted:v('--ink-muted'),accent:v('--accent'),ok:v('--ok'),warn:v('--warn'),bad:v('--bad')};
         const failures=[];
         for(const [tn,tv] of Object.entries(text))for(const [sn,sv] of Object.entries(surfaces)){
-          if(tn==='text'||tn==='muted'){if(pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);}
-          else if(sn!=='bg'&&pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);
+          if(tn==='ink'||tn==='muted'){if(pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);}
+          else if(sn!=='ground'&&pair(tv,sv)<4.5)failures.push(`${tn} on ${sn}`);
         }
         if(pair(v('--accent-fill-ink'),v('--accent-fill'))<4.5)failures.push('fill ink');
         const ring=probe('var(--accent)');

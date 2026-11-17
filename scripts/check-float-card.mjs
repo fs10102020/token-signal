@@ -150,7 +150,7 @@ try{
     assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5&&Math.abs(d.height-112)<=.5,JSON.stringify(d));
     assert.equal(d.statsVisibility,'hidden');assert.equal(d.handleVisibility,'hidden');assert.equal(d.dockVisibility,'visible');assert.equal(d.dockPointer,'auto');
     assert.equal(d.flip,'none');assert.equal(d.animations,0);
-    const leftRadius=await p.locator('#stats-card').evaluate(el=>({actual:getComputedStyle(el).borderRadius,expected:getComputedStyle(document.documentElement).getPropertyValue('--radius-lg').trim()}));
+    const leftRadius=await p.locator('#stats-card').evaluate(el=>({actual:getComputedStyle(el).borderRadius,expected:getComputedStyle(document.documentElement).getPropertyValue('--radius-frame').trim()}));
     assert.equal(leftRadius.actual,leftRadius.expected,'docked-left card keeps rounded corners on every side: '+JSON.stringify(leftRadius));
     await p.screenshot({path:out+'/docked-left.png'});
     const beforeUndock=JSON.parse(d.stored);
@@ -176,7 +176,7 @@ try{
     assert.equal(d.flip,'matrix(-1, 0, 0, 1, 0, 0)',JSON.stringify(d));
     assert.equal(d.aria,'false');
     assert.ok(d.left>=0&&d.right<=cw,JSON.stringify(d));
-    const rightRadius=await p.locator('#stats-card').evaluate(el=>({actual:getComputedStyle(el).borderRadius,expected:getComputedStyle(document.documentElement).getPropertyValue('--radius-lg').trim()}));
+    const rightRadius=await p.locator('#stats-card').evaluate(el=>({actual:getComputedStyle(el).borderRadius,expected:getComputedStyle(document.documentElement).getPropertyValue('--radius-frame').trim()}));
     assert.equal(rightRadius.actual,rightRadius.expected,'docked-right card keeps rounded corners on every side: '+JSON.stringify(rightRadius));
     await p.screenshot({path:out+'/docked-right.png'});
     await p.locator('#stats-dock').click();await p.waitForTimeout(650);

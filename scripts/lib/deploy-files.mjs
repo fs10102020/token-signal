@@ -23,7 +23,7 @@ export const REQUIRED_DEPLOY_FILES = [
   'index.html', 'app.js', 'app-core.js', 'app-pip.js', 'app-detail.js', 'model.js',
   'chart.js', 'views.js', 'providers.js', 'i18n.js', 'styles.css',
   'favicon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json',
-  'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png',
+  'assets/og.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/fonts/AlloVariable.woff2',
   'data/points.json', 'data/meta.json', 'data/integrity.json',
   'data/aa-catalogue.json', 'data/aa-catalogue-v4.3.2.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json',
   'data/board-configurations.json',

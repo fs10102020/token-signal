@@ -48,7 +48,7 @@ try{
       assert.ok(m.buttons.every(b=>b.h>=floor-0.5),`${width}px toolbar below the control floor ${JSON.stringify({width,m})}`);
       assert.ok(m.buttons.every(b=>Math.abs(b.w-b.content)<=3),`${width}px toolbar is not intrinsic ${JSON.stringify({width,m})}`);
       assert.ok(m.buttons.every(b=>!b.clip),`${width}px toolbar label clips ${JSON.stringify({width,m})}`);
-      assert.ok(m.buttons.every(b=>b.radius==='4px'&&b.font===(width<=360?'10px':'11px')),`${width}px toolbar is not chip-scale ${JSON.stringify({width,m})}`);
+      assert.ok(m.buttons.every(b=>b.radius==='2px'&&b.font==='11px'),`${width}px toolbar is not chip-scale ${JSON.stringify({width,m})}`);
       assert.ok(m.rightInset<=17,`${width}px toolbar no longer right-aligns to the header ${JSON.stringify({width,m})}`);
       assert.ok(new Set(m.buttons.map(b=>Math.round(b.w))).size>1,`${width}px toolbar still uses equal tracks ${JSON.stringify({width,m})}`);
       if(width>=820)assert.ok(m.buttons.every(b=>Math.abs(b.top-m.buttons[0].top)<=1),`${width}px toolbar chips wrap with room to spare ${JSON.stringify({width,m})}`);
@@ -58,7 +58,7 @@ try{
     const hover=await p.locator('.toolbar .button').first().evaluate(el=>{
       const cs=getComputedStyle(el),probe=document.createElement('i');
       probe.style.color='var(--accent)';document.body.append(probe);const accent=getComputedStyle(probe).color;probe.remove();
-      // Interactive boundaries read --control-line since U5; --line stays for
+      // Interactive boundaries read --control-line; --rule stays for
       // decorative rules, so probe the token the control actually uses.
       const line=document.createElement('i');line.style.color='var(--control-line)';document.body.append(line);const lineColor=getComputedStyle(line).color;line.remove();
       return {color:cs.color,background:cs.backgroundColor,border:cs.borderTopColor,accent,line:lineColor};
@@ -255,7 +255,9 @@ try{
       // Clear chrome: transparent fill, dashed outline like the grid lines.
       assert.equal(m.bg,'rgba(0, 0, 0, 0)',JSON.stringify({width,bg:m.bg}));
       assert.equal(m.borderStyle,'dashed',JSON.stringify({width,borderStyle:m.borderStyle}));
-      assert.ok(parseFloat(m.radius)>=8,'lock chrome keeps the panel radius '+JSON.stringify({width,m}));
+      // The lock is a control, so it takes --radius-control (2px) under the
+      // two-radius system; it never inherits the panel's --radius-frame.
+      assert.equal(m.radius,'2px','lock chrome keeps the control radius '+JSON.stringify({width,m}));
       // Still a comfortable touch target.
       assert.ok(m.lock.h>=32,JSON.stringify({width,h:m.lock.h}));
     }

@@ -80,6 +80,13 @@ def escape_inline_text(text, tag):
 def build():
     html = (root / 'index.html').read_text()
     css = (root / 'styles.css').read_text()
+    # The single-file edition has no origin to fetch /assets/ from, and the
+    # stylesheet is inlined rather than linked, so a url() reference would
+    # resolve against file:// and 404 into the system fallback face. Inline the
+    # one webfont as a data: URL; it is the only binary the CSS references.
+    font_bytes = (root / 'assets/fonts/AlloVariable.woff2').read_bytes()
+    font_data = 'data:font/woff2;base64,' + base64.b64encode(font_bytes).decode()
+    css = sub_once(css, "url('/assets/fonts/AlloVariable.woff2')", f'url({font_data})', 'webfont inline')
     i18n_source = (root / 'i18n.js').read_text()
     i18n = strip_module_syntax('i18n.js', i18n_source)
     for needle in I18N_PROSE:
@@ -134,7 +141,9 @@ def build():
                    "try{history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}catch{}",
                    'replaceState guard')
     # Appearance persistence may be unavailable on file://; model/theme code already guards localStorage.
-    assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir()}
+    # Logo assets sit flat in assets/ (the webfont lives in assets/fonts and is
+    # inlined into the CSS above), so only files belong in the logo map.
+    assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir() if p.is_file()}
     app = 'const assetMap=' + json.dumps(assets) + ';\n' + app
     app = sub_once(app, 'src="/assets/${esc(p.logo)}"', 'src="${assetMap[p.logo]}"', 'asset map swap')
     for cat_file, dl in [('data/aa-catalogue.json', 'aa-catalogue.json'), ('data/aa-catalogue-v5.0.json', 'aa-catalogue-v5.0.json'), ('data/aa-catalogue-v4.3.2.json', 'aa-catalogue-v4.3.2.json'), ('data/aa-catalogue-v4.3.json', 'aa-catalogue-v4.3.json'), ('data/aa-catalogue-v4.2.json', 'aa-catalogue-v4.2.json')]:
@@ -155,6 +164,9 @@ def build():
     favicon = 'data:image/svg+xml,' + __import__('urllib.parse', fromlist=['quote']).quote((root / 'favicon.svg').read_text())
     html = resub_once(html, r'<link rel="manifest"[^>]*>', '', 'manifest link removal')
     html = resub_once(html, r'<link rel="apple-touch-icon"[^>]*>', '', 'apple-touch-icon removal')
+    # The font preload points at /assets/, which does not exist beside a file://
+    # document; the face is inlined into the stylesheet instead.
+    html = resub_once(html, r'<link rel="preload" href="/assets/fonts/AlloVariable\.woff2"[^>]*>', '', 'font preload removal')
     html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
     html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
     # One explicit parts list: every stripped module must appear here or the

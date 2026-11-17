@@ -18,6 +18,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
   "img-src 'self' data: blob:",
+  "font-src 'self'",
   "worker-src 'self'",
   // The page links /manifest.webmanifest; without an explicit manifest-src the
   // fetch falls back to default-src 'none' and the browser blocks it (two

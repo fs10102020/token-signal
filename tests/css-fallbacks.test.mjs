@@ -53,5 +53,5 @@ test('every color-mix() selector has a solid fallback', () => {
 });
 
 test('the fallback block redefines the tint token for both themes', () => {
-  assert.match(fallback, /:root, :root\[data-theme=light\] \{ --tint: var\(--panel2\); \}/);
+  assert.match(fallback, /:root, :root\[data-theme=light\] \{ --tint: var\(--surface-2\); \}/);
 });

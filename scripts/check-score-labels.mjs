@@ -24,22 +24,25 @@ try{
   // A1: every kind names the score column, on every surface.
   await check('score labels follow the benchmark kind on header, term button, chart, point labels, detail modal and mobile',async p=>{
     const cases=[
-      // [benchmark, header upper, kind noun, chart title, point-label fragment]
-      ['aa-intelligence-4.3.2','INTELLIGENCE','Intelligence','Intelligence vs. cost','intelligence'],
-      ['board-aa-coding-agent','CODING SCORE','Coding','Coding score vs. cost','coding score'],
-      ['board-terminal-bench-4','AGENTIC SCORE','Agentic','Agentic score vs. cost','agentic score'],
-      ['board-deepswe-1-1','AGENTIC SCORE','Agentic','Agentic score vs. cost','agentic score'],
-      ['board-code-arena','ARENA SCORE','Arena','Arena score vs. cost','arena score'],
-      ['board-agent-arena','ARENA SCORE','Arena','Arena score vs. cost','arena score'],
-      ['board-open-design-arena','ARENA SCORE','Arena','Arena score vs. cost','arena score'],
+      // [benchmark, header label, kind noun, chart title, point-label fragment]
+      ['aa-intelligence-4.3.2','Intelligence','Intelligence','Intelligence vs. cost','intelligence'],
+      ['board-aa-coding-agent','Coding score','Coding','Coding score vs. cost','coding score'],
+      ['board-terminal-bench-4','Agentic score','Agentic','Agentic score vs. cost','agentic score'],
+      ['board-deepswe-1-1','Agentic score','Agentic','Agentic score vs. cost','agentic score'],
+      ['board-code-arena','Arena score','Arena','Arena score vs. cost','arena score'],
+      ['board-agent-arena','Arena score','Arena','Arena score vs. cost','arena score'],
+      ['board-open-design-arena','Arena score','Arena','Arena score vs. cost','arena score'],
     ];
-    for(const [benchmark,upper,title,chartTitle,labelFragment] of cases){
+    for(const [benchmark,header,title,chartTitle,labelFragment] of cases){
+      // The ranking header and the chart axis read the dictionary as written (sentence
+      // case); the detail stat and the phone-card :before are uppercased in app.js.
+      const upper=header.toUpperCase();
       await p.goto(`${base}?benchmark=${benchmark}`);await p.waitForSelector('.bar-row');
-      assert.equal(await p.locator('#score-column').textContent(),upper,`${benchmark}: ranking header`);
+      assert.equal(await p.locator('#score-column').textContent(),header,`${benchmark}: ranking header`);
       assert.equal(await p.locator('#chart-title').textContent(),chartTitle,`${benchmark}: chart title`);
       assert.equal(await p.getByRole('button',{name:`What is the ${title.toLowerCase()} score?`}).count(),1,`${benchmark}: header term button`);
       const axis=await p.locator('#scatter .axis-label').first().textContent();
-      assert.ok(axis.includes(`${upper} ↑`),`${benchmark}: chart axis "${axis}"`);
+      assert.ok(axis.includes(`${header} ↑`),`${benchmark}: chart axis "${axis}"`);
       const pointLabel=await p.locator('.point').first().getAttribute('aria-label');
       assert.ok(pointLabel.includes(labelFragment),`${benchmark}: point label "${pointLabel}"`);
       await p.locator('#ranking-body .model-link').first().click();

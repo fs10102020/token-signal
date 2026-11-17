@@ -121,9 +121,9 @@ try{
   // No live promotion exists at this snapshot (SWE-2 ended 2026-10-31), so the
   // ≈$0 fence must be absent rather than drawn against a retired row.
   assert.doesNotMatch(svgText,/promo-fence/);
-  assert.doesNotMatch(svgText,/≈\$0 · promo until/);
+  assert.doesNotMatch(svgText,/≈\$0, promo until/);
   assert.match(svgText,/style="[^"]*(fill|stroke):/,'computed paint styles are inlined');
-  assert.match(svgText,/USD \/ 1M TOKENS/);
+  assert.match(svgText,/Cost per 1M tokens/);
   const pngEvent=p.waitForEvent('download');
   await p.locator('#chart-export-png').click();
   const pngDownload=await pngEvent;

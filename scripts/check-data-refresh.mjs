@@ -45,7 +45,7 @@ try{
   const annualId='minimax_m_plan_go_cn_annual::minimax-m3.1-flash-preview';
   assert.match(await p.locator(`.model-link[data-detail="${annualId}"]`).textContent(),/Annual prepayment/);
   const annualText=await detail(annualId);
-  assert.match(annualText,/CNY 490 upfront/);assert.match(annualText,/MONTHLY EQUIVALENT/);
+  assert.match(annualText,/CNY 490 upfront/);assert.match(annualText,/Monthly equivalent/);
   assert.match(annualText,/not workload-normalized/);assert.match(annualText,/Provisional China/);
   assert.match(annualText,/No exact reviewed AA Intelligence configuration/);await p.keyboard.press('Escape');
   await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();

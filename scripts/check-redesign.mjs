@@ -236,7 +236,7 @@ try{
   const rows=await p.locator('#ranking-body tr').evaluateAll(els=>els.map(el=>({id:el.querySelector('[data-compare]').dataset.compare,value:el.querySelector('.allowance-text').textContent,cellDisplay:getComputedStyle(el.querySelector('.allowance-col')).display,labelDisplay:getComputedStyle(el.querySelector('.allowance-label')).display,label:el.querySelector('.allowance-label').textContent})));
   for(const row of rows){
    assert.equal(row.value,tokens(allowanceOf(all.find(p=>p.id===row.id),state)),JSON.stringify({width,query,row}));
-   assert.notEqual(row.cellDisplay,'none');assert.equal(row.label,'Tokens / month');assert.equal(row.labelDisplay==='none',width>760);
+   assert.notEqual(row.cellDisplay,'none');assert.equal(row.label,'Tokens');assert.equal(row.labelDisplay==='none',width>760);
   }
   allowanceEvidence.push({width,query,rows});
   if(width<=390||width===820)await p.locator('.ranking-panel').screenshot({path:out+`/allowance-${width}-${query.includes('SWE')?'unmetered':query.includes('step')?'shared':query.includes('GLM')?'restricted':'default'}.png`});

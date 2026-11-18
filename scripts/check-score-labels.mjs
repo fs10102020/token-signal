@@ -1,8 +1,9 @@
 // Phase A regressions: the score column is kind-aware everywhere the active
-// benchmark names it — ranking header, term button, chart title/axis, point
-// labels, detail modal and the mobile :before label — the sparse-board
-// coverage hint reflects the board's scored count, and the header sort
-// indicators never announce a stale direction.
+// benchmark names it — ranking header, chart title/axis, point labels, detail
+// modal and the mobile :before label — the round '?' term badge is gone from
+// the ranking header, the sparse-board coverage hint reflects the board's
+// scored count, and the header sort indicators never announce a stale
+// direction.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -22,7 +23,7 @@ async function check(name,run){
 }
 try{
   // A1: every kind names the score column, on every surface.
-  await check('score labels follow the benchmark kind on header, term button, chart, point labels, detail modal and mobile',async p=>{
+  await check('score labels follow the benchmark kind on header, chart, point labels, detail modal and mobile',async p=>{
     const cases=[
       // [benchmark, header label, kind noun, chart title, point-label fragment]
       ['aa-intelligence-4.3.2','Intelligence','Intelligence','Intelligence vs. cost','intelligence'],
@@ -40,7 +41,10 @@ try{
       await p.goto(`${base}?benchmark=${benchmark}`);await p.waitForSelector('.bar-row');
       assert.equal(await p.locator('#score-column').textContent(),header,`${benchmark}: ranking header`);
       assert.equal(await p.locator('#chart-title').textContent(),chartTitle,`${benchmark}: chart title`);
-      assert.equal(await p.getByRole('button',{name:`What is the ${title.toLowerCase()} score?`}).count(),1,`${benchmark}: header term button`);
+      // The kind-aware round '?' term badge is gone; the column header itself
+      // names the score, and no term button may remain in the ranking header.
+      assert.equal(await p.locator('.ranking-heading .term,.ranking-table thead .term').count(),0,`${benchmark}: no round term badge in the ranking header`);
+      assert.equal(await p.getByRole('button',{name:`What is the ${title.toLowerCase()} score?`}).count(),0,`${benchmark}: no score term button`);
       const axis=await p.locator('#scatter .axis-label').first().textContent();
       assert.ok(axis.includes(`${header} ↑`),`${benchmark}: chart axis "${axis}"`);
       const pointLabel=await p.locator('.point').first().getAttribute('aria-label');

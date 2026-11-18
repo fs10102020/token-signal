@@ -1,7 +1,9 @@
-// Ranking header sorting and the color-key legend filter: clicking a column
-// header sorts by it and re-clicking flips the direction (reflected in
-// aria-sort, the arrow glyph and the share URL), and clicking a legend entry
-// scopes the ranking and chart to that company or plan with a clearable chip.
+// Ranking header sorting, the value-grade encoding and the color-key legend
+// filter: clicking a column header sorts by it and re-clicking flips the
+// direction (reflected in aria-sort, the arrow glyph and the share URL), the
+// grade rides colour AND weight on the model name with a text legend and no
+// status dots anywhere, and clicking a color-key entry scopes the ranking and
+// chart to that company or plan with a clearable chip.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -124,6 +126,96 @@ try{
   await p.locator('#active-filters [data-clear-legend]').evaluate(el=>el.click());
   await slowExpect(p.locator('#active-filters [data-clear-legend]')).toHaveCount(0);
   ok('Company legend entries filter by company');
+
+  // 5. The value grade is colour plus weight on the model name: no dot, no
+  // round badge, three distinct weights and three distinct grade colours, a
+  // three-word text legend in those same colours, and a 44px row.
+  await p.goto(base);await slowExpect(p.locator('#ranking-body tr').first()).toBeVisible();
+  {
+    const grade=await p.evaluate(()=>{
+      const px=decl=>{const e=document.createElement('i');e.style.color=decl;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+      const tokens={great:px('var(--ok)'),okay:px('var(--warn)'),poor:px('var(--bad)')};
+      const legend=[...document.querySelectorAll('.value-legend .legend-grade')].map(el=>({text:el.textContent.trim(),cls:[...el.classList].find(c=>c.startsWith('value-')),weight:getComputedStyle(el).fontWeight,color:getComputedStyle(el).color}));
+      const rows=[...document.querySelectorAll('#ranking-body tr')];
+      const names=rows.map(tr=>tr.querySelector('.model-name')).filter(Boolean);
+      const seen=new Map();
+      for(const n of names){const g=[...n.classList].find(c=>c.startsWith('value-'));const s=getComputedStyle(n);if(!seen.has(g))seen.set(g,{weight:s.fontWeight,color:s.color});}
+      const styles={};for(const g of ['great','okay','poor']){const e=document.createElement('span');e.className=`value-${g}`;e.style.display='none';document.body.append(e);const s=getComputedStyle(e);styles[g]={weight:s.fontWeight,color:s.color};e.remove();}
+      const chars=c=>(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+      const lumOf=arr=>arr.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+      const ratio=(a,b)=>{const x=lumOf(chars(a)),y=lumOf(chars(b));return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+      // Grade text must hold 4.5:1 on every surface a row can sit on.
+      const surfaces=['--ground','--surface','--surface-2'].map(name=>{
+        const e=document.createElement('i');e.style.color=`var(${name})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;
+      });
+      const distances=[];
+      for(const n of names){
+        const g=[...n.classList].find(c=>c.startsWith('value-'));
+        const fg=getComputedStyle(n).color;
+        distances.push({g,contrast:Math.min(...surfaces.map(bg=>ratio(fg,bg))),weight:getComputedStyle(n).fontWeight});
+      }
+      return{dots:document.querySelectorAll('.grade-mark,.green-dot,.yellow-dot,.red-dot,.term').length,
+        round:document.querySelectorAll('.value-legend i,.value-legend svg,.value-legend img').length,
+        legendTitle:document.querySelector('.value-legend .legend-title')?.textContent.trim(),
+        legend,tokens,styles,seen:[...seen.entries()],rowHeights:rows.map(tr=>Math.round(tr.getBoundingClientRect().height)),
+        worstContrast:Math.min(...distances.map(d=>d.contrast)),weights:[...new Set(distances.map(d=>d.weight))].length,
+        overflow:document.documentElement.scrollWidth>innerWidth, graded:distances.length};
+    });
+    assert.equal(grade.dots,0,'no status dot and no round term badge may survive the ranking');
+    assert.equal(grade.round,0,'the legend carries no mark of any shape: three words only');
+    assert.equal(grade.graded>0,true,'fixture precondition: graded rows are rendered');
+    // The legend teaches the encoding: three words, in grade order and colour.
+    assert.deepEqual(grade.legend.map(l=>l.text),['Great','Okay','Poor']);
+    assert.deepEqual(grade.legend.map(l=>l.cls),['value-great','value-okay','value-poor']);
+    for(const entry of grade.legend){
+      const g=entry.cls.replace('value-','');
+      assert.equal(entry.color,grade.tokens[g],`legend "${entry.text}" is in its grade colour`);
+      assert.equal(entry.weight,grade.styles[g].weight,`legend "${entry.text}" is in its grade weight`);
+    }
+    assert.equal(grade.legendTitle.replace(/:$/,''),'Value','a muted Value label introduces the legend');
+    // Three distinct weights on the names themselves, matching the stylesheet.
+    assert.deepEqual(grade.styles,{great:{weight:'600',color:grade.tokens.great},okay:{weight:'540',color:grade.tokens.okay},poor:{weight:'480',color:grade.tokens.poor}});
+    assert.deepEqual([...new Set(Object.values(grade.styles).map(s=>s.weight))].length,3,'the three grades carry three distinct weights');
+    assert.deepEqual([...new Set(Object.values(grade.styles).map(s=>s.color))].length,3,'the three grades carry three distinct colours');
+    for(const [cls,style] of grade.seen)assert.deepEqual(style,grade.styles[cls.replace('value-','')],`${cls} resolves to its grade treatment`);
+    // A grade is relative to the current selection, so one view can be all
+    // "great". Walk the sorts until every grade has rendered and prove each
+    // one's weight on a real row, not just in the stylesheet.
+    const rendered=new Map();
+    for(const sort of ['value','monthly','allowance','intelligence']){
+      await p.locator('#sort').selectOption(sort);
+      await p.waitForTimeout(120);
+      for(const [cls,style] of await p.evaluate(()=>{
+        const seen=new Map();
+        for(const n of document.querySelectorAll('#ranking-body .model-name')){
+          const g=[...n.classList].find(c=>c.startsWith('value-'));if(!g)continue;
+          const st=getComputedStyle(n);seen.set(g,{weight:st.fontWeight,color:st.color});
+        }
+        return[...seen.entries()];
+      }))rendered.set(cls,style);
+      if(rendered.size===3)break;
+    }
+    assert.equal(rendered.size,3,`all three grades render across the sorts, got ${JSON.stringify([...rendered.keys()])}`);
+    for(const [cls,style] of rendered)assert.deepEqual(style,grade.styles[cls.replace('value-','')],`${cls} renders in its grade treatment`);
+    assert.equal(new Set([...rendered.values()].map(v=>v.weight)).size,3,`the rendered grades carry three distinct weights (${JSON.stringify([...rendered])})`);
+    assert.equal(new Set([...rendered.values()].map(v=>v.color)).size,3,`the rendered grades carry three distinct colours (${JSON.stringify([...rendered])})`);
+    await p.locator('#sort').selectOption('value');
+    assert.ok(grade.worstContrast>=4.5,`grade text keeps 4.5:1 against its row (${grade.worstContrast.toFixed(2)}:1)`);
+    // 44px row anatomy on the table layout.
+    assert.deepEqual([...new Set(grade.rowHeights)],[44],`every ranking row is 44px tall, got ${JSON.stringify(grade.rowHeights)}`);
+    assert.equal(grade.overflow,false,'the ranking never overflows horizontally');
+    // The numeric columns right-align under tabular figures; rank stays start.
+    const align=await p.evaluate(()=>{
+      const td=i=>getComputedStyle(document.querySelector(`#ranking-body tr td:nth-child(${i})`)).textAlign;
+      return{align:[2,4,5,6,7,8].map(i=>[i,td(i)]),figures:[...document.querySelectorAll('#ranking-body .money,#ranking-body .allowance-text')].every(el=>getComputedStyle(el).fontVariantNumeric.includes('tabular-nums'))};
+    });
+    assert.deepEqual(align.align,[[2,'start'],[4,'end'],[5,'start'],[6,'end'],[7,'end'],[8,'end']],`numeric columns right-align, rank and confidence start: ${JSON.stringify(align.align)}`);
+    assert.equal(align.figures,true,'money and allowance figures are tabular');
+    // Colour is never the only channel: every graded row names its grade.
+    const sr=await p.evaluate(()=>[...document.querySelectorAll('#ranking-body tr')].map(tr=>(tr.querySelector('.sr-only')?.textContent||'').trim()).filter(Boolean));
+    assert.ok(sr.every(t=>/^(Great|Okay|Poor) value in this selection$|^No finite/.test(t)),`every row states its grade in text: ${JSON.stringify(sr.slice(0,3))}`);
+  }
+  ok('Grade rides colour and weight, the legend is three coloured words and no dot survives');
 
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));

@@ -281,15 +281,15 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   assert.equal(fs.readFileSync(await two.path(),'utf8').trim().split('\r\n').length,3);
   await p.keyboard.press('Escape');await p.locator('#clear-compare').click();
   await p.locator('footer [data-open-glossary]').click();
-  await expect(p.locator('#modal-content')).toContainText('Effective cost');
-  await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
-  await p.keyboard.press('Escape');
-  await p.locator('.ranking-table .term[data-term="effective"]').click();
-  await expect(p.locator('#modal-content h2')).toHaveText('Effective cost');
-  await p.locator('#modal-content [data-open-glossary]').click();
   await expect(p.locator('#modal-content h2')).toHaveText('Glossary');
+  // The glossary is the one definition surface now that the round '?' badges
+  // are gone, so it has to carry every term they used to open.
+  await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
+  for(const term of ['Effective cost','Intelligence or coding score','Monthly allowance','Frontier option','Allowance confidence','Workload basis'])
+    await expect(p.locator('#modal-content .method-box h3',{hasText:term}).first()).toBeVisible();
   await p.keyboard.press('Escape');
-  ok('Comparison states export CSV and glossary terms open definitions');
+  assert.equal(await p.locator('.ranking-heading .term,.ranking-table .term').count(),0,'no round term badge survives in the ranking');
+  ok('Comparison states export CSV and the glossary opens every definition');
 {
   // Print output is a first-class light-paper surface: dark-theme tokens must
   // reset to ink on paper, @page must carry margins, and paper width must not

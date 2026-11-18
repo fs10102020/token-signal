@@ -446,7 +446,7 @@ registerLocale('ja', {
     'method.floorTitle': '使い切り時の価格下限',
     'method.floorBody': '実効コストは価格の下限です。月額料金を使用可能な月間上限の全量で割るため、どのプランも選択中の使用量で上限を使い切ったものとして比較されます。すべてのトークン種別が対象です。ほとんどの月は4週間で、Kimi の独立プールは5週間です。1つのプラン上のモデルは1つのプール内の選択肢であり、合算はできません。',
     'method.offerTitle': 'オファー条件',
-    'method.offerBody': '信頼度とオファーの制限は料金ソースに基づいています。1つのプラン上のモデルはプールを共有します。GLM は既定で中間値シナリオです。 <button class="text-button" data-open-pricing>料金 &amp; 利用資格</button> <button class="text-button" data-open-glossary>用語集</button>',
+    'method.offerBody': '信頼度とオファーの制限は料金ソースに基づいています。1つのプラン上のモデルはプールを共有します。GLM は既定で中間値シナリオです。',
     'method.provenanceTitle': 'データの出所',
     'method.provenance': '料金 {date}：サブスクリプションの組み合わせ{subs}件、API参考値{apis}件、<a href="{commitUrl}" target="_blank" rel="noopener noreferrer">コミット {commit}</a>、取得日 {retrieved}。整合性：{integrity}。以前のリビジョン：{previous}。<br>AAインテリジェンス：v4.3.2 {v432date}（{v432count}バリアント）、v4.3 {v43date}（{v43count}）、v4.2 {v42date}（{v42count}）。旧バージョンのスナップショットも引き続き選択できます。',
     'method.integrityVerified': '読み込み時に SHA-256 で検証済み（{hash}…）',

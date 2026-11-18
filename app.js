@@ -255,8 +255,19 @@ function toast(text){
   const target=$('#modal').open?$('#modal-status'):$('#toast');
   target.textContent=text;target.hidden=false;toastTimer=setTimeout(()=>target.hidden=true,4500);
 }
-function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
-function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
+function modal(surface,title,html){$('#modal-status').hidden=true;$('#modal').dataset.dialog=surface;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
+function closeModal(){
+  $('#modal').close();
+  // A closed <details> keeps its children in the layout in Chromium, so a rect
+  // is not proof a control can take focus. Focus may only return to a control
+  // that is still reachable, and an opener inside the footer's Device
+  // disclosure hands the return to that disclosure's own summary.
+  const usable=el=>!!el?.isConnected&&!el.disabled&&el.getClientRects().length>0&&(el.tagName==='SUMMARY'||!el.closest('details:not([open])'));
+  const summary=lastFocus?.closest?.('.footer-device')?.querySelector('summary');
+  const chartFallback=plot?.byId.get(ix.selected)?.el||$('#chart-labels');
+  const target=[lastFocus,summary,lastFocusChart?chartFallback:$('#mobile-filter'),$('#mobile-filter')].find(usable);
+  target?.focus({preventScroll:true});
+}
 // Sticky app bar: the 52px row never changes height, so the only scroll signal
 // is the 1px bottom rule fading in. 0 at rest (and under 8px of scroll), ramps
 // to 1 over the next 24px. --bar-rule is read by styles.css only.
@@ -1089,7 +1100,7 @@ function showPoint(id){
   const p=rowFor(id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
   if(groups.length<2){showDetail(id);return;}
-  modal(t('chart.overlapEyebrow'),`<h2>${esc(tCount('chart.overlapTitle',groups.length,{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
+  modal('detail',t('chart.overlapEyebrow'),`<h2>${esc(tCount('chart.overlapTitle',groups.length,{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)} · ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
 }
 function showDetail(id){
   const p=rowFor(id);if(!p)return;
@@ -1097,7 +1108,7 @@ function showDetail(id){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const same=[...selection.rows,...(state.api?getApiRows():[])].filter(q=>q.id!==p.id&&costOf(q,state).toPrecision(7)===costOf(p,state).toPrecision(7)&&scoreOf(q,state)===sc);
   const conds=conditionsFor(p);
-  modal(p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${scoreLabel(binfo.kind).toUpperCase()}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<button class="button" data-watch="${esc(cid)}" data-watch-text="1" aria-pressed="${views.watching.includes(cid)}">${esc(t(views.watching.includes(cid)?'detail.removeWatch':'detail.addWatch'))}</button><a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
+  modal('detail',p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${scoreLabel(binfo.kind).toUpperCase()}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}">${esc(q.plan)} · ${esc(q.display)} ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
   renderDetailEvidence(cid);
 }
 // Adoption evidence for the detail modal comes from the pinned downloads pack
@@ -1135,16 +1146,21 @@ function exportCompare(){
 }
 function showCompare(){
   const ps=chosenRows();
-  if(!ps.length){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.none'))}</p>`);return;}
-  if(ps.length===1){modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${t('compare.one',{name:esc(ps[0].display),plan:esc(ps[0].plan)})}</p><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div>`);return;}
+  if(!ps.length){modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.none'))}</p>`);return;}
+  if(ps.length===1){modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${t('compare.one',{name:esc(ps[0].display),plan:esc(ps[0].plan)})}</p><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div>`);return;}
   const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const row=(title,fn,best)=>`<tr><td>${title}</td>${ps.map(p=>`<td class="${best?.(p)?'best-cell':''}">${fn(p)}</td>`).join('')}</tr>`;
-  modal(t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(confidenceLevelLabel(p.confidence)))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
+  modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?` · ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' · '+binfo.short,p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(confidenceLevelLabel(p.confidence)))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
 }
-function showMethod(){
+function showMethod(focus=''){
   const b432=meta.benchmarks?.['aa-intelligence-4.3.2'], b43=meta.benchmarks?.['aa-intelligence-4.3'], b42=meta.benchmarks?.['aa-intelligence-4.2'];
-  modal(t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p><div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:b432?.version||'4.3.2',datePart:b432?.date?esc(t('method.scoresDate',{date:b432.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.usageTitle'))}</h3><p>${esc(t('method.usageBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div><h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a> · <a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a> · <a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
+  // Prices & eligibility is a section of this dialog, not a second surface
+  // (plan v2 §8.7): the audit is methodology, so it reads with the formula.
+  const audit=pricingAuditFor(meta);
+  const pricingSection=`<section class="dialog-section" id="method-pricing" data-dialog-section="pricing"><h3>${esc(t('pricing.title'))}</h3><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h4>${esc(t('pricing.glmTitle'))}</h4><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h4>${esc(t('pricing.billingTitle'))}</h4><p>${esc(t('pricing.billingBody'))}</p><h4>${esc(t('pricing.otherTitle'))}</h4><p>${esc(t('pricing.otherBody'))}</p></section>`;
+  modal('methodology',t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p>${dialogNav(t('method.title'),[['pricing',t('pricing.title')]])}<div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:b432?.version||'4.3.2',datePart:b432?.date?esc(t('method.scoresDate',{date:b432.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.usageTitle'))}</h3><p>${esc(t('method.usageBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div>${pricingSection}<h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p class="source-links"><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a><a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a><a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
+  if(focus)jumpTo(focus);
 }
 async function refreshPricing(){
   // Keep the label and the button box constant during refresh: spin the icon
@@ -1209,9 +1225,10 @@ function activeFilterChips(){
   if(legendFilter)chips.push(`<button class="chip filter-chip segmented-item" data-clear-legend>${esc(t('filter.legend',{label:legendFilter.label}))} <span aria-hidden="true">×</span></button>`);
   return chips;
 }
-function showBudgets(){
-  modal(t('budget.title'),`<h2>${esc(t('budget.title'))}</h2><p>${esc(t('budget.intro'))}</p><form id="budget-form" class="budget-form" novalidate><span>${views.budgets.map((v,i)=>`<label>${esc(t('budget.presetN',{index:i+1}))}<input type="number" name="budget${i}" min="1" step="1" value="${v}" aria-label="${esc(t('budget.presetAria',{index:i+1}))}"></label>`).join('')}</span><div class="view-actions"><button class="button primary" type="submit">${esc(t('budget.save'))}</button><button type="button" class="button" id="reset-budgets">${esc(t('budget.defaults'))}</button></div><p class="view-status" id="budget-status" role="status"></p></form>`);
-}
+// Budget presets are stored inside the views record (views.js `budgets`), so
+// they are a section of the Views panel rather than a dialog of their own. The
+// old entry point survives as a jump into that section.
+function showBudgets(){return showViews('budgets');}
 let swRegistration=null;
 function offlineStatusText(){
   if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http'))return t('offline.unavailable');
@@ -1255,13 +1272,11 @@ async function clearOfflineData(){
   }catch{if(note)note.textContent=t('offline.clearFailed');}
   updateOfflineUI();
 }
-function showOffline(){
-  // The build revision makes "which release is this tab running?" answerable
-  // from the page itself — the same string the receipt records.
+// The build revision makes "which release is this tab running?" answerable
+// from the page itself — the same string the receipt records.
+function offlineSection(){
   const buildLine=meta?.commit?t('offline.build',{commit:meta.commit.slice(0,7)}):'';
-  modal(t('offline.title'),`<h2>${esc(t('offline.title'))}</h2><p id="offline-status">${esc(offlineStatusText())}</p><p>${esc(t('offline.body'))}</p>${buildLine?`<p class="view-status" id="offline-build">${esc(buildLine)}</p>`:''}<div class="view-actions"><button class="button primary" id="sw-update">${esc(t('offline.check'))}</button><button class="button danger" id="sw-clear">${esc(t('offline.clear'))}</button></div><p class="view-status" id="offline-note" role="status"></p>`);
-  if(!navigator.onLine){const note=$('#offline-note');if(note)note.textContent=t('offline.notOnline');}
-  updateOfflineUI();
+  return `<section class="dialog-section" id="device-offline" data-dialog-section="offline"><h3>${esc(t('offline.title'))}</h3><p id="offline-status">${esc(offlineStatusText())}</p><p>${esc(t('offline.body'))}</p>${buildLine?`<p class="view-status" id="offline-build">${esc(buildLine)}</p>`:''}<div class="view-actions"><button class="button primary" id="sw-update">${esc(t('offline.check'))}</button><button class="button danger" id="sw-clear">${esc(t('offline.clear'))}</button></div><p class="view-status" id="offline-note" role="status"></p></section>`;
 }
 function syncOnlineState(){
   const off=!navigator.onLine,refresh=$('#refresh');
@@ -1277,12 +1292,12 @@ function syncSectionResets(){
 }
 async function copyShareUrl(url,statusEl){
   try{await navigator.clipboard.writeText(url);if(statusEl)statusEl.textContent=t('toast.linkCopiedDevice');else toast(t('toast.viewLinkCopied'));return true;}
-  catch{if(statusEl)statusEl.innerHTML=`<input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`;else modal(t('share.modalTitle'),`<h2>${esc(t('share.modalHeading'))}</h2><p>${esc(t('share.modalBody'))}</p><input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`);$('#share-url')?.select();return false;}
+  catch{if(statusEl)statusEl.innerHTML=`<input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`;else modal('share',t('share.modalTitle'),`<h2>${esc(t('share.modalHeading'))}</h2><p>${esc(t('share.modalBody'))}</p><input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`);$('#share-url')?.select();return false;}
 }
 function share(){
   const url=location.href;
-  if(url.length>8000){modal(t('share.modalTitle'),`<h2>${esc(t('share.tooLargeTitle'))}</h2><p>${esc(t('share.tooLarge',{length:url.length}))}</p><div class="view-actions"><button class="button primary" id="share-export">${esc(t('share.exportView'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
-  if(views.watching.length||watchingView){modal(t('share.modalTitle'),`<h2>${esc(t('share.watchTitle'))}</h2><p>${esc(t('share.watchBody'))}</p><div class="view-actions"><button class="button primary" id="share-filters">${esc(t('share.copyFilters'))}</button><button class="button" id="share-watchlist">${esc(t('share.exportWatchlist'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
+  if(url.length>8000){modal('share',t('share.modalTitle'),`<h2>${esc(t('share.tooLargeTitle'))}</h2><p>${esc(t('share.tooLarge',{length:url.length}))}</p><div class="view-actions"><button class="button primary" id="share-export">${esc(t('share.exportView'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
+  if(views.watching.length||watchingView){modal('share',t('share.modalTitle'),`<h2>${esc(t('share.watchTitle'))}</h2><p>${esc(t('share.watchBody'))}</p><div class="view-actions"><button class="button primary" id="share-filters">${esc(t('share.copyFilters'))}</button><button class="button" id="share-watchlist">${esc(t('share.exportWatchlist'))}</button></div><p class="view-status" id="share-status" role="status"></p>`);return;}
   copyShareUrl(url,null);
 }
 function exportCSV(){downloadBlob(new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`);toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
@@ -1313,8 +1328,11 @@ function applyBuiltinView(id){
   barsLimit=5;apply(patch);closeModal();announceResults();
 }
 function persistViews(){try{views=saveStore(localStorage,views);return true;}catch{  toast(t('toast.viewsStored'));return false;}}
+// The ranking row's star is the watchlist's only control (plan v2 §8.8): the
+// header chip and the detail-dialog button that repeated it are gone, so the
+// list can no longer disagree with itself.
 function syncWatchUI(){
-  for(const b of $$('[data-watch]')){const on=views.watching.includes(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));if(b.dataset.watchText)b.textContent=on?t('row.watchRemoveTitle'):t('row.watchAddTitle');}
+  for(const b of $$('[data-watch]')){const on=views.watching.includes(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
 }
 // ---- Control system --------------------------------------------------------
 // One themed language for every control: a listbox that replaces each native
@@ -1824,10 +1842,11 @@ function builtinViewRow(view){
   const badge=view.watching?` <span class="count-badge" id="watch-count">${views.watching.length}</span>`:'';
   return `<div class="view-row"><button class="text-button view-apply" data-apply-builtin="${esc(view.id)}" aria-pressed="${active}">${esc(label)}${badge}</button></div>`;
 }
-function showViews(){
+function showViews(focus=''){
   const list=views.views.map(v=>`<div class="view-row"><div><button class="text-button" data-apply-view="${esc(v.id)}">${esc(v.name)}</button><small class="view-summary">${esc(viewSummary(v.filters))}</small></div><button class="icon-button" data-delete-view="${esc(v.id)}" aria-label="${esc(t('views.deleteAria',{name:v.name}))}">${icon('close')}</button></div>`).join('');
   const builtins=BUILTIN_VIEWS.filter(view=>view.id!=='watching'||views.watching.length).map(builtinViewRow).join('');
-  modal(t('views.title'),`<h2>${esc(t('views.title'))}</h2><p>${esc(t('views.intro'))}</p><div class="view-list view-list-builtin"><h3 class="view-list-head">${esc(t('views.builtinHeading'))}</h3>${builtins}</div><h3 class="view-list-head">${esc(t('views.savedHeading'))}</h3>${views.views.length?`<div class="view-list">${list}</div>`:`<p class="muted-note">${esc(t('views.empty'))}</p>`}<form id="save-view-form" class="view-save"><label for="view-name">${esc(t('views.nameLabel'))}</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="${esc(t('views.namePlaceholder'))}"><button class="button primary" type="submit">${esc(t('views.save'))}</button></span></form><div class="view-actions"><button class="button" id="export-views">${esc(t('views.export'))}</button><label class="button" for="import-views">${esc(t('views.import'))}<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">${esc(t('views.clearAll'))}</button></div><p class="view-status" id="view-status" role="status"></p>`);
+  modal('views',t('views.title'),`<h2>${esc(t('views.title'))}</h2><p>${esc(t('views.intro'))}</p><div class="view-list view-list-builtin"><h3 class="view-list-head">${esc(t('views.builtinHeading'))}</h3>${builtins}</div><h3 class="view-list-head">${esc(t('views.savedHeading'))}</h3>${views.views.length?`<div class="view-list">${list}</div>`:`<p class="muted-note">${esc(t('views.empty'))}</p>`}<form id="save-view-form" class="view-save"><label for="view-name">${esc(t('views.nameLabel'))}</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="${esc(t('views.namePlaceholder'))}"><button class="button primary" type="submit">${esc(t('views.save'))}</button></span></form><div class="view-actions"><button class="button" id="export-views">${esc(t('views.export'))}</button><label class="button" for="import-views">${esc(t('views.import'))}<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">${esc(t('views.clearAll'))}</button></div><p class="view-status" id="view-status" role="status"></p><section class="dialog-section" id="views-budgets" data-dialog-section="budgets"><h3>${esc(t('budget.title'))}</h3><p>${esc(t('budget.intro'))}</p><form id="budget-form" class="budget-form" novalidate><span>${views.budgets.map((v,i)=>`<label>${esc(t('budget.presetN',{index:i+1}))}<input type="number" name="budget${i}" min="1" step="1" value="${v}" aria-label="${esc(t('budget.presetAria',{index:i+1}))}"></label>`).join('')}</span><div class="view-actions"><button class="button primary" type="submit">${esc(t('budget.save'))}</button><button type="button" class="button" id="reset-budgets">${esc(t('budget.defaults'))}</button></div><p class="view-status" id="budget-status" role="status"></p></form></section>`);
+  if(focus)jumpTo(focus);
 }
 function exportViews(){
   const blob=new Blob([exportStore(views)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -1842,12 +1861,23 @@ function providerRateLine(m){
   const r=v=>`$${displayNumber(Number(v||0),{maximumFractionDigits:2})}/M`;
   return `${r(m.input)} in · ${r(m.output)} out${Number(m.cache)?` · ${r(m.cache)} cache`:''}`;
 }
-function showProviders(status=''){
-  providerDraft=null;
+function providersSection(status=''){
   const list=loadProviders(localStorage);
   const rows=list.map(p=>`<div class="view-row"><div><strong>${esc(p.name)}</strong><small class="view-summary">${p.models.length?esc(p.models.map(m=>`${m.name} (${providerRateLine(m)})`).join(' · ')):t('providers.noModels')}</small></div><span class="provider-row-actions"><button class="text-button" data-edit-provider="${esc(p.id)}">${esc(t('providers.edit'))}</button><button class="text-button" data-delete-provider="${esc(p.id)}">${esc(t('providers.delete'))}</button></span></div>`).join('');
-  modal(t('providers.title'),`<h2>${esc(t('providers.title'))}</h2><p>${esc(t('providers.intro'))}</p>${list.length?`<div class="view-list">${rows}</div>`:`<p class="muted-note">${esc(t('providers.empty'))}</p>`}<div class="view-actions"><button class="button primary" id="add-provider">${esc(t('providers.add'))}</button><button class="button" id="export-providers">${esc(t('providers.export'))}</button><label class="button" for="import-providers">${esc(t('providers.import'))}<input type="file" id="import-providers" accept=".json,application/json" hidden></label></div><p class="view-status" id="provider-status" role="status">${esc(status)}</p>`);
+  return `<section class="dialog-section" id="device-providers" data-dialog-section="providers"><h3>${esc(t('providers.title'))}</h3><p>${esc(t('providers.intro'))}</p>${list.length?`<div class="view-list">${rows}</div>`:`<p class="muted-note">${esc(t('providers.empty'))}</p>`}<div class="view-actions"><button class="button primary" id="add-provider">${esc(t('providers.add'))}</button><button class="button" id="export-providers">${esc(t('providers.export'))}</button><label class="button" for="import-providers">${esc(t('providers.import'))}<input type="file" id="import-providers" accept=".json,application/json" hidden></label></div><p class="view-status" id="provider-status" role="status">${esc(status)}</p></section>`;
 }
+// One Device panel for the two things the footer's Device menu already grouped:
+// the offline release and the browser-local custom providers. The old dialog
+// names stay as jump entry points.
+function showDevice(focus='',status=''){
+  providerDraft=null;
+  modal('device',t('footer.device'),`<h2>${esc(t('footer.device'))}</h2>${offlineSection()}${providersSection(status)}`);
+  if(!navigator.onLine){const note=$('#offline-note');if(note)note.textContent=t('offline.notOnline');}
+  updateOfflineUI();
+  if(focus)jumpTo(focus);
+}
+function showOffline(){return showDevice('offline');}
+function showProviders(status=''){return showDevice('providers',status);}
 function showProviderForm(id){
   const list=loadProviders(localStorage);
   const found=id?list.find(p=>p.id===id):null;
@@ -1859,7 +1889,7 @@ function showProviderForm(id){
 function renderProviderForm(status){
   const d=providerDraft;if(!d)return;
   const rows=d.models.map((m,i)=>`<div class="provider-model"><label>${esc(t('providers.model'))}<input value="${esc(m.name)}" data-model-field="name" data-model-index="${i}" maxlength="80" autocomplete="off" placeholder="${esc(t('providers.modelPlaceholder'))}"></label><label>${esc(t('providers.in'))}<input type="number" min="0" step="0.01" value="${esc(m.input)}" data-model-field="input" data-model-index="${i}" aria-label="${esc(t('providers.inAria',{index:i+1}))}"></label><label>${esc(t('providers.out'))}<input type="number" min="0" step="0.01" value="${esc(m.output)}" data-model-field="output" data-model-index="${i}" aria-label="${esc(t('providers.outAria',{index:i+1}))}"></label><label>${esc(t('providers.cache'))}<input type="number" min="0" step="0.01" value="${esc(m.cache)}" data-model-field="cache" data-model-index="${i}" aria-label="${esc(t('providers.cacheAria',{index:i+1}))}"></label><button type="button" class="icon-button" data-remove-model="${i}" aria-label="${esc(t('providers.removeRow',{index:i+1}))}">${icon('close')}</button></div>`).join('');
-  modal(t('providers.title'),`<h2>${esc(t(d.id?'providers.editTitle':'providers.addTitle'))}</h2><p>${esc(t('providers.formIntro'))}</p><form id="provider-form" class="provider-form" novalidate><label class="provider-name">${esc(t('providers.name'))}<input id="provider-name" maxlength="80" autocomplete="off" value="${esc(d.name)}" placeholder="${esc(t('providers.namePlaceholder'))}"></label><div class="provider-models">${rows}</div><div class="view-actions"><button class="button" type="button" id="add-model">${esc(t('providers.addModel'))}</button></div><div class="view-actions"><button class="button primary" type="submit">${esc(t('providers.save'))}</button><button class="button" type="button" data-open-providers>${esc(t('providers.back'))}</button></div><p class="view-status" id="provider-status" role="status">${status||''}</p></form>`);
+  modal('device',t('footer.device'),`<h2>${esc(t(d.id?'providers.editTitle':'providers.addTitle'))}</h2><p>${esc(t('providers.formIntro'))}</p><form id="provider-form" class="provider-form" novalidate><label class="provider-name">${esc(t('providers.name'))}<input id="provider-name" maxlength="80" autocomplete="off" value="${esc(d.name)}" placeholder="${esc(t('providers.namePlaceholder'))}"></label><div class="provider-models">${rows}</div><div class="view-actions"><button class="button" type="button" id="add-model">${esc(t('providers.addModel'))}</button></div><div class="view-actions"><button class="button primary" type="submit">${esc(t('providers.save'))}</button><button class="button" type="button" data-open-providers>${esc(t('providers.back'))}</button></div><p class="view-status" id="provider-status" role="status">${status||''}</p></form>`);
 }
 function harvestProviderForm(){
   const d=providerDraft;if(!d)return;
@@ -2002,7 +2032,6 @@ function bind(){
   $('#bars-collapse').onclick=e=>resizeBars(5,e.currentTarget);
   $('#prev').onclick=()=>{page--;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
   $('#next').onclick=()=>{page++;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
-  $('#views')?.addEventListener('click',showViews);
   $('#modal-content').addEventListener('submit',e=>{
     if(e.target.id==='budget-form'){
       e.preventDefault();
@@ -2046,14 +2075,13 @@ function bind(){
     const menu=$('#view-menu');if(menu?.open&&!menu.contains(e.target))menu.open=false;
     const device=$('#footer-device');if(device?.open&&!device.contains(e.target))device.open=false;
     const b=e.target.closest('button,a,circle');if(!b)return;
-    if(b.hasAttribute('data-open-method'))showMethod();
-    if(b.hasAttribute('data-open-data'))showData();
-    if(b.hasAttribute('data-open-pricing'))showPricing();
-    if(b.hasAttribute('data-open-downloads'))showDownloads();
-    if(b.hasAttribute('data-open-coverage'))showCoverage();
-    if(b.hasAttribute('data-open-glossary'))showGlossary();
-    if(b.hasAttribute('data-open-offline'))showOffline();
-    if(b.hasAttribute('data-open-providers'))showProviders();
+    // One delegated opener for every overlay entry point (plan v2 §8.12): the
+    // attribute suffix names a surface or a section, so index.html and app.js no
+    // longer carry parallel open handlers. A section already on screen is a jump
+    // (the merged panels stay open); otherwise the surface opens.
+    const openKey=Object.keys(b.dataset).find(key=>key==='open'||key.startsWith('open'));
+    const open=openKey?(openKey.length>4?openKey.slice(4).replace(/^./,c=>c.toLowerCase()):''):'';
+    if(open&&!jumpTo(open)&&OPENERS[open])OPENERS[open]();
     if(b.id==='sw-update')installOfflineUpdate();
     if(b.id==='sw-clear')clearOfflineData();
     if(b.dataset.applyBuiltin)applyBuiltinView(b.dataset.applyBuiltin);
@@ -2309,46 +2337,6 @@ function bindSummary(){
 
   document.addEventListener('error',e=>{if(e.target.matches?.('.provider-mark img')){const fallback=document.createElement('span');fallback.textContent=e.target.alt.slice(0,2);e.target.replaceWith(fallback);}},true);
 }
-function showCoverage(){
-  const models=[...new Map(all.map(p=>[p.model,p])).values()];
-  const b=normalizeBenchmark(state.benchmark);
-  const matched=models.filter(p=>scoreOf(p,{benchmark:b})!=null).length;
-  const binfo=benchmarkInfo(meta,b);
-  // Mapping references: every (point, board) pair with a reviewed mapping —
-  // the same rows the generated benchmark-points.csv carries.
-  const mappingCount=all.reduce((n,p)=>n+Object.values(BOARD_BENCHMARKS).filter(cfg=>p[cfg.field+'Match']&&p[cfg.field+'Match']!=='unmatched').length,0);
-  const standalone=location.protocol==='file:';
-  modal(t('coverage.title'),`<h2>${esc(t('coverage.heading',{matched,total:models.length}))}</h2><p>${esc(t('coverage.blurb',{label:binfo.label,datePart:binfo.date?t('coverage.datePart',{date:binfo.date}):''}))}</p><div class="coverage-list">${models.map(p=>{const sc=scoreOf(p,{benchmark:b});return `<div><button class="text-button" data-detail="${esc(p.id)}">${esc(p.display)}</button><strong>${sc==null?'—':(matchOf(p,{benchmark:b})==='alias'?'≈':'')+sc+(estimatedOf(p,{benchmark:b})?'*':'')}</strong><small>${esc(sc==null?noteOf(p,{benchmark:b}):variantOf(p,{benchmark:b}))}</small></div>`;}).join('')}</div><p><a href="/data/aa-catalogue.json" download>${esc(t('coverage.catalogue501'))}</a> · <a href="/data/aa-catalogue-v5.0.json" download>${esc(t('coverage.catalogue5'))}</a> · <a href="/data/aa-catalogue-v4.3.2.json" download>${esc(t('coverage.catalogue432'))}</a> · <a href="/data/aa-catalogue-v4.3.json" download>${esc(t('coverage.catalogue43'))}</a> · <a href="/data/aa-catalogue-v4.2.json" download>${esc(t('coverage.catalogue42'))}</a> · ${standalone?esc(t('coverage.mappingHosted',{count:mappingCount})):`<a href="/data/downloads/benchmark-points.csv" download>${esc(t('coverage.mapping',{count:mappingCount}))}</a>`}</p>`);
-}
-// Glossary terms resolve through the dictionary at open time so a language
-// switch inside an open dialog never shows a stale locale.
-function TERMS(){return Object.fromEntries(['effective','score','allowance','frontier','confidence','workload'].map(key=>[key,{title:t('term.'+key+'.title'),body:t('term.'+key+'.body')}]));}
-function showGlossary(){modal(t('footer.glossary'),`<h2>${esc(t('footer.glossary'))}</h2><div class="method-grid">${Object.entries(TERMS()).map(([key,entry])=>`<div class="method-box"><h3>${esc(entry.title)}</h3><p>${esc(entry.body)}</p></div>`).join('')}</div>`);}
-// One Data dialog for every data surface the footer used to list separately
-// (plan v2 §8.6): the download pack, score coverage, the two upstream sources,
-// the pricing/eligibility audit, the glossary and the CSV export. Every row
-// reuses the label its own dialog already carries, and each row keeps its
-// existing handler, so nothing here is a second implementation.
-function showData(){
-  const standalone=location.protocol==='file:';
-  const row=(attrs,label,extra='')=>`<button class="download-row" type="button" ${attrs}><span class="download-file">${esc(label)}</span>${extra}</button>`;
-  const link=(href,label)=>`<a class="download-row" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="download-file">${esc(label)} ${icon('arrow','mini')}</span></a>`;
-  modal(t('footer.data'),`<h2>${esc(t('footer.data'))}</h2><div class="download-list">${row('data-open-downloads',t('footer.downloads'))}${row('data-open-coverage',t('footer.coverage'))}${standalone?'':link(SOURCE_REPO,t('footer.openData'))+link(meta?.aaUrl||'https://artificialanalysis.ai/leaderboards/models',t('footer.aa'))}${row('data-open-pricing',t('pricing.title'))}${row('data-open-glossary',t('footer.glossary'))}${row(`id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"`,t('footer.csv'))}</div>`);
-}
-function showPricing(){
-  const audit=pricingAuditFor(meta);
-  modal(t('pricing.title'),`<h2>${esc(t('pricing.heading'))}</h2><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h3>${esc(t('pricing.glmTitle'))}</h3><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h3>${esc(t('pricing.billingTitle'))}</h3><p>${esc(t('pricing.billingBody'))}</p><h3>${esc(t('pricing.otherTitle'))}</h3><p>${esc(t('pricing.otherBody'))}</p>`);
-}
-// The pinned generated downloads pack. Generated by scripts/generate-downloads.mjs
-// from the same bundle this page reads, so a download always matches the loaded
-// snapshot; the release byte-compares the pack before it ships. The standalone
-// file:// edition has no origin to serve these files and degrades to pointers.
-const DOWNLOAD_PACK=[
-  {file:'points.csv',label:'points.csv',desc:'downloads.descPoints'},
-  {file:'benchmark-points.csv',label:'benchmark-points.csv',desc:'downloads.descBenchmark'},
-  {file:'benchmark-configurations.csv',label:'benchmark-configurations.csv',desc:'downloads.descConfigs'},
-  {file:'adopted.json',label:'adopted.json',desc:'downloads.descAdopted'},
-];
 // Chart export: the live scatter is serialized with its computed paint styles
 // inlined (CSS classes do not travel with a saved file), then optionally
 // rasterized through a canvas for PNG. Works in the standalone edition too.
@@ -2389,7 +2377,52 @@ async function exportChart(format){
   }catch{toast(t('toast.chartRaster'));}
   finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
 }
-function showDownloads(){
+// ---- Overlay surfaces -------------------------------------------------------
+// Eight dialog surfaces, down from twelve (plan v2 §8). Merging is content
+// merging, never a launcher: the download pack, score coverage and the two
+// upstream sources are sections of one Data panel; prices and eligibility are
+// a section of Methodology; the six definitions have exactly one home; budgets
+// sit with the views record they are stored in; offline data and custom
+// providers share the Device panel the footer already groups them under. Every
+// old entry point survives as a jump into its section, and `#export` stays the
+// CSV control three suites and the standalone build depend on.
+function jumpTo(name){
+  // A closed dialog keeps its last content, so a section is only a jump target
+  // while the panel that renders it is actually open.
+  const target=$('#modal').open?$(`#modal [data-dialog-section="${name}"]`):null;
+  if(!target)return false;
+  target.scrollIntoView({block:'start'});
+  if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+  return true;
+}
+// A jump strip is how one panel keeps four former dialogs reachable without a
+// second surface behind a button.
+function dialogNav(label,items){
+  return `<div class="dialog-nav" role="group" aria-label="${esc(label)}">${items.map(([name,text])=>`<button class="dialog-nav-item" type="button" data-open-${name}>${esc(text)}</button>`).join('')}</div>`;
+}
+function coverageSection(){
+  const models=[...new Map(all.map(p=>[p.model,p])).values()];
+  const b=normalizeBenchmark(state.benchmark);
+  const matched=models.filter(p=>scoreOf(p,{benchmark:b})!=null).length;
+  const binfo=benchmarkInfo(meta,b);
+  // Mapping references: every (point, board) pair with a reviewed mapping —
+  // the same rows the generated benchmark-points.csv carries.
+  const mappingCount=all.reduce((n,p)=>n+Object.values(BOARD_BENCHMARKS).filter(cfg=>p[cfg.field+'Match']&&p[cfg.field+'Match']!=='unmatched').length,0);
+  const standalone=location.protocol==='file:';
+  return `<section class="dialog-section" id="data-coverage" data-dialog-section="coverage"><h3>${esc(t('coverage.heading',{matched,total:models.length}))}</h3><p>${esc(t('coverage.blurb',{label:binfo.label,datePart:binfo.date?t('coverage.datePart',{date:binfo.date}):''}))}</p><div class="coverage-list">${models.map(p=>{const sc=scoreOf(p,{benchmark:b});return `<div><button class="text-button" data-detail="${esc(p.id)}">${esc(p.display)}</button><strong>${sc==null?'—':(matchOf(p,{benchmark:b})==='alias'?'≈':'')+sc+(estimatedOf(p,{benchmark:b})?'*':'')}</strong><small>${esc(sc==null?noteOf(p,{benchmark:b}):variantOf(p,{benchmark:b}))}</small></div>`;}).join('')}</div><p class="coverage-links"><a href="/data/aa-catalogue.json" download>${esc(t('coverage.catalogue501'))}</a> <a href="/data/aa-catalogue-v5.0.json" download>${esc(t('coverage.catalogue5'))}</a> <a href="/data/aa-catalogue-v4.3.2.json" download>${esc(t('coverage.catalogue432'))}</a> <a href="/data/aa-catalogue-v4.3.json" download>${esc(t('coverage.catalogue43'))}</a> <a href="/data/aa-catalogue-v4.2.json" download>${esc(t('coverage.catalogue42'))}</a> ${standalone?esc(t('coverage.mappingHosted',{count:mappingCount})):`<a href="/data/downloads/benchmark-points.csv" download>${esc(t('coverage.mapping',{count:mappingCount}))}</a>`}</p></section>`;
+}
+// The pinned generated downloads pack. Generated by scripts/generate-downloads.mjs
+// from the same bundle this page reads, so a download always matches the loaded
+// snapshot; the release byte-compares the pack before it ships. The standalone
+// file:// edition has no origin to serve these files and degrades to pointers.
+const DOWNLOAD_PACK=[
+  {file:'points.csv',label:'points.csv',desc:'downloads.descPoints'},
+  {file:'benchmark-points.csv',label:'benchmark-points.csv',desc:'downloads.descBenchmark'},
+  {file:'benchmark-configurations.csv',label:'benchmark-configurations.csv',desc:'downloads.descConfigs'},
+  {file:'adopted.json',label:'adopted.json',desc:'downloads.descAdopted'},
+];
+function downloadsSection(){
   const standalone=location.protocol==='file:';
   const rows=DOWNLOAD_PACK.map(item=>standalone
     ?`<div class="download-row"><span class="download-file">${esc(item.label)}</span><small>${esc(t(item.desc))}</small></div>`
@@ -2397,9 +2430,44 @@ function showDownloads(){
   const revision=meta?.commit?`${esc(meta.commit.slice(0,7))}`:'unknown';
   const provenance=meta?.commit?t('downloads.provenance',{revision,date:esc(meta.pricingDate)}):t('downloads.provenanceBare');
   const offlineNote=!standalone&&!navigator.onLine?t('downloads.offlineNote'):'';
-  modal(t('downloads.title'),`<h2>${esc(t('downloads.heading'))}</h2><p>${provenance}</p><div class="download-list">${rows}</div><h3>${esc(t('downloads.chartHeading'))}</h3><p class="muted-note">${esc(t('downloads.chartNote'))}</p><div class="download-actions"><button class="button" type="button" id="chart-export-png">${esc(t('downloads.chartPng'))}</button><button class="button" type="button" id="chart-export-svg">${esc(t('downloads.chartSvg'))}</button></div>${standalone?`<p class="muted-note">${t('downloads.standaloneNote',{repo:SOURCE_REPO,revision})}</p>`:`<p class="muted-note">${esc(offlineNote)}${t('downloads.hostedNote',{repo:SOURCE_REPO,revision})}</p>`}`);
+  return `<section class="dialog-section" id="data-downloads" data-dialog-section="downloads"><h3>${esc(t('downloads.heading'))}</h3><p>${provenance}</p><div class="download-list">${rows}</div><h4>${esc(t('downloads.chartHeading'))}</h4><p class="muted-note">${esc(t('downloads.chartNote'))}</p><div class="download-actions"><button class="button" type="button" id="chart-export-png">${esc(t('downloads.chartPng'))}</button><button class="button" type="button" id="chart-export-svg">${esc(t('downloads.chartSvg'))}</button></div>${standalone?`<p class="muted-note">${t('downloads.standaloneNote',{repo:SOURCE_REPO,revision})}</p>`:`<p class="muted-note">${esc(offlineNote)}</p>`}</section>`;
 }
-
+function sourcesSection(){
+  const standalone=location.protocol==='file:';
+  return `<section class="dialog-section" id="data-sources" data-dialog-section="sources"><h3>${esc(t('footer.sources'))}</h3>${standalone?'':`<p class="download-list"><a class="download-row" href="${esc(SOURCE_REPO)}" target="_blank" rel="noopener noreferrer"><span class="download-file">${esc(t('footer.openData'))} ${icon('arrow','mini')}</span></a><a class="download-row" href="${esc(meta?.aaUrl||'https://artificialanalysis.ai/leaderboards/models')}" target="_blank" rel="noopener noreferrer"><span class="download-file">${esc(t('footer.aa'))} ${icon('arrow','mini')}</span></a></p>`}<p>${esc(t('method.apiNote'))}</p><p><a href="${SOURCE_REPO}/blob/${esc(meta?.commit||'')}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p></section>`;
+}
+// Entry-point registry for the delegated `data-open-*` handler. Each value is
+// the surface (or, for a merged panel, the section) that name has always meant.
+const OPENERS={
+  method:()=>showMethod(),
+  data:()=>showData(),
+  pricing:()=>showPricing(),
+  downloads:()=>showDownloads(),
+  coverage:()=>showCoverage(),
+  glossary:()=>showGlossary(),
+  offline:()=>showOffline(),
+  providers:()=>showProviders(),
+  budgets:()=>showBudgets(),
+  views:()=>showViews(),
+};
+function showData(focus=''){
+  modal('data',t('footer.data'),`<h2>${esc(t('footer.data'))}</h2>${dialogNav(t('footer.data'),[['downloads',t('footer.downloads')],['coverage',t('footer.coverage')],['sources',t('footer.sources')]])}<div class="download-list"><button class="download-row" type="button" id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"><span class="download-file">${esc(t('footer.csv'))}</span><small>${esc(t('footer.csvTitle'))}</small></button></div>${downloadsSection()}${coverageSection()}${sourcesSection()}`);
+  if(focus)jumpTo(focus);
+}
+// Named entry points are kept: they are the old dialogs' public names, and each
+// one now lands on its section of the merged panel instead of a surface of its
+// own. Nothing that called them before has to change.
+function showDownloads(){return showData('downloads');}
+function showCoverage(){return showData('coverage');}
+function showPricing(){return showMethod('pricing');}
+// Glossary terms resolve through the dictionary at open time so a language
+// switch inside an open dialog never shows a stale locale. This is the only
+// definition surface: the header `?` and the round badges are gone, and the
+// methodology prose links here rather than repeating a term.
+function TERMS(){return Object.fromEntries(['effective','score','allowance','frontier','confidence','workload'].map(key=>[key,{title:t('term.'+key+'.title'),body:t('term.'+key+'.body')}]));}
+function showGlossary(){
+  modal('glossary',t('footer.glossary'),`<h2>${esc(t('footer.glossary'))}</h2><div class="method-grid">${Object.entries(TERMS()).map(([key,entry])=>`<div class="method-box" data-term="${esc(key)}"><h3>${esc(entry.title)}</h3><p>${esc(entry.body)}</p></div>`).join('')}</div>`);
+}
 // Floating statistics card: a PiP-style overlay on 4:3-or-wider viewports.
 // Drags carry momentum with elastic edges; releasing with at least 24px of the
 // card past a side edge docks it into a chevron tab. Position and dock state

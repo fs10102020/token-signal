@@ -446,7 +446,7 @@ registerLocale('id', {
     'method.floorTitle': 'Batas bawah penggunaan jenuh',
     'method.floorBody': 'Biaya efektif adalah batas bawah harga: biaya bulanan dibagi seluruh kuota yang dapat digunakan, sehingga setiap paket dibandingkan seolah kuotanya habis pada penggunaan yang dipilih. Semua jenis token dihitung; sebagian besar bulan adalah empat minggu, kumpulan independen Kimi adalah lima minggu, dan model dalam satu paket adalah alternatif dalam satu kumpulan, bukan penjumlahan.',
     'method.offerTitle': 'Ketentuan penawaran',
-    'method.offerBody': 'Tingkat kepercayaan dan pembatasan penawaran berasal dari sumber harga. Model dalam satu paket berbagi satu kumpulan. GLM memakai skenario titik tengah secara bawaan. <button class="text-button" data-open-pricing>Harga &amp; kelayakan</button> <button class="text-button" data-open-glossary>Glosarium</button>',
+    'method.offerBody': 'Tingkat kepercayaan dan pembatasan penawaran berasal dari sumber harga. Model dalam satu paket berbagi satu kumpulan. GLM memakai skenario titik tengah secara bawaan.',
     'method.provenanceTitle': 'Asal data',
     'method.provenance': 'Harga {date}: {subs} kombinasi langganan, {apis} referensi API, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, diambil {retrieved}. Integritas: {integrity}. Revisi sebelumnya: {previous}.<br>Kecerdasan AA: v4.3.2 {v432date} ({v432count} varian); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Snapshot Kecerdasan dan Coding yang lebih lama tetap dapat dipilih.',
     'method.integrityVerified': 'Terverifikasi SHA-256 saat dimuat ({hash}…)',

@@ -446,7 +446,7 @@ registerLocale('pt-BR', {
     'method.floorTitle': 'Piso de uso saturado',
     'method.floorBody': 'O custo efetivo é um piso de preço: a taxa mensal dividida pela cota utilizável total, de modo que todo plano é comparado como se sua cota fosse esgotada no uso selecionado. Todos os tipos de token contam; a maioria dos meses tem quatro semanas, o pool independente do Kimi tem cinco semanas, e modelos em um mesmo plano são alternativas dentro de um pool, não somáveis.',
     'method.offerTitle': 'Termos da oferta',
-    'method.offerBody': 'Confiança e restrições de oferta vêm da fonte de preços. Modelos em um mesmo plano compartilham um pool. O GLM usa o cenário de ponto médio como padrão. <button class="text-button" data-open-pricing>Preços &amp; elegibilidade</button> <button class="text-button" data-open-glossary>Glossário</button>',
+    'method.offerBody': 'Confiança e restrições de oferta vêm da fonte de preços. Modelos em um mesmo plano compartilham um pool. O GLM usa o cenário de ponto médio como padrão.',
     'method.provenanceTitle': 'Proveniência dos dados',
     'method.provenance': 'Preços {date}: {subs} combinações de assinatura, {apis} referências de API, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, recuperado em {retrieved}. Integridade: {integrity}. Revisão anterior: {previous}.<br>AA Intelligence: v4.3.2 {v432date} ({v432count} variantes); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Snapshots mais antigos de Intelligence e Coding continuam selecionáveis.',
     'method.integrityVerified': 'SHA-256 verificado no carregamento ({hash}…)',

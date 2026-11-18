@@ -727,6 +727,19 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 72%, transparent
 #modal-content>p { color: var(--ink-muted); font-size: 13px; margin: 12px 0; line-height: 1.75; }
 #modal-content>p, .detail-note p { max-inline-size: 60ch; }
 #modal-content h3 { margin: 22px 0 10px; }
+/* Merged panels (plan v2 §8): a former dialog is a labelled section separated by
+   a rule, not a card. Sections keep the panel's own type scale so eight surfaces
+   still read as one document, and the section list is the only chrome. */
+.dialog-section { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--rule); scroll-margin-top: 8px; }
+.dialog-section:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.dialog-section>h3:first-child { margin-top: 0; }
+.dialog-section h4 { font-size: 12px; font-weight: 620; color: var(--ink); margin: 16px 0 6px; }
+.dialog-section>p, .dialog-section>.muted-note { font-size: 12px; color: var(--ink-muted); line-height: 1.8; margin: 8px 0; max-inline-size: 60ch; }
+.dialog-nav { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 18px; padding: 2px; border: 1px solid var(--control-line); border-radius: var(--radius-control); background: var(--surface-2); }
+.dialog-nav-item { flex: 1 1 auto; min-height: var(--control); padding: 2px 10px; background: none; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--ink-muted); font-size: 11px; }
+.dialog-nav-item:hover { color: var(--ink); border-color: var(--control-line); }
+.coverage-links, .source-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.coverage-links a { font-size: 12px; }
 #modal-content a { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
 .formula { background: var(--tint); border: 1px solid var(--rule); border-radius: var(--radius-control); padding: 16px; margin: 18px 0; font-family: var(--display); font-size: 12px; line-height: 1.8; font-weight: 400; overflow-wrap: anywhere; }
 .method-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }

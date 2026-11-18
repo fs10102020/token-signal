@@ -446,7 +446,7 @@ registerLocale('ur', {
     'method.floorTitle': 'مکمل استعمال کی نچلی حد',
     'method.floorBody': 'مؤثر لاگت ایک نچلی قیمت کی حد ہے: ماہانہ فیس کو پورے قابلِ استعمال کوٹے پر تقسیم کیا جاتا ہے، اس لیے ہر پلان کا موازنہ اس طرح ہوتا ہے جیسے منتخب استعمال پر اس کا کوٹہ ختم ہو گیا ہو۔ تمام ٹوکن اقسام شمار ہوتی ہیں؛ زیادہ تر مہینے چار ہفتوں کے ہیں، Kimi کا الگ پول پانچ ہفتوں کا ہے، اور ایک پلان کے ماڈلز ایک ہی پول میں متبادل ہیں، جمع ہونے والے نہیں۔',
     'method.offerTitle': 'آفر کی شرائط',
-    'method.offerBody': 'اعتماد کی سطح اور آفر کی پابندیاں قیمتوں کے ماخذ سے آتی ہیں۔ ایک پلان کے ماڈلز ایک پول شیئر کرتے ہیں۔ GLM ڈیفالٹ میں درمیانی منظرنامہ استعمال کرتا ہے۔ <button class="text-button" data-open-pricing>قیمتیں &amp; اہلیت</button> <button class="text-button" data-open-glossary>اصطلاحات</button>',
+    'method.offerBody': 'اعتماد کی سطح اور آفر کی پابندیاں قیمتوں کے ماخذ سے آتی ہیں۔ ایک پلان کے ماڈلز ایک پول شیئر کرتے ہیں۔ GLM ڈیفالٹ میں درمیانی منظرنامہ استعمال کرتا ہے۔',
     'method.provenanceTitle': 'ڈیٹا کا ماخذ',
     'method.provenance': 'قیمتیں {date}: {subs} سبسکرپشن کمبینیشنز، {apis} API حوالہ جات، <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">کمیٹ {commit}</a>، حاصل کردہ {retrieved}۔ انٹیگریٹی: {integrity}۔ پچھلا ریویژن: {previous}۔<br>AA Intelligence: v4.3.2 {v432date} ({v432count} ویریئنٹس)؛ v4.3 {v43date} ({v43count})؛ v4.2 {v42date} ({v42count})۔ پرانے Intelligence اور Coding اسنیپ شاٹس منتخب کرنے کے قابل رہتے ہیں۔',
     'method.integrityVerified': 'لوڈ کے وقت SHA-256 سے تصدیق شدہ ({hash}…)',

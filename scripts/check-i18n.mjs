@@ -137,7 +137,7 @@ try{
   await check('zh mode renders Chinese on every surface with 亿/万 token units',async p=>{
     await zh(p);await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
     assert.equal(await p.locator('.ranking-heading h2').textContent(),'排行');
-    assert.equal(await p.locator('.efficiency-panel h2').textContent(),'Token 额度');
+    assert.equal(await p.locator('.efficiency-panel h2').textContent(),messages['zh-CN']['allowance.title']);
     assert.ok((await p.locator('#chart-title').textContent()).includes('与成本'),'chart title zh');
     assert.equal(await p.locator('.fee-band').first().textContent(),'全部费用');
     assert.ok(hasCJK(await p.locator('.site-footer').textContent()),'footer zh');
@@ -164,9 +164,10 @@ try{
     await p.locator('#modal').waitFor({state:'visible'});
     assert.ok(hasCJK(await p.locator('#modal-content h2').textContent()),'methodology dialog zh');
     await p.keyboard.press('Escape');
-    await p.locator('.ranking-table .term[data-term="effective"]').first().click();
+    await p.locator('footer [data-open-glossary]').click();
     await p.locator('#modal').waitFor({state:'visible'});
-    assert.ok(hasCJK(await p.locator('#modal-content h2').textContent()),'term dialog zh');
+    assert.ok(hasCJK(await p.locator('#modal-content h2').textContent()),'glossary dialog zh');
+    assert.ok(hasCJK(await p.locator('#modal-content .method-box h3').first().textContent()),'glossary terms zh');
     await p.keyboard.press('Escape');
     // Empty state follows the locale.
     await p.goto(`${base}?lang=zh-CN&priceMin=59999`);await p.waitForSelector('#empty-state:not([hidden])');

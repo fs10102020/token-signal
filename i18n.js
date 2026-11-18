@@ -726,7 +726,7 @@ export const messages = {
     'method.floorTitle': 'Saturated-use floor',
     'method.floorBody': 'Effective cost is a price floor: the monthly fee divided by the full usable allowance, so every plan is compared as if its allowance is exhausted at the selected usage. All token types count; most months are four weeks, Kimi\'s independent pool is five weeks, and models on one plan are alternatives within one pool, not additive.',
     'method.offerTitle': 'Offer terms',
-    'method.offerBody': 'Confidence and offer restrictions come from the pricing source. Models on one plan share a pool. GLM defaults to the midpoint scenario. <button class="text-button" data-open-pricing>Prices &amp; eligibility</button> <button class="text-button" data-open-glossary>Glossary</button>',
+    'method.offerBody': 'Confidence and offer restrictions come from the pricing source. Models on one plan share a pool. GLM defaults to the midpoint scenario.',
     'method.provenanceTitle': 'Data provenance',
     'method.provenance': 'Pricing {date}: {subs} subscription combinations, {apis} API references, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, retrieved {retrieved}. Integrity: {integrity}. Previous revision: {previous}.<br>AA Intelligence: v4.3.2 {v432date} ({v432count} variants); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Older Intelligence and Coding snapshots remain selectable.',
     'method.integrityVerified': 'SHA-256 verified at load ({hash}…)',

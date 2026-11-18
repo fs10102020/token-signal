@@ -297,22 +297,78 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   const [two]=await Promise.all([p.waitForEvent('download'),p.locator('#compare-export').click()]);
   assert.equal(fs.readFileSync(await two.path(),'utf8').trim().split('\r\n').length,3);
   await p.keyboard.press('Escape');await p.locator('#clear-compare').click();
-  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-glossary]').click();
-  await expect(p.locator('#modal-content')).toContainText('Effective cost');
-  await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
-  await p.keyboard.press('Escape');
+  // One glossary: the footer link is the only entry point left, and it carries
+  // every term the round '?' badges and the old term popup used to open.
   await p.locator('footer [data-open-glossary]').click();
-  await expect(p.locator('#modal-content h2')).toHaveText('Effective cost');
-  await p.locator('#modal-content [data-open-glossary]').click();
   await expect(p.locator('#modal-content h2')).toHaveText('Glossary');
-  // The glossary is the one definition surface now that the round '?' badges
-  // are gone, so it has to carry every term they used to open.
   await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
   for(const term of ['Effective cost','Intelligence or coding score','Monthly allowance','Frontier option','Allowance confidence','Workload basis'])
     await expect(p.locator('#modal-content .method-box h3',{hasText:term}).first()).toBeVisible();
+  // The duplicate entries went with the duplicate surfaces: Data no longer
+  // lists a Glossary row, and the glossary does not open a second glossary.
+  await p.keyboard.press('Escape');
+  await p.locator('[data-open-data]').click();
+  assert.equal(await p.locator('#modal-content [data-open-glossary]').count(),0,'the Data panel carries no second glossary entry');
+  await p.keyboard.press('Escape');
+  await p.locator('footer [data-open-glossary]').click();
+  assert.equal(await p.locator('#modal-content [data-open-glossary]').count(),0,'the glossary is not nested in itself');
   await p.keyboard.press('Escape');
   assert.equal(await p.locator('.ranking-heading .term,.ranking-table .term').count(),0,'no round term badge survives in the ranking');
   ok('Comparison states export CSV and the glossary opens every definition');
+  {
+    // Eight dialog surfaces, down from twelve (plan v2 §8). Every entry point is
+    // walked and the set of surfaces it lands on must be exactly these eight;
+    // merging is content merging, so each former dialog still has to be
+    // reachable from the page's own controls.
+    const EXPECTED=['compare','data','detail','device','glossary','methodology','share','views'];
+    const surfaces=new Map(),sectionJumps=[];
+    const enter=async(label,open,land)=>{
+      await open();
+      await p.waitForFunction(()=>document.querySelector('#modal').open);
+      const name=await p.locator('#modal').getAttribute('data-dialog');
+      surfaces.set(name,(surfaces.get(name)||0)+1);
+      assert.ok(EXPECTED.includes(name),`${label} landed on unknown surface ${name}`);
+      assert.equal(await p.evaluate(()=>document.querySelectorAll('dialog').length),1,'one dialog element serves every surface');
+      const dupes=await p.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});
+      assert.deepEqual(dupes,[],`duplicate ids inside ${name}`);
+      for(const landing of [].concat(land))assert.equal(await p.locator(landing).count()>0,true,`${label} lost ${landing}`);
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(()=>!document.querySelector('#modal').open);
+    };
+    // Footer: Methodology (with eligibility), Data (downloads, coverage, sources,
+    // CSV) and Glossary. Device: offline data and my providers in one panel.
+    await enter('methodology',()=>p.locator('footer [data-open-method]').click(),['.method-grid','#method-pricing']);
+    await enter('data',()=>p.locator('footer [data-open-data]').click(),['#data-downloads','#data-coverage','#data-sources','#export']);
+    await enter('glossary',()=>p.locator('footer [data-open-glossary]').click(),['.method-box[data-term]']);
+    await p.locator('#footer-device>summary').click();
+    await enter('device/offline',()=>p.locator('#footer-device [data-open-offline]').click(),['#offline-status','#add-provider']);
+    await p.locator('#footer-device>summary').click();
+    await enter('device/providers',()=>p.locator('#footer-device [data-open-providers]').click(),['#add-provider','#export-providers']);
+    await enter('views',()=>p.locator('#views').click(),['#budget-form','[data-apply-builtin]','#export-views']);
+    await enter('detail',()=>p.locator('#ranking-body .model-link').first().click(),['.detail-grid']);
+    await p.locator('.compare-checkbox').nth(0).check();await p.locator('.compare-checkbox').nth(1).check();
+    await enter('compare',()=>p.locator('#open-compare').click(),['.compare-table']);
+    await p.locator('#clear-compare').click();
+    // Share is a fourth tool that only opens when a link or a watchlist needs
+    // explaining; drive it through the clipboard-denied fallback.
+    await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('Denied')}});
+    await enter('share',()=>p.locator('#share').click(),['#share-url']);
+    assert.deepEqual([...surfaces.keys()].sort(),EXPECTED,'the eight surfaces are exactly the eight dialogs');
+    // Section jumps inside a merged panel must not spawn a second surface.
+    for(const [name,selector] of [['downloads','footer [data-open-data]'],['coverage','footer [data-open-data]']]){
+      await p.locator(selector).click();
+      await p.locator(`#modal [data-open-${name}]`).click();
+      sectionJumps.push(await p.locator('#modal').getAttribute('data-dialog'));
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(()=>!document.querySelector('#modal').open);
+    }
+    await p.locator('footer [data-open-method]').click();
+    await p.locator('#modal [data-open-pricing]').click();
+    sectionJumps.push(await p.locator('#modal').getAttribute('data-dialog'));
+    await p.keyboard.press('Escape');
+    assert.deepEqual(sectionJumps,['data','data','methodology'],'a section jump stays in its own panel');
+    ok('Twelve dialogs are eight surfaces, every former function still reachable, no duplicate ids');
+  }
 {
   // Print output is a first-class light-paper surface: dark-theme tokens must
   // reset to ink on paper, @page must carry margins, and paper width must not
@@ -447,11 +503,13 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
  }
 }ok('320–1440px: no page overflow, visible appearance, chip-scale toolbar, nav breakpoint, filter disclosure');
 await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.screenshot({path:out+'/zoom-text.png',fullPage:true});await p.evaluate(()=>document.documentElement.style.fontSize='');ok('200% text setting and zoom-equivalent narrow viewport');
-// Catalogue and mapping downloads live in Score coverage and must stay reachable at every breakpoint.
+// Catalogue and mapping downloads live in the Data panel's Score coverage
+// section and must stay reachable at every breakpoint. Scoped to the section:
+// the merged panel also carries the four-file download pack in that DOM.
 for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
-  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
-  const links=p.locator('#modal a[download]');
+  await p.locator('[data-open-data]').click();await p.locator('#modal [data-dialog-section="coverage"]').scrollIntoViewIfNeeded();
+  const links=p.locator('#modal [data-dialog-section="coverage"] a[download]');
   // Five catalogue extracts (v5.0.1, v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
   assert.equal(await links.count(),6,'coverage downloads missing at '+width+'px');
   for(let i=0;i<5;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
@@ -485,7 +543,8 @@ const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[r
     if(value!==allowance)marked++;
   }
   assert.ok(marked>0,`the pinned fixture must include mapping/allowance disagreements (${marked})`);
-  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-glossary]').click();
+  // The † mark is documented in the one glossary, reached from the footer.
+  await p.locator('footer [data-open-glossary]').click();
   await expect(p.locator('#modal-content')).toContainText('score-mapping confidence');
   await expect(p.locator('#modal-content')).toContainText('†');
   await p.keyboard.press('Escape');
@@ -502,10 +561,18 @@ if(process.env.LIVE_REFRESH==='1'){
  console.log('Live snapshot:',payload.generatedAt,'entries:',payload.points.length,'coverage:',expectedCoverage);
  ok('Live upstream refresh succeeds');
 }
+// Prices & eligibility is a section of Methodology, and Score coverage is a
+// section of Data: one surface each, reached without a second dialog.
 await p.locator('[data-open-method]').first().click();assert.ok(await p.locator('.method-grid').isVisible());
-await p.locator('[data-open-pricing]').click();assert.match(await p.locator('#modal-content').textContent(),/97%/);await p.keyboard.press('Escape');
-await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.equal(await p.locator('#modal-content h2').textContent(),expectedCoverage+' model families matched');await p.keyboard.press('Escape');
-ok('Methodology, coverage and eligibility dialogs');
+await p.locator('#modal [data-open-pricing]').click();
+assert.match(await p.locator('#modal [data-dialog-section="pricing"]').textContent(),/97%/);
+assert.equal(await p.locator('#modal').getAttribute('data-dialog'),'methodology','the pricing jump stays in Methodology');
+await p.keyboard.press('Escape');
+await p.locator('[data-open-data]').click();
+assert.match(await p.locator('#modal [data-dialog-section="coverage"] h3').textContent(),new RegExp(expectedCoverage.replace(' / ',' / ')+' model families matched'));
+assert.equal(await p.locator('#modal').getAttribute('data-dialog'),'data','coverage stays in Data');
+await p.keyboard.press('Escape');
+ok('Methodology holds eligibility and Data holds coverage, one surface each');
 // Selection panel names the active benchmark without moving cards.
 await p.selectOption('#benchmark','aa-coding-1.5');
 await focusIsolatedPoint(p);

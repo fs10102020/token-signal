@@ -137,6 +137,12 @@ function applyRankingView(){
   table.dataset.density=rankingView.density;
   for(const input of $$('[data-column]'))input.checked=!!rankingView.columns[input.dataset.column];
   for(const input of $$('input[name="rank-density"]'))input.checked=rankingView.density===input.value;
+  // The columns disclosure reports a mixed state while some columns are hidden:
+  // a control whose children are half-on says so instead of reading "all on".
+  const columns=[...$$('[data-column]')];
+  const shown=columns.filter(input=>input.checked).length;
+  const viewMenu=$('#view-menu>summary');
+  if(viewMenu)viewMenu.toggleAttribute('data-mixed',shown>0&&shown<columns.length);
 }
 async function copyRow(id){
   const p=rowFor(id);if(!p)return;
@@ -290,6 +296,9 @@ function syncFooterStamp(){
   if(stamp.getAttribute('datetime')!==iso)stamp.setAttribute('datetime',iso);
 }
 function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  // Mirror the native state onto the themed surfaces. One call per family, so a
+  // new control cannot ship without its visible half.
+  refreshListboxes();syncNumberFields();syncRange();syncSegmented();
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...normalizeFilterValues(patch)};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
@@ -347,6 +356,7 @@ function render(){
     if(active)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
     describeWith(input,'filter-validation',active);
   }
+  syncNumberFields(issues);
   if(issues.length){clearTimeout(resultsTimer);clearResultsStatus();}
   const hasRange=state.scoreMin!==''||state.scoreMax!=='';
   $('#unscored').disabled=hasRange||state.frontier;
@@ -1071,7 +1081,7 @@ function syncBudgetPresets(){
   $$('[data-budget]').forEach((b,i)=>{const v=values[i];b.dataset.budget=String(v);b.textContent=t('budget.preset',{value:v});});
 }
 function activeFilterChips(){
-  const chips=[],add=(key,label)=>chips.push(`<button class="chip filter-chip" data-clear-filter="${key}">${esc(label)} <span aria-hidden="true">×</span></button>`);
+  const chips=[],add=(key,label)=>chips.push(`<button class="chip filter-chip segmented-item" data-clear-filter="${key}">${esc(label)} <span aria-hidden="true">×</span></button>`);
   if(state.q)add('q',t('filter.q',{q:state.q.slice(0,24)}));
   if(state.benchmark!==defaults.benchmark)add('benchmark',benchmarkLabel(state,meta));
   if(state.scoreMin!=='')add('scoreMin',t('filter.scoreMin',{value:state.scoreMin}));
@@ -1088,7 +1098,7 @@ function activeFilterChips(){
   if(state.unique)add('unique',t('filter.unique'));
   if(state.frontier)add('frontier',t('filter.frontier'));
   if(state.feeBand!=='all')add('feeBand',t('filter.feeBand',{band:feeBandLabel(state.feeBand)}));
-  if(legendFilter)chips.push(`<button class="chip filter-chip" data-clear-legend>${esc(t('filter.legend',{label:legendFilter.label}))} <span aria-hidden="true">×</span></button>`);
+  if(legendFilter)chips.push(`<button class="chip filter-chip segmented-item" data-clear-legend>${esc(t('filter.legend',{label:legendFilter.label}))} <span aria-hidden="true">×</span></button>`);
   return chips;
 }
 function showBudgets(){
@@ -1198,6 +1208,501 @@ function persistViews(){try{views=saveStore(localStorage,views);return true;}cat
 function syncWatchUI(){
   for(const b of $$('[data-watch]')){const on=views.watching.includes(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));if(b.dataset.watchText)b.textContent=on?t('row.watchRemoveTitle'):t('row.watchAddTitle');}
 }
+// ---- Control system --------------------------------------------------------
+// One themed language for every control: a listbox that replaces each native
+// <select> on the visible surface, a number field with steppers, one segmented
+// control, a filled range and a square checkbox. Each native select stays in
+// the DOM as a visually hidden fallback (its value, options, i18n
+// re-translation and change event keep working), so no filter path changes.
+const LISTBOX_GAP=4,LISTBOX_VIEWPAD=8;
+let listboxOpen=null,listboxTypeahead='',listboxTypeaheadAt=0,listboxSeq=0,tooltipEl=null;
+function labelFor(el){
+  if(el.id){
+    const by=document.querySelector(`label[for="${el.id}"]`);
+    if(by)return by;
+  }
+  return el.closest('label');
+}
+function listboxSignature(sel){
+  return [...sel.children].map(node=>node.tagName==='OPTGROUP'
+    ?`g:${node.label}:${[...node.children].map(option=>option.textContent).join('|')}`
+    :`o:${node.textContent}`).join('~');
+}
+function listboxRows(popup){return [...popup.querySelectorAll('.listbox-option')];}
+function listboxOptionRow(sel,option){
+  const row=document.createElement('li');
+  row.className='listbox-option';
+  row.setAttribute('role','option');
+  row.id=`${sel.id}-opt-${option.value.replace(/[^\w-]/g,'_')}`;
+  row.dataset.value=option.value;
+  const mark=document.createElement('span');
+  mark.className='listbox-mark';
+  mark.setAttribute('aria-hidden','true');
+  const text=document.createElement('span');
+  text.className='listbox-option-label';
+  text.textContent=option.textContent.trim();
+  row.append(mark,text);
+  return row;
+}
+function listboxOptionRows(sel){
+  const rows=[];
+  for(const node of sel.children){
+    if(node.tagName==='OPTGROUP'){
+      if(!node.children.length)continue;
+      const head=document.createElement('li');
+      head.className='listbox-group';
+      head.setAttribute('role','presentation');
+      head.textContent=node.label;
+      rows.push(head);
+      for(const option of node.children)rows.push(listboxOptionRow(sel,option));
+    }else if(node.tagName==='OPTION'){
+      rows.push(listboxOptionRow(sel,node));
+    }
+  }
+  return rows;
+}
+function buildListbox(sel){
+  if(sel.dataset.listbox)return;
+  if(!sel.id)sel.id=`ts-select-${++listboxSeq}`;
+  sel.dataset.listbox='1';
+  const id=sel.id;
+  const wrapper=document.createElement('div');
+  wrapper.className='listbox';
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='listbox-trigger';
+  trigger.id=`${id}-trigger`;
+  trigger.setAttribute('aria-haspopup','listbox');
+  trigger.setAttribute('aria-expanded','false');
+  trigger.setAttribute('aria-controls',`${id}-popup`);
+  const label=labelFor(sel);
+  if(label){
+    if(!label.id)label.id=`${id}-label`;
+    trigger.setAttribute('aria-labelledby',label.id);
+  }else if(sel.getAttribute('aria-label')){
+    trigger.setAttribute('aria-label',sel.getAttribute('aria-label'));
+  }
+  const value=document.createElement('span');
+  value.className='listbox-value';
+  trigger.append(value);
+  trigger.insertAdjacentHTML('beforeend','<svg class="icon listbox-caret" aria-hidden="true"><use href="#i-chevron"/></svg>');
+  const popup=document.createElement('ul');
+  popup.className='listbox-popup';
+  popup.id=`${id}-popup`;
+  popup.setAttribute('role','listbox');
+  // Focus is placed on the listbox itself while it is open (the APG popup
+  // listbox pattern), so its scrollable region is keyboard-reachable and no
+  // row needs to be tabbable. While closed the popup is hidden, hence inert.
+  popup.tabIndex=0;
+  if(trigger.hasAttribute('aria-labelledby'))popup.setAttribute('aria-labelledby',trigger.getAttribute('aria-labelledby'));
+  else if(trigger.hasAttribute('aria-label'))popup.setAttribute('aria-label',trigger.getAttribute('aria-label'));
+  popup.hidden=true;
+  sel.parentNode.insertBefore(wrapper,sel);
+  wrapper.append(sel,trigger,popup);
+  sel.classList.add('listbox-native');
+  sel.tabIndex=-1;
+  sel.setAttribute('aria-hidden','true');
+  // The wrapper is the flex/grid item and owns the box. The inert select is
+  // pinned to that box with inline styles, which out-rank the ID rules that
+  // sized the select back when it *was* the flex item (e.g. #sort's 12em).
+  // Its type scale, padding and min-height still come from those rules, so the
+  // measurements the suites take off the select remain the trigger's exact
+  // box for width, and unchanged for the shared-family comparisons.
+  Object.assign(sel.style,{width:'100%',maxWidth:'100%',minWidth:'0',flex:'0 0 auto',margin:'0'});
+  sel.dataset.listboxState=listboxSignature(sel);
+  popup.replaceChildren(...listboxOptionRows(sel));
+  trigger.addEventListener('click',()=>listboxOpen===popup?closeListbox(true):openListbox(sel,{edge:'selected'}));
+  trigger.addEventListener('keydown',event=>{
+    const key=event.key;
+    if(key==='ArrowDown'||key==='ArrowUp'||key==='Enter'||key===' '){
+      event.preventDefault();
+      openListbox(sel,{edge:key==='ArrowUp'?'last':'selected'});
+      return;
+    }
+    if(key==='Home'||key==='End'){
+      event.preventDefault();
+      openListbox(sel,{edge:key==='Home'?'first':'last'});
+      return;
+    }
+    if(key.length===1&&/\S/.test(key)){
+      event.preventDefault();
+      openListbox(sel,{edge:'selected',typed:key});
+    }
+  });
+  popup.addEventListener('keydown',event=>listboxKeydown(sel,event));
+  popup.addEventListener('pointermove',event=>{
+    const row=event.target.closest('.listbox-option');
+    if(row&&popup.contains(row))setListboxActive(popup,row,{scroll:false});
+  });
+  // The native fallback can still be moved by a form reset, a saved value or a
+  // programmatic set: mirror whatever it holds onto the visible surface.
+  sel.addEventListener('change',()=>refreshListbox(sel));
+  refreshListbox(sel);
+}
+function refreshListbox(sel){
+  const wrapper=sel.closest('.listbox');
+  if(!wrapper)return;
+  const popup=wrapper.querySelector('.listbox-popup'),trigger=wrapper.querySelector('.listbox-trigger');
+  const signature=listboxSignature(sel);
+  if(sel.dataset.listboxState!==signature){
+    sel.dataset.listboxState=signature;
+    popup.replaceChildren(...listboxOptionRows(sel));
+    if(listboxOpen===popup)positionListbox(popup,trigger);
+  }
+  const selected=sel.selectedOptions[0];
+  trigger.querySelector('.listbox-value').textContent=selected?selected.textContent.trim():'';
+  trigger.dataset.value=sel.value;
+  for(const row of listboxRows(popup))row.setAttribute('aria-selected',String(row.dataset.value===sel.value));
+}
+function refreshListboxes(){for(const sel of $$('select.listbox-native'))refreshListbox(sel);}
+function positionListbox(popup,trigger){
+  const anchor=trigger.getBoundingClientRect();
+  const width=Math.round(Math.max(anchor.width,Math.min(240,innerWidth-LISTBOX_VIEWPAD*2)));
+  popup.style.width=`${width}px`;
+  const box=popup.getBoundingClientRect();
+  const below=anchor.bottom+LISTBOX_GAP,above=anchor.top-LISTBOX_GAP-box.height;
+  const flipped=below+box.height>innerHeight-LISTBOX_VIEWPAD&&above>LISTBOX_VIEWPAD;
+  // Both branches are clamped into the view padding, so a trigger near either
+  // edge (or one scrolled out of view) still yields an on-screen popup.
+  const top=flipped?above:below;
+  const left=Math.min(Math.max(LISTBOX_VIEWPAD,anchor.left),Math.max(LISTBOX_VIEWPAD,innerWidth-box.width-LISTBOX_VIEWPAD));
+  popup.style.top=`${Math.round(Math.max(LISTBOX_VIEWPAD,Math.min(top,innerHeight-box.height-LISTBOX_VIEWPAD)))}px`;
+  popup.style.left=`${Math.round(left)}px`;
+  popup.dataset.side=flipped?'above':'below';
+}
+function setListboxActive(popup,row,{scroll=true}={}){
+  if(!row)return;
+  for(const other of listboxRows(popup))other.classList.toggle('is-active',other===row);
+  popup.setAttribute('aria-activedescendant',row.id);
+  if(scroll)row.scrollIntoView({block:'nearest'});
+}
+function openListbox(sel,{edge='selected',typed=''}={}){
+  const wrapper=sel.closest('.listbox');
+  if(!wrapper)return;
+  const popup=wrapper.querySelector('.listbox-popup'),trigger=wrapper.querySelector('.listbox-trigger');
+  if(listboxOpen&&listboxOpen!==popup)closeListbox(false);
+  refreshListbox(sel);
+  popup.hidden=false;
+  listboxOpen=popup;
+  trigger.setAttribute('aria-expanded','true');
+  positionListbox(popup,trigger);
+  const rows=listboxRows(popup);
+  let target=rows.find(row=>row.dataset.value===sel.value)||rows[0]||null;
+  if(typed){
+    listboxTypeahead=typed.toLowerCase();
+    listboxTypeaheadAt=Date.now();
+    target=rows.find(row=>row.textContent.trim().toLowerCase().startsWith(listboxTypeahead))||target;
+  }else if(edge==='first')target=rows[0]||null;
+  else if(edge==='last')target=rows[rows.length-1]||null;
+  setListboxActive(popup,target);
+  popup.focus({preventScroll:true});
+}
+function closeListbox(restoreFocus){
+  if(!listboxOpen)return;
+  const popup=listboxOpen;
+  const trigger=popup.closest('.listbox')?.querySelector('.listbox-trigger');
+  listboxOpen=null;
+  popup.hidden=true;
+  popup.removeAttribute('aria-activedescendant');
+  if(trigger){
+    trigger.setAttribute('aria-expanded','false');
+    if(restoreFocus)trigger.focus({preventScroll:true});
+  }
+}
+function commitListbox(sel,value){
+  if(![...sel.options].some(option=>option.value===value))return;
+  closeListbox(true);
+  if(sel.value===value){refreshListbox(sel);return;}
+  sel.value=value;
+  refreshListbox(sel);
+  // Same two events a native commit produces, so every existing listener
+  // (filter state, URL, chart, ranking) runs exactly as before.
+  sel.dispatchEvent(new Event('input',{bubbles:true}));
+  sel.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function listboxKeydown(sel,event){
+  const popup=event.currentTarget;
+  const rows=listboxRows(popup);
+  const current=popup.querySelector('.listbox-option.is-active')||rows.find(row=>row.getAttribute('aria-selected')==='true')||rows[0]||null;
+  const index=current?rows.indexOf(current):-1;
+  const move=next=>{event.preventDefault();setListboxActive(popup,rows[Math.max(0,Math.min(rows.length-1,next))]);};
+  switch(event.key){
+    case 'ArrowDown':return move(index+1);
+    case 'ArrowUp':return move(index<0?rows.length-1:index-1);
+    case 'Home':return move(0);
+    case 'End':return move(rows.length-1);
+    case 'PageDown':return move(index+8);
+    case 'PageUp':return move(index-8);
+    case 'Enter':
+    case ' ':event.preventDefault();if(current)commitListbox(sel,current.dataset.value);return;
+    case 'Escape':event.preventDefault();event.stopPropagation();closeListbox(true);return;
+    case 'Tab':event.preventDefault();closeListbox(true);return;
+    default:break;
+  }
+  if(event.key.length===1&&/\S/.test(event.key)){
+    event.preventDefault();
+    const now=Date.now();
+    listboxTypeahead=(now-listboxTypeaheadAt>700?'':listboxTypeahead)+event.key.toLowerCase();
+    listboxTypeaheadAt=now;
+    const hit=rows.find(row=>row.textContent.trim().toLowerCase().startsWith(listboxTypeahead));
+    if(hit)setListboxActive(popup,hit);
+  }
+}
+function bindListboxDelegates(){
+  document.addEventListener('pointerdown',event=>{
+    if(listboxOpen&&!event.target.closest('.listbox'))closeListbox(false);
+  },true);
+  document.addEventListener('click',event=>{
+    const popup=listboxOpen;
+    if(!popup)return;
+    const row=event.target.closest('.listbox-option');
+    if(!row||!popup.contains(row))return;
+    const sel=popup.closest('.listbox').querySelector('select');
+    if(sel)commitListbox(sel,row.dataset.value);
+  });
+  // A scroll or resize moves the anchor out from under a fixed popup. Reposition
+  // instead of closing while the trigger is still on screen, so a page scroll
+  // that only nudges the field cannot swallow an open list; the popup's own
+  // scroll is ignored entirely.
+  const follow=()=>{
+    if(!listboxOpen)return;
+    const popup=listboxOpen,trigger=popup.closest('.listbox')?.querySelector('.listbox-trigger');
+    if(!trigger)return;
+    const box=trigger.getBoundingClientRect();
+    if(box.bottom<0||box.top>innerHeight)closeListbox(false);
+    else positionListbox(popup,trigger);
+  };
+  window.addEventListener('scroll',event=>{
+    if(event.target instanceof Element&&event.target.closest('.listbox-popup'))return;
+    follow();
+  },true);
+  window.addEventListener('resize',()=>{
+    if(!listboxOpen)return;
+    const popup=listboxOpen,trigger=popup.closest('.listbox')?.querySelector('.listbox-trigger');
+    if(trigger)positionListbox(popup,trigger);
+  });
+  window.addEventListener('blur',()=>closeListbox(false));
+}
+// Number field: −/+ steppers over the real input, no UA spinner, and the same
+// rangeIssues() message the form already prints shown inline under the field.
+// The currency variant reuses the existing .currency-input box so the $ stays a
+// real child of it (the field, the sign and the steppers are one flex row).
+function buildNumberField(input){
+  if(input.closest('.number-field'))return;
+  const step=Number(input.step)||1;
+  const min=input.min===''?null:Number(input.min),max=input.max===''?null:Number(input.max);
+  const decimals=(String(input.step).split('.')[1]||'').length;
+  const outer=input.parentNode;
+  const label=labelFor(input)?.textContent.trim()||input.name;
+  const currency=outer.classList.contains('currency-input');
+  const holder=currency?outer:document.createElement('span');
+  if(currency)holder.classList.add('number-field');
+  else{
+    holder.className='number-field';
+    outer.insertBefore(holder,input);
+    holder.append(input);
+  }
+  const minus=document.createElement('button');
+  minus.type='button';
+  minus.className='number-step number-step-minus';
+  minus.tabIndex=-1;
+  minus.setAttribute('aria-label',`${label} − ${step}`);
+  minus.dataset.tooltip=`−${step}`;
+  minus.textContent='−';
+  const plus=document.createElement('button');
+  plus.type='button';
+  plus.className='number-step number-step-plus';
+  plus.tabIndex=-1;
+  plus.setAttribute('aria-label',`${label} + ${step}`);
+  plus.dataset.tooltip=`+${step}`;
+  plus.textContent='+';
+  const nudge=delta=>{
+    const current=input.value===''?null:Number(input.value);
+    // From empty, + steps to the first valid value above zero (not to 0, which
+    // would need a second click) and − to the floor.
+    let next=current===null?(delta>0?Math.max(step,min??step):(min??0)):current+delta*step;
+    if(min!==null&&next<min)next=min;
+    if(max!==null&&next>max)next=max;
+    if(next<0)next=0;
+    next=Number(next.toFixed(Math.max(decimals,2)));
+    input.value=Number.isFinite(next)?String(next):'';
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  minus.addEventListener('click',()=>nudge(-1));
+  plus.addEventListener('click',()=>nudge(1));
+  if(currency){
+    const unit=holder.querySelector(':scope>span');
+    if(unit)unit.className='number-unit';
+    holder.insertBefore(minus,holder.firstChild);
+    holder.append(plus);
+  }else{
+    holder.prepend(minus);
+    holder.append(plus);
+  }
+  input.setAttribute('inputmode','decimal');
+  input.setAttribute('autocomplete','off');
+  const message=document.createElement('p');
+  message.className='number-message';
+  message.id=`${input.id||input.name}-message`;
+  message.hidden=true;
+  // For the currency variant the holder is the field itself, so the message
+  // goes beside it in the labelled column rather than inside the frame.
+  (currency?outer.parentNode:outer).append(message);
+}
+function syncNumberFields(issues){
+  const list=issues||(typeof rangeIssues==='function'?rangeIssues(state):[]);
+  for(const input of $$('#filter-form .number-field input')){
+    const holder=input.closest('.number-field');
+    const message=document.getElementById(`${input.id}-message`);
+    // An inline message names this field only: a cross-field (min > max)
+    // message is already printed once in #filter-validation, so it is not
+    // repeated under both boxes. The frame still marks the field invalid.
+    const issue=list.find(item=>item.fields.includes(input.name));
+    const own=issue&&issue.fields.length===1?issue.message:'';
+    holder.classList.toggle('is-invalid',!!issue);
+    if(!message)continue;
+    message.textContent=own;
+    message.hidden=!own;
+  }
+}
+// Segmented control: one geometry and one selected mark (weight plus an
+// accent underbar, never a pill), with the roving-tabindex keyboard model.
+function buildSegmented(container,{bare=true}={}){
+  if(!container||container.classList.contains('segmented'))return;
+  container.classList.add('segmented');
+  if(bare)container.classList.add('segmented--bare');
+  container.setAttribute('role','group');
+  for(const item of [...container.children]){
+    if(!item.matches?.('button'))continue;
+    item.classList.add('segmented-item');
+    item.tabIndex=item.getAttribute('aria-pressed')==='true'||item.classList.contains('active')?0:-1;
+  }
+  const items=()=>[...container.children].filter(child=>child.matches?.('button.segmented-item')&&!child.hidden&&!child.disabled);
+  const focusItem=item=>{
+    for(const other of items())other.tabIndex=other===item?0:-1;
+    item.focus();
+  };
+  container.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    const list=items();
+    if(!list.length)return;
+    event.preventDefault();
+    if(event.key==='Home')return focusItem(list[0]);
+    if(event.key==='End')return focusItem(list[list.length-1]);
+    const at=Math.max(0,list.indexOf(document.activeElement));
+    const step=event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1;
+    focusItem(list[(at+step+list.length)%list.length]);
+  });
+  container.addEventListener('click',event=>{
+    const item=event.target.closest('button.segmented-item');
+    if(!item||!container.contains(item))return;
+    for(const other of items())other.tabIndex=other===item?0:-1;
+  });
+}
+function syncSegmented(){
+  for(const container of $$('.segmented')){
+    const list=[...container.children].filter(child=>child.matches?.('button.segmented-item'));
+    if(!list.length)continue;
+    const pressed=list.filter(item=>item.getAttribute('aria-pressed')==='true'||item.classList.contains('active'));
+    const tabbable=list.filter(item=>item.tabIndex===0);
+    if(pressed.length&&!pressed.some(item=>item.tabIndex===0)){
+      for(const item of list)item.tabIndex=pressed.includes(item)?0:-1;
+    }else if(!tabbable.length){
+      for(const [index,item] of list.entries())item.tabIndex=index===0?0:-1;
+    }
+  }
+}
+// Range: the fill follows the value, and the number beside it is the same
+// state whether it was dragged or typed.
+function syncRange(){
+  const range=$('#usage');
+  if(!range)return;
+  const min=Number(range.min)||1,max=Number(range.max)||100,value=Number(range.value)||min;
+  const percent=Math.max(0,Math.min(100,((value-min)/(max-min))*100));
+  range.style.setProperty('--range-fill',`${percent}%`);
+  range.setAttribute('aria-valuetext',`${value}%`);
+  const typed=$('#usage-value');
+  if(typed&&document.activeElement!==typed)typed.value=String(value);
+  const output=$('#usage-output');
+  if(output)output.textContent=`${value}%`;
+}
+function bindRangeValue(){
+  const range=$('#usage'),typed=$('#usage-value');
+  if(!range||!typed)return;
+  const commit=raw=>{
+    const value=Math.max(1,Math.min(100,Number(String(raw).replace(/[^\d]/g,''))||1));
+    typed.value=String(value);
+    if(range.value!==String(value)){
+      range.value=String(value);
+      range.dispatchEvent(new Event('input',{bubbles:true}));
+      range.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    syncRange();
+  };
+  typed.addEventListener('input',()=>{typed.value=typed.value.replace(/[^\d]/g,'').slice(0,3);});
+  typed.addEventListener('change',()=>commit(typed.value));
+  typed.addEventListener('blur',()=>commit(typed.value));
+  typed.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();commit(typed.value);typed.blur();}
+    else if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+      event.preventDefault();
+      commit(String((Number(typed.value)||100)+(event.key==='ArrowUp'?1:-1)));
+    }
+  });
+  range.addEventListener('input',syncRange);
+}
+function showTooltip(text,anchor){
+  if(!tooltipEl){
+    tooltipEl=document.createElement('div');
+    tooltipEl.className='tooltip';
+    tooltipEl.setAttribute('role','presentation');
+    document.body.append(tooltipEl);
+  }
+  tooltipEl.textContent=text;
+  tooltipEl.hidden=false;
+  const anchorBox=anchor.getBoundingClientRect(),box=tooltipEl.getBoundingClientRect();
+  const top=anchorBox.top-box.height-6>LISTBOX_VIEWPAD?anchorBox.top-box.height-6:anchorBox.bottom+6;
+  tooltipEl.style.top=`${Math.round(top)}px`;
+  tooltipEl.style.left=`${Math.round(Math.min(Math.max(LISTBOX_VIEWPAD,anchorBox.left+anchorBox.width/2-box.width/2),innerWidth-box.width-LISTBOX_VIEWPAD))}px`;
+}
+function hideTooltip(){if(tooltipEl)tooltipEl.hidden=true;}
+function bindTooltips(){
+  document.addEventListener('pointerover',event=>{
+    const target=event.target.closest?.('[data-tooltip]');
+    if(target)showTooltip(target.dataset.tooltip,target);
+    else hideTooltip();
+  });
+  document.addEventListener('focusin',event=>{
+    const target=event.target.closest?.('[data-tooltip]');
+    if(target)showTooltip(target.dataset.tooltip,target);
+    else hideTooltip();
+  });
+  document.addEventListener('focusout',hideTooltip);
+  document.addEventListener('pointerdown',hideTooltip,true);
+  window.addEventListener('scroll',hideTooltip,true);
+}
+function syncControls(){
+  for(const sel of $$('select')){
+    if(sel.classList.contains('listbox-native'))refreshListbox(sel);
+    else buildListbox(sel);
+  }
+  for(const input of $$('#price-min,#price-max,#score-min,#score-max'))buildNumberField(input);
+  syncNumberFields();
+  syncRange();
+  syncSegmented();
+}
+function bindControls(){
+  bindListboxDelegates();
+  bindTooltips();
+  bindRangeValue();
+  buildSegmented($('.quick-views'));
+  buildSegmented($('.budget-presets'),{bare:false});
+  buildSegmented($('.fee-bands'));
+  buildSegmented($('.chart-tabs'));
+  syncControls();
+}
+
 function setWatching(id){
   views=toggleWatch(views,id);
   if(!persistViews()){views=toggleWatch(views,id);return;}
@@ -1357,6 +1862,7 @@ function bindHorizontalPanners(){
   }
 }
 function bind(){
+  bindControls();
   bindHorizontalPanners();
   bindBarRule();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());

@@ -152,6 +152,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
    hover, no selected state) and holding the 40px control floor inside 52px. */
 .toolbar { flex: 0 0 auto; gap: 6px; width: max-content; max-width: 100%; margin-inline-start: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
 .toolbar .button { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-control); background: none; color: var(--ink-muted); flex: 0 0 auto; }
+.appearance-select .listbox { font-size: 12px; }
 .toolbar .button:hover { background: none; border-color: var(--control-line); color: var(--accent); }
 .toolbar .button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Refresh keeps its label while loading; the icon spins instead, so the
@@ -176,6 +177,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .field>label:not(.check-label) { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 4px; text-align: center; }
 .usage-label>label { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); text-align: center; margin-bottom: 0; }
 .field select { width: 100%; font-size: 12px; min-height: var(--control); }
+.field .listbox { width: 100%; font-size: 12px; }
 .search-field { position: relative; }
 /* The glyph rides the field's own centre line. A block input gives the wrapper
    exactly the input's height in every engine, so the percentage centre never
@@ -205,9 +207,13 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .checks .check-label { min-height: var(--control); padding-block: 6px; margin: 0; box-sizing: border-box; }
 .filter-validation { color: var(--bad); font-size: 12px; }
 .results { min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; padding: 7px 13px; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); font-size: 11px; color: var(--ink-muted); min-height: var(--control); max-width: 100%; overflow-wrap: anywhere; }
-.chip:hover { color: var(--accent); border-color: var(--accent); background: var(--tint); }
-.chip.active { color: var(--accent); border-color: var(--accent); background: var(--tint); }
+.quick-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 100%; }
+/* The quick views are .segmented-item now; .chip stays on them as the public
+   selector the suites probe (a bare `span.chip` must read as a control, and
+   `.chip:not(.active)` must keep a visible boundary). Radius and the two box
+   behaviours live here; padding, type and the selected mark stay the segment
+   component's. */
+.chip { flex: 0 0 auto; max-width: 100%; overflow-wrap: anywhere; border-radius: var(--radius-control); }
 /* Hidden-scrollbar strips still pan with a mouse: wheel and drag map to horizontal scrolling. */
 @media (pointer:fine) {
   .active-filters, .value-legend { cursor: grab; }
@@ -227,6 +233,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .micro-badge { font-family: var(--display); font-size: 11px; font-weight: 500; color: var(--ink-muted); border: 1px solid var(--rule); padding: 4px; white-space: nowrap; border-radius: var(--radius-control); }
 .chart-controls { color: var(--ink-muted); font-size: 11px; padding: 0; gap: 8px; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; max-width: 100%; margin-inline-start: auto; }
 .chart-controls select { padding: 4px 6px; font-size: 12px; min-height: var(--control); margin-left: 0; }
+.chart-controls .listbox { font-size: 12px; }
 /* The plot is ltr by design: the chart geometry is data-driven in CSS pixels.
    Pin it so ar/ur mirror the page around the chart, never the chart itself. */
 .scatter { width: 100%; position: relative; padding: 0 5px; direction: ltr; height: var(--plot-height,330px); max-height: none; touch-action: pan-y pinch-zoom; }
@@ -265,26 +272,26 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .key-item:hover { border-color: var(--accent); background: var(--tint); }
 .key-item[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
 .chart-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: auto; max-width: 100%; justify-content: flex-end; background: none; border: none; padding: 0; }
-/* Segment-role chips: the measure switch, fee bands and budget presets share
-   one tint-fill selected state and one colour-only hover. Hover must not add
-   an accent border: the active rule would drop it, inverting emphasis exactly
-   when a chip becomes selected. They also share the --control floor (40px
-   fine pointer, 44px coarse/<=760px), not the phone chart-header 32px
-   exception. Intentional visual for the U1 role-table pass: the switch and
-   fee-band row grow 32px -> 40px on fine-pointer desktops (the panel stays
-   inside its 450px compact budget). Next baseline-refresh phase re-pins the
-   allowance-panel region of ranking-dark-1440 and ranking-light-1440, plus
-   detail-dark-1440 and views-dark-1440; compare-dark-1440 and
-   ranking-dark-390 stay stable. */
+/* Segment-role chips: the measure switch, fee bands, budget presets and the
+   quick views all render through .segmented/.segmented-item (defined with the
+   control system below), so this block only keeps the shared hover/selected
+   language and the --control floor they had before the component existed. */
 .chart-tabs button,
 .fee-band { background: none; border: 1px solid var(--control-line); border-radius: var(--radius-control); padding: 2px 8px; color: var(--ink-muted); font-size: 11px; min-height: var(--control); }
 .chart-tabs button { min-width: 0; overflow-wrap: anywhere; }
 .chart-tabs button:hover,
 .fee-band:hover,
 .budget-presets button:hover { color: var(--accent); }
+/* One selected mark for every segment: ink weight plus the accent boundary on
+   a tinted fill. Each host keeps the box it already had (the fee bands, chart
+   tabs and budget presets declare their own padding at the same values), and
+   the quick views — which sit on the page ground rather than inside a framed
+   group — keep their panel face and their wider chip padding. */
+.quick-views .segmented-item { background: var(--surface); padding: 7px 13px; }
 .chart-tabs button.active,
 .fee-band.active,
-.budget-presets button.active { color: var(--ink); border-color: transparent; background: var(--tint); font-weight: 620; }
+.budget-presets button.active,
+.chip.active { color: var(--ink); border-color: var(--accent); background: var(--tint); font-weight: 620; }
 /* Monthly-fee bands for the allowance views: one compact chip row under the
    panel header so the header keeps its single-row contract on every width. */
 .fee-bands { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 16px 0; font-size: 11px; color: var(--ink-muted); justify-content: flex-end; }
@@ -306,6 +313,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .ranking-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px; }
 .ranking-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ranking-heading #sort { font-size: 11px; min-height: var(--control); width: 12em; max-width: 40vw; flex: 0 1 auto; min-width: 0; }
+.ranking-heading .listbox { font-size: 11px; width: 12em; max-width: 40vw; flex: 0 1 auto; min-width: 0; }
 .ranking-heading h2 { text-align: start; white-space: normal; overflow-wrap: break-word; }
 @container ranking (max-width:32em) {
   .ranking-heading { gap: 4px 8px; }
@@ -314,6 +322,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
   /* 8.5em, not 9em: the phone rule pins every select to 17px so iOS does not
      zoom, so an em basis grew with it and left the view menu 2px short. */
   .ranking-heading #sort { margin-inline-start: auto; flex: 0 1 8.5em; max-width: none; order: 1; }
+  .ranking-heading .listbox { margin-inline-start: auto; flex: 0 1 8.5em; max-width: none; order: 1; }
   .ranking-heading #view-menu { order: 2; flex: 0 0 auto; }
   .ranking-heading .value-legend { flex: 1 1 100%; margin-inline-start: 0; gap: 5px; font-size: 11px; order: 3; }
 }
@@ -395,6 +404,10 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .view-menu { position: relative; flex: 0 0 auto; }
 .view-menu>summary { list-style: none; cursor: pointer; }
 .view-menu>summary::-webkit-details-marker { display: none; }
+/* Mixed state on the columns disclosure: a solid half-mark beside the glyph,
+   the same "neither all nor none" language the indeterminate checkbox draws. */
+.view-menu>summary[data-mixed]::before { content: ""; position: absolute; inset-block-end: 5px; inset-inline-start: 5px; inline-size: 8px; block-size: 2px; background: var(--accent-fill); }
+.view-menu>summary { position: relative; }
 .view-menu-panel { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-control); display: grid; gap: 2px; }
 .view-menu-density { display: grid; gap: 2px; }
 .view-menu-head { margin: 6px 0 2px; font-size: 11px; font-weight: 620; color: var(--ink-muted); }
@@ -403,6 +416,193 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .term::after { content: ""; position: absolute; inset: -5px; }
 .term:hover { color: var(--accent); border-color: var(--accent); }
 .term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- Controls --
+   One control language for every interactive surface: a listbox instead of a
+   native <select>, a number field with steppers, one segmented control, a
+   filled range, a square checkbox. Each rule uses only the existing tokens
+   (--ground/--surface/--surface-2/--rule/--ink/--ink-muted + accent), and the
+   two radii, so both modes and all five accents are covered by construction. */
+:root { scrollbar-color: var(--ink-muted) var(--ground); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--ground); }
+::-webkit-scrollbar-thumb { background: var(--surface-2); border: 2px solid var(--ground); border-radius: var(--radius-control); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
+.table-scroll, .color-key>div, .unmatched-list, .provider-options, .listbox-popup { scrollbar-color: var(--surface-2) var(--surface); }
+
+/* ---- Listbox ---- */
+/* The native <select> stays in normal flow and keeps every rule that already
+   sizes it (.field select, .chart-controls select, #sort, .appearance-select
+   select, the phone 4.3em / 32px variants), so the box that lays a column,
+   header or footer out is still the original one. It is made transparent and
+   clipped; the themed trigger is laid over it with inset:0 and therefore
+   adopts its exact box in every context. */
+.listbox { position: relative; display: inline-block; vertical-align: middle; max-width: 100%; }
+/* The select is the wrapper's only in-flow child. It stays inert (no pointer,
+   no paint) but keeps every metric that made it the control it replaced —
+   padding, type, radius — while the wrapper owns the box: width and flex are
+   pinned to the wrapper's, so a context rule can never size the invisible
+   select differently from the trigger over it. */
+.listbox-native { display: block; inline-size: 100%; max-inline-size: none; flex: none; margin: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+.listbox-trigger { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 0; padding: 9px 10px; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); color: var(--ink); font-size: inherit; line-height: 1.4; text-align: start; }
+.listbox-trigger:hover { border-color: var(--accent); color: var(--ink); background: var(--surface-2); }
+.listbox-trigger[aria-expanded="true"] { border-color: var(--accent); background: var(--surface-2); }
+.listbox-value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.listbox-caret { width: 14px; height: 14px; flex: 0 0 auto; margin-inline-start: auto; color: var(--ink-muted); transform: rotate(90deg); transition: transform .12s ease; }
+.listbox-trigger[aria-expanded="true"] .listbox-caret { transform: rotate(-90deg); color: var(--accent); }
+/* The wrapper takes over the flex-slot role the select had in each context. */
+.field .listbox { display: block; width: 100%; font-size: 12px; }
+.chart-controls .listbox { flex: 0 0 auto; font-size: 12px; }
+.appearance-select .listbox { flex: 0 1 auto; font-size: 12px; }
+.ranking-heading .listbox { display: block; width: 12em; max-width: 40vw; flex: 0 1 auto; min-width: 0; font-size: 11px; }
+/* The popup is fixed-positioned by app.js, which measures the trigger, flips
+   it above the field when the list would leave the viewport and clamps it to
+   the 8px view padding — so it can never overflow, at any scroll position. */
+.listbox-popup { position: fixed; z-index: 60; margin: 0; padding: 4px; list-style: none; max-height: min(60vh, 380px); overflow: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-frame); outline: none; scrollbar-color: var(--surface-2) var(--surface); }
+.listbox-popup[data-side="above"] { border-color: var(--accent); }
+.listbox-option { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-control); color: var(--ink-muted); font-size: 13px; cursor: pointer; }
+.listbox-option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Selected: weight plus a bar that sits at the row's start edge — a positioned
+   mark in shape, not a round dot. */
+.listbox-mark { flex: 0 0 auto; inline-size: 2px; block-size: 14px; background: transparent; }
+.listbox-option[aria-selected="true"] { color: var(--ink); font-weight: 620; background: var(--tint); }
+.listbox-option[aria-selected="true"] .listbox-mark { background: var(--accent-fill); }
+.listbox-option.is-active { color: var(--ink); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--rule); }
+.listbox-option.is-active[aria-selected="true"] { background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.listbox-group { padding: 8px 10px 4px; color: var(--ink-muted); font-size: 11px; font-weight: 620; letter-spacing: 0; }
+
+/* ---- Number field ---- */
+/* The frame must not add height: a 1px border on a 2px-radius frame would make
+   the field 2px taller than the select it sits beside, which reads as a broken
+   column on the phone's densest layout where every control is 32-33px. The
+   boundary is therefore an inset ring (the same 1px hairline, drawn inside the
+   box), so the field's height is exactly its input's. */
+.number-field { display: flex; align-items: stretch; gap: 0; min-width: 0; position: relative; background: var(--surface); border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--control-line); }
+.number-field:focus-within { box-shadow: inset 0 0 0 1px var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.number-field .number-step { flex: 0 0 auto; width: 28px; min-width: 28px; align-self: stretch; display: grid; place-items: center; background: none; border: 0; color: var(--ink-muted); font-size: 15px; line-height: 1; border-radius: var(--radius-control); }
+.number-field .number-step:hover { color: var(--accent); background: var(--surface-2); }
+.number-field .number-step:active { color: var(--ink); }
+/* The input keeps the page's own focus ring: it is the field's actual focus
+   target, and a keyboard user must see it on the input, not only on the frame
+   (the frame ring above is additive, not a replacement). */
+.number-field input { flex: 1 1 auto; min-width: 0; border: 0; border-radius: var(--radius-control); background: none; padding: 0 2px; text-align: center; }
+/* The page-wide `input:not([type=checkbox],…)` rule sets a min-height floor on
+   every text input; inside the field frame the input is the frame's only
+   stretchable child, so it takes exactly the control height and the frame adds
+   nothing above it. */
+.number-field input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control); }
+.number-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.number-field input::-webkit-outer-spin-button, .number-field input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+.number-field input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.number-field.is-invalid { box-shadow: inset 0 0 0 1px var(--bad); }
+/* The $ sits in the input's own start gutter: the input reserves 20px of
+   padding for it, and the sign is centred on the field's line box, so the
+   glyph's centre line stays the text's centre line in every context. The
+   field frame is the positioning context (it already carries position:
+   relative); this rule only replaces the old 9px inset the sign had. */
+.currency-input>.number-unit { position: absolute; inset-inline-start: 34px; inset-block-start: 50%; transform: translateY(-50%); padding: 0; color: var(--ink-muted); font-size: 11px; }
+.number-field .number-unit { flex: 0 0 auto; align-self: center; padding-inline: 6px 0; color: var(--ink-muted); font-size: 11px; }
+.number-message { color: var(--bad); font-size: 11px; line-height: 1.4; margin: 4px 0 0; }
+/* The currency variant is the field itself (class="currency-input number-
+   field"), not a wrapper around it, so the sign's gutter is declared on the
+   combined class. */
+.number-field.currency-input input { padding-inline-start: 20px; }
+/* The phone rail pins inputs to 17px so iOS never zooms; the sign follows, or
+   the $ would be the smallest glyph in a 17px field. The value box and the
+   steppers grow to the container's own 32px control size there. These rules
+   are re-declared after the rail's own input rule (see the phone block near the
+   breakpoint overrides) so the 32px floor wins over its padding shorthand. */
+@media (max-width: 760px) {
+  .number-field .number-unit { font-size: 15px; }
+  .number-field .number-step { width: 30px; min-width: 30px; }
+  .usage-label { min-height: 32px; margin-block: 0; }
+  .filters .usage-label .usage-value { height: 32px; min-height: 32px; padding: 0 2px; font-size: 15px; }
+}
+
+/* ---- Segmented control ---- */
+.segmented { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; padding: 2px; background: var(--surface-2); border: 1px solid var(--control-line); border-radius: var(--radius-control); min-width: 0; }
+.segmented--bare { background: none; border: 0; padding: 0; gap: 4px; }
+.segmented-item { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: var(--control); padding: 2px 8px; background: none; border: 1px solid var(--control-line); border-radius: var(--radius-control); color: var(--ink-muted); font-size: 11px; font-weight: 400; }
+.segmented--bare .segmented-item:hover { color: var(--accent); }
+.segmented:not(.segmented--bare) .segmented-item:hover { color: var(--accent); }
+.segmented-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Selected: weight plus an underbar in the accent, never a pill. */
+.segmented-item.active, .segmented-item[aria-pressed="true"] { color: var(--ink); font-weight: 620; background: var(--tint); border-color: var(--accent); }
+.segmented-item.active::after, .segmented-item[aria-pressed="true"]::after { content: ""; position: absolute; inset-inline: 8px; bottom: 2px; height: 2px; background: var(--accent-fill); }
+.segmented-item>span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Range ---- */
+/* The usage row keeps its old single caption line: the caption and the editable
+   value share one 20px line, so the filter rail does not grow. */
+.usage-label { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; min-height: 24px; margin-block: -2px; }
+/* The rail is 188px wide: the caption stays on one line (truncating only if a
+   longer locale needs it). */
+.usage-label>label { flex: 0 1 auto; min-width: 0; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.usage-value-wrap { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; color: var(--ink-muted); font-family: var(--display); font-size: 11px; }
+/* The editable value is the range's numeric half, so it carries the same 24px
+   target floor as the steppers (WCAG 2.5.8). The selector out-specifies the
+   page-wide 40px input floor, and the row is 24px tall so the target is never
+   clipped by a shorter line box. */
+.usage-label .usage-value { width: 2.6em; min-height: 24px; height: 24px; padding: 0 2px; text-align: end; font-family: var(--display); font-size: 11px; line-height: 1.2; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); }
+.usage-label .usage-value:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; min-height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.field input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-control); background: linear-gradient(to right, var(--accent-fill) 0 var(--range-fill, 100%), var(--surface-2) var(--range-fill, 100%) 100%); border: 1px solid var(--rule); }
+.field input[type=range]::-moz-range-track { height: 4px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--rule); }
+.field input[type=range]::-moz-range-progress { height: 4px; border-radius: var(--radius-control); background: var(--accent-fill); }
+.field input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
+.field input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
+.field input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.field input[type=range]:hover::-webkit-slider-thumb { border-color: var(--accent); }
+.field input[type=range]:hover::-moz-range-thumb { border-color: var(--accent); }
+
+/* ---- Checkbox / radio ---- */
+input[type=checkbox], input[type=radio] { accent-color: var(--accent-fill); width: 18px; height: 18px; margin: 0; flex-shrink: 0; border-radius: var(--radius-control); }
+.check-label>input { width: 18px; height: 18px; }
+input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 18px, 2px corner, accent fill: the platform widget cannot carry a corner
+   radius or a drawn indeterminate state, so the box is painted here. The mark
+   is drawn in the accent ink (the same pair the button fills use), which keeps
+   it legible on every accent in both modes; forced-colors keeps the platform
+   control and its system colours. */
+input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; padding: 0; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); cursor: pointer; }
+input[type=checkbox]:hover { border-color: var(--accent); }
+input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background: var(--accent-fill); border-color: var(--accent-boundary); }
+input[type=checkbox]:checked::after { content: ""; position: absolute; inset-inline-start: 5px; inset-block-start: 1px; inline-size: 5px; block-size: 10px; border: 2px solid var(--accent-fill-ink); border-block-start: 0; border-inline-start: 0; transform: rotate(45deg); }
+input[type=checkbox]:indeterminate::after { content: ""; position: absolute; inset-inline-start: 3px; inset-block-start: 7px; inline-size: 10px; block-size: 2px; background: var(--accent-fill-ink); }
+input[type=checkbox]:disabled { cursor: not-allowed; opacity: .45; }
+@media (forced-colors: active) {
+  input[type=checkbox] { -webkit-appearance: auto; appearance: auto; background: none; border: 0; }
+  input[type=checkbox]::after { content: none; }
+}
+.check-label:has(input:disabled) { color: var(--ink-muted); cursor: not-allowed; }
+
+/* ---- Tooltip ---- */
+.tooltip { position: fixed; z-index: 70; max-width: 240px; padding: 5px 8px; background: var(--ink); color: var(--ground); border: 1px solid var(--rule); border-radius: var(--radius-control); font-size: 11px; line-height: 1.4; pointer-events: none; }
+
+/* Context metrics: each trigger adopts the type scale and inner padding its
+   native select had in the same slot, so no column, header or footer row
+   re-measures around the new control. */
+.appearance-select .listbox-trigger { padding: 4px 6px; }
+.field .listbox-trigger { padding: 9px 10px; }
+.chart-controls .listbox-trigger { padding: 4px 6px; }
+.ranking-heading .listbox-trigger { padding: 9px 10px; }
+@media (max-width: 760px) {
+  .field .listbox-trigger { padding: 5px 8px; font-size: 15px; }
+  .appearance-select .listbox-trigger { padding: 2px 3px; font-size: 17px; }
+  .chart-controls .listbox-trigger { padding: 2px 3px; font-size: 15px; }
+  .chart-controls .listbox-caret { display: none; }
+  /* The phone rule pins the selects to 17px so iOS never zooms; the wrapper's
+     em bases follow it, or the 8.5em sort would shrink to its 11px size. */
+  .ranking-heading .listbox { font-size: 17px; }
+  .usage-label .usage-value { font-size: 15px; width: 3.4em; }
+}
+@container ranking (max-width:32em) {
+  .ranking-heading .listbox { margin-inline-start: auto; flex: 0 1 8.5em; width: auto; max-width: none; order: 1; }
+}
+@media (max-width: 360px) {
+  .ranking-heading .listbox { flex: 1 1 100%; width: auto; order: 2; }
+}
+
 .compare-export-row { margin: 14px 0 0; }
 .ranking-table[data-hide-score] th:nth-child(4),.ranking-table[data-hide-score] td:nth-child(4),
 .ranking-table[data-hide-fee] th:nth-child(6),.ranking-table[data-hide-fee] td:nth-child(6),
@@ -482,7 +682,9 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
 .compare-chip .icon { width: 12px; height: 12px; }
 .compare-tray>div:last-child { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 dialog { --modal-top-pad: 24px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-frame); max-width: 860px; width: calc(100% - 32px); max-height: 88dvh; padding: 0 30px 24px; overscroll-behavior: contain; }
-dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
+/* The scrim is ground at 60%, so it follows both modes and all five accents
+   instead of a fixed black; the blur keeps the panel legible over dense data. */
+dialog::backdrop { background: color-mix(in srgb, var(--ground) 72%, transparent); backdrop-filter: blur(4px); }
 .modal-top { position: sticky; top: 0; z-index: 2; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; padding-top: var(--modal-top-pad); padding-bottom: 8px; }
 .modal-top .eyebrow { display: none; }
 .modal-status { position: sticky; top: calc(52px + var(--modal-top-pad)); z-index: 1; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--accent); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); font-size: 12px; }
@@ -552,7 +754,10 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .budget-form label { display: grid; gap: 6px; font-size: 11px; color: var(--ink-muted); }
 .active-filters { display: none; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }
 .active-filters:empty { display: none; }
+/* An active-filter chip is a segment too: same geometry, same radius, and the
+   × reads as the trailing mark instead of a separate close button. */
 .filter-chip { font-size: 11px; min-height: 32px; padding: 5px 10px; }
+.filter-chip:hover { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 760px) { .active-filters { display: flex; } }
 .muted-note { color: var(--ink-muted); font-size: 12px; }
 .provider-form { display: grid; gap: 4px; }
@@ -691,6 +896,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .appearance { grid-column: 1/-1; width: 100%; gap: 12px; }
   .appearance-select { flex: 0 1 auto; font-size: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
   .appearance-select select { flex: 0 1 auto; width: auto; padding: 2px 3px; min-height: var(--control); }
+  .appearance-select .listbox { flex: 0 1 auto; width: auto; font-size: 17px; }
   .explorer { padding-top: 12px; }
   /* The bar keeps its 52px row on phones: the title truncates and the four
      actions become icon-only buttons (4 x 40px + gaps fits 350px). */
@@ -735,8 +941,10 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
      inputs, but the magnifier and the currency sign must stay clear of the text. */
   .filters .search-field input { padding-inline-start: 28px; }
   .filters .currency-input input { padding-inline-start: 20px; }
+  .filters .currency-input>.number-unit { inset-inline-start: 34px; }
   .filters .budget-form input { padding-inline-start: 8px; }
   .filters select { padding: 5px 8px; font-size: 15px !important; }
+  .filters .listbox { font-size: 15px; }
   .provider-picker>summary { padding: 5px 8px; }
   .field>label:not(.check-label) { margin-bottom: 2px; }
   .range-fields { gap: 6px; margin-top: 4px; }
@@ -747,6 +955,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .field.checks { grid-column: 1/-1; }
   input:not([type=checkbox],[type=radio],[type=range]) { font-size: 17px !important; }
   select { font-size: 17px !important; }
+  .listbox { font-size: 17px; }
   .ranking-table { display: block; width: 100%; min-width: 0; }
   .ranking-table thead { display: none; }
   .ranking-table tbody { display: block; }
@@ -797,6 +1006,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .chart-controls { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; gap: 4px; justify-content: flex-end; align-items: flex-start; }
   .chart-controls label { flex-direction: column-reverse; align-items: center; gap: 1px; font-size: 11px; line-height: 1.2; text-align: center; }
   .chart-controls select { width: 4.3em; max-width: 4.3em; padding: 2px 3px; min-height: 32px; font-size: 15px !important; }
+  .chart-controls .listbox { width: 4.3em; max-width: 4.3em; font-size: 15px; }
   #expand-chart { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 6px; }
   #expand-chart .icon { width: 15px; height: 15px; }
   /* The hidden thead's score label is re-rendered per row from data-card-label,
@@ -832,6 +1042,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-heading .ranking-title { flex: 1 1 auto; }
   .ranking-heading #view-menu { order: 1; }
   .ranking-heading #sort { flex: 1 1 100%; width: auto; order: 2; }
+  .ranking-heading .listbox { flex: 1 1 100%; width: auto; order: 2; }
   .chip { font-size: 11px; }
   .panel-header h2 { flex-wrap: wrap; font-size: 15px; }
   .money { font-size: 11px; }
@@ -988,4 +1199,5 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   /* Without color-mix() the bar falls back to the opaque ground: a translucent
      ground that resolves to transparent would let content bleed through. */
   .app-bar { background: var(--ground); }
+  dialog::backdrop { background: rgb(0 0 0 / 60%); }
 }

@@ -43,51 +43,98 @@ export function directionalPoint(points,currentId,key){
   return choices.sort((a,b)=>a.forward-b.forward||a.lateral-b.lateral)[0]?.point||origin;
 }
 
-// ---- Floating hover labels: nearest-N selection and a tiny spring/repulsion solver ----
+// ---- Hover labels: nearest-N selection and a deterministic eight-slot solver ----
 export function pickNearest(points,x,y,n){
   return points.map(p=>({p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d).slice(0,n).map(e=>e.p);
 }
-export function slotOffsets(count,w,h){
-  const five=[[-w-26,-h-30],[26,-h-30],[-w-44,4],[44,4],[-w/2,h+22]];
-  const three=[[-w-26,-h-30],[26,-h-30],[-w/2,h+26]];
-  return (count<=3?three:five).slice(0,count);
+// Eight candidate chip boxes around one point, in canonical order. Cardinally
+// adjacent slots clear the mark by `gap`; the diagonals sit at 0.7·gap on both
+// axes so every slot is a distinct rectangle rather than a near-duplicate.
+export const LABEL_SLOTS=['N','NE','E','SE','S','SW','W','NW'];
+export function labelSlotBoxes(px,py,w,h,gap=8){
+  const d=Math.round(gap*.7);
+  const box=(x,y)=>({x,y,w,h});
+  return [
+    box(px-w/2,py-gap-h),
+    box(px+d,py-d-h),
+    box(px+gap,py-h/2),
+    box(px+d,py+d),
+    box(px-w/2,py+gap),
+    box(px-d-w,py+d),
+    box(px-gap-w,py-h/2),
+    box(px-d-w,py-d-h),
+  ];
 }
-// One fixed substep of the label solver. Cards are {x,y,vx,vy,w,h,tx,ty}.
-// Targets spring, overlapping cards repel like same-pole magnets, and the
-// return value is the largest remaining speed so the caller can stop its loop.
-// Defaults are near-critically damped: labels glide to their slots with
-// minimal overshoot instead of oscillating around the cursor.
-export function stepLabelPhysics(cards,dt,{bounds,spring=90,damping=20,repel=600,gap=6,maxSpeed=1200}={}){
-  for(const c of cards){
-    c.vx+=(spring*(c.tx-c.x)-damping*c.vx)*dt;
-    c.vy+=(spring*(c.ty-c.y)-damping*c.vy)*dt;
-  }
-  for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
-    const a=cards[i],b=cards[j];
-    const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
-    const ox=(a.w+b.w)/2+gap-Math.abs(ax-bx);
-    const oy=(a.h+b.h)/2+gap-Math.abs(ay-by);
-    if(ox>0&&oy>0){
-      const dx=(ax-bx)||0.01,dy=(ay-by)||0.01,d=Math.hypot(dx,dy)||1;
-      const push=repel*Math.min(ox,oy)*dt;
-      a.vx+=dx/d*push;a.vy+=dy/d*push;
-      b.vx-=dx/d*push;b.vy-=dy/d*push;
+// Weights are part of the contract: a slot that covers another point costs a
+// lot, one pixel outside the box costs a little, and switching slot since the
+// last solve costs enough to stop a set from reshuffling for a hair's gain.
+const SLOT_SWITCH_COST=60, POINT_COVER_COST=250, EDGE_COST=40;
+// A chip that cannot fit on the near ring steps out one ring at a time instead
+// of stacking onto its neighbour. Ring 0 sits `gap` off the mark; each further
+// ring adds RING_STEP, which is what puts a leader line (>14px) on the plot in a
+// dense cluster — otherwise every chip would hug its point and never need one.
+export const LABEL_RINGS=3, RING_STEP=34;
+export function labelRingBoxes(px,py,w,h,gap=8){
+  const boxes=[];
+  for(let r=0;r<LABEL_RINGS;r++)boxes.push(...labelSlotBoxes(px,py,w,h,gap+r*RING_STEP));
+  return boxes;
+}
+// Deterministic placement for a labelled set. Chips are solved in id order, so
+// the same set always produces the same layout regardless of pointer history.
+// Label-label overlap is a hard reject; point-label overlap, box overflow and
+// distance from the chip's own point are soft costs; a changed slot costs extra.
+export function solveLabelSlots(anchors,{gap=8,bounds,obstacles=[],previous=null}={}){
+  const placed=[],out=new Map();
+  const overlapArea=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  const softCost=(a,box)=>{
+    let score=0;
+    for(const p of obstacles){
+      if(p.id===a.id)continue;
+      if(p.x>=box.x&&p.x<=box.x+box.w&&p.y>=box.y&&p.y<=box.y+box.h)score+=POINT_COVER_COST;
     }
-  }
-  let maxV=0;
-  for(const c of cards){
-    const s=Math.hypot(c.vx,c.vy);
-    if(s>maxSpeed){c.vx*=maxSpeed/s;c.vy*=maxSpeed/s;}
-    c.x+=c.vx*dt;c.y+=c.vy*dt;
-    if(bounds){
-      const nx=Math.min(bounds.maxX-c.w,Math.max(bounds.minX,c.x)),ny=Math.min(bounds.maxY-c.h,Math.max(bounds.minY,c.y));
-      if(nx!==c.x)c.vx=0;
-      if(ny!==c.y)c.vy=0;
-      c.x=nx;c.y=ny;
+    if(bounds)score+=EDGE_COST*(Math.max(0,bounds.x-box.x)+Math.max(0,box.x+box.w-(bounds.x+bounds.w))+Math.max(0,bounds.y-box.y)+Math.max(0,box.y+box.h-(bounds.y+bounds.h)));
+    const ax=clamp(a.x,box.x,box.x+box.w),ay=clamp(a.y,box.y,box.y+box.h);
+    return score+Math.hypot(ax-a.x,ay-a.y);
+  };
+  // Deterministic solve order: by id, so a set always lays out identically.
+  const order=[...anchors].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  for(const a of order){
+    const boxes=labelRingBoxes(a.x,a.y,a.w,a.h,gap);
+    let best=null;
+    for(let i=0;i<boxes.length;i++){
+      const box=boxes[i];
+      // Label-label overlap is a hard reject, with the same gap the slot boxes
+      // already keep from their own point (matches layoutLabels' contract).
+      if(placed.some(o=>intersects(box,o,gap)))continue;
+      let score=softCost(a,box);
+      const slot=LABEL_SLOTS[i%LABEL_SLOTS.length];
+      if(previous&&previous.get(a.id)&&previous.get(a.id)!==slot)score+=SLOT_SWITCH_COST;
+      if(!best||score<best.score)best={box,slot,score};
     }
-    maxV=Math.max(maxV,Math.hypot(c.vx,c.vy));
+    if(!best){
+      // Every slot collides (a genuinely dense cluster): take the one with the
+      // least overlap rather than blindly stacking North. Still deterministic,
+      // and the same set still yields the same layout.
+      for(let i=0;i<boxes.length;i++){
+        const box=boxes[i];
+        const score=placed.reduce((sum,o)=>sum+overlapArea(box,o),0)*100+softCost(a,box);
+        if(!best||score<best.score)best={box,slot:LABEL_SLOTS[i%LABEL_SLOTS.length],score};
+      }
+    }
+    placed.push(best.box);
+    out.set(a.id,{...best.box,slot:best.slot});
   }
-  return maxV;
+  return out;
+}
+// Exactly four y ticks for the visible score window — the two edges plus two
+// interior divisions. The count is a fixed reading aid rather than a
+// by-product of the zoom ladder, so a zoomed window keeps the same four rows.
+// Positions are exact; the renderer rounds the printed label to a whole number.
+export function axisTicks(lo,hi,count=4){
+  if(!(hi>lo)||count<2)return [lo];
+  const out=[];
+  for(let i=0;i<count;i++)out.push(lo+(hi-lo)*i/(count-1));
+  return out;
 }
 // One score-step ladder serves both the fitted axis (which floors at 5 so a
 // narrow domain still gets a readable grid) and the zoomed view (which keeps

@@ -41,8 +41,11 @@ try{
       assert.equal(await p.locator('#score-column').textContent(),header,`${benchmark}: ranking header`);
       assert.equal(await p.locator('#chart-title').textContent(),chartTitle,`${benchmark}: chart title`);
       assert.equal(await p.getByRole('button',{name:`What is the ${title.toLowerCase()} score?`}).count(),1,`${benchmark}: header term button`);
-      const axis=await p.locator('#scatter .axis-label').first().textContent();
-      assert.ok(axis.includes(`${header} ↑`),`${benchmark}: chart axis "${axis}"`);
+      // The y axis reads as a plain noun phrase and names the same measure as
+      // the ranking header: no arrow, no middot, no shorthand.
+      const axis=(await p.locator('#scatter .axis-label').first().textContent()).trim();
+      assert.equal(axis,header,`${benchmark}: chart axis "${axis}"`);
+      assert.ok(!/[↑→·]/.test(axis),`${benchmark}: the axis carries no arrow or middot: "${axis}"`);
       const pointLabel=await p.locator('.point').first().getAttribute('aria-label');
       assert.ok(pointLabel.includes(labelFragment),`${benchmark}: point label "${pointLabel}"`);
       await p.locator('#ranking-body .model-link').first().click();

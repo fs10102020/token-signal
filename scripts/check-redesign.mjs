@@ -61,7 +61,7 @@ try{
  const after=await p.locator('#scatter').boundingBox();assert.deepEqual(after,before);
  await p.locator('.point').first().focus();await p.keyboard.press('End');await expect(p.locator('.point').last()).toBeFocused();
  await p.keyboard.press('Home');await expect(p.locator('.point').first()).toBeFocused();await p.keyboard.press('Escape');
- await p.setViewportSize({width:1420,height:1000});await expect(p.locator('#chart-selection')).toContainText('Select a point');
+ await p.setViewportSize({width:1420,height:1000});await expect(p.locator('#chart-selection')).toContainText('Click a point for its numbers');
  await p.keyboard.press('Space');await expect(p.locator('#chart-selection-detail')).toBeVisible();
  // The unmatched disclosure sits between the plot and the fixed panel, so it
  // is the first focus stop; the next Tab reaches the panel action.

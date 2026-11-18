@@ -217,14 +217,31 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .scatter .axis-label { font-size: 11px; letter-spacing: 0; }
 .scatter .chart-count { font-size: 11px; letter-spacing: 0; }
 .grid-line { stroke: var(--rule); stroke-width: .7; stroke-dasharray: 2 4; }
-.chart-glow { fill: var(--tint); }
-.frontier-line { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
-.point { cursor: pointer; transition: opacity .12s; fill-opacity: .9; stroke-width: 1; outline: none; }
+/* Frontier: a plain 1px ink rule, named by a 10px caption — no accent hue and
+   no dashes, so it reads as a reference line rather than a second series. */
+.frontier-line { stroke: var(--ink); stroke-width: 1; fill: none; }
+/* .scatter text is (0,1,1); the caption needs the same specificity to win. */
+.scatter .frontier-caption { font-size: 10px; fill: var(--ink-muted); letter-spacing: .02em; }
+.point { cursor: pointer; transition: opacity .15s; fill-opacity: .9; stroke-width: 1; outline: none; }
 .point:hover { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 .point:focus { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 .point-dimmed { opacity: .12; }
 .point-highlighted { stroke-width: 3; stroke: var(--ink); fill-opacity: 1; }
-.scatter .overlap-count { font-size: 11px; fill: var(--ink); stroke: var(--surface); stroke-width: 2px; paint-order: stroke; font-weight: 700; }
+/* Progressive spotlight (desktop hover only). Five distance buckets, so a
+   pointer reads as a soft lamp over the plot instead of one hot dot: the class
+   is written once per point per bucket change and the 150ms opacity
+   transition is the whole animation — the clear on pointerleave uses it too.
+   Strictly additive: focus/hover rings and .point-selected are untouched. */
+.point.p-lit-0 { opacity: 1; }
+.point.p-lit-1 { opacity: .8; }
+.point.p-lit-2 { opacity: .55; }
+.point.p-lit-3 { opacity: .3; }
+.point.p-lit-4 { opacity: .15; }
+/* Nearest point: a 2px ink ring. `:where()` gives it zero specificity, so a
+   real interaction state — :hover, :focus, .point-selected, .point-labeled —
+   always outranks it. The spotlight is additive, never authoritative. */
+.point:where(.p-near) { stroke: var(--ink); stroke-width: 2; fill-opacity: 1; }
+@media (pointer: coarse) { .point.p-lit-0, .point.p-lit-1, .point.p-lit-2, .point.p-lit-3, .point.p-lit-4, .point.p-near { opacity: 1; stroke-width: 1; } }
 .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px; padding: 4px 0; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-muted); }
 .chart-footer .check-label { align-items: center; font-size: 11px; color: var(--ink-muted); }
 /* Chart zoom controls live in the footer so the plot itself stays unoccluded;
@@ -236,7 +253,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .scatter>svg { cursor: grab; }
 .scatter.panning>svg { cursor: grabbing; }
 .scatter.panning { user-select: none; }
-.legend-line { display: inline-block; width: 18px; margin-inline-end: 6px; border-top: 1px dashed var(--accent); vertical-align: middle; }
+.chart-legend { font-size: 11px; color: var(--ink-muted); }
 .color-key { border-top: 1px solid var(--rule); padding: 10px 20px; font-size: 11px; color: var(--ink-muted); }
 .color-key summary { cursor: pointer; display: flex; align-items: center; min-height: var(--control); }
 .color-key>div { display: flex; flex-wrap: wrap; gap: 5px; max-height: 250px; overflow: auto; padding: 6px 3px; overscroll-behavior: contain; }
@@ -588,28 +605,38 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
 .label-layer.on { opacity: 1; }
 .label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.label-line { stroke: var(--ink-muted); stroke-width: 1; opacity: .75; fill: none; }
-.label-line.frontier-link { stroke-dasharray: 3 3; opacity: .55; }
+/* Leader lines are straight hairlines at 55%; they exist only when a chip has
+   been pushed more than 14px off its own point (the 14px test lives in JS). */
+.label-line { stroke: var(--ink-muted); stroke-width: 1; opacity: .55; fill: none; }
+.label-line.frontier-link { stroke-dasharray: 3; opacity: .55; }
 .model-chip { position: absolute; left: 0; top: 0; max-width: 190px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ink); font-family: var(--body); font-size: 11px; line-height: 1.3; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .model-chip.frontier-label { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
-.label-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--accent-fill); background: color-mix(in srgb, var(--accent-fill) 25%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill) 18%, transparent); pointer-events: none; }
-/* The lock is plot chrome: seated inside the plot's lower-right corner with an
-   even gap to the grid, clear fill, dashed like the grid lines. The insets are
-   the chart's own margins (--plot-inset-r/-b set by renderScatter) plus the
-   scatter's 5px inline padding. */
-#label-lock { position: absolute; z-index: 4; display: none;
-  right: calc(5px + var(--plot-inset-r, 18px) + 8px);
-  bottom: calc(var(--plot-inset-b, 46px) + 8px);
-  width: var(--control); height: var(--control); margin: 0; padding: 0;
+/* A hover chip animates exactly twice in its life: in (opacity + 4px rise,
+   120ms) and out (opacity, 90ms). There is no spring and no per-frame drag. */
+.label-chip { animation: chip-in .12s ease-out both; }
+.label-chip.chip-out { animation: chip-out .09s ease-in both; }
+/* `translate` is its own property, so the rise composes with the inline
+   `transform: translate(x,y)` that pins the chip to its slot. */
+@keyframes chip-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+@keyframes chip-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .label-chip, .label-chip.chip-out { animation: none; } }
+/* The label lock is a footer toggle, not plot chrome: it sits beside the
+   legend, appears only while hover labels are on, and carries aria-pressed
+   like every other toggle in the app. */
+#label-lock { display: none; width: var(--control); height: var(--control); margin: 0; padding: 0;
   align-items: center; justify-content: center;
-  background: transparent; border: 1px dashed color-mix(in srgb, var(--ink-muted) 60%, transparent);
+  background: transparent; border: 1px solid var(--rule);
   border-radius: var(--radius-control); color: var(--ink-muted); }
+.scatter-panel.labels-on #label-lock { display: inline-flex; }
 #label-lock:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
-#label-lock[aria-pressed="true"] { color: var(--accent); border-style: solid; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#label-lock[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 #label-lock>.icon { width: 16px; color: currentColor; }
-#scatter.floating-labels #label-lock { display: inline-flex; }
 .chart-selection { min-height: 96px; align-items: center; justify-content: space-between; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 12px; gap: 12px; margin: 0 16px 8px; }
-.chart-selection-empty { width: 100%; text-align: center; color: var(--ink-muted); font-size: 12px; grid-column: 1 / -1; }
+/* Empty state: one 32px line of hint text, no card and no border. Selecting a
+   point brings the bordered panel back at the same seat, so the plot never
+   moves. */
+.chart-selection:has(.chart-selection-hint) { min-height: 32px; padding: 0; border-width: 0; background: transparent; display: block; }
+.chart-selection-hint { display: flex; align-items: center; min-height: 32px; color: var(--ink-muted); font-size: 12px; }
 .chart-selection-content { min-width: 0; max-width: 100%; }
 .chart-selection-content h3 { font-size: 15px; overflow-wrap: anywhere; }
 .chart-selection-content p { font-size: 11px; color: var(--ink-muted); overflow-wrap: anywhere; }
@@ -971,8 +998,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .button.danger { border-color: var(--bad); }
   .model-chip { background: var(--surface); }
   .model-chip.frontier-label { border-color: var(--accent); }
-  .label-dot { background: var(--accent-fill); box-shadow: none; }
-  #label-lock { border-color: var(--ink-muted); }
+  #label-lock { border-color: var(--rule); }
   #label-lock[aria-pressed="true"] { border-color: var(--accent); }
   .stats-card { border-color: var(--rule); }
 }

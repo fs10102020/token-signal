@@ -25,7 +25,7 @@ async function verifyEngine(name,launch){
       await p.waitForTimeout(120);
       const m=await p.evaluate(()=>{
         const rect=s=>document.querySelector(s)?.getBoundingClientRect();
-        const header=rect('.section-heading');
+        const header=rect('.app-bar');
         const points=[...document.querySelectorAll('.point')];
         return{
           overflow:document.documentElement.scrollWidth>innerWidth,
@@ -38,7 +38,7 @@ async function verifyEngine(name,launch){
       });
       assert.equal(m.overflow,false,`${name} ${width} ${theme}: horizontal overflow`);
       assert.ok(m.bars>=1&&m.rows>=1&&m.points>=1,`${name} ${width} ${theme}: content missing ${JSON.stringify(m)}`);
-      if(width===1440)assert.ok(m.headerHeight<=48,`${name} ${theme}: header is not one row (${m.headerHeight}px)`);
+      if(width===1440)assert.ok(Math.abs(m.headerHeight-52)<=0.6,`${name} ${theme}: app bar is not the 52px single row (${m.headerHeight}px)`);
       if(width===390){
         await p.locator('#mobile-filter').click();await p.waitForTimeout(120);
         assert.equal(await p.locator('#filters').isVisible(),true,`${name}: filters open`);

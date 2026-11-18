@@ -251,6 +251,7 @@ export const messages = {
 
     // Explorer heading + toolbar
     'heading.title': 'Compare AI subscriptions',
+    'heading.short': 'Token Signal',
     'quick.aria': 'Quick views',
     'quick.all': 'Current offers',
     'quick.intelligence': 'High score',
@@ -498,7 +499,11 @@ export const messages = {
     // Footer
     'footer.navAria': 'Main navigation',
     'footer.brandAria': 'Token Signal home',
+    'footer.appearanceAria': 'Appearance',
     'footer.methodology': 'Methodology',
+    'footer.data': 'Data',
+    'footer.device': 'Device',
+    'footer.deviceAria': 'Device data',
     'footer.theme': 'Theme',
     'footer.themeAria': 'Color mode',
     'theme.system': 'System',
@@ -535,6 +540,8 @@ export const messages = {
     'footer.csv': 'Download CSV',
     'footer.csvTitle': 'Download filtered results as CSV',
     'footer.downloads': 'Downloads',
+    'footer.updated': 'Updated {date}',
+    'footer.updatedBare': 'Updated',
 
     // Toasts / status
     'toast.rowCopied': 'Row copied.',
@@ -782,6 +789,8 @@ export const messages = {
     // Saved views dialog
     'views.title': 'Saved views',
     'views.intro': 'Saved views and your watchlist stay on this device. Share links include filters only.',
+    'views.builtinHeading': 'Built-in views',
+    'views.savedHeading': 'Saved views',
     'views.empty': 'No saved views yet. Set filters, then save the current view.',
     'views.nameLabel': 'Name this view',
     'views.namePlaceholder': 'e.g. Under $20 coding',

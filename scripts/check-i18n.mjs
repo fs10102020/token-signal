@@ -164,9 +164,9 @@ try{
     await p.locator('#modal').waitFor({state:'visible'});
     assert.ok(hasCJK(await p.locator('#modal-content h2').textContent()),'methodology dialog zh');
     await p.keyboard.press('Escape');
-    await p.locator('[data-open-glossary]').first().click();
+    await p.locator('.ranking-table .term[data-term="effective"]').first().click();
     await p.locator('#modal').waitFor({state:'visible'});
-    assert.equal(await p.locator('#modal-content h2').textContent(),'术语表');
+    assert.ok(hasCJK(await p.locator('#modal-content h2').textContent()),'term dialog zh');
     await p.keyboard.press('Escape');
     // Empty state follows the locale.
     await p.goto(`${base}?lang=zh-CN&priceMin=59999`);await p.waitForSelector('#empty-state:not([hidden])');
@@ -281,7 +281,7 @@ try{
       assert.ok(vm.x>=-0.5&&vm.right<=vm.vw+0.5,`${code} view-menu panel opens fully on-screen: ${JSON.stringify(vm)}`);
       await p.locator('#view-menu summary').click();
       await p.waitForFunction(()=>!document.querySelector('#view-menu').open);
-      const head=await p.evaluate(()=>{const h=document.querySelector('.section-heading h1')?.getBoundingClientRect(),t=document.querySelector('.section-heading .toolbar')?.getBoundingClientRect();if(!h||!t)return null;return{overlap:!(h.right<=t.left||t.right<=h.left||h.bottom<=t.top||t.bottom<=h.top)};});
+      const head=await p.evaluate(()=>{const h=document.querySelector('.app-bar .app-title')?.getBoundingClientRect(),t=document.querySelector('.app-bar .toolbar')?.getBoundingClientRect();if(!h||!t)return null;return{overlap:!(h.right<=t.left||t.right<=h.left||h.bottom<=t.top||t.bottom<=h.top)};});
       assert.notEqual(head,null,`${code} hero toolbar renders at 1440`);
       assert.ok(!head.overlap,`${code} hero toolbar stays clear of the title: ${JSON.stringify(head)}`);
       await p.setViewportSize({width:390,height:844});
@@ -297,10 +297,15 @@ try{
   //    edges, and a drag keeps the strip under the pointer in rtl like ltr.
   await check('ar/ur strip panning is direction-aware with matching edge masks',async p=>{
     for(const code of ['ar','ur']){
+      // The value legend is the remaining hidden-scrollbar panner that is always
+      // populated (the header preset strip retired with the chips, and the
+      // active-filter strip only renders on phones with filters set). It
+      // overflows at 390, which is the width a panner has to serve.
+      await p.setViewportSize({width:390,height:900});
       await p.goto(`${base}?lang=${code}`);await p.waitForSelector('.bar-row');
       const pan=await p.evaluate(async ()=>{
         const raf=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-        const qv=document.querySelector('.quick-views');
+        const qv=document.querySelector('.value-legend');
         if(qv.scrollWidth<=qv.clientWidth+2){const f=qv.children[0];for(let i=0;i<16;i++)qv.append(f.cloneNode(true));}
         await raf();
         const max=qv.scrollWidth-qv.clientWidth;
@@ -329,14 +334,14 @@ try{
       assert.equal(pan.atEnd.right,true,`${code} the start-edge fade stays at the end: ${JSON.stringify(pan)}`);
       assert.equal(pan.preventedAtEnd,false,`${code} wheel at the end falls through to the page: ${JSON.stringify(pan)}`);
       assert.ok(pan.endHeld,`${code} wheel at the end does not jump the strip: ${JSON.stringify(pan)}`);
-      await p.locator('.quick-views').scrollIntoViewIfNeeded();
-      await p.evaluate(()=>{document.querySelector('.quick-views').scrollLeft=-100;});
-      const box=await p.locator('.quick-views').boundingBox();
-      assert.ok(box&&box.x>=0&&box.y>=0&&box.y+box.height<=1000,`${code} drag probe starts inside the viewport: ${JSON.stringify(box)}`);
+      await p.locator('.value-legend').scrollIntoViewIfNeeded();
+      await p.evaluate(()=>{document.querySelector('.value-legend').scrollLeft=-100;});
+      const box=await p.locator('.value-legend').boundingBox();
+      assert.ok(box&&box.x>=0&&box.y>=0&&box.y+box.height<=900,`${code} drag probe starts inside the viewport: ${JSON.stringify(box)}`);
       const cx=box.x+box.width/2,cy=box.y+box.height/2;
       await p.mouse.move(cx,cy);await p.mouse.down();
       await p.mouse.move(cx+40,cy,{steps:8});
-      const dragged=await p.evaluate(()=>document.querySelector('.quick-views').scrollLeft);
+      const dragged=await p.evaluate(()=>document.querySelector('.value-legend').scrollLeft);
       await p.mouse.up();
       assert.ok(dragged<=-138&&dragged>=-142,`${code} drag pulls the strip with the pointer (want -140): ${dragged}`);
     }

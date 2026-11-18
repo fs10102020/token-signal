@@ -11,6 +11,23 @@ export const VIEWS_VERSION = 2;
 const MAX_VIEWS = 50;
 const MAX_NAME = 60;
 const MAX_WATCH = 200;
+
+// Built-in views: the fixed filter sets that used to be chips in the page
+// header. They are not device records — no id is stored, none can be deleted or
+// renamed, and they always list above the saved ones. `patch` is merged over the
+// current state by applyBuiltinView in app.js, which keeps the view preferences
+// (benchmark, usage, bars measure, chart mode, language) exactly as the chips
+// did. `threshold` marks the one view whose score floor depends on the active
+// benchmark, so it is resolved at call time and skipped on boards without one.
+export const BUILTIN_VIEWS = [
+  { id: 'watching', labelKey: 'quick.watching', watching: true },
+  { id: 'all', labelKey: 'quick.all', patch: {} },
+  { id: 'budget20', label: '≤$20', patch: { priceMin: '', priceMax: '20' } },
+  { id: 'premium', label: '≥$100', patch: { priceMin: '100', priceMax: '' } },
+  { id: 'intelligence', labelKey: 'quick.intelligence', threshold: true },
+  { id: 'frontier', labelKey: 'quick.frontier', patch: { frontier: true } },
+];
+
 // Saved views carry data filters only: `lang` is a tab/device preference
 // (?lang= > localStorage > en), so applying a view never switches the UI
 // language (ADR-0007). Older stored or imported views keep a stale key here and

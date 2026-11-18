@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyStore,sanitizeFilters,sanitizeStore,loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,setBudgets,BUDGET_DEFAULTS,VIEWS_KEY,VIEWS_VERSION} from '../views.js';
+import {emptyStore,sanitizeFilters,sanitizeStore,loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,setBudgets,BUDGET_DEFAULTS,BUILTIN_VIEWS,VIEWS_KEY,VIEWS_VERSION} from '../views.js';
 import {defaults,queryFor} from '../model.js';
 
 const fakeStorage=()=>{const map=new Map();return{getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
@@ -138,4 +138,20 @@ test('stored and imported view filters go through the model.js enum migration',(
   const applied={...defaults,...sanitizeFilters({labels:'nearby'})};
   assert.equal(applied.labels,'off');
   assert.equal(new URLSearchParams(queryFor(applied)).has('labels'),false,'the stale label mode must not be written back to the URL');
+});
+
+test('built-in views are a fixed, documented set that patches only data filters',()=>{
+  // The five header chips plus the watchlist became built-ins; ids are stable
+  // because the dialog and the suites address them by id.
+  assert.deepEqual(BUILTIN_VIEWS.map(v=>v.id),['watching','all','budget20','premium','intelligence','frontier']);
+  assert.deepEqual(BUILTIN_VIEWS.filter(v=>v.watching).map(v=>v.id),['watching'],'only the watchlist view toggles the watch scope');
+  assert.equal(BUILTIN_VIEWS.filter(v=>v.threshold).length,1,'exactly one view resolves its floor from the benchmark');
+  for(const view of BUILTIN_VIEWS){
+    for(const key of Object.keys(view.patch||{})) assert.ok(key in defaults,`${view.id} patches a real filter key: ${key}`);
+    if(view.labelKey) assert.ok(typeof view.labelKey==='string');
+    if(view.label) assert.equal(typeof view.label,'string');
+  }
+  assert.deepEqual(BUILTIN_VIEWS.find(v=>v.id==='budget20').patch,{priceMin:'',priceMax:'20'});
+  assert.deepEqual(BUILTIN_VIEWS.find(v=>v.id==='premium').patch,{priceMin:'100',priceMax:''});
+  assert.deepEqual(BUILTIN_VIEWS.find(v=>v.id==='all').patch,{},'Current offers resets every data filter');
 });

@@ -22,7 +22,7 @@ try{
     // Chromium occasionally fails the very first capture right after launch;
     // retry briefly instead of failing the suite on a harness transient.
     for(let s=0;;s++){try{await p.screenshot({path:out+'/desktop.png',fullPage:true});break;}catch(e){if(s>=2)throw e;await p.waitForTimeout(500);}}
-    for(const [header,title,controls] of [['.section-heading','h1','.toolbar'],['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#view-menu>summary'],['.filter-heading','h2','#reset']]){
+    for(const [header,title,controls] of [['.scatter-panel .panel-header','h2','.chart-controls'],['.efficiency-panel .panel-header','h2','.chart-tabs'],['.ranking-heading','h2','#view-menu>summary'],['.filter-heading','h2','#reset']]){
       const geometry=await p.locator(header).evaluate((el,{title,controls})=>{
         const r=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,mid:b.top+b.height/2}};
         return{header:r(el),title:r(el.querySelector(title)),controls:r(el.querySelector(controls))};
@@ -42,16 +42,25 @@ try{
           const content=span.getBoundingClientRect().width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
           return {text:b.textContent.trim(),w:r.width,h:r.height,top:r.top,font:cs.fontSize,radius:cs.borderRadius,content,clip:span.scrollWidth>span.clientWidth+1};
         });
-        return {buttons,rightInset:hr.right-tr.right};
+        const cs=getComputedStyle(el),contentRight=hr.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+        return {buttons,rightInset:contentRight-tr.right};
       });
-      const floor=width<=760?44:40;
+      const floor=40;
+      // The bar's four actions hold the 40px floor at every width. Above 760px
+      // they are intrinsic labelled chips; at and below 760px they are 40x40
+      // icon-only buttons whose label is clipped to the accessible name, so the
+      // intrinsic-width assertion applies to the labelled variant only.
       assert.ok(m.buttons.every(b=>b.h>=floor-0.5),`${width}px toolbar below the control floor ${JSON.stringify({width,m})}`);
-      assert.ok(m.buttons.every(b=>Math.abs(b.w-b.content)<=3),`${width}px toolbar is not intrinsic ${JSON.stringify({width,m})}`);
-      assert.ok(m.buttons.every(b=>!b.clip),`${width}px toolbar label clips ${JSON.stringify({width,m})}`);
       assert.ok(m.buttons.every(b=>b.radius==='2px'&&b.font==='11px'),`${width}px toolbar is not chip-scale ${JSON.stringify({width,m})}`);
       assert.ok(m.rightInset<=17,`${width}px toolbar no longer right-aligns to the header ${JSON.stringify({width,m})}`);
-      assert.ok(new Set(m.buttons.map(b=>Math.round(b.w))).size>1,`${width}px toolbar still uses equal tracks ${JSON.stringify({width,m})}`);
-      if(width>=820)assert.ok(m.buttons.every(b=>Math.abs(b.top-m.buttons[0].top)<=1),`${width}px toolbar chips wrap with room to spare ${JSON.stringify({width,m})}`);
+      if(width>760){
+        assert.ok(m.buttons.every(b=>Math.abs(b.w-b.content)<=3),`${width}px toolbar is not intrinsic ${JSON.stringify({width,m})}`);
+        assert.ok(m.buttons.every(b=>!b.clip),`${width}px toolbar label clips ${JSON.stringify({width,m})}`);
+        assert.ok(new Set(m.buttons.map(b=>Math.round(b.w))).size>1,`${width}px toolbar still uses equal tracks ${JSON.stringify({width,m})}`);
+        assert.ok(m.buttons.every(b=>Math.abs(b.top-m.buttons[0].top)<=1),`${width}px toolbar chips wrap with room to spare ${JSON.stringify({width,m})}`);
+      }else{
+        assert.ok(m.buttons.every(b=>Math.round(b.w)===Math.round(b.h)&&b.w>=40),`${width}px toolbar is not a square icon-only button ${JSON.stringify({width,m})}`);
+      }
     }
     await p.setViewportSize({width:1440,height:1000});
     await p.locator('.toolbar .button').first().hover();
@@ -123,13 +132,13 @@ try{
       await p.setViewportSize({width,height:1000});await p.locator('#theme-mode').selectOption(theme);
       await p.evaluate(on=>{document.querySelector('#compact-text')?.remove();if(on){const s=document.createElement('style');s.id='compact-text';s.textContent='body *:not(svg):not(svg *) { font-size:200% !important; }';document.head.append(s)}},false);
       // Double each rendered font independently, avoiding compounded inherited percentages.
-      if(enlarged)await p.evaluate(()=>{const s=document.createElement('style');s.id='compact-text';s.textContent=[...document.querySelectorAll('h1,h2,.toolbar button,.quick-views button,.chart-controls label,.chart-controls select,.chart-controls button,.chart-tabs button,.ranking-heading #sort,.pagination .view-menu>summary')].map((el,i)=>{el.dataset.compactText=i;return`[data-compact-text="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(s)});
+      if(enlarged)await p.evaluate(()=>{const s=document.createElement('style');s.id='compact-text';s.textContent=[...document.querySelectorAll('h1,h2,.toolbar button,.chart-controls label,.chart-controls select,.chart-controls button,.chart-tabs button,.ranking-heading #sort,.pagination .view-menu>summary')].map((el,i)=>{el.dataset.compactText=i;return`[data-compact-text="${i}"]{font-size:${parseFloat(getComputedStyle(el).fontSize)*2}px!important}`}).join('\n');document.head.append(s)});
       const layout=await p.evaluate(()=>{
         const rect=el=>{const b=el.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
         const bad=[];
-        for(const el of document.querySelectorAll('.section-heading h1,.toolbar button,.quick-views button,.panel-header h2,.chart-controls label,.chart-controls button,.chart-tabs button,.ranking-heading #sort')){
+        for(const el of document.querySelectorAll('.app-bar .app-title,.toolbar button,.panel-header h2,.chart-controls label,.chart-controls button,.chart-tabs button,.ranking-heading #sort')){
           const r=rect(el),parent=rect(el.closest('.section-heading,.panel-header'));
-          const inScroller=!!el.closest('.quick-views,.value-legend');
+          const inScroller=!!el.closest('.value-legend');
           if((!inScroller&&(r.left<parent.left-1||r.right>parent.right+1))||el.scrollWidth>el.clientWidth+2)bad.push({text:el.textContent.trim(),r,parent,scroll:el.scrollWidth,client:el.clientWidth});
         }
         const headerOverlaps=[...document.querySelectorAll('.section-heading,.panel-header')].filter(el=>{const title=el.querySelector('h1,h2'),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs,.table-controls,#sort');if(!title||!controls)return false;const a=rect(title),b=rect(controls);return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}).map(el=>el.className);
@@ -318,7 +327,7 @@ try{
   await check('Footer omits crossed-out jump links and keeps the remaining controls',async p=>{
     await expect(p.locator('.site-nav a[href="#explorer"],.site-nav a[href="#landscape"]')).toHaveCount(0);
     await p.locator('.site-nav [data-open-method]').click();await expect(p.locator('#modal')).toBeVisible();await p.keyboard.press('Escape');
-    for(const selector of ['#theme-mode','#theme-accent','footer [data-open-coverage]'])await expect(p.locator(selector).first()).toBeVisible();
+    for(const selector of ['#theme-mode','#theme-accent','footer [data-open-data]'])await expect(p.locator(selector).first()).toBeVisible();
   });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));

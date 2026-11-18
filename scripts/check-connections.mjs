@@ -43,7 +43,11 @@ try{
   await expect(p.locator('#modal-content')).toContainText('3.812 billion');
   await expect(p.locator('#modal-content')).toContainText('Coding v1.5');
   await p.keyboard.press('Escape');
+  // The CSV export lives in the Data dialog since the footer's eight links
+  // collapsed into Methodology + Data + Device.
+  await p.locator('[data-open-data]').click();
   const downloadEvent=p.waitForEvent('download');await p.locator('#export').click();const csvDownload=await downloadEvent;
+  await p.keyboard.press('Escape');
   const csv=await fs.readFile(await csvDownload.path(),'utf8');
   assert.match(csv,/AA Coding Agent v1.5/);assert.match(csv,/61.645/);assert.ok(csv.includes(meta.commit));
   assert.equal(csv.split('\r\n').length,selectRows(all,{...defaults,provider:'OpenAI',q:'astra',benchmark:'aa-coding-1.5'}).rows.length+1);
@@ -53,7 +57,7 @@ try{
   await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('Denied')}});
   await p.locator('#share').click();await expect(p.locator('#share-url')).toHaveValue(p.url());await p.keyboard.press('Escape');
   ok('Share copies the active view and offers a usable fallback when clipboard access fails');
-  await p.locator('[data-open-coverage]').click();
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();
   const catalogueEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download v4.3.2 catalogue'}).click();
   const catalogue=JSON.parse(await fs.readFile(await (await catalogueEvent).path(),'utf8'));
   assert.equal(catalogue.version,'4.3.2');assert.equal(catalogue.models.length,meta.aaCatalogueV432Count);

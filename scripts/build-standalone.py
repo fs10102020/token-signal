@@ -35,7 +35,7 @@ def resub_once(text, pattern, new, what, flags=0):
 # never be matched mid-line, e.g. 'There is no chart to export in this view.'
 EXPORT_STMT = re.compile(r'^export (?=default\b|const\b|let\b|var\b|function\b|class\b|async\b|[{\*])', re.M)
 IMPORT_STMT = re.compile(r'^import .*?;\n', re.M)
-EXPORTS_EXPECTED = {'i18n.js': 23, 'model.js': 59, 'chart.js': 10, 'views.js': 15, 'providers.js': 6, 'app-core.js': 15, 'app-pip.js': 1, 'app-detail.js': 1, 'app.js': 0}
+EXPORTS_EXPECTED = {'i18n.js': 23, 'model.js': 59, 'chart.js': 10, 'views.js': 16, 'providers.js': 6, 'app-core.js': 15, 'app-pip.js': 1, 'app-detail.js': 1, 'app.js': 0}
 IMPORTS_EXPECTED = {'i18n.js': 0, 'model.js': 1, 'chart.js': 0, 'views.js': 2, 'providers.js': 1, 'app-core.js': 3, 'app-pip.js': 2, 'app-detail.js': 3, 'app.js': 8}
 # The locale list is read from i18n.js so the standalone bundle can assert that
 # every locale it ships is actually inlined.
@@ -189,7 +189,10 @@ def build():
             continue
         assert f"registerLocale('{locale}', {{" in bundle, f'standalone bundle is missing the {locale} dictionary'
     html = sub_once(html, '<script type="module" src="/app.js"></script>', embedded + '<script type="module">' + bundle + '</script>', 'module embedding')
-    html = sub_once(html, 'href="/"', 'href="#"', 'internal home link')
+    # Both the app-bar brand and the footer brand point at the site root; in a
+    # file:// bundle neither has an origin to resolve, so both become "#".
+    html, home_links = re.subn(r'href="/"', 'href="#"', html)
+    assert home_links == 2, f'internal home links: expected 2 (app bar + footer), found {home_links}'
     opens, closes = html.lower().count('<script'), html.lower().count('</script')
     assert opens == closes == 5, f'script tag balance broken: {opens} opens / {closes} closes'
     return html

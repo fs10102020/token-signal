@@ -99,7 +99,7 @@ try{
     await p.locator('#next').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 13 to 24.');
     await p.locator('#prev').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 1 to 12.');
     await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
-    await p.locator('[data-preset="all"]').click();await p.clock.runFor(1);await expect(status).toContainText('Sorted by Best value.');
+    await p.locator('#views').click();await p.locator('[data-apply-builtin="all"]').click();await p.clock.runFor(1);await expect(status).toContainText('Sorted by Best value.');
     await p.locator('#search').fill('no-matching-model');await p.clock.runFor(300);await expect(status).toHaveText('No matching options.');
     await p.locator('#search').fill('Muse Wonder');await p.clock.runFor(300);await expect(p.locator('#page-label')).toContainText('of 1 option');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Best value.');
     await p.locator('#search').fill('claude');await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('20');

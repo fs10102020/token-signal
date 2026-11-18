@@ -76,13 +76,17 @@ ok('A promoted-in-payload row stays retired instead of lingering as a $0 row');
   assert.notEqual(grade.actual,grade.accentColor,`model name must not use the accent: ${JSON.stringify(grade)}`);
   ok('Model names keep the value-grade colors; the effective cost stays plain');
 }
-const toolbar=await p.locator('.section-heading').evaluate(el=>{
+// The bar's inner row carries the page gutter (4%), matching main's inset, so
+// alignments are measured against that row's content box.
+const toolbar=await p.locator('.app-bar .section-heading').evaluate(el=>{
   const buttons=[...el.querySelectorAll('.toolbar .button')].map(b=>{
     const cs=getComputedStyle(b),r=b.getBoundingClientRect(),span=b.querySelector('span').getBoundingClientRect(),icon=b.querySelector('.icon').getBoundingClientRect();
     const content=span.width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
     return {text:b.textContent.trim(),width:r.width,height:r.height,content,padding:cs.padding,radius:cs.borderRadius};
   });
-  return {buttons,rightInset:el.getBoundingClientRect().right-el.querySelector('.toolbar').getBoundingClientRect().right};
+  const cs=getComputedStyle(el),box=el.getBoundingClientRect();
+  const contentRight=box.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+  return {buttons,rightInset:contentRight-el.querySelector('.toolbar').getBoundingClientRect().right};
 });
 assert.equal(toolbar.buttons.length,4,JSON.stringify(toolbar));
 assert.ok(toolbar.buttons.every(b=>b.height===40),`toolbar chips keep the 40px desktop floor: ${JSON.stringify(toolbar)}`);
@@ -96,11 +100,11 @@ for(const width of [320,390,760,820,950,1100,1250,1440,1920]){
   await p.setViewportSize({width,height:1000});
   const m=await p.evaluate(()=>{
     const footer=document.querySelector('.site-footer').getBoundingClientRect();
-    const groups=[...document.querySelectorAll('.site-footer>.brand,.site-nav,.site-footer>.appearance,.footer-grid>div')].map(e=>e.getBoundingClientRect());
+    const groups=[...document.querySelectorAll('.site-footer>.brand,.site-nav,.site-footer>.appearance,.footer-stamp')].map(e=>e.getBoundingClientRect());
     return{mid:(Math.min(...groups.map(r=>r.left))+Math.max(...groups.map(r=>r.right)))/2,footerMid:(footer.left+footer.right)/2,visible:groups.every(r=>r.width>0)};
   });
   assert.ok(m.visible&&Math.abs(m.mid-m.footerMid)<=2,`footer content centered at ${width}px`);
-  assert.ok(await p.locator('.site-footer [data-open-coverage]').first().isVisible());
+  assert.ok(await p.locator('.site-footer [data-open-method]').first().isVisible());
 }
 await p.setViewportSize({width:1440,height:1000});
 await p.goto(base+'#landscape');await p.waitForSelector('.bar-row');
@@ -112,8 +116,8 @@ await p.locator('#usage').fill('40');assert.match(p.url(),/#landscape$/);
 await p.locator('.site-nav [data-open-method]').click();await p.keyboard.press('Escape');
 assert.match(p.url(),/#landscape$/);
 ok('Compact footer, preserved section anchors and hash state across widths');
-for(const selector of ['.section-heading h1','.scatter-panel .panel-header h2','.efficiency-panel .panel-header h2']){
-  const m=await p.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect(),header=el.closest('.panel-header,.section-heading'),b=header.getBoundingClientRect();return{inset:r.left-b.left}});
+for(const selector of ['.app-bar .app-brand','.scatter-panel .panel-header h2','.efficiency-panel .panel-header h2']){
+  const m=await p.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect(),header=el.closest('.panel-header,.section-heading'),b=header.getBoundingClientRect(),cs=getComputedStyle(header);return{inset:r.left-(b.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth))}});
   assert.ok(m.inset>=0&&m.inset<=17,`${selector} is not left-aligned: ${JSON.stringify(m)}`);
 }
 ok('Section and panel titles follow the compact left-aligned header pattern');
@@ -202,36 +206,49 @@ assert.doesNotMatch(await p.locator('#bar-note').textContent(),/Unmetered promot
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(total/5)*5-5);
 await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.bar-row').count(),5);ok('Five-step expansion to total, fewer, collapse, focus and metric reset');
-await p.locator('[data-preset=budget20]').click();assert.equal(await p.locator('#price-max').inputValue(),'20');
+// The header chips are gone: the same filter sets now live in the Views dialog
+// as built-in views, so every one of these paths is driven from there.
+const applyBuiltin=async(name)=>{
+  await p.locator('#views').click();
+  await expect(p.locator('#modal')).toBeVisible();
+  await p.locator(`[data-apply-builtin="${name}"]`).click();
+  await expect(p.locator('#modal')).toBeHidden();
+};
+await applyBuiltin('budget20');assert.equal(await p.locator('#price-max').inputValue(),'20');
 assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);
-await p.locator('[data-preset=premium]').click();assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
-assert.equal(await p.locator('[data-preset=intro]').count(),0,'the introductory quick chip stays removed');
-await p.locator('[data-preset=all]').click();
+await applyBuiltin('premium');assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
+await applyBuiltin('all');
 await p.locator('#intro').check();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
-await p.locator('#intro').uncheck();ok('Inclusive budget/premium presets and the sidebar introductory empty state');
-// The quick-view chip must deactivate whenever a filter it would reset is off-default.
-await p.locator('#special').check();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
-await p.locator('#special').uncheck();assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),true);
-await p.locator('#sort').selectOption('monthly');assert.equal(await p.locator('[data-preset=all]').evaluate(el=>el.classList.contains('active')),false);
-await p.locator('#sort').selectOption('value');ok('Current-offers chip tracks every control it would reset');
+await p.locator('#intro').uncheck();ok('Inclusive budget/premium built-in views and the sidebar introductory empty state');
+// The Current-offers view must report inactive whenever a filter it would reset is off-default.
+const builtinPressed=async(name)=>{await p.locator('#views').click();await expect(p.locator('#modal')).toBeVisible();return p.locator(`[data-apply-builtin="${name}"]`).getAttribute('aria-pressed');};
+await p.locator('#special').check();assert.equal(await builtinPressed('all'),'false');
+await p.keyboard.press('Escape');
+await p.locator('#special').uncheck();assert.equal(await builtinPressed('all'),'true');
+await p.keyboard.press('Escape');
+await p.locator('#sort').selectOption('monthly');assert.equal(await builtinPressed('all'),'false');
+await p.keyboard.press('Escape');
+await p.locator('#sort').selectOption('value');ok('Current-offers view tracks every control it would reset');
 {
-  // Arena boards have no high-score threshold; the chip must not mint an
+  // Arena boards have no high-score threshold; the view must not mint an
   // invalid "null" score floor, and threshold boards must keep applying it.
   await p.goto(base+'?benchmark=board-code-arena');await p.waitForSelector('.bar-row');
   const before=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);
-  await p.locator('[data-preset=intelligence]').click();
+  await applyBuiltin('intelligence');
   assert.equal(/scoreMin=/.test(new URL(p.url()).search),false,`URL must not carry a null score floor: ${p.url()}`);
   await expect(p.locator('#filter-validation')).toBeEmpty();
   const label=await p.locator('#page-label').textContent();
   assert.ok(/of \d+ options/.test(label),`ranking still lists options (${label})`);
   assert.equal(Number(label.match(/of (\d+) options/)[1]),before,'ranking unchanged on arena boards');
-  assert.equal(await p.locator('[data-preset=intelligence]').evaluate(el=>el.classList.contains('active')),false,'chip stays inactive without a threshold');
+  assert.equal(await builtinPressed('intelligence'),'false','view stays inactive without a threshold');
+  await p.keyboard.press('Escape');
   await p.goto(base+'?benchmark=aa-intelligence-4.3.2');await p.waitForSelector('.bar-row');
-  await p.locator('[data-preset=intelligence]').click();
+  await applyBuiltin('intelligence');
   assert.equal(await p.locator('#score-min').inputValue(),'45','threshold boards still fill the score floor');
-  assert.equal(await p.locator('[data-preset=intelligence]').evaluate(el=>el.classList.contains('active')),true,'chip active with a threshold');
+  assert.equal(await builtinPressed('intelligence'),'true','view active with a threshold');
+  await p.keyboard.press('Escape');
   await p.goto(base);await p.waitForSelector('.bar-row');
-  ok('High-score chip skips boards without a threshold and keeps working on reviewed benchmarks');
+  ok('High-score view skips boards without a threshold and keeps working on reviewed benchmarks');
 }
 await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('5');
 await expect(p.locator('#page-label')).toContainText('0 matching options');
@@ -280,7 +297,7 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   const [two]=await Promise.all([p.waitForEvent('download'),p.locator('#compare-export').click()]);
   assert.equal(fs.readFileSync(await two.path(),'utf8').trim().split('\r\n').length,3);
   await p.keyboard.press('Escape');await p.locator('#clear-compare').click();
-  await p.locator('footer [data-open-glossary]').click();
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-glossary]').click();
   await expect(p.locator('#modal-content')).toContainText('Effective cost');
   await expect(p.locator('#modal-content .method-box')).toHaveCount(6);
   await p.keyboard.press('Escape');
@@ -323,8 +340,7 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   assert.equal(print.adjust,'exact',JSON.stringify(print));
   assert.equal(print.overflow,false,JSON.stringify(print));
   assert.equal(await p.locator('.toolbar').first().isVisible(),false);
-  assert.equal(await p.locator('.quick-views').isVisible(),false);
-  assert.equal(await p.locator('.stats-shell').isVisible(),false);
+   assert.equal(await p.locator('.stats-shell').isVisible(),false);
   assert.equal(await p.locator('.site-footer').isVisible(),false);
   assert.equal(await p.locator('.filters').isVisible(),false);
   assert.ok(await p.locator('.ranking-table').isVisible());
@@ -402,15 +418,20 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
  await p.setViewportSize({width,height:900});await p.waitForTimeout(250);
  assert.ok(await p.locator('#theme-mode').isVisible());
  const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false,'overflow at '+width);
- const chips=await p.locator('.section-heading').evaluate(el=>{
-  const toolbar=el.querySelector('.toolbar'),tr=toolbar.getBoundingClientRect();
-  return {rightInset:el.getBoundingClientRect().right-tr.right,buttons:[...toolbar.querySelectorAll('.button')].map(b=>{
+ const chips=await p.locator('.app-bar .section-heading').evaluate(el=>{
+  const toolbar=el.querySelector('.toolbar'),tr=toolbar.getBoundingClientRect(),cs=getComputedStyle(el),box=el.getBoundingClientRect();
+  const contentRight=box.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+  return {rightInset:contentRight-tr.right,buttons:[...toolbar.querySelectorAll('.button')].map(b=>{
    const cs=getComputedStyle(b),r=b.getBoundingClientRect(),span=b.querySelector('span').getBoundingClientRect(),icon=b.querySelector('.icon').getBoundingClientRect();
    return {w:r.width,h:r.height,content:span.width+icon.width+parseFloat(cs.gap)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)};
   })};
  });
  assert.ok(chips.buttons.every(x=>x.h>=(width<=760?44:40)),`${width}px toolbar chips below the control floor: ${JSON.stringify({width,chips})}`);
- assert.ok(chips.buttons.every(x=>Math.abs(x.w-x.content)<=3),`${width}px toolbar chips are not intrinsically sized: ${JSON.stringify({width,chips})}`);
+ // Above 760px the four actions are intrinsic labelled chips; at and below
+ // that they are square icon-only buttons whose label is the accessible name,
+ // so intrinsic width only applies to the labelled variant.
+ if(width>760)assert.ok(chips.buttons.every(x=>Math.abs(x.w-x.content)<=3),`${width}px toolbar chips are not intrinsically sized: ${JSON.stringify({width,chips})}`);
+ else assert.ok(chips.buttons.every(x=>Math.round(x.w)===Math.round(x.h)&&x.w>=40),`${width}px toolbar is not square icon-only ${JSON.stringify({width,chips})}`);
  assert.ok(chips.rightInset<=17,`${width}px toolbar no longer right-aligns to the header: ${JSON.stringify({width,chips})}`);
  assert.ok(await p.locator('.site-nav').isVisible(),'footer navigation at '+width);
  if(width===768){const layout=await p.evaluate(()=>{const c=document.querySelector('.scatter-panel').getBoundingClientRect(),b=document.querySelector('.efficiency-panel').getBoundingClientRect();return{chartWidth:c.width,barsBelow:b.top>=c.bottom}});assert.ok(layout.chartWidth>650&&layout.barsBelow,'tablet chart should use full width');}
@@ -423,7 +444,7 @@ await p.setViewportSize({width:720,height:500});await p.evaluate(()=>document.do
 // Catalogue and mapping downloads live in Score coverage and must stay reachable at every breakpoint.
 for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
-  await p.locator('.site-footer [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();await p.locator('#modal').waitFor({state:'visible'});
   const links=p.locator('#modal a[download]');
   // Five catalogue extracts (v5.0.1, v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
   assert.equal(await links.count(),6,'coverage downloads missing at '+width+'px');
@@ -458,7 +479,7 @@ const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[r
     if(value!==allowance)marked++;
   }
   assert.ok(marked>0,`the pinned fixture must include mapping/allowance disagreements (${marked})`);
-  await p.locator('footer [data-open-glossary]').click();
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-glossary]').click();
   await expect(p.locator('#modal-content')).toContainText('score-mapping confidence');
   await expect(p.locator('#modal-content')).toContainText('†');
   await p.keyboard.press('Escape');
@@ -477,7 +498,7 @@ if(process.env.LIVE_REFRESH==='1'){
 }
 await p.locator('[data-open-method]').first().click();assert.ok(await p.locator('.method-grid').isVisible());
 await p.locator('[data-open-pricing]').click();assert.match(await p.locator('#modal-content').textContent(),/97%/);await p.keyboard.press('Escape');
-await p.locator('[data-open-coverage]').click();assert.equal(await p.locator('#modal-content h2').textContent(),expectedCoverage+' model families matched');await p.keyboard.press('Escape');
+await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.equal(await p.locator('#modal-content h2').textContent(),expectedCoverage+' model families matched');await p.keyboard.press('Escape');
 ok('Methodology, coverage and eligibility dialogs');
 // Selection panel names the active benchmark without moving cards.
 await p.selectOption('#benchmark','aa-coding-1.5');
@@ -511,7 +532,7 @@ await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal
 }
 assert.deepEqual(errors,[]);ok('No browser errors or failed local assets');
 if(process.env.STANDALONE_PATH){
- const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('[data-preset=budget20]').click();assert.ok(Number((await file.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
+ const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');assert.equal(await file.locator('.bar-row').count(),5);await file.locator('#views').click();await file.locator('[data-apply-builtin="budget20"]').click();assert.ok(Number((await file.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);await file.locator('#theme-mode').selectOption('dark');await file.locator('[data-open-data]').click();await file.locator('#modal-content [data-open-coverage]').click();assert.match(await file.locator('#modal-content h2').textContent(),new RegExp(expectedCoverage.replace(' / ',' \\/ ')));assert.deepEqual(errors,[]);ok('Standalone file opens with embedded snapshots, controls, appearance and coverage');
 }
 if(process.env.STANDALONE_PATH){
  const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));await file.goto('file://'+process.env.STANDALONE_PATH);await expect(file.locator('.bar-row')).toHaveCount(5);

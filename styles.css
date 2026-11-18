@@ -107,7 +107,13 @@ input[type=range] { accent-color: var(--accent-fill); padding: 0; width: 100%; h
 .skip-link { position: fixed; top: 0; transform: translateY(-150%); left: 20px; background: var(--accent-fill); color: var(--accent-fill-ink); padding: 12px; z-index: 100; }
 .skip-link:focus { top: 10px; transform: translateY(0); }
 main { max-width: 1640px; margin: auto; padding-inline: 4%; }
-.site-footer { max-width: 1640px; margin: auto; padding: 8px 4%; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+/* One footer row: brand · Methodology · Data · Device · Theme · Accent ·
+   Language · Updated <date>. It wraps only when the row genuinely cannot fit
+   (phones), and every group keeps its --control tap floor. */
+.site-footer { max-width: 1640px; margin: auto; padding: 8px 4%; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+/* The stamp rides the row's centre line with the control groups: its own box is
+   a --control tall so the one-row baseline never depends on its text height. */
+.footer-stamp { margin: 0; min-height: var(--control); display: flex; align-items: center; font-size: 11px; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .site-footer button, .site-footer a { scroll-margin-bottom: 130px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
 .brand-mark { height: 34px; width: 34px; background: var(--accent-fill); color: var(--accent-fill-ink); border: 1px solid var(--accent-boundary); border-radius: var(--radius-control); display: grid; place-items: center; }
@@ -116,23 +122,31 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .appearance { display: flex; gap: 10px; }
 .appearance-select { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-muted); }
 .appearance-select select { padding: 4px 6px; font-size: 12px; width: auto; min-height: var(--control); }
-.explorer { --sidebar-width: 210px; --layout-gap: 16px; --chart-share: 1.5; --graph-sidebar-inset: calc(var(--sidebar-width) + var(--layout-gap)); --graph-inset: calc((100% - var(--graph-sidebar-inset)) / (1 + var(--chart-share)) + var(--layout-gap) * var(--chart-share) / (1 + var(--chart-share))); padding-block: 16px; }
-/* An expanded chart spans the results column, so the graph edge sits under the toolbar. */
-.explorer:has(.chart-grid.chart-expanded) { --graph-inset: 0px; }
-.section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
-.section-heading>div:first-child { flex: 1 1 352px; min-width: 0; max-width: 100%; }
-.section-heading h1 { overflow-wrap: anywhere; }
-/* Toolbar actions borrow the dense fee-chip face — intrinsic width, xs
-   radius, 11px type, 2px/8px padding — while staying buttons (line border,
-   accent-text hover, no selected state) and keeping the --control floor
-   (40px fine / 44px coarse). The phone chart-header 32px exception does not
-   apply here. Intentional pixels for the U3 pass are confined to the
-   .section-heading .toolbar region of the six screenshot baselines that
-   render the explorer header (ranking/detail/compare/views dark-1440,
-   ranking-light-1440, ranking-dark-390); next baseline-refresh phase re-pins
-   those regions. */
-.toolbar { flex: 1 1 352px; gap: 6px; width: max-content; max-width: 100%; margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
-.toolbar .button { min-height: var(--control); padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-control); background: none; color: var(--ink-muted); flex: 0 0 auto; }
+.explorer { --sidebar-width: 210px; --layout-gap: 16px; padding-block: 16px; }
+/* Sticky app bar, 52px: wordmark + title left, the four actions right. The bar
+   is one row at every width; only the title and the labels change. Its height
+   never moves, so the rule's opacity is the only scroll signal and nothing
+   shifts under it (no CLS): 52px is the whole border-box, so the 1px bottom
+   rule sits inside it. --bar-rule holds that 0..1 opacity, written by app.js
+   from a passive scroll listener. */
+.app-bar { position: sticky; top: 0; z-index: 20; height: 52px; box-sizing: border-box; background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); }
+/* The rule's opacity is the scroll signal and nothing else: --bar-rule is already
+   a continuous 0..1 ramp written on scroll, so no CSS transition sits on top of
+   it (a transitioned pseudo-element also cannot be re-targeted mid-ramp without
+   fighting the next frame's value). */
+.app-bar::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: var(--ink); opacity: var(--bar-rule, 0); pointer-events: none; }
+.section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 12px; max-width: 1640px; margin: 0 auto; padding: 0 4%; height: 100%; }
+.app-brand { gap: 8px; font-size: 13px; flex: 0 0 auto; }
+.app-brand .brand-mark { width: 22px; height: 22px; }
+.app-brand .brand-mark .icon { width: 14px; height: 14px; }
+.app-title { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 620; letter-spacing: -.01em; }
+.app-title .title-long, .app-title .title-short { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-title .title-short { display: none; }
+/* Toolbar actions keep the dense fee-chip face — intrinsic width, xs radius,
+   11px type, 2px/8px padding — while staying buttons (line border, accent-text
+   hover, no selected state) and holding the 40px control floor inside 52px. */
+.toolbar { flex: 0 0 auto; gap: 6px; width: max-content; max-width: 100%; margin-inline-start: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
+.toolbar .button { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-control); background: none; color: var(--ink-muted); flex: 0 0 auto; }
 .toolbar .button:hover { background: none; border-color: var(--control-line); color: var(--accent); }
 .toolbar .button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Refresh keeps its label while loading; the icon spins instead, so the
@@ -186,18 +200,17 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .checks .check-label { min-height: var(--control); padding-block: 6px; margin: 0; box-sizing: border-box; }
 .filter-validation { color: var(--bad); font-size: 12px; }
 .results { min-width: 0; }
-.quick-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 100%; }
 .chip { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; padding: 7px 13px; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); font-size: 11px; color: var(--ink-muted); min-height: var(--control); max-width: 100%; overflow-wrap: anywhere; }
 .chip:hover { color: var(--accent); border-color: var(--accent); background: var(--tint); }
 .chip.active { color: var(--accent); border-color: var(--accent); background: var(--tint); }
 /* Hidden-scrollbar strips still pan with a mouse: wheel and drag map to horizontal scrolling. */
 @media (pointer:fine) {
-  .quick-views, .active-filters, .value-legend { cursor: grab; }
-  .quick-views.dragging, .active-filters.dragging, .value-legend.dragging { cursor: grabbing; user-select: none; }
+  .active-filters, .value-legend { cursor: grab; }
+  .active-filters.dragging, .value-legend.dragging { cursor: grabbing; user-select: none; }
 }
-.quick-views.can-left, .active-filters.can-left, .value-legend.can-left { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px); mask-image: linear-gradient(to right,transparent,#000 24px); }
-.quick-views.can-right, .active-filters.can-right, .value-legend.can-right { -webkit-mask-image: linear-gradient(to left,transparent,#000 24px); mask-image: linear-gradient(to left,transparent,#000 24px); }
-.quick-views.can-left.can-right, .active-filters.can-left.can-right, .value-legend.can-left.can-right { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
+.active-filters.can-left, .value-legend.can-left { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px); mask-image: linear-gradient(to right,transparent,#000 24px); }
+.active-filters.can-right, .value-legend.can-right { -webkit-mask-image: linear-gradient(to left,transparent,#000 24px); mask-image: linear-gradient(to left,transparent,#000 24px); }
+.active-filters.can-left.can-right, .value-legend.can-left.can-right { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
 .chart-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: start; margin-bottom: 16px; gap: 16px; }
 /* Side-by-side panels share a header height so title and control centerlines align; stacked layouts keep natural height. */
 @media (min-width:1251px) { .chart-grid:not(.chart-expanded) .panel-header { min-height: calc(var(--control) + 22px); } }
@@ -491,6 +504,13 @@ dialog::backdrop { background: #0009; backdrop-filter: blur(4px); }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 22px; }
 .detail-actions>a:last-child { font-size: 12px; }
 .view-list { display: grid; gap: 8px; margin: 14px 0; }
+/* Built-in views head the dialog: a labelled list of the fixed filter sets that
+   used to be header chips. Their rows are single buttons, so the row's own
+   padding carries the whole tap target. */
+.view-list-head { font-size: 11px; font-weight: 620; color: var(--ink-muted); margin: 14px 0 0; }
+.view-list-head+.view-list, .view-list.view-list-builtin { margin-top: 8px; }
+.view-apply { min-height: var(--control); text-align: start; font-size: 13px; color: var(--ink); }
+.view-apply[aria-pressed="true"] { color: var(--accent); font-weight: 620; }
 .view-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .view-row>div { min-width: 0; }
 .download-list { display: grid; gap: 8px; margin: 14px 0; }
@@ -575,11 +595,16 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .site-nav a { display: inline-flex; align-items: center; min-height: var(--control); }
 .site-nav button { display: inline-flex; align-items: center; min-height: var(--control); }
 .site-nav .text-button { font-size: 12px; }
+/* The Device disclosure holds the two controls that used to sit in the footer
+   link paragraph. It opens upward as a small panel so the footer row's height
+   never changes while it is open. */
+.footer-device { position: relative; display: inline-flex; align-items: center; }
+.footer-device>summary { list-style: none; cursor: pointer; align-items: center; min-height: var(--control); }
+.footer-device>summary::-webkit-details-marker { display: none; }
+.footer-device-panel { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: start; gap: 2px; min-width: 150px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.footer-device-panel .text-button { min-height: var(--control); white-space: nowrap; }
 .site-footer .appearance { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .site-footer .appearance-select select { min-height: var(--control); }
-.site-footer .footer-grid { display: contents; }
-.site-footer .footer-grid>div { min-width: 0; }
-.site-footer .footer-grid p { overflow-wrap: anywhere; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 10px; }
 .scatter .point-hovered { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 .scatter .point-selected { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 /* Points targeted by a floating label chip: same ring language as hover, so a
@@ -620,50 +645,20 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .chart-selection-actions .text-button { min-height: var(--control); }
 .mobile-summary>button { min-height: var(--control); }
 input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control); }
-.site-footer .footer-grid a { min-height: var(--control); display: inline-flex; align-items: center; }
-.site-footer .footer-grid button { min-height: var(--control); }
-.site-footer #export { min-height: var(--control); }
-/* Wide single-row header: presets end exactly at the graph panel's right edge, independent of the toolbar. */
+/* Wide screens: the language select sizes to its widest endonym (Bahasa
+   Indonesia), so the footer row needs the tighter inset and gaps to keep every
+   link and selector on one line. Allo is ~6% wider than the system stack it
+   replaced, which pushed the row ~10px over at 1440 — the inset and column gap
+   absorb it (measured: 1.5%/10px needed 1392px of a 1382px row; 1%/8px leaves
+   slack). */
 @media (min-width:87.0625em) {
-  /* One header row at every wide width, including a collapsed sidebar where the graph-edge inset grows:
-     the title keeps its content width and the preset scroller absorbs the remaining shrink. */
-  .section-heading { position: relative; flex-wrap: nowrap; }
-  .section-heading>div:first-child { flex: 0 0 auto; }
-  .section-heading .quick-views { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; margin-inline-start: auto; margin-inline-end: var(--graph-inset); scrollbar-width: none; }
-  .section-heading .quick-views>:first-child { margin-inline-start: auto; }
-  .section-heading .quick-views::-webkit-scrollbar { display: none; }
-  .section-heading .toolbar { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); max-width: calc(var(--graph-inset) - var(--layout-gap)); flex-wrap: nowrap; }
-  /* Enlarged text can exceed the absolute row's max-width; let the chips
-     shrink into their ellipsis instead of wrapping into a second line that
-     would spill above and below the single-row header. */
-  .section-heading .toolbar .button { flex: 0 1 auto; }
-  /* Expanded chart: the toolbar joins the row. Keep the header column gap (16px) as the separation, never less than 2px. */
-  .explorer:has(.chart-grid.chart-expanded) .section-heading .toolbar { position: static; top: auto; transform: none; max-width: none; }
-  .explorer:has(.chart-grid.chart-expanded) .section-heading .quick-views { margin-inline-end: 0; }
-  /* Wide single-row footer: the language select sizes to its widest endonym
-     (Bahasa Indonesia), so the row needs the tighter inset and gaps to keep
-     every link and selector on one line. The row is centered, so unwrapped
-     content does not move as the symmetric inset shrinks.
-     Allo is ~6% wider than the system stack it replaced, which pushed the row
-     ~10px over at 1440 — the inset and column gap absorb it (measured: 1.5%/10px
-     needed 1392px of a 1382px row; 1%/8px leaves slack). */
   .site-footer { padding-inline: 1%; gap: 4px 8px; }
   .site-footer .appearance { gap: 8px 8px; }
-  .site-footer .footer-grid p { gap: 0 8px; }
-}
-@media not (min-width:87.0625em) {
-  .section-heading>div:first-child { flex: 1 1 0; }
-  .section-heading .toolbar { order: 1; flex: 0 1 auto; }
-  .section-heading .quick-views { order: 2; flex: 0 1 100%; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; padding-inline-end: var(--graph-inset); scrollbar-width: none; }
-  .section-heading .quick-views>:first-child { margin-inline-start: auto; }
-  .section-heading .quick-views::-webkit-scrollbar { display: none; }
 }
 @media (min-width:1101px) {
   .explorer-layout:has(.filters.collapsed) { grid-template-columns: 1fr; }
-  .explorer:has(.filters.collapsed) { --graph-sidebar-inset: 0px; }
   .filters.collapsed { display: none; }
 }
-@media (min-width:1101px) and (max-width:1250px) { .explorer { --graph-inset: 0px; } }
 @media (max-width:1250px) {
   .explorer { --sidebar-width: 200px; }
   .chart-grid { grid-template-columns: 1fr; }
@@ -673,7 +668,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 }
 @media (max-width:1100px) {
   .explorer-layout { grid-template-columns: 1fr; }
-  .explorer { --chart-share: 1.3; --graph-sidebar-inset: 0px; }
   .filters { display: none; }
   .filters.open { display: block; }
   #filter-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px 12px; }
@@ -683,11 +677,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table { font-size: 11px; }
 }
 @media (min-width:761px) and (max-width:950px) {
-  .explorer { --graph-inset: 0px; }
   .chart-grid { grid-template-columns: 1fr; }
 }
 @media (max-width:760px) {
-  .explorer { --graph-inset: 0px; }
   main { padding-inline: 4%; }
   .site-footer { padding-inline: 4%; }
   .brand { font-size: 15px; }
@@ -695,11 +687,17 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .appearance-select { flex: 0 1 auto; font-size: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
   .appearance-select select { flex: 0 1 auto; width: auto; padding: 2px 3px; min-height: var(--control); }
   .explorer { padding-top: 12px; }
-  .section-heading h1 { font-size: 21px; }
-  .toolbar { margin-top: 0; gap: 6px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; }
-  .toolbar .button { min-height: var(--control); font-size: 11px; padding: 2px 8px; gap: 5px; width: auto; min-width: 0; }
-  .toolbar .icon { width: 15px; }
-  .quick-views { gap: 7px; }
+  /* The bar keeps its 52px row on phones: the title truncates and the four
+     actions become icon-only buttons (4 x 40px + gaps fits 350px). */
+  .app-bar .section-heading { gap: 8px; }
+  .app-brand .app-wordmark { display: none; }
+  .app-title { font-size: 15px; }
+  .app-title .title-long { display: none; }
+  .app-title .title-short { display: block; }
+  .toolbar { gap: 6px; width: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; }
+  .toolbar .button { min-height: var(--control); width: var(--control); padding: 0; gap: 0; justify-content: center; }
+  .toolbar .button span { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+  .toolbar .icon { width: 17px; height: 17px; }
   .chip { font-size: 11px; padding: 7px 10px; }
   .chart-grid { grid-template-columns: 1fr; gap: 16px; }
   .panel-header h2 { font-size: 17px; }
@@ -811,12 +809,19 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 @media (max-width:430px) {
   /* The title icon is decorative; drop it only when the options must share its line. */
   .scatter-panel .panel-header h2>.icon { display: none; }
+  /* Phone: the title truncates to the short form and the actions stay icon-only,
+     so the 52px row never wraps. */
+  .app-brand .app-wordmark { display: none; }
+  .app-title .title-long { display: none; }
+  .app-title .title-short { display: block; }
+  .app-bar .section-heading { gap: 6px; }
+  .toolbar { gap: 4px; }
+  .toolbar .button { min-height: var(--control); width: var(--control); }
 }
 @media (max-width:360px) {
-  .toolbar { gap: 5px; }
-  .toolbar .button.small { font-size: 11px; gap: 4px; padding: 2px 7px; }
-  .toolbar .icon { width: 13px; }
-  .section-heading h1 { font-size: 21px; }
+  .toolbar { gap: 4px; }
+  .toolbar .button.small { font-size: 11px; gap: 4px; padding: 0; }
+  .toolbar .icon { width: 16px; height: 16px; }
   /* The title line cannot fit the sort beside it here; stack a full-width
      sort between the title and the legend instead of squeezing it. */
   .ranking-heading .ranking-title { flex: 1 1 auto; }
@@ -934,7 +939,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
 
   /* Interactive chrome and fixed overlays never belong on paper. */
-  .skip-link, .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .ranking-heading .term, .ranking-table .term, .chart-footer .check-label { display: none !important; }
+  .skip-link, .toolbar, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .ranking-heading .term, .ranking-table .term, .chart-footer .check-label { display: none !important; }
 
   .panel { border-color: var(--rule); break-inside: avoid; background: #fff !important; overflow: visible; }
   .panel-header { break-after: avoid; }
@@ -975,4 +980,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   #label-lock { border-color: var(--ink-muted); }
   #label-lock[aria-pressed="true"] { border-color: var(--accent); }
   .stats-card { border-color: var(--rule); }
+  /* Without color-mix() the bar falls back to the opaque ground: a translucent
+     ground that resolves to transparent would let content bleed through. */
+  .app-bar { background: var(--ground); }
 }

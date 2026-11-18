@@ -64,9 +64,12 @@ try{
   p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base+'/'))errors.push(`${r.status()} ${r.url()}`)});
   await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
 
-  // 4. The footer exposes exactly one Downloads control and the dialog lists
-  // every pinned file as a real download link.
-  assert.equal(await p.locator('.site-footer [data-open-downloads]').count(),1);
+  // 4. The Data dialog exposes exactly one Downloads control and the dialog lists
+  // every pinned file as a real download link. (The footer's eight links are
+  // Methodology + Data + Device now; Downloads is the first row inside Data.)
+  await p.locator('[data-open-data]').click();
+  await expect(p.locator('#modal')).toBeVisible();
+  assert.equal(await p.locator('#modal-content [data-open-downloads]').count(),1);
   await expect(p.locator('[data-open-downloads]')).toBeVisible();
   await p.locator('[data-open-downloads]').click();
   await expect(p.locator('#modal')).toBeVisible();
@@ -136,7 +139,8 @@ try{
   // 7. The coverage dialog exports the pinned mapping references, whose row
   // count is computed from the loaded bundle and matches the file on disk.
   await p.keyboard.press('Escape');await expect(p.locator('#modal')).not.toBeVisible();
-  await p.locator('footer [data-open-coverage]').click();
+  await p.locator('[data-open-data]').click();
+  await p.locator('#modal-content [data-open-coverage]').click();
   const mappingLink=p.locator('#modal-content a[href="/data/downloads/benchmark-points.csv"][download]');
   await expect(mappingLink).toHaveCount(1);
   const mappingRows=fs.readFileSync(path.join(root,'data/downloads/benchmark-points.csv'),'utf8').trimEnd().split('\n').length-1;
@@ -155,7 +159,8 @@ try{
   if(process.env.STANDALONE_PATH){
     const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));
     await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.point');
-    await file.locator('[data-open-downloads]').click();
+    await file.locator('[data-open-data]').click();
+    await file.locator('#modal-content [data-open-downloads]').click();
     const standaloneRows=file.locator('#modal-content .download-row');
     assert.equal(await standaloneRows.count(),DOWNLOAD_FILES.length);
     assert.equal(await file.locator('#modal-content .download-row[href]').count(),0,'standalone rows must not be dead links');
@@ -166,7 +171,7 @@ try{
     const fileSvg=fs.readFileSync(await (await fileEvent).path(),'utf8');
     assert.ok(fileSvg.startsWith('<svg'),'the standalone chart still exports');
     await file.keyboard.press('Escape');
-    await file.locator('[data-open-coverage]').click();
+    await file.locator('[data-open-data]').click();await file.locator('#modal-content [data-open-coverage]').click();
     await expect(file.locator('#modal-content')).toContainText(`Mapping references (${mappingRows} rows) ship with the hosted edition.`);
     assert.equal(await file.locator('#modal-content a[href="/data/downloads/benchmark-points.csv"]').count(),0);
     await file.keyboard.press('Escape');await file.close();

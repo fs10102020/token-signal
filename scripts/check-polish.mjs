@@ -30,21 +30,28 @@ async function check(name,run){
   finally{await p.close();}
 }
 try{
-  await check('Page header keeps title left and actions right; presets align to the graph edge',async p=>{
+  await check('App bar stays 52px with the title left and actions right at every width',async p=>{
     await capture(p,{path:out+'/desktop.png',fullPage:true});
     for(const width of [1920,1440,1250,1100,820,390,320]){
       await p.setViewportSize({width,height:1000});
       for(let toggle=0;toggle<2;toggle++){
         const m=await p.evaluate(()=>{
           const R=s=>document.querySelector(s).getBoundingClientRect();
-          const h=R('.section-heading'),t=R('.section-heading h1'),a=R('.toolbar'),sc=R('.scatter-panel');
-          const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
-          const chips=[...qv.querySelectorAll('button[data-preset]')];
-          return{titleInset:t.left-h.left,actionInset:h.right-a.right,presetDelta:chips[chips.length-1].getBoundingClientRect().right-sc.right};
+          const bar=R('.app-bar'),row=R('.app-bar .section-heading'),title=R('.app-bar .app-title'),a=R('.app-bar .toolbar');
+          const cs=getComputedStyle(document.querySelector('.app-bar .section-heading'));
+          const contentLeft=row.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth);
+          const contentRight=row.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
+          const brand=R('.app-bar .app-brand');
+          return{barH:bar.height,rowH:row.height,brandInset:brand.left-contentLeft,titleInset:title.left-contentLeft,actionInset:contentRight-a.right,titleFollowsBrand:title.left>=brand.right-1,titleClearsActions:title.right<=a.left+1};
         });
-        assert.ok(Math.abs(m.titleInset)<=17,JSON.stringify({width,m}));
-        assert.ok(Math.abs(m.actionInset)<=17,JSON.stringify({width,m}));
-        assert.ok(Math.abs(m.presetDelta)<=2,JSON.stringify({width,m}));
+        assert.ok(Math.abs(m.barH-52)<=0.6,JSON.stringify({width,m}));
+        // The row fills the bar's content box (52px minus the 1px bottom rule).
+        assert.ok(m.rowH>50&&m.rowH<=52,JSON.stringify({width,m}));
+        assert.ok(m.brandInset>=0&&m.brandInset<=1,JSON.stringify({width,m}));
+        assert.ok(m.titleInset>0,JSON.stringify({width,m}));
+        assert.ok(m.titleFollowsBrand,JSON.stringify({width,m}));
+        assert.ok(m.actionInset>=0&&m.actionInset<=17,JSON.stringify({width,m}));
+        assert.ok(m.titleClearsActions,JSON.stringify({width,m}));
         await p.locator('#mobile-filter').click();
       }
     }
@@ -165,11 +172,14 @@ try{
       await p.setViewportSize({width,height:1000});
       await p.locator('footer').scrollIntoViewIfNeeded();
       const layout=await p.locator('footer').evaluate(el=>{
-        const items=[...el.querySelectorAll('a,button,select')].map(e=>{const r=e.getBoundingClientRect();return{text:e.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height,mid:r.y+r.height/2}});
+        const painted=e=>{const d=e.closest('details');return !d||d.open||e===d.querySelector('summary')};
+        const items=[...el.querySelectorAll('a,button,select,summary,time')].filter(painted).map(e=>{const r=e.getBoundingClientRect();return{text:e.textContent.trim(),control:e.tagName!=='TIME',x:r.x,y:r.y,w:r.width,h:r.height,mid:r.y+r.height/2}});
         return {items,overflow:document.documentElement.scrollWidth>innerWidth};
       });
       assert.equal(layout.overflow,false,JSON.stringify({width,layout}));
-      assert.ok(layout.items.every(i=>i.w>0&&i.h>=40),JSON.stringify({width,layout}));
+      assert.ok(layout.items.every(i=>i.w>0),JSON.stringify({width,layout}));
+      // Controls keep the 40px tap floor; the Updated stamp is text, not a control.
+      assert.ok(layout.items.every(i=>i.control?i.h>=40:i.h>=14),JSON.stringify({width,layout}));
       if(width>=1440)assert.ok(Math.max(...layout.items.map(i=>i.mid))-Math.min(...layout.items.map(i=>i.mid))<=2,JSON.stringify({width,layout}));
     }
   });
@@ -212,9 +222,13 @@ try{
     await expect(p.locator('[data-bars="efficiency"]')).toHaveText('Per dollar');
     await expect(p.locator('[data-bars="allowance"]')).toHaveText('Total');
     await p.setViewportSize({width:1920,height:1000});
-    await p.locator('[data-preset="budget20"]').click();
-    await expect(p.locator('[data-preset="budget20"]')).toHaveAttribute('aria-pressed','true');
-    await expect(p.locator('[data-preset="all"]')).toHaveAttribute('aria-pressed','false');
+    await p.locator('#views').click();
+    await p.locator('[data-apply-builtin="budget20"]').click();
+    await expect(p.locator('#modal')).toBeHidden();
+    await p.locator('#views').click();
+    await expect(p.locator('[data-apply-builtin="budget20"]')).toHaveAttribute('aria-pressed','true');
+    await expect(p.locator('[data-apply-builtin="all"]')).toHaveAttribute('aria-pressed','false');
+    await p.keyboard.press('Escape');
   });
   await check('Measure switch is unboxed and uses short labels at every width',async p=>{
     // Measure switch shares the fee-chip visual language: no boxed container,
@@ -275,15 +289,16 @@ try{
   });
   await check('Theme changes paint controls in the new palette without an intermediate transition',async p=>{
     const result=await p.evaluate(()=>{
-      const select=document.querySelector('#theme-mode'),chip=document.querySelector('.quick-views .chip:not(.active)'),toolbar=document.querySelector('#share');
+      const select=document.querySelector('#theme-mode'),chip=document.querySelector('#frontier').closest('.check-label'),toolbar=document.querySelector('#share');
       select.value='light';select.dispatchEvent(new Event('change',{bubbles:true}));
       select.value='dark';select.dispatchEvent(new Event('change',{bubbles:true}));
-      return {background:getComputedStyle(chip).backgroundColor,toolbarBackground:getComputedStyle(toolbar).backgroundColor,animations:chip.getAnimations().length+toolbar.getAnimations().length};
+      // A panel-filled surface (:root[data-theme=dark] --surface) is the repaint
+      // probe; the bar buttons are transparent by design on every theme.
+      const panel=document.querySelector('.scatter-panel');
+      return {background:getComputedStyle(panel).backgroundColor,chipText:getComputedStyle(chip).color,toolbarBackground:getComputedStyle(toolbar).backgroundColor,animations:chip.getAnimations().length+toolbar.getAnimations().length};
     });
-    // The toolbar chips are transparent by design; sample a panel-filled chip
-    // for the theme repaint and pin the toolbar's transparent resting face.
-    // The chip's resting face is --surface, repainted synchronously by the
-    // theme switch (no transition runs on the .theme-changing frame).
+    // The bar buttons are transparent by design; sample a panel surface for the
+    // theme repaint and pin the toolbar's transparent resting face.
     assert.equal(result.background,'rgb(26, 26, 23)');
     assert.equal(result.toolbarBackground,'rgba(0, 0, 0, 0)');
     assert.equal(result.animations,0);
@@ -351,7 +366,7 @@ try{
       for(const option of ['value','intelligence','monthly','allowance']){
         await p.locator('#sort').selectOption(option);
         const layout=await p.locator('.ranking-panel').evaluate(el=>{
-          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),foot=document.querySelector('.site-footer').getBoundingClientRect(),csv=document.querySelector('#export').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect();
+          const box=el.getBoundingClientRect(),sort=el.querySelector('#sort').getBoundingClientRect(),foot=document.querySelector('.site-footer').getBoundingClientRect(),csv=document.querySelector('#export')?.getBoundingClientRect()??document.querySelector('[data-open-data]').getBoundingClientRect(),title=el.querySelector('h2').getBoundingClientRect();
           const clipped=[...el.querySelectorAll('td')].filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
           return {overflow:document.documentElement.scrollWidth>innerWidth,contained:sort.left>=box.left&&sort.right<=box.right&&csv.left>=foot.left&&csv.right<=foot.right,titleAlign:getComputedStyle(el.querySelector('h2')).textAlign,titleOverlap:title.left<sort.right&&title.right>sort.left&&title.top<sort.bottom&&title.bottom>sort.top,clipped};
         });
@@ -360,7 +375,7 @@ try{
       await p.locator('.ranking-heading').screenshot({path:out+`/spacing-header-${width}-${theme}.png`});
       await p.evaluate(()=>document.documentElement.dir='rtl');
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'RTL overflow '+width);
-      await expect(p.locator('#export')).toBeVisible();await expect(p.locator('.allowance-text').first()).toBeVisible();
+      await p.locator('[data-open-data]').click();await expect(p.locator('#export')).toBeVisible();await p.keyboard.press('Escape');await expect(p.locator('.allowance-text').first()).toBeVisible();
     }
     fs.writeFileSync(out+'/text-spacing.json',JSON.stringify(evidence,null,2));
   });

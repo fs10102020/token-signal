@@ -33,13 +33,13 @@ try{
   await context.setOffline(true);
   await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
   await expect(p.locator('#refresh')).toBeDisabled();
-  await p.locator('footer [data-open-offline]').click();
+  await p.locator('#footer-device>summary').click();await p.locator('[data-open-offline]').click();
   await expect(p.locator('#offline-note')).toContainText('offline');
   await p.screenshot({path:out+'/offline.png'});
   await p.keyboard.press('Escape');
   await context.setOffline(false);
   ok('Offline reload renders the cached release and disables upstream refresh');
-  await p.locator('footer [data-open-offline]').click();
+  await p.locator('#footer-device>summary').click();await p.locator('[data-open-offline]').click();
   await expect(p.locator('#sw-update')).toBeVisible();
   await p.locator('#sw-update').click();
   // The build revision answers "which release is this tab running?" — it must
@@ -60,7 +60,7 @@ try{
     await file.goto('file://'+process.env.STANDALONE_PATH);await file.waitForSelector('.bar-row');
     assert.equal(await file.evaluate(()=>!!navigator.serviceWorker?.controller),false);
     assert.equal(await file.locator('link[rel="manifest"]').count(),0);
-    assert.equal(await file.locator('[data-open-offline]').count(),1);
+    assert.equal(await file.locator('#footer-device [data-open-offline]').count(),1);
     await file.locator('#views').click();await expect(file.locator('#modal')).toBeVisible();
     await expect(file.locator('#modal-content')).toContainText('Saved views');
     await file.keyboard.press('Escape');

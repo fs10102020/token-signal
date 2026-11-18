@@ -84,7 +84,7 @@ try{
   assert.ok(expectedDefault>0,'fixture precondition: the default board has unmatched points');
   const fold=p.locator('#unmatched-note');
   assert.equal(await fold.evaluate(el=>el.tagName),'DETAILS');
-  await expect(p.locator('#unmatched-summary')).toContainText(`${expectedDefault} points without a matching score`);
+  await expect(p.locator('#unmatched-summary')).toContainText(`${expectedDefault} plans have no score on this benchmark`);
   assert.equal(await p.locator('#unmatched-list button').count(),0,'the list stays empty until the fold opens');
   await p.locator('#unmatched-summary').click();
   await expect(p.locator('#unmatched-list button')).toHaveCount(expectedDefault);
@@ -102,7 +102,7 @@ try{
   await p.selectOption('#benchmark','board-terminal-bench-4');
   const tb4={...defaults,benchmark:'board-terminal-bench-4'};
   const expectedTb4=unmatchedCount(tb4);
-  await expect(p.locator('#unmatched-summary')).toContainText(`${expectedTb4} points without a matching score`);
+  await expect(p.locator('#unmatched-summary')).toContainText(`${expectedTb4} plans have no score on this benchmark`);
   await expect(p.locator('#unmatched-list button')).toHaveCount(0);
   ok('Sparse boards update the fold count and re-populate on demand');
 

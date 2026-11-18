@@ -136,7 +136,7 @@ try{
   // 3. zh mode translates every surface incl. yi/wan token units and CN plan names.
   await check('zh mode renders Chinese on every surface with 亿/万 token units',async p=>{
     await zh(p);await p.waitForFunction(()=>document.documentElement.lang==='zh-CN');
-    assert.equal(await p.locator('.ranking-heading h2').textContent(),'价值排行');
+    assert.equal(await p.locator('.ranking-heading h2').textContent(),'排行');
     assert.equal(await p.locator('.efficiency-panel h2').textContent(),'Token 额度');
     assert.ok((await p.locator('#chart-title').textContent()).includes('与成本'),'chart title zh');
     assert.equal(await p.locator('.fee-band').first().textContent(),'全部费用');

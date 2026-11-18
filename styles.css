@@ -1,16 +1,21 @@
 /* Component rules, followed by responsive variants. Keep each selector in one place per breakpoint. */
 /* ---------------------------------------------------------------- Allo ----
-   Self-hosted variable face, SIL OFL-1.1 (assets/fonts/AlloVariable.woff2).
-   606 glyphs, axes opsz 9-32 (default 14), wght 100-900, ROND 0-100 (def. 50).
-   Latin only, so every non-Latin locale names its own companions below.
+   Self-hosted face, SIL OFL-1.1 (assets/fonts/AlloVariable.woff2).
+   606 glyphs, Latin only, so every non-Latin locale names its own companions
+   below. Upstream Allo ships three axes — opsz 9-32, wght 100-900, ROND 0-100.
+   The shipped file is instanced at ROND 40 with fontTools varLib.instancer:
+   only opsz and wght remain live, the shapes are identical at ROND 40, and
+   the payload drops 442 KB -> 233 KB, which is what keeps the first-load
+   budget green under the 200 kB/s profile. `ROND 40` below is consequently a
+   no-op on this build and a guard for anyone who swaps the full font back in.
 
    The universal font-variation-settings rule is load-bearing: the `font`
    shorthand resets font-variation-settings, font-feature-settings and
    font-optical-sizing to their initial values, so a rule on `html` alone is
    wiped by any component that declares a font. One grouped universal rule
-   keeps ROND 40 and the cv01/cv02 figures on every element, including the
-   pseudo-elements that draw marks. styles.css therefore declares no `font`
-   shorthands (only `font: inherit`, which inherits these settings). */
+   keeps the cv01/cv02 figures on every element, including the pseudo-elements
+   that draw marks. styles.css therefore declares no `font` shorthands (only
+   `font: inherit`, which inherits these settings). */
 @font-face {
   font-family: 'Allo';
   src: url('/assets/fonts/AlloVariable.woff2') format('woff2');

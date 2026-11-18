@@ -294,10 +294,13 @@ function syncFooterStamp(){
   const iso=dateOnly(meta.pricingDate);
   if(stamp.getAttribute('datetime')!==iso)stamp.setAttribute('datetime',iso);
 }
-function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}
+  // The usage range is in the Tokens panel, outside the form: sync it here.
+  const usage=$('#usage');if(usage&&usage.value!==String(state.usage))usage.value=String(state.usage);
+  $('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   // Mirror the native state onto the themed surfaces. One call per family, so a
   // new control cannot ship without its visible half.
-  refreshListboxes();syncNumberFields();syncRange();syncSegmented();
+  refreshListboxes();syncNumberFields();syncRange();syncSegmented();syncGroupClears();
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...normalizeFilterValues(patch)};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
@@ -365,26 +368,41 @@ function render(){
   describeWith($('#unscored'),'unscored-hint',!hint.hidden);
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   $('#benchmark-hint').textContent=(binfo.date?`${binfo.label} · ${binfo.date}. `:`${binfo.label}. `)+t('benchmark.hintSuffix');
-  $$('[data-budget]').forEach(b=>{const active=String(state.priceMax)===b.dataset.budget&&state.priceMin==='';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-  syncFooterStamp();renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();syncBudgetPresets();
+  syncFooterStamp();renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();syncBudgetPresets();syncBudgetPresetState();
   $('#active-filters').innerHTML=activeFilterChips().join('');
-  syncSectionResets();
+  syncGroupClears();
   performance.mark('ts-render-end');performance.measure('ts-render','ts-render-start','ts-render-end');
 }
-function renderStats(){
+// One dataset, one renderer: the strip, the floating card and the phone summary
+// are the same four figures from statsFigures(); nothing else computes them.
+function statsFigures(){
   const rows=selection.rows;
   const cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
   const strongest=[...rows].filter(p=>scoreOf(p,state)!=null).sort((a,b)=>scoreOf(b,state)-scoreOf(a,state)||costOf(a,state)-costOf(b,state))[0];
   const budget=[...rows].sort((a,b)=>a.price_usd-b.price_usd)[0];
-  const stat=(label,val,unit)=>`<div class="stat"><span class="eyebrow">${label}</span><strong>${val}${unit?`<em>${unit}</em>`:''}</strong></div>`;
   const _kind=benchmarkInfo(meta,state.benchmark).kind;
-  const _scoreLabel=t(kindKeys(_kind).stats);
-  $('#stats').innerHTML=stat(t('stats.options'),rows.length,'')+stat(t('stats.lowestCost'),cheapest?precise(costOf(cheapest,state)):'—',t('stats.perMillion'))+stat(_scoreLabel,strongest?scoreText(strongest):'—','')+stat(t('stats.lowestFee'),budget?money(budget.price_usd):'—',t('stats.perMonth'));
+  return [
+    {key:'options',label:t('stats.options'),value:String(rows.length),unit:''},
+    {key:'lowestCost',label:t('stats.lowestCost'),value:cheapest?precise(costOf(cheapest,state)):'—',unit:t('stats.perMillion')},
+    {key:'highest',label:t(kindKeys(_kind).stats),value:strongest?scoreText(strongest):'—',unit:''},
+    {key:'lowestFee',label:t('stats.lowestFee'),value:budget?money(budget.price_usd):'—',unit:t('stats.perMonth')},
+  ];
+}
+function statsMarkup(figures){
+  return figures.map(f=>`<div class="stat stat-${f.key}"><span class="stat-label">${esc(f.label)}</span><strong>${esc(f.value)}${f.unit?`<em>${esc(f.unit)}</em>`:''}</strong></div>`).join('');
+}
+function renderStats(){
+  // #stats is the one node both presentations paint into: CSS repositions the
+  // same element as a strip or a floating card, so one write feeds both.
+  const markup=statsMarkup(statsFigures());
+  if($('#stats').innerHTML!==markup)$('#stats').innerHTML=markup;
+  // The phone summary's expanded details are the same four figures again.
+  const details=$('#mobile-summary-details');
+  if(details&&details.innerHTML!==markup)details.innerHTML=markup;
 }
 function renderMobileSummary(){
   const rows=selection.rows, cheapest=[...rows].filter(p=>!p.unmetered).sort((a,b)=>costOf(a,state)-costOf(b,state))[0];
   $('#mobile-summary-line').innerHTML=`<b>${rows.length}</b> ${tCount('summary.count',rows.length)} <span>${t('summary.from',{cost:cheapest?precise(costOf(cheapest,state)):'—'})}</span>`;
-  $('#mobile-summary-details').innerHTML=$('#stats').innerHTML;
 }
 function getApiRows(){if(watchingView)return[];return all.filter(p=>p.billing==='metered'&&scoreOf(p,state)!=null&&(state.scoreMin===''||scoreOf(p,state)>=Number(state.scoreMin))&&(state.scoreMax===''||scoreOf(p,state)<=Number(state.scoreMax)));}
 function renderScatter(){
@@ -1183,10 +1201,28 @@ function syncProviderPicker(){
   for(const b of $$('[data-provider]'))b.checked=list.includes(b.dataset.provider);
   const summary=$('#provider');
   if(summary)summary.textContent=!list.length?t('provider.all'):list.length===1?list[0]:tCount('filter.providers',list.length,{count:list.length});
+  // The provider picker is a <details>, not a listbox, so its per-field clear
+  // is the sibling button the rail markup carries.
+  const clear=$('[data-clear-field="provider"]');
+  if(clear)clear.hidden=!list.length;
 }
+// One preset row: the three editable ≤$N chips and the ≥$100 floor share a
+// single segmented control reading the same price state the field owns.
 function syncBudgetPresets(){
   const values=views.budgets&&views.budgets.length===3?views.budgets:BUDGET_DEFAULTS;
   $$('[data-budget]').forEach((b,i)=>{const v=values[i];b.dataset.budget=String(v);b.textContent=t('budget.preset',{value:v});});
+  const premium=$('[data-budget-min]');
+  if(premium){premium.dataset.budgetMin='100';premium.textContent=t('budget.premium',{value:'100'});}
+}
+function syncBudgetPresetState(){
+  const rows=$$('[data-budget],[data-budget-min]');
+  for(const b of rows){
+    const active=b.dataset.budgetMin
+      ?String(state.priceMin)===b.dataset.budgetMin&&state.priceMin!==''
+      :String(state.priceMax)===b.dataset.budget&&state.priceMin==='';
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  }
 }
 function activeFilterChips(){
   const chips=[],add=(key,label)=>chips.push(`<button class="chip filter-chip segmented-item" data-clear-filter="${key}">${esc(label)} <span aria-hidden="true">×</span></button>`);
@@ -1205,6 +1241,8 @@ function activeFilterChips(){
   if(state.intro)add('intro',t('filter.intro'));
   if(state.unique)add('unique',t('filter.unique'));
   if(state.frontier)add('frontier',t('filter.frontier'));
+  // The chips that SET feeBand are gone; the state and its share-URL chip stay,
+  // because a link that carries a band must say so and offer a way out.
   if(state.feeBand!=='all')add('feeBand',t('filter.feeBand',{band:feeBandLabel(state.feeBand)}));
   if(legendFilter)chips.push(`<button class="chip filter-chip segmented-item" data-clear-legend>${esc(t('filter.legend',{label:legendFilter.label}))} <span aria-hidden="true">×</span></button>`);
   return chips;
@@ -1267,13 +1305,22 @@ function syncOnlineState(){
   const off=!navigator.onLine,refresh=$('#refresh');
   if(refresh){refresh.disabled=off;refresh.title=off?t('offline.refreshTitle'):'';}
 }
-const RESET_SECTIONS={search:{q:''},benchmark:{benchmark:defaults.benchmark,scoreMin:'',scoreMax:''},budget:{priceMin:'',priceMax:''},scenario:{scenario:'midpoint'},confidence:{confidence:'all'},provider:{provider:'all'}};
-function syncSectionResets(){
-  for(const b of $$('[data-reset-section]')){
-    const patch=RESET_SECTIONS[b.dataset.resetSection];
-    if(!patch){b.hidden=false;continue;}
-    b.hidden=Object.entries(patch).every(([key,val])=>String(state[key])===String(val));
-  }
+// One Clear in the header plus one per group; the eight per-section Reset
+// buttons are gone. A group clear resets only the state its controls own.
+const GROUP_DEFAULTS={budget:{priceMin:'',priceMax:''},models:{q:'',provider:'all'},scores:{benchmark:defaults.benchmark,scoreMin:'',scoreMax:'',configuration:'best',unscored:true,frontier:false},more:{confidence:'all',scenario:'midpoint',special:false,intro:false,unique:false}};
+function groupDirty(key){
+  const patch=GROUP_DEFAULTS[key];
+  if(!patch)return false;
+  return Object.entries(patch).some(([field,value])=>String(state[field])!==String(value));
+}
+function syncGroupClears(){
+  for(const b of $$('[data-clear-group]'))b.hidden=!groupDirty(b.dataset.clearGroup);
+}
+function clearGroup(key){
+  const patch=GROUP_DEFAULTS[key];
+  if(!patch)return;
+  apply({...patch});
+  announceResults();
 }
 async function copyShareUrl(url,statusEl){
   try{await navigator.clipboard.writeText(url);if(statusEl)statusEl.textContent=t('toast.linkCopiedDevice');else toast(t('toast.viewLinkCopied'));return true;}
@@ -1394,6 +1441,25 @@ function buildListbox(sel){
   value.className='listbox-value';
   trigger.append(value);
   trigger.insertAdjacentHTML('beforeend','<svg class="icon listbox-caret" aria-hidden="true"><use href="#i-chevron"/></svg>');
+  // Per-field clear: the field's own reset, shown only while it holds a
+  // non-default value. A sibling of the trigger, never a child — a button inside
+  // a button is invalid markup and axe flags nested interactives. Filter fields
+  // only: the sort, chart and appearance selects have no default worth restoring.
+  let clear=null;
+  if(sel.closest('#filter-form')){
+    clear=document.createElement('button');
+    clear.type='button';
+    clear.className='listbox-clear';
+    clear.hidden=true;
+    clear.setAttribute('aria-label',`${label?label.textContent.trim():sel.name}: ${t('filters.clearField')}`);
+    clear.innerHTML='<span aria-hidden="true">×</span>';
+    clear.addEventListener('click',event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      if(sel.name in defaults)commitListbox(sel,String(defaults[sel.name]));
+      trigger.focus({preventScroll:true});
+    });
+  }
   const popup=document.createElement('ul');
   popup.className='listbox-popup';
   popup.id=`${id}-popup`;
@@ -1407,6 +1473,7 @@ function buildListbox(sel){
   popup.hidden=true;
   sel.parentNode.insertBefore(wrapper,sel);
   wrapper.append(sel,trigger,popup);
+  if(clear)wrapper.append(clear);
   sel.classList.add('listbox-native');
   sel.tabIndex=-1;
   sel.setAttribute('aria-hidden','true');
@@ -1461,6 +1528,8 @@ function refreshListbox(sel){
   trigger.querySelector('.listbox-value').textContent=selected?selected.textContent.trim():'';
   trigger.dataset.value=sel.value;
   for(const row of listboxRows(popup))row.setAttribute('aria-selected',String(row.dataset.value===sel.value));
+  const clear=trigger.parentElement.querySelector('.listbox-clear');
+  if(clear)clear.hidden=!(sel.name in defaults)||String(sel.value)===String(defaults[sel.name]);
 }
 function refreshListboxes(){for(const sel of $$('select.listbox-native'))refreshListbox(sel);}
 function positionListbox(popup,trigger){
@@ -1806,7 +1875,6 @@ function bindControls(){
   bindRangeValue();
   buildSegmented($('.quick-views'));
   buildSegmented($('.budget-presets'),{bare:false});
-  buildSegmented($('.fee-bands'));
   buildSegmented($('.chart-tabs'));
   syncControls();
 }
@@ -1975,6 +2043,8 @@ function bind(){
   bindBarRule();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
   $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,...normalizeFilterValues({[el.name]:value})};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
+  // The usage slider is outside #filter-form, so it drives the same state here.
+  $('#usage').addEventListener('input',e=>{const value=Number(e.target.value);state={...state,...normalizeFilterValues({usage:value})};page=1;updateURL();render();announceResults(300);});
   $('#lang-mode')?.addEventListener('change',async e=>{const target=validLang(e.target.value)||'en';const loaded=await ensureLocale(target);if(loaded!==target){// The chunk could not be fetched: stay in the current language.
     e.target.value=getLang();toast(t('toast.localeFailed'));return;}apply({lang:target});announceResults(0);});
   $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
@@ -2058,15 +2128,16 @@ function bind(){
     if(b.id==='sw-clear')clearOfflineData();
     if(b.dataset.applyBuiltin)applyBuiltinView(b.dataset.applyBuiltin);
     if(b.dataset.budget){apply({priceMin:'',priceMax:b.dataset.budget});announceResults();}
+    if(b.dataset.budgetMin){apply({priceMin:b.dataset.budgetMin,priceMax:''});announceResults();}
+    if(b.dataset.clearField==='provider'){apply({provider:'all'});announceResults();}
+    if(b.dataset.clearGroup)clearGroup(b.dataset.clearGroup);
     if(b.dataset.bars)apply({bars:b.dataset.bars},false);
-    if(b.dataset.feeBand)apply({feeBand:b.dataset.feeBand},false);
     if(b.dataset.detail)showDetail(b.dataset.detail);
     if(b.dataset.remove)toggleCompare(canonicalId(b.dataset.remove));
     if(b.dataset.toggleDetail){const id=canonicalId(b.dataset.toggleDetail);toggleCompare(id);b.textContent=t(chosen.has(id)?'detail.removeCompare':'detail.addCompare');}
     if(b.dataset.watch)setWatching(canonicalId(b.dataset.watch));
     if(b.dataset.applyView){const v=views.views.find(x=>x.id===b.dataset.applyView);if(v){watchingView=false;apply({...v.filters});closeModal();toast(t('toast.viewApplied',{name:v.name}));}}
     if(b.dataset.deleteView){views=removeView(views,b.dataset.deleteView);persistViews();render();showViews();}
-    if(b.dataset.resetSection){const patch=RESET_SECTIONS[b.dataset.resetSection];if(patch){apply({...patch});announceResults();}}
     if(b.dataset.copyRow){copyRow(b.dataset.copyRow);}
     if(b.dataset.clearFilter){const key=b.dataset.clearFilter;apply(key==='provider'?{provider:'all'}:{[key]:defaults[key]});announceResults();}
     if(b.hasAttribute('data-clear-legend')){legendFilter=null;render();announceResults();}

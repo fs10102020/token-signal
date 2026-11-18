@@ -10,6 +10,10 @@ const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
+// The rail hides four secondary filters behind one More disclosure; open it
+// before driving them, exactly as a reader would.
+const openMore=async p=>{const more=p.locator('#filter-more');if(!(await more.evaluate(el=>el.open))){await more.locator('> summary').click();await p.waitForTimeout(60);}};
+
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
@@ -74,7 +78,7 @@ try{
   await pickProvider('Xiaomi');
   const daytime=selectRows(all,{...defaults,provider:'Xiaomi'}).rows.length;
   await expect(p.locator('#page-label')).toContainText(`of ${daytime} options`);
-  await p.locator('#special').check();
+  await openMore(p);await p.locator('#special').check();
   const allWindows=selectRows(all,{...defaults,provider:'Xiaomi',special:true}).rows.length;
   assert.equal(allWindows-daytime,16);
   await expect(p.locator('#page-label')).toContainText(`of ${allWindows} options`);

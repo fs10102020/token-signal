@@ -27,6 +27,9 @@ const openViews=async p=>{await p.locator('#views').click();await expect(p.locat
 const closeViews=async p=>{await p.keyboard.press('Escape');await expect(p.locator('#modal')).toBeHidden();};
 const watchCount=async p=>{await openViews(p);const n=await p.locator('#modal #watch-count').textContent();return n;};
 const toggleWatching=async p=>{await openViews(p);await p.locator('[data-apply-builtin="watching"]').click();await expect(p.locator('#modal')).toBeHidden();};
+// The rail hides four secondary filters behind one More disclosure; open it
+// before driving them, exactly as a reader would.
+const openMore=async p=>{const more=p.locator('#filter-more');if(!(await more.evaluate(el=>el.open))){await more.locator('> summary').click();await p.waitForTimeout(60);}};
 const watchState=async p=>{await openViews(p);const s=await p.locator('[data-apply-builtin="watching"]').getAttribute('aria-pressed');return s;};
 try{
   await check('Watchlist stars persist on the device with pressed state and no URL leakage',async p=>{
@@ -255,10 +258,11 @@ try{
     await p.reload();await expect(p.locator('.bar-row')).toHaveCount(5);
     await expect(p.locator('[data-budget]').first()).toHaveAttribute('data-budget','20');
   });
-  await check('Mobile active-filter chips and section resets restore defaults',async p=>{
+  await check('Mobile active-filter chips and per-group clears restore defaults',async p=>{
     await p.setViewportSize({width:390,height:844});
     await p.locator('#mobile-filter').click();await expect(p.locator('#filters')).toBeVisible();
     await p.locator('#search').fill('Step');await p.locator('input[name="priceMax"]').fill('50');
+    await openMore(p);
     await p.locator('#provider-picker').evaluate(el=>el.open=true);
     await p.locator('[data-provider="StepFun"]').check({force:true});
     await p.locator('#scenario').selectOption('all');
@@ -267,10 +271,12 @@ try{
     await p.locator('[data-clear-filter="q"]').click();
     await expect(p.locator('#search')).toHaveValue('');
     await expect(p.locator('#active-filters .filter-chip')).toHaveCount(3);
-    await p.locator('[data-reset-section="provider"]').click();
+    // The Models group's own Clear replaces the old per-section provider Reset.
+    await p.locator('[data-clear-group="models"]').click();
     await expect(p.locator('#provider')).toHaveText('All providers');
     await expect(p.locator('#active-filters .filter-chip')).toHaveCount(2);
-    await p.locator('[data-reset-section="scenario"]').click();
+    // The More group's Clear replaces the old scenario Reset.
+    await p.locator('[data-clear-group="more"]').click();
     await expect(p.locator('#scenario')).toHaveValue('midpoint');
     await expect(p.locator('#active-filters .filter-chip')).toHaveCount(1);
     await expect(p.locator('#active-filters .filter-chip')).toContainText('≤ $50 / mo');

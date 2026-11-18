@@ -1,8 +1,13 @@
-// Fee-band allowance views: the $0–$30 / >$30–$100 / >$100–$300 selector on
+// Fee-band allowance views: the $0–$30 / >$30–$100 / >$100–$300 band state on
 // the allowance panel filters exactly per upstream's allowance-fee-bands
-// config, with inclusive lower/top edges, and the undivided view restores the
-// full list. Boundary membership is asserted both as pure model math and
-// through the rendered panel.
+// config, with inclusive lower/top edges, and the undivided state restores the
+// full list. Boundary membership is asserted as pure model math and through the
+// rendered panel.
+//
+// The chip row that used to set this state is gone (plan-v2 §8.3: the chips
+// duplicated the price field). The state itself did not change and neither did
+// any band assertion: a band now enters through a share URL — the same route a
+// saved link takes — and leaves through its active-filter chip.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -57,79 +62,86 @@ try{
   const titles=async()=>(await p.locator('.bar-row').evaluateAll(els=>els.map(el=>el.title)));
   await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
 
-  // 2. The selector renders beside the allowance panel with Undivided selected
-  // by default and every band press re-rendering the list from the data.
-  const bands=p.locator('[data-fee-band]');
-  assert.equal(await bands.count(),4,'four band options: undivided plus three fee bands');
-  assert.equal(await p.locator('[data-fee-band="all"]').getAttribute('aria-pressed'),'true');
-  assert.equal(await p.locator('[data-fee-band]').first().textContent(),'All fees');
-  for(const band of ['0-30','30-100','100-300']){
-    const spec=FEE_BANDS.find(b=>b.id===band);
-    const chip=(await p.locator(`[data-fee-band="${band}"]`).textContent()).trim();
-    assert.equal(chip,spec.label,`${band} chip label`);
-    assert.equal(chip.startsWith('>'),band!=='0-30',`${band} keeps the > prefix on open-low bands only`);
-  }
-  // The band note is the accessible description of every chip, so a screen
-  // reader announces the band scope (including the unbanded >$300 tail) when a
-  // chip takes focus. The U1 decision made this the fee-vocabulary mechanism.
-  for(const band of ['all','0-30','30-100','100-300']){
-    assert.equal(await p.locator(`[data-fee-band="${band}"]`).getAttribute('aria-describedby'),'bar-note',`${band} chip is described by the band note`);
-  }
-  assert.ok((await p.locator('#bar-note').textContent()).trim().length>0,'#bar-note exists and carries text to describe the chips');
-  ok('Selector renders four options with the undivided view active by default');
+  // 2. The chip row is deleted, the state is not. An undivided panel is the
+  // default, and no band affordance is rendered anywhere on the surface.
+  assert.equal(await p.locator('[data-fee-band],.fee-band,.fee-bands').count(),0,'the fee-band chips are gone; the state they set is not');
+  assert.equal(new URL(p.url()).searchParams.has('feeBand'),false,'an undivided view stays out of the URL');
+  assert.ok((await p.locator('#bar-note').textContent()).trim().length>0,'#bar-note carries the band scope text');
+  assert.doesNotMatch(await p.locator('#bar-note').textContent(),/monthly fee/,`an undivided list names no band`);
+  ok('The chip row is gone; the panel starts undivided and renders no band affordance');
 
+  // 3. Every band still filters the allowance list to its inclusive fee range,
+  // and the active-filter chip is the surface that names it and clears it.
   for(const band of ['0-30','30-100','100-300']){
-    await p.locator(`[data-fee-band="${band}"]`).click();
-    await slowExpect(p.locator(`[data-fee-band="${band}"]`)).toHaveAttribute('aria-pressed','true');
-    await slowExpect(p.locator('[data-fee-band="all"]')).toHaveAttribute('aria-pressed','false');
+    await p.goto(`${base}?feeBand=${band}`);
     const expected=expectedRows({...defaults,feeBand:band});
+    await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,expected.length));
     const shown=await titles();
-    assert.equal(shown.length,Math.min(5,expected.length),`${band} bar count`);
     assert.deepEqual(shown,expected.slice(0,5).map(x=>`${x.display} · ${x.plan}`),`${band} bars follow the band-filtered ranking`);
     assert.ok(!shown.some(t=>{const fee=Number((all.find(x=>`${x.display} · ${x.plan}`===t)||{}).price_usd);return !inFeeBand(fee,band)}),`${band} never shows a fee outside the band`);
-    await slowExpect(p.locator('#bar-note')).toContainText(band==='0-30'?'$0–$30':`>$${band.split('-')[0]}`);
+    assert.match(await p.locator('#bar-note').textContent(),band==='0-30'?/\$0–\$30/:new RegExp(`>\\$${band.split('-')[0]}`),`${band} is named in the band note`);
+    // The band is shareable, and the active-filter chip is what names it. The
+    // strip is a phone-width surface (it has always been display:none above
+    // 760px), so the chip is asserted for content here and clicked in step 4.
     assert.match(p.url(),new RegExp(`feeBand=${band}`),'the active band is shareable');
+    const chip=p.locator('#active-filters [data-clear-filter="feeBand"]');
+    await slowExpect(chip).toHaveCount(1);
+    assert.match(await chip.textContent(),new RegExp(band==='0-30'?'\\$0–\\$30':`>\\$${band.split('-')[0]}`),'the active-filter chip names the band');
   }
   assert.match(await p.locator('#bar-note').textContent(),/\$300/,'the band note states that fees above $300 are unbanded');
-  ok('Every band filters the allowance list to its inclusive fee range and notes it');
+  ok('Every band still filters the allowance list to its inclusive fee range and names itself');
 
-  // 3. The undivided option restores the full ranking, and a band with no
-  // matching offers explains itself instead of showing a stale list.
-  await p.locator('[data-fee-band="all"]').click();
+  // 4. The band leaves through its own chip on a phone and through the rail
+  // Clear on desktop, and a band with no matching offers explains itself
+  // instead of showing a stale list.
+  await p.setViewportSize({width:390,height:844});
+  await p.goto(`${base}?feeBand=30-100`);
+  await slowExpect(p.locator('#active-filters [data-clear-filter="feeBand"]')).toBeVisible();
+  await p.locator('#active-filters [data-clear-filter="feeBand"]').click();
   const restored=expectedRows({...defaults,feeBand:'all'});
+  await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,restored.length));
   assert.deepEqual(await titles(),restored.slice(0,5).map(x=>`${x.display} · ${x.plan}`));
-  assert.ok(await p.locator('[data-fee-band="all"]').getAttribute('aria-pressed')==='true');
+  assert.equal(await p.locator('#active-filters [data-clear-filter="feeBand"]').count(),0,'the chip clears with the band');
+  assert.equal(new URL(p.url()).searchParams.has('feeBand'),false,'clearing writes the default back out of the URL');
+  // The rail's one Clear resets the band too, because the band is filter state.
+  await p.setViewportSize({width:1440,height:1000});
+  await p.goto(`${base}?feeBand=100-300`);
+  await slowExpect(p.locator('#bar-note')).toContainText('>$100');
+  await p.locator('#reset').click();
+  await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,restored.length));
+  assert.equal(new URL(p.url()).searchParams.has('feeBand'),false,'the rail Clear drops the band');
   await p.goto(base+'?feeBand=100-300&priceMax=30');
-  await slowExpect(p.locator('[data-fee-band="100-300"]')).toHaveAttribute('aria-pressed','true');
   await slowExpect(p.locator('#bars')).toContainText(FEE_BANDS.find(b=>b.id==='100-300').label);
-  ok('Undivided restores the full list and an empty band explains itself');
+  ok('The band clears through its chip and the rail Clear, and an empty band explains itself');
 
-  // 4. A direct link with the band set lands on the filtered panel; the
+  // 5. A direct link with the band set lands on the filtered panel; the
   // allowance tab keeps the same band while switching measures.
   await p.goto(base+'?feeBand=0-30');
   await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,expectedRows({...defaults,feeBand:'0-30'}).length));
   await p.locator('[data-bars="allowance"]').click();
-  await slowExpect(p.locator('[data-fee-band="0-30"]')).toHaveAttribute('aria-pressed','true');
+  assert.match(p.url(),/feeBand=0-30/,'the band survives a measure switch');
   assert.deepEqual(await titles(),expectedRows({...defaults,feeBand:'0-30',bars:'allowance'}).slice(0,5).map(x=>`${x.display} · ${x.plan}`));
   ok('Shared links and the allowance measure both keep the active band');
 
-  // 5. Fee chips right-align to the panel edge at desktop and phone widths:
-  // the trailing chip's right edge lands on the header's content edge (the
-  // same 16px inset the header reserves via its own padding, where the tabs
-  // end). The row container spans margin-to-margin, so the chip edge is the
-  // geometry an alignment declaration actually moves.
+  // 6. The usage control and the bar list read as one column: they share the
+  // panel's left content edge at desktop and phone widths, so the slider sits on
+  // the same axis as the bars it governs.
   for (const w of [1440, 390]) {
     await p.setViewportSize({width: w, height: 900});
-    await p.goto(base + '?bars=allowance');
+    await p.goto(base + '?bars=allowance&feeBand=0-30');
     await p.waitForSelector('.bar-row');
     const g = await p.evaluate(() => {
-      const chips = [...document.querySelectorAll('.efficiency-panel .fee-bands .fee-band')].map(c => c.getBoundingClientRect().right);
-      const head = document.querySelector('.efficiency-panel .panel-header');
-      return {dr: Math.max(...chips), hr: head.getBoundingClientRect().right - parseFloat(getComputedStyle(head).paddingRight)};
+      const usage = document.querySelector('.efficiency-panel .usage-control').getBoundingClientRect();
+      const bars = document.querySelector('.efficiency-panel #bars');
+      const barsBox = bars.getBoundingClientRect();
+      const barsLeft = barsBox.left + parseFloat(getComputedStyle(bars).paddingLeft);
+      const barsRight = barsBox.right - parseFloat(getComputedStyle(bars).paddingRight);
+      return {usageLeft: usage.left, usageRight: usage.right, barsLeft, barsRight};
     });
-    assert.ok(Math.abs(g.dr - g.hr) <= 2, JSON.stringify({w, g}));
+    assert.ok(Math.abs(g.usageLeft - g.barsLeft) <= 3, JSON.stringify({w, g}));
+    assert.ok(Math.abs(g.usageRight - g.barsRight) <= 3, JSON.stringify({w, g}));
   }
-  ok('Fee chips right-align to the panel edge at desktop and phone widths');
+  ok('The usage control and bar list share one content column at desktop and phone widths');
 
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));

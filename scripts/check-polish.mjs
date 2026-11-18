@@ -97,7 +97,7 @@ try{
         panel:present('.panel'),filters:present('.filters'),dialog:probe('dialog'),
         button:probe('button','button'),input:probe('input'),select:probe('select'),chip:probe('span','chip'),brand:present('.brand-mark'),provider:present('.provider-mark'),
         tray:probe('span','compare-tray'),formula:probe('span','formula'),methodBox:probe('span','method-box'),detailStat:probe('span','detail-stat'),toast:probe('span','toast'),chartSelection:probe('span','chart-selection'),
-        scorePill:present('.score-pill'),badge:probe('span','badge'),tabButton:present('.chart-tabs button'),feeBand:present('.fee-band'),toolbarButton:present('.toolbar .button'),keyItem:probe('span','key-item'),
+        scorePill:present('.score-pill'),badge:probe('span','badge'),tabButton:present('.chart-tabs button'),toolbarButton:present('.toolbar .button'),keyItem:probe('span','key-item'),
         micro:probe('span','micro-badge'),flag:probe('span','row-flag'),barTrack:present('.bar-track'),barFill:present('.bar-fill'),
         budgetTabs:present('.budget-presets'),budgetButton:present('.budget-presets button'),
       };
@@ -106,7 +106,7 @@ try{
     // press or type into takes --radius-control.
     for(const key of ['panel','filters','dialog','tray'])assert.equal(radius[key],radius.frame,key);
     for(const key of ['button','input','select','chip','brand','provider','formula','methodBox','detailStat','toast','chartSelection',
-                      'scorePill','badge','keyItem','budgetTabs','tabButton','feeBand','toolbarButton','micro','flag','budgetButton',
+                      'scorePill','badge','keyItem','budgetTabs','tabButton','toolbarButton','micro','flag','budgetButton',
                       'barTrack','barFill'])assert.equal(radius[key],radius.control,key);
     assert.equal(radius.frame,'6px',JSON.stringify(radius));
     assert.equal(radius.control,'2px',JSON.stringify(radius));

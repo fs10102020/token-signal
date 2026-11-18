@@ -11,6 +11,10 @@ const out=process.env.QA_OUTPUT||'/tmp/token-signal-qa';fs.mkdirSync(out,{recurs
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const errors=[],checks=[];
 const ok=(name)=>{checks.push(name);console.log('PASS',name)};
+// The rail hides four secondary filters behind one More disclosure; open it
+// before driving them, exactly as a reader would.
+const openMore=async p=>{const more=p.locator('#filter-more');if(!(await more.evaluate(el=>el.open))){await more.locator('> summary').click();await p.waitForTimeout(60);}};
+
 
 // The app groups points that sit within a few pixels of each other and shows a
 // chooser for the group, so focus a point with no neighbour inside the cluster
@@ -164,7 +168,8 @@ await p.locator('.checks .check-label',{hasText:'Include unscored models'}).clic
 assert.equal(await p.locator('#unscored').isChecked(),!unscoredBefore,'label text did not toggle exactly once');
 await p.locator('.checks .check-label',{hasText:'Include unscored models'}).click();
 ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned wrapped text, single toggle');
-// The three redundant field headings are visually removed but keep accessible names.
+// Every filter field keeps a visible label; the four groups carry their own
+// legend, so a reader can name the group and the field separately.
 {
   const names=await p.evaluate(()=>{
     const label=sel=>{const el=document.querySelector(sel);return el.labels[0]?el.labels[0].textContent.trim():null;};
@@ -172,26 +177,45 @@ ok('Filter checkboxes: grid rows, actual 12px gap, 40px desktop targets, aligned
     return{
       role:priceField.getAttribute('role'),aria:priceField.getAttribute('aria-label'),
       priceMin:label('#price-min'),priceMax:label('#price-max'),provider:document.querySelector('#provider-options')?.getAttribute('aria-label'),confidence:label('#confidence'),
-      visible:[...document.querySelectorAll('#filter-form .field>label')].filter(l=>!l.classList.contains('sr-only')&&!l.classList.contains('check-label')).map(l=>l.textContent.trim()),
-      hiddenHeadings:[...document.querySelectorAll('#filter-form .field>label.sr-only')].every(l=>l.getBoundingClientRect().height<=1)
+      providerLabel:document.querySelector('.provider-field .field-label')?.textContent.trim()||null,
+      groups:[...document.querySelectorAll('#filter-form .filter-group')].map(g=>({key:g.dataset.filterGroup,legend:(g.querySelector('legend')?.textContent||'').trim()})),
+      // A legend names the fieldset; the Clear action sits outside it so the
+      // accessible name is the group name and not "Budget Clear".
+      legendHasButton:[...document.querySelectorAll('#filter-form legend')].some(l=>l.querySelector('button')),
     };
   });
-  assert.equal(names.role,'group',JSON.stringify(names));assert.equal(names.aria,'Monthly subscription, USD',JSON.stringify(names));
+  assert.equal(names.role,'group',JSON.stringify(names));
+  assert.equal(names.aria,'Monthly subscription, USD',JSON.stringify(names));
   assert.equal(names.priceMin,'Min USD/mo',JSON.stringify(names));assert.equal(names.priceMax,'Max USD/mo',JSON.stringify(names));
   assert.equal(names.provider,'Subscription providers',JSON.stringify(names));assert.equal(names.confidence,'Allowance confidence',JSON.stringify(names));
-  assert.deepEqual(names.visible,['Search','Benchmark','Configurations','GLM scenario'],JSON.stringify(names));
-  assert.ok(names.hiddenHeadings,JSON.stringify(names));
-  ok('Redundant headings removed visually; price, provider and confidence keep accessible names');
+  assert.equal(names.providerLabel,'Subscription providers',JSON.stringify(names));
+  assert.deepEqual(names.groups.map(g=>g.key),['budget','models','scores','more'],JSON.stringify(names));
+  assert.deepEqual(names.groups.map(g=>g.legend),['Budget','Models','Scores','More'],JSON.stringify(names));
+  assert.equal(names.legendHasButton,false,'a group legend must not contain its Clear button');
+  ok('Four named groups; every field keeps a visible label and an accessible name');
 }
 {
-  // Fields group like with like: providers, confidence, GLM scenario, allowance, then the checks.
+  // Fields group like with like: Budget first, then Models, Scores, and the
+  // More disclosure; the allowance slider is no longer a filter at all.
   const order=await p.evaluate(()=>{
-    const fields=[...document.querySelectorAll('#filter-form .field')];
-    const at=el=>fields.indexOf(el.closest('.field'));
-    return{search:at(document.getElementById('search')),benchmark:at(document.getElementById('benchmark')),price:at(document.getElementById('price-min')),provider:at(document.getElementById('provider-picker')),confidence:at(document.getElementById('confidence')),scenario:at(document.getElementById('scenario')),usage:at(document.getElementById('usage')),checks:at(document.querySelector('.checks'))};
+    const groupOf=sel=>document.querySelector(sel)?.closest('.filter-group')?.dataset.filterGroup||null;
+    const fields=[...document.querySelectorAll('#filter-form .filter-group')];
+    const idx=key=>fields.findIndex(g=>g.dataset.filterGroup===key);
+    return{search:groupOf('#search'),benchmark:groupOf('#benchmark'),price:groupOf('#price-min'),provider:groupOf('#provider-picker'),confidence:groupOf('#confidence'),scenario:groupOf('#scenario'),
+      order:fields.map(g=>g.dataset.filterGroup),priceBeforeSearch:idx('budget')<idx('models'),
+      usageInRail:!!document.querySelector('#filters #usage'),usageInForm:!!document.querySelector('#filter-form #usage')};
   });
-  assert.ok(order.search<order.benchmark&&order.benchmark<order.price&&order.price<order.provider&&order.provider<order.confidence&&order.confidence<order.scenario&&order.scenario<order.usage&&order.usage<order.checks,JSON.stringify(order));
-  ok('Filter fields group like with like: providers, confidence, GLM scenario, then allowance above the checkboxes');
+  assert.deepEqual(order.order,['budget','models','scores','more'],JSON.stringify(order));
+  assert.equal(order.search,'models',JSON.stringify(order));
+  assert.equal(order.price,'budget',JSON.stringify(order));
+  assert.equal(order.provider,'models',JSON.stringify(order));
+  assert.equal(order.benchmark,'scores',JSON.stringify(order));
+  assert.equal(order.confidence,'more',JSON.stringify(order));
+  assert.equal(order.scenario,'more',JSON.stringify(order));
+  assert.equal(order.priceBeforeSearch,true,JSON.stringify(order));
+  assert.equal(order.usageInRail,false,'the allowance slider left the rail');
+  assert.equal(order.usageInForm,false,'the allowance slider is not a filter-form control');
+  ok('Groups read Budget, Models, Scores, More; the allowance slider is not a rail filter');
 }
 await p.screenshot({path:out+'/desktop-dark.png',fullPage:true});
 await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').count(),10);
@@ -218,11 +242,11 @@ await applyBuiltin('budget20');assert.equal(await p.locator('#price-max').inputV
 assert.ok(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1])>0);
 await applyBuiltin('premium');assert.equal(await p.locator('#price-min').inputValue(),'100');assert.equal(await p.locator('#price-max').inputValue(),'');
 await applyBuiltin('all');
-await p.locator('#intro').check();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
+await openMore(p);await p.locator('#intro').check();await expect(p.locator('#page-label')).toContainText('0 matching options');assert.match(await p.locator('#empty-text').textContent(),/No verified introductory/);
 await p.locator('#intro').uncheck();ok('Inclusive budget/premium built-in views and the sidebar introductory empty state');
 // The Current-offers view must report inactive whenever a filter it would reset is off-default.
 const builtinPressed=async(name)=>{await p.locator('#views').click();await expect(p.locator('#modal')).toBeVisible();return p.locator(`[data-apply-builtin="${name}"]`).getAttribute('aria-pressed');};
-await p.locator('#special').check();assert.equal(await builtinPressed('all'),'false');
+await openMore(p);await p.locator('#special').check();assert.equal(await builtinPressed('all'),'false');
 await p.keyboard.press('Escape');
 await p.locator('#special').uncheck();assert.equal(await builtinPressed('all'),'true');
 await p.keyboard.press('Escape');
@@ -364,7 +388,7 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
   ok('Print resets dark tokens to ink-safe paper, keeps table semantics at paper width and produces an A4 PDF');
 }
 }
-await p.locator('#search').fill('');await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
+await p.locator('#search').fill('');await openMore(p);await p.locator('#scenario').selectOption('peak');assert.match(p.url(),/scenario=peak/);
 await p.locator('#scenario').selectOption('all');assert.match(p.url(),/scenario=all/);
 await p.goto(base+'?benchmark=current&scenario=all');await p.waitForSelector('.bar-row');assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.2');ok('Legacy URL version and scenario URL compatibility');
 // Dark theme keeps one accent shade: text, fills, inks and boundaries follow it.

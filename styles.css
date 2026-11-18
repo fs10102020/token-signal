@@ -171,13 +171,48 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .filters { border: 1px solid var(--rule); background: var(--surface); border-radius: var(--radius-frame); padding: 10px; }
 .filter-heading { justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-heading h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
-.filter-heading #reset { min-height: var(--control); margin-inline-start: auto; }
+.filter-heading .filter-clear { min-height: var(--control); margin-inline-start: auto; }
+/* Four groups, each a real fieldset with a heading and its own clear; the rule
+   between groups is the structure that replaced the per-section Reset rows. */
+.filter-group { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; }
+.filter-group + .filter-group, .filter-more { border-top: 1px solid var(--rule); margin-top: 7px; padding-top: 6px; }
+.filter-group-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0; font-size: 12px; font-weight: 620; color: var(--ink); letter-spacing: 0; }
+/* A legend is a fieldset's first child and browsers indent it; reset that. */
+legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
+/* 32px is the dense target floor check-polish audits every button against. */
+.filter-group-clear { min-height: 32px; font-size: 11px; color: var(--ink-muted); }
+.filter-group-clear:hover { color: var(--accent); }
+.filter-group-clear[hidden] { display: none; }
+/* More is the one disclosure: closed, the rail is three groups plus a word. */
+.filter-more { position: relative; margin-bottom: 0; }
+.filter-more > summary { cursor: pointer; list-style: none; }
+.filter-more > summary::-webkit-details-marker { display: none; }
+.filter-more > summary::after { content: "▾"; color: var(--ink-muted); font-size: 11px; transition: transform .12s ease; }
+.filter-more[open] > summary::after { transform: rotate(180deg); }
+.filter-more[open] > summary::after { margin-inline-start: auto; padding-inline-end: 4px; }
+.filter-more > .filter-group { border-top: 0; margin-top: 0; padding-top: 2px; }
+/* The clear rides the heading line, out of the legend: a legend's text is the
+   fieldset's accessible name, and "Budget Clear" is not the group's name. */
+.group-tools { position: absolute; inset-inline-end: 0; top: 0; display: flex; justify-content: flex-end; }
 .field { margin-bottom: 7px; }
-#filter-form > .field:last-of-type { margin-bottom: 0; }
-.field>label:not(.check-label) { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 4px; text-align: center; }
-.usage-label>label { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); text-align: center; margin-bottom: 0; }
+.filter-group > .field:last-of-type { margin-bottom: 0; }
+.field>label:not(.check-label), .field-label { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 4px; text-align: center; }
 .field select { width: 100%; font-size: 12px; min-height: var(--control); }
 .field .listbox { width: 100%; font-size: 12px; }
+/* Per-field clear: a small × in the field's trailing edge, shown only while the
+   field holds a non-default value. The caret reserves its slot only when shown,
+   so a clean field keeps its value width. Stretched to the trigger's height, it
+   stays above the dense 32px target floor. */
+#filter-form .listbox:has(.listbox-clear:not([hidden])) .listbox-caret { margin-inline-end: 20px; }
+.listbox-clear, .field-clear { display: inline-flex; align-items: center; justify-content: center; width: 26px; padding: 0; background: none; border: 0; border-radius: var(--radius-control); color: var(--ink-muted); font-size: 15px; line-height: 1; }
+.listbox-clear { position: absolute; inset-inline-end: 2px; top: 0; bottom: 0; }
+.listbox-clear:hover, .field-clear:hover { color: var(--accent); }
+.listbox-clear[hidden], .field-clear[hidden] { display: none; }
+/* The provider picker is a <details>, not a listbox: its clear is a sibling of
+   the box, in the same trailing slot. */
+.provider-row { display: flex; align-items: stretch; gap: 2px; }
+.provider-row .provider-picker { flex: 1 1 auto; min-width: 0; }
+.provider-row .field-clear { flex: 0 0 auto; align-self: stretch; min-height: var(--control); }
 .search-field { position: relative; }
 /* The glyph rides the field's own centre line. A block input gives the wrapper
    exactly the input's height in every engine, so the percentage centre never
@@ -196,11 +231,9 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .budget-presets button { min-height: var(--control); flex: 1; background: none; border: 1px solid transparent; border-radius: var(--radius-control); padding: 5px 0; font-size: 11px; color: var(--ink-muted); }
 .search-field, .search-field input { max-width: 100%; min-width: 0; }
 .search-field input { width: 100%; box-sizing: border-box; }
+/* One preset row: four segments of one control, one state (the price range). */
 .budget-presets { width: 100%; max-width: 100%; box-sizing: border-box; }
 .budget-presets button { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.usage-label { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.usage-label output { color: var(--accent); font-family: var(--display); font-size: 12px; font-weight: 400; }
-.range-endpoints { display: flex; justify-content: space-between; color: var(--ink-muted); font-family: var(--display); font-size: 11px; font-weight: 400; }
 .checks { display: grid; gap: 1px; }
 .check-label { display: grid; grid-template-columns: 18px minmax(0,1fr); column-gap: 12px; align-items: start; font-size: 12px; font-weight: 400; cursor: pointer; letter-spacing: 0; color: var(--ink); line-height: 1.5; min-height: var(--control); }
 .check-label>input { width: 18px; height: 18px; margin: 0; }
@@ -289,29 +322,19 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .key-item:hover { border-color: var(--accent); background: var(--tint); }
 .key-item[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
 .chart-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; margin-inline-start: auto; max-width: 100%; justify-content: flex-end; background: none; border: none; padding: 0; }
-/* Segment-role chips: the measure switch, fee bands, budget presets and the
-   quick views all render through .segmented/.segmented-item (defined with the
-   control system below), so this block only keeps the shared hover/selected
-   language and the --control floor they had before the component existed. */
-.chart-tabs button,
-.fee-band { background: none; border: 1px solid var(--control-line); border-radius: var(--radius-control); padding: 2px 8px; color: var(--ink-muted); font-size: 11px; min-height: var(--control); }
+/* Segment-role chips share .segmented-item's hover/selected language and
+   --control floor. The fee-band chips are gone: they set the price state the
+   Budget field already owns. */
+.chart-tabs button { background: none; border: 1px solid var(--control-line); border-radius: var(--radius-control); padding: 2px 8px; color: var(--ink-muted); font-size: 11px; min-height: var(--control); }
 .chart-tabs button { min-width: 0; overflow-wrap: anywhere; }
 .chart-tabs button:hover,
-.fee-band:hover,
 .budget-presets button:hover { color: var(--accent); }
-/* One selected mark for every segment: ink weight plus the accent boundary on
-   a tinted fill. Each host keeps the box it already had (the fee bands, chart
-   tabs and budget presets declare their own padding at the same values), and
-   the quick views — which sit on the page ground rather than inside a framed
-   group — keep their panel face and their wider chip padding. */
+/* One selected mark for every segment: ink weight plus the accent boundary on a
+   tinted fill. Each host keeps its own box; quick views keep their panel face. */
 .quick-views .segmented-item { background: var(--surface); padding: 7px 13px; }
 .chart-tabs button.active,
-.fee-band.active,
 .budget-presets button.active,
 .chip.active { color: var(--ink); border-color: var(--accent); background: var(--tint); font-weight: 620; }
-/* Monthly-fee bands for the allowance views: one compact chip row under the
-   panel header so the header keeps its single-row contract on every width. */
-.fee-bands { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 16px 0; font-size: 11px; color: var(--ink-muted); justify-content: flex-end; }
 .bars { display: grid; gap: 12px; padding: 12px 20px 12px 16px; }
 .bar-row { min-height: var(--control); width: 100%; border: 0; background: none; padding: 0; text-align: start; border-radius: var(--radius-control); }
 .bar-meta { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 4px; font-size: 12px; }
@@ -543,15 +566,14 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
    combined class. */
 .number-field.currency-input input { padding-inline-start: 20px; }
 /* The phone rail pins inputs to 17px so iOS never zooms; the sign follows, or
-   the $ would be the smallest glyph in a 17px field. The value box and the
-   steppers grow to the container's own 32px control size there. These rules
-   are re-declared after the rail's own input rule (see the phone block near the
-   breakpoint overrides) so the 32px floor wins over its padding shorthand. */
+   the $ would be the smallest glyph in a 17px field. The steppers grow to the
+   container's own 32px control size there. These rules are re-declared after
+   the rail's own input rule (see the phone block near the breakpoint
+   overrides) so the 32px floor wins over its padding shorthand. */
 @media (max-width: 760px) {
   .number-field .number-unit { font-size: 15px; }
   .number-field .number-step { width: 30px; min-width: 30px; }
-  .usage-label { min-height: 32px; margin-block: 0; }
-  .filters .usage-label .usage-value { height: 32px; min-height: 32px; padding: 0 2px; font-size: 15px; }
+  .usage-control .usage-value { min-height: 32px; height: 32px; font-size: 15px; width: 3.6em; }
 }
 
 /* ---- Segmented control ---- */
@@ -567,28 +589,28 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .segmented-item>span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- Range ---- */
-/* The usage row keeps its old single caption line: the caption and the editable
-   value share one 20px line, so the filter rail does not grow. */
-.usage-label { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; min-height: 24px; margin-block: -2px; }
-/* The rail is 188px wide: the caption stays on one line (truncating only if a
-   longer locale needs it). */
-.usage-label>label { flex: 0 1 auto; min-width: 0; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.usage-value-wrap { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; color: var(--ink-muted); font-family: var(--display); font-size: 11px; }
-/* The editable value is the range's numeric half, so it carries the same 24px
-   target floor as the steppers (WCAG 2.5.8). The selector out-specifies the
-   page-wide 40px input floor, and the row is 24px tall so the target is never
-   clipped by a shorter line box. */
-.usage-label .usage-value { width: 2.6em; min-height: 24px; height: 24px; padding: 0 2px; text-align: end; font-family: var(--display); font-size: 11px; line-height: 1.2; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); }
-.usage-label .usage-value:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.field input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; min-height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
-.field input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-control); background: linear-gradient(to right, var(--accent-fill) 0 var(--range-fill, 100%), var(--surface-2) var(--range-fill, 100%) 100%); border: 1px solid var(--rule); }
-.field input[type=range]::-moz-range-track { height: 4px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--rule); }
-.field input[type=range]::-moz-range-progress { height: 4px; border-radius: var(--radius-control); background: var(--accent-fill); }
-.field input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
-.field input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
-.field input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.field input[type=range]:hover::-webkit-slider-thumb { border-color: var(--accent); }
-.field input[type=range]:hover::-moz-range-thumb { border-color: var(--accent); }
+/* The usage slider lives in the Tokens panel, not the rail: the panel shows
+   tokens, per dollar and total on one axis, so the reading has a subject beside
+   it. Its inset is the bar list's own, so slider and bars share one column. */
+.usage-control { margin: 0 20px 12px 16px; }
+.usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.usage-head > label { font-size: 12px; font-weight: 620; color: var(--ink); text-align: start; }
+.usage-value-wrap { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; color: var(--ink-muted); font-family: var(--display); font-size: 12px; }
+/* The editable value is the range's numeric half, so it carries the same 32px
+   target floor as the other dense controls (WCAG 2.5.8). */
+.usage-control .usage-value { width: 3.2em; min-height: 32px; height: 32px; padding: 0 4px; text-align: end; font-family: var(--display); font-size: 13px; font-variant-numeric: tabular-nums; line-height: 1.2; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); }
+.usage-control .usage-value:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The scale is text, not ticks: both ends and the midpoint of the fill. */
+.usage-scale { display: flex; justify-content: space-between; color: var(--ink-muted); font-family: var(--display); font-size: 11px; font-weight: 400; }
+.usage-control input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; min-height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.usage-control input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-control); background: linear-gradient(to right, var(--accent-fill) 0 var(--range-fill, 100%), var(--surface-2) var(--range-fill, 100%) 100%); border: 1px solid var(--rule); }
+.usage-control input[type=range]::-moz-range-track { height: 4px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--rule); }
+.usage-control input[type=range]::-moz-range-progress { height: 4px; border-radius: var(--radius-control); background: var(--accent-fill); }
+.usage-control input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
+.usage-control input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
+.usage-control input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.usage-control input[type=range]:hover::-webkit-slider-thumb { border-color: var(--accent); }
+.usage-control input[type=range]:hover::-moz-range-thumb { border-color: var(--accent); }
 
 /* ---- Checkbox / radio ---- */
 input[type=checkbox], input[type=radio] { accent-color: var(--accent-fill); width: 18px; height: 18px; margin: 0; flex-shrink: 0; border-radius: var(--radius-control); }
@@ -629,7 +651,7 @@ input[type=checkbox]:disabled { cursor: not-allowed; opacity: .45; }
   /* The phone rule pins the selects to 17px so iOS never zooms; the wrapper's
      em bases follow it, or the 8.5em sort would shrink to its 11px size. */
   .ranking-heading .listbox { font-size: 17px; }
-  .usage-label .usage-value { font-size: 15px; width: 3.4em; }
+  .usage-control .usage-value { font-size: 15px; width: 3.6em; }
 }
 @container ranking (max-width:32em) {
   .ranking-heading .listbox { margin-inline-start: auto; flex: 0 1 8.5em; width: auto; max-width: none; order: 1; }
@@ -698,10 +720,12 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
 .stats-handle { display: none; }
 /* The dock only exists for the wide-aspect card; on phones it must not render as a raw button. */
 .stats-dock { display: none; }
+/* One stat anatomy for both presentations: an 11px sentence-case label over a
+   tabular figure with its unit as muted text. Only the container differs. */
 .stats { display: grid; grid-template-columns: repeat(4,1fr); border-top: 1px solid var(--rule); margin-bottom: 16px; padding-top: 16px; gap: 16px; }
 .stat { min-width: 0; text-align: center; justify-content: center; }
-.stat .eyebrow { display: flex; align-items: center; font-size: 11px; text-align: center; justify-content: center; }
-.stat strong { display: block; font-size: 28px; font-weight: 620; letter-spacing: 0; margin-top: 9px; }
+.stat-label { display: flex; align-items: center; font-size: 11px; line-height: 1.5; text-align: center; justify-content: center; color: var(--ink-muted); font-weight: 400; letter-spacing: 0; }
+.stat strong { display: block; font-size: 28px; font-weight: 620; letter-spacing: 0; margin-top: 9px; font-variant-numeric: tabular-nums; }
 .stat em { font-size: 11px; font-style: normal; font-weight: 400; color: var(--ink-muted); margin-inline-start: 5px; letter-spacing: 0; }
 .stat p { font-size: 11px; color: var(--ink-muted); margin-top: 5px; }
 .site-footer a { text-decoration: none; text-underline-offset: 3px; }
@@ -781,9 +805,8 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .provider-picker[open]>summary { border-color: var(--accent); }
 .provider-options { display: grid; gap: 2px; max-height: 260px; overflow: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .provider-check { font-size: 12px; }
-.section-reset { font-size: 11px; color: var(--ink-muted); min-height: 32px; display: inline-flex; align-items: center; padding: 0 4px; }
-.section-reset:hover { color: var(--accent); }
-.section-reset[hidden] { display: none; }
+/* Edit presets is the only tool under the preset row now: the per-section
+   Reset that used to sit beside it is a group clear in the Budget heading. */
 .budget-tools { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
 .budget-form>span { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .budget-form label { display: grid; gap: 6px; font-size: 11px; color: var(--ink-muted); }
@@ -925,8 +948,14 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .explorer-layout { grid-template-columns: 1fr; }
   .filters { display: none; }
   .filters.open { display: block; }
-  #filter-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px 12px; }
-  #filter-form > .field { margin-bottom: 0; }
+  /* The form is a stack of groups now. Each group's own fields pack into
+     columns, so the tablet panel keeps the density it had when the nine fields
+     were one flat grid — grouping adds headings, not height. */
+  #filter-form { display: grid; grid-template-columns: 1fr; gap: 10px 12px; }
+  .filter-group { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px 12px; }
+  .filter-group > .filter-group-head, .filter-group > .group-tools { grid-column: 1/-1; }
+  .filter-group > .field { margin-bottom: 0; }
+  .filter-more { grid-column: 1/-1; }
   .chart-grid { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
   .bar-name small { display: block; }
   .ranking-table { font-size: 11px; }
@@ -995,9 +1024,11 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .range-fields { gap: 6px; margin-top: 4px; }
   .budget-presets button { padding: 3px 0; }
   .checks .check-label { padding-block: 2px; }
-  #filter-form > .field { margin-bottom: 0; }
-  .field:has(#scenario) { grid-column: 1/-1; }
-  .field.checks { grid-column: 1/-1; }
+  /* Phone: one column, and the groups stack in the order they are declared. */
+  #filter-form { grid-template-columns: 1fr; }
+  .filter-group { grid-template-columns: 1fr; }
+  .field { grid-column: 1; }
+  .field.checks { grid-column: 1; }
   input:not([type=checkbox],[type=radio],[type=range]) { font-size: 17px !important; }
   select { font-size: 17px !important; }
   .listbox { font-size: 17px; }
@@ -1137,7 +1168,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .stats-shell.dragging .stats-handle { cursor: grabbing; }
   .stats-card .stats { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0; padding: 0 14px; border-top: 0; }
   .stats-card .stat strong { font-size: 21px; margin-top: 4px; overflow-wrap: anywhere; }
-  .stats-card .stat .eyebrow { font-size: 11px; line-height: 1.4; }
+  .stats-card .stat .stat-label { font-size: 11px; line-height: 1.4; }
   /* Docked PiP pill: flat against the docked edge, rounded inner corners, chevron points inward. */
   .stats-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--ink-muted); pointer-events: auto; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
   .stats-dock .icon { display: block; }
@@ -1209,7 +1240,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
 
   /* Interactive chrome and fixed overlays never belong on paper. */
-  .skip-link, .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .chart-footer .check-label { display: none !important; }
+  .skip-link, .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .usage-control, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .chart-footer .check-label { display: none !important; }
 
   .panel { border-color: var(--rule); break-inside: avoid; background: #fff !important; overflow: visible; }
   .panel-header { break-after: avoid; }

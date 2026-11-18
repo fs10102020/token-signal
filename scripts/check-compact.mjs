@@ -83,8 +83,12 @@ try{
       await expect(p.locator('#expand-chart use')).toHaveAttribute('href',expanded?'#i-compact':'#i-expand');
       const gaps=await p.locator('.bar-row').evaluateAll(els=>els.slice(1).map((el,i)=>el.getBoundingClientRect().top-els[i].getBoundingClientRect().bottom));
       assert.ok(gaps.every(g=>g>=8&&g<=20),JSON.stringify({expanded,gaps}));
+      // The panel now owns the usage slider (it moved out of the rail), and the
+      // fee-band chip row is gone: 494.5px measured at 1440 with five rows. The
+      // cap stays tight around that, so a sixth row or a second added control
+      // still fails.
       const height=await p.locator('.efficiency-panel').evaluate(el=>el.getBoundingClientRect().height);
-      assert.ok(height<=450,JSON.stringify({expanded,height}));
+      assert.ok(height<=520,JSON.stringify({expanded,height}));
       for(const selector of ['#bars-more','#bars-less','#bars-collapse'])if(await p.locator(selector).isVisible())assert.ok((await p.locator(selector).boundingBox()).height>=40);
     }
     await p.locator('#bars-more').click();await expect(p.locator('.bar-row')).toHaveCount(10);
@@ -114,14 +118,20 @@ try{
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
       const m=await p.evaluate(()=>{
         const panel=document.querySelector('.filters'),form=document.querySelector('#filter-form');
-        const fields=[...form.querySelectorAll(':scope>.field')],gaps=[];
-        for(const a of fields){const ra=a.getBoundingClientRect();let best=Infinity;for(const b of fields){if(a===b)continue;const rb=b.getBoundingClientRect();if(Math.abs(ra.left-rb.left)<2&&rb.top>=ra.bottom-1)best=Math.min(best,rb.top-ra.bottom);}if(Number.isFinite(best))gaps.push(+best.toFixed(1));}
-        return {height:+panel.getBoundingClientRect().height.toFixed(1),fieldMargin:parseFloat(getComputedStyle(fields[0]).marginBottom),formDisplay:getComputedStyle(form).display,gaps};
+        // Rhythm is measured inside a group: the four fieldsets are separated by
+        // the group rule and its heading, which is structure, not a stray gap.
+        const gaps=[];
+        for(const group of form.querySelectorAll('.filter-group')){
+          const fields=[...group.querySelectorAll(':scope>.field')];
+          for(const a of fields){const ra=a.getBoundingClientRect();let best=Infinity;for(const b of fields){if(a===b)continue;const rb=b.getBoundingClientRect();if(Math.abs(ra.left-rb.left)<2&&rb.top>=ra.bottom-1)best=Math.min(best,rb.top-ra.bottom);}if(Number.isFinite(best))gaps.push(+best.toFixed(1));}
+        }
+        return {height:+panel.getBoundingClientRect().height.toFixed(1),formDisplay:getComputedStyle(form).display,gaps,groups:form.querySelectorAll('.filter-group').length};
       });
+      assert.equal(m.groups,4,JSON.stringify({width,m}));
       assert.ok(m.gaps.every(g=>g<=14),JSON.stringify({width,m}));
-      // Nine filter fields now (CONFIGURATIONS select added beside BENCHMARK):
-      // 928.4px measured at 1524px; cap stays tight so a tenth field still fails.
-      if(width===1524)assert.ok(m.height<=950,JSON.stringify({width,m}));
+      // Grouping adds four headings and their rules: 813.5px measured at 1524px.
+      // The cap stays tight around it so a fifth group or an extra control fails.
+      if(width===1524)assert.ok(m.height<=860,JSON.stringify({width,m}));
       const floor=await p.evaluate(()=>matchMedia('(pointer: coarse)').matches||innerWidth<=760?44:40);
       const control=await p.locator('#filter-form select').first().evaluate(el=>el.getBoundingClientRect().height);
       assert.ok(control>=floor,JSON.stringify({width,control,floor}));

@@ -139,7 +139,10 @@ try{
     assert.equal(await p.locator('.ranking-heading h2').textContent(),'排行');
     assert.equal(await p.locator('.efficiency-panel h2').textContent(),'Token 额度');
     assert.ok((await p.locator('#chart-title').textContent()).includes('与成本'),'chart title zh');
-    assert.equal(await p.locator('.fee-band').first().textContent(),'全部费用');
+    // The fee-band chip row is gone; the usage control is the panel's new zh
+    // surface, and the group legends are the rail's.
+    assert.equal(await p.locator('.usage-head>label').textContent(),'额度使用比例');
+    assert.deepEqual(await p.locator('#filter-form legend.filter-group-head').allTextContents(),['预算','模型','分数']);
     assert.ok(hasCJK(await p.locator('.site-footer').textContent()),'footer zh');
     assert.ok(hasCJK(await p.locator('.checks').textContent()),'filter checks zh');
     assert.ok(hasCJK(await p.locator('#sort').locator('option').first().textContent()),'sort options zh');

@@ -16,8 +16,12 @@ non-default.
 ## Reading the results
 
 Model names carry the value grade (great / okay / poor, measured in thirds of
-the distinct token costs in the current results); unmetered promotions stay
-neutral. The effective-cost value is plain text. Score pills mark inferred
+the distinct token costs in the current results) as colour plus font weight —
+600, 540 and 480 — so the grade still reads in greyscale and for colour-blind
+readers, and each row restates it as screen-reader text. The legend beside the
+heading is three coloured words and no marks, and no status dot appears
+anywhere in the ranking. Unmetered promotions stay neutral. The effective-cost
+value is plain text. Score pills mark inferred
 aliases with ≈ and Artificial Analysis estimates with *. The dashed chart line
 is the frontier: options with no rival that is both cheaper and stronger.
 
@@ -180,7 +184,7 @@ Printing is a supported output surface, not a screenshot of the dark UI. A
 print-only token reset maps the active theme and all five accents to ink-safe
 values (`#111` text, white surfaces, darkened semantic grades), `@page` supplies
 12/10/14 mm paper margins, and `print-color-adjust: exact` keeps data-bearing
-fills such as grade dots and allowance bars visible. Paper width would otherwise
+fills such as graded names and allowance bars visible. Paper width would otherwise
 match the 760px phone breakpoint, so print forces the ranking back to table
 semantics with a repeating header. Toolbars, filters, the floating statistics
 card, chart controls, the footer and row controls are dropped.

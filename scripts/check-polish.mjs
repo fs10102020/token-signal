@@ -149,11 +149,13 @@ try{
         const radius=new Set(['0px','2px','6px','50%']);
         // The 11/12/13/15/17/21/28/34 scale. Controls sit at 11-17px.
         const fonts=new Set(['11px','12px','13px','15px','17px','21px','28px']);
-        return [...document.querySelectorAll('main button,main summary,main select,footer button,footer summary,footer select')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility==='visible'}).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {where:(el.id||String(el.className)||el.tagName).slice(0,48),h:Math.round(r.height),font:s.fontSize,radius:s.borderRadius,help:!!el.closest('.term'),inline:el.classList.contains('model-link'),drag:el.classList.contains('stats-handle'),okRadius:radius.has(s.borderRadius),okFont:fonts.has(s.fontSize)};});
+        return [...document.querySelectorAll('main button,main summary,main select,footer button,footer summary,footer select')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility==='visible'}).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {where:(el.id||String(el.className)||el.tagName).slice(0,48),h:Math.round(r.height),font:s.fontSize,radius:s.borderRadius,inline:el.classList.contains('model-link'),drag:el.classList.contains('stats-handle'),okRadius:radius.has(s.borderRadius),okFont:fonts.has(s.fontSize)};});
       });
       assert.deepEqual(audit.filter(r=>!r.okRadius&&!r.drag).map(r=>({width,where:r.where,radius:r.radius})),[],`non-token radius at ${width}px`);
       assert.deepEqual(audit.filter(r=>!r.okFont&&!r.drag).map(r=>({width,where:r.where,font:r.font})),[],`stray font size at ${width}px`);
-      assert.deepEqual(audit.filter(r=>r.h<32&&!r.help&&!r.inline&&!r.drag).map(r=>({width,where:r.where,h:r.h})),[],`target below the dense floor at ${width}px`);
+      // The round '?' term badges that used to be exempt here are gone, so the
+      // exemption went with them: nothing may sit under the 32px dense floor.
+      assert.deepEqual(audit.filter(r=>r.h<32&&!r.inline&&!r.drag).map(r=>({width,where:r.where,h:r.h})),[],`target below the dense floor at ${width}px`);
     }
     const shared={};
     for(const width of [1440,390]){

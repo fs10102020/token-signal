@@ -273,9 +273,9 @@ try{
     }
   });
 
-  // 10. Control boundaries and the non-color grade marker: WCAG 1.4.11 wants a
-  // 3:1 boundary on interactive controls, and 1.4.1 forbids color-only meaning.
-  await check('contrast: control boundaries reach 3:1 and grade carries a shape, not only a color',async p=>{
+  // 10. Control boundaries and the non-color grade channel: WCAG 1.4.11 wants a
+  // 3:1 boundary on interactive controls, and 1.4.1 forbids colour-only meaning.
+  await check('contrast: control boundaries reach 3:1 and grade carries weight, not only colour',async p=>{
     for(const theme of ['dark','light']){
       await p.locator('#theme-mode').selectOption(theme);
       await p.waitForTimeout(120);
@@ -306,23 +306,34 @@ try{
         }
         const activeFee=document.querySelector('.fee-band.active');
         if(activeFee){const s=getComputedStyle(activeFee);if(s.backgroundColor==='rgba(0, 0, 0, 0)')failures.push('the selected fee band has neither boundary nor fill');}
-        const marks=[...document.querySelectorAll('.grade-mark')];
-        const graded=[...document.querySelectorAll('.model-name')].filter(n=>/value-(great|okay|poor)/.test(n.className)).length;
-        // A single view renders one grade (grade is relative to the current
-        // selection), so test the stylesheet's three treatments directly.
+        // The grade is colour PLUS font weight: weight is the channel that
+        // survives colour blindness and greyscale, so shape-dots are gone and
+        // the three weights must stay distinct. A single view renders one grade
+        // (grade is relative to the current selection), so probe the three
+        // classes directly instead of reading one row.
+        const dots=document.querySelectorAll('.grade-mark,.green-dot,.yellow-dot,.red-dot,.term').length;
+        const gradedNames=[...document.querySelectorAll('#ranking-body .model-name')].filter(n=>/value-(great|okay|poor)/.test(n.className));
+        const graded=gradedNames.length;
+        // Each graded row restates its grade as text, so the weight channel is
+        // never the only thing a screen reader has to infer.
+        const srGrade=gradedNames.filter(n=>{
+          const text=(n.closest('tr')?.querySelector('.sr-only')?.textContent||'').trim().toLowerCase();
+          return /^(great|okay|poor) value in this selection$/.test(text);
+        }).length;
         const probe=document.createElement('div');probe.style.display='none';document.body.append(probe);
         const treatments=new Set();
         for(const g of ['great','okay','poor']){
-          const s=document.createElement('span');s.className=`grade-mark grade-mark-${g}`;probe.append(s);
-          const c=getComputedStyle(s);treatments.add(`${c.borderTopWidth}|${c.backgroundImage}|${c.backgroundColor}`);
+          const s=document.createElement('span');s.className=`value-${g}`;probe.append(s);
+          const c=getComputedStyle(s);treatments.add(`${c.fontWeight}|${c.color}`);
         }
         probe.remove();
-        return{failures,marks:marks.length,graded,shapes:treatments.size};
+        return{failures,dots,graded,srGrade,shapes:treatments.size};
       });
       assert.deepEqual(result.failures,[],`${theme}: ${JSON.stringify(result.failures)}`);
       assert.ok(result.graded>0,'fixture precondition: graded rows are rendered');
-      assert.equal(result.marks,result.graded,'every graded row carries a non-color marker');
-      assert.equal(result.shapes,3,`the three grades differ in shape, got ${result.shapes} distinct treatments`);
+      assert.equal(result.dots,0,'no status dot or round term badge may survive the ranking');
+      assert.equal(result.srGrade,result.graded,'every graded row names its grade in text for screen readers');
+      assert.equal(result.shapes,3,`the three grades differ in weight and colour, got ${result.shapes} distinct treatments`);
     }
   });
 

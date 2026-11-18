@@ -348,9 +348,10 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .value-legend { display: flex; align-items: center; flex-wrap: nowrap; gap: 10px; min-width: 0; flex: 0 1 auto; margin-inline-start: auto; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; color: var(--ink-muted); font-size: 11px; }
 .value-legend>span { white-space: nowrap; }
 .value-legend::-webkit-scrollbar { display: none; }
-.green-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-inline-end: 5px; background: var(--ok); }
-.yellow-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-inline-end: 5px; background: var(--warn); }
-.red-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-inline-end: 5px; background: var(--bad); }
+/* The legend teaches the encoding it sits beside: three words, no marks, each
+   set in its grade's colour and weight by the .value-* rules below. Nothing
+   round anywhere. */
+.legend-grade { display: inline-block; }
 .table-scroll { position: relative; overflow: auto; overscroll-behavior-x: contain; }
 /* Reserve the loaded layout while data is still loading so the first render does not shift the page. */
 html[data-loading] .bars { min-height: 360px; }
@@ -359,7 +360,18 @@ html[data-loading] .bars { min-height: 360px; }
 .ranking-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ranking-table th { padding: 12px 9px; text-align: start; white-space: nowrap; font-family: var(--display); font-size: 11px; font-weight: 620; color: var(--ink-muted); background: var(--surface-2); }
 .ranking-table th small { display: block; font-size: 11px; margin-top: 4px; }
-.ranking-table td { padding: 10px 9px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.ranking-table td { padding: 5px 9px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; vertical-align: middle; }
+/* Row anatomy: one 44px line at the default density. `height` on a table row
+   is a floor, so a wrapped name or a promo note grows the row instead of
+   clipping it; the phone cards and print reset it (see those blocks). */
+.ranking-table tbody tr { height: 44px; }
+/* Numeric columns right-align so figures line up under Allo's tabular digits.
+   The rank stays left beside the row number and the confidence column keeps
+   its word left-aligned; only real figures align to the end edge. */
+.ranking-table th:nth-child(4), .ranking-table td:nth-child(4),
+.ranking-table th:nth-child(6), .ranking-table td:nth-child(6),
+.ranking-table th:nth-child(7), .ranking-table td:nth-child(7),
+.ranking-table th:nth-child(8), .ranking-table td:nth-child(8) { text-align: end; }
 .ranking-table td:first-child { padding-inline-start: 18px; width: 34px; }
 .ranking-table th:first-child { padding-inline-start: 18px; width: 34px; }
 .ranking-table td:nth-child(2) { color: var(--ink-muted); font-family: var(--display); font-size: 11px; font-weight: 400; }
@@ -367,17 +379,28 @@ html[data-loading] .bars { min-height: 360px; }
 .ranking-table tr.selected { background: var(--tint); }
 .compare-toggle { display: grid; place-items: center; width: var(--control); height: var(--control); cursor: pointer; border-radius: var(--radius-control); }
 .compare-toggle:hover { background: var(--tint); }
+/* Row controls sit on the 32px dense-pointer floor so a control row fits inside
+   the 44px row. Scoped to the table layout only: the phone cards keep the
+   44px touch floor that --control gives them. */
+@media (min-width: 761px) {
+  .ranking-table .compare-toggle,
+  .ranking-table .row-actions button { min-width: 32px; min-height: 32px; height: 32px; padding: 4px; }
+}
 .model-cell { display: flex; align-items: center; gap: 9px; }
 .provider-mark { height: 30px; width: 30px; flex-shrink: 0; display: grid; place-items: center; background: #f5f7fa; border: 1px solid #c8d2df; border-radius: var(--radius-control); color: #172438; font-family: var(--display); font-size: 11px; font-weight: 400; }
 .provider-mark img { object-fit: contain; width: 22px; height: 22px; outline: 1px solid rgb(255 255 255 / 10%); outline-offset: -1px; }
 :root[data-theme=light] .provider-mark img { outline-color: rgb(0 0 0 / 10%); }
-.model-link { border: 0; padding: 0; background: none; text-align: start; min-width: 0; }
+.model-link { border: 0; padding: 0; background: none; text-align: start; min-width: 0; max-width: 100%; }
 .model-link:hover .model-name { text-decoration: underline; text-underline-offset: 3px; }
-.model-name { display: block; font-weight: 560; font-size: 13px; }
+.model-name { display: block; font-weight: 560; font-size: 13px; line-height: 1.3; }
 /* Row names lead their row by weight, not by size or caps. */
 td:nth-child(3) .model-name { letter-spacing: -.005em; }
-.model-sub { display: block; color: var(--ink-muted); margin-top: 4px; overflow-wrap: anywhere; font-size: 11px; }
-.row-flag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 3px 0 0; margin-inline-start: 5px; border: 1px solid var(--rule); border-radius: var(--radius-control); color: var(--ink-muted); }
+/* One line per row: the name and its plan line truncate instead of wrapping,
+   so every row is the same 44px and the columns stay aligned. The card layout
+   (<=760px) opts back out — a phone card has the width for two lines. */
+.model-name, .model-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.model-sub { display: block; color: var(--ink-muted); margin-top: 1px; font-size: 11px; line-height: 1.2; }
+.row-flag { display: inline-block; font-size: 11px; line-height: 1.2; padding: 0 3px; margin: 0; margin-inline-start: 5px; border: 1px solid var(--rule); border-radius: var(--radius-control); color: var(--ink-muted); vertical-align: baseline; }
 .score-pill { display: inline-block; font-family: var(--display); font-size: 13px; font-weight: 400; background: var(--surface-2); border-radius: var(--radius-control); padding: 4px 7px; }
 .score-pill.unscored { color: var(--ink-muted); }
 .score-pill sup { color: var(--accent); }
@@ -398,15 +421,14 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .ranking-table td:nth-child(5), .ranking-table td:nth-child(6),
 .ranking-table td:nth-child(7), .ranking-table td:nth-child(8) { font-variant-ligatures: no-contextual; }
 .money small { font-size: 11px; color: var(--ink-muted); }
-.value-great { color: var(--ok); }
-.value-okay { color: var(--warn); }
-.value-poor { color: var(--bad); }
-/* Grade is never conveyed by color alone (WCAG 1.4.1): a filled, half-filled or
-   hollow dot repeats the distinction in shape, independent of hue. */
-.grade-mark { display: inline-block; inline-size: 7px; block-size: 7px; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; flex: none; }
-.grade-mark-great { background: var(--ok); }
-.grade-mark-okay { border: 1px solid var(--warn); background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); }
-.grade-mark-poor { border: 1px solid var(--bad); background: transparent; }
+/* Value grade: colour + weight on the name. Weight is the non-colour channel,
+   so the grade survives colour blindness and greyscale (WCAG 1.4.1) instead of
+   riding hue alone; the row also carries the grade in sr-only text. These
+   classes sit after `.model-name` in the file, so their weight wins at equal
+   specificity without an !important. */
+.value-great { color: var(--ok); font-weight: 600; }
+.value-okay { color: var(--warn); font-weight: 540; }
+.value-poor { color: var(--bad); font-weight: 480; }
 .row-arrow { background: none; border: 0; padding: 6px; color: var(--ink-muted); min-width: var(--control); min-height: var(--control); }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .watch-toggle { background: none; border: 0; padding: 6px; color: var(--ink-muted); min-width: var(--control); min-height: var(--control); border-radius: var(--radius-control); }
@@ -429,10 +451,6 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .view-menu-density { display: grid; gap: 2px; }
 .view-menu-head { margin: 6px 0 2px; font-size: 11px; font-weight: 620; color: var(--ink-muted); }
 .view-menu-panel .check-label { font-size: 12px; min-height: 32px; }
-.term { border: 1px solid var(--control-line); background: none; color: var(--ink-muted); font-size: 11px; line-height: 1; min-width: 15px; min-height: 15px; display: inline-grid; place-items: center; border-radius: 50%; padding: 0; vertical-align: middle; position: relative; }
-.term::after { content: ""; position: absolute; inset: -5px; }
-.term:hover { color: var(--accent); border-color: var(--accent); }
-.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- Controls --
    One control language for every interactive surface: a listbox instead of a
@@ -992,6 +1010,12 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table td:nth-child(2) { display: none; }
   .ranking-table td:nth-child(9) { display: none; }
   .view-menu-density { display: none; }
+  /* Phone cards stack a label above each value, so the desktop 44px row line
+     and its end-aligned numeric columns reset to the start edge. The card
+     selector repeats `tbody` to match the desktop rule's specificity. */
+  .ranking-table tbody tr { height: auto; }
+  .ranking-table td:nth-child(4), .ranking-table td:nth-child(6),
+  .ranking-table td:nth-child(7), .ranking-table td:nth-child(8) { text-align: start; }
   .ranking-table td:nth-child(3) { grid-column: 1/-1; padding-inline-end: 36px !important; }
   .ranking-table td:nth-child(4):before,
   .ranking-table td:nth-child(5):before,
@@ -1002,6 +1026,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
     .ranking-table tr { grid-template-columns: minmax(0,1fr); }
   }
   .model-name { font-size: 15px; } /* keep 15px: must match comfortable-density .model-name or out-specify it */
+  /* A card has the width for two real lines, so the single-line ellipsis of
+     the desktop table comes back off here and full plan names show. */
+  .model-name, .model-sub { white-space: normal; overflow: visible; text-overflow: clip; }
   .model-sub { font-size: 11px; }
   .score-pill { font-size: 13px; }
   .money { font-size: 12px; }
@@ -1182,7 +1209,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
 
   /* Interactive chrome and fixed overlays never belong on paper. */
-  .skip-link, .toolbar, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .ranking-heading .term, .ranking-table .term, .chart-footer .check-label { display: none !important; }
+  .skip-link, .toolbar, .quick-views, .stats-shell, .compare-tray, #active-filters, .watch-note, .mobile-summary, .site-footer, .view-menu, .row-copy, .watch-toggle, .row-arrow, .compare-toggle, .toast, .filters, .chart-controls, .zoom-controls, .chart-tabs, .fee-bands, .bars-actions, #label-lock, .pagination button, .ranking-heading #sort, .chart-footer .check-label { display: none !important; }
 
   .panel { border-color: var(--rule); break-inside: avoid; background: #fff !important; overflow: visible; }
   .panel-header { break-after: avoid; }
@@ -1194,12 +1221,12 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table { display: table !important; width: 100%; font-size: 9.5pt; }
   .ranking-table thead { display: table-header-group !important; }
   .ranking-table tbody { display: table-row-group !important; }
-  .ranking-table tr { display: table-row !important; padding: 0 !important; border: 0; break-inside: avoid; background: none !important; }
+  .ranking-table tr { display: table-row !important; height: auto !important; padding: 0 !important; border: 0; break-inside: avoid; background: none !important; }
   .ranking-table th, .ranking-table td { display: table-cell !important; padding: 6px 5px !important; border-bottom: 1px solid var(--rule); }
   .ranking-table th { position: static; background: var(--surface-2); box-shadow: none; }
   .ranking-table td::before, .ranking-table th::before { content: none !important; display: none !important; }
   .ranking-table .allowance-label { display: none !important; }
-  .ranking-table .model-name, .ranking-table .model-sub { overflow-wrap: anywhere; }
+  .ranking-table .model-name, .ranking-table .model-sub { overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
   .ranking-table th:nth-child(1), .ranking-table td:nth-child(1), .ranking-table th:last-child, .ranking-table td:last-child { display: none !important; }
   .ranking-table td:nth-child(2) { display: table-cell !important; }
   .ranking-table tr.selected { background: var(--tint) !important; }

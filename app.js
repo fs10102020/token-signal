@@ -2,7 +2,7 @@ import {t,tCount,getLang,setLang,validLang,storedLangValue,applyTranslations,per
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues,dateOnly,timeHTML} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS,BUILTIN_VIEWS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
-import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
+import {layoutLabels,directionalPoint,solveLabelSlots,axisTicks,logTicks,zoomWindow,panWindow} from './chart.js';
 import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from './app-core.js';
 import { bindFloatingStats } from './app-pip.js';
 import { detailNotes } from './app-detail.js';
@@ -446,9 +446,6 @@ function renderScatter(){
   if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
   const m=scatterMetrics();
   scatter.style.setProperty('--plot-height',m.H+'px');
-  // Chart margins, for overlay chrome that must seat inside the plot rect.
-  scatter.style.setProperty('--plot-inset-r',m.R+'px');
-  scatter.style.setProperty('--plot-inset-b',m.B+'px');
   // The plot payload is cached so zoom/pan re-renders reuse it untouched.
   chartCtx={points,scored,binfo,scoreName};
   syncChartDomain(chartDomain(points));
@@ -520,18 +517,21 @@ function drawChartPlot(m=scatterMetrics()){
   const focusedId=scatter.contains(document.activeElement)&&document.activeElement.dataset?.point?document.activeElement.dataset.point:null;
   const panelFocus=$('#chart-selection').contains(document.activeElement)?document.activeElement.id:null;
   const previousSelection=ix.selected;
+  // The ramp belongs to the previous DOM: drop it before the SVG is replaced.
+  spot?.reset();
   ix.geometry=null;plot=null;
   const {W,H,L,R,T,B,iw,ih}=m;
   const {x0,x1,y0,y1}=chartView,fit=isChartFit();
   const scoreNameLower=scoreName.toLowerCase();
   const x=n=>L+(Math.log10(n)-x0)/(x1-x0)*iw,y=n=>T+ih-(n-y0)/(y1-y0)*ih;
-  let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(t('chart.scatterAria',{label:binfo.label}))}" aria-describedby="chart-instructions"><defs><clipPath id="plot-clip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs><rect x="${L}" y="${T}" width="${iw}" height="${ih}" class="chart-glow"/>`;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(t('chart.scatterAria',{label:binfo.label}))}" aria-describedby="chart-instructions"><defs><clipPath id="plot-clip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs>`;
   // Fit views keep the historical decade-only grid; a zoomed window falls
   // back to 1-2-5 (and denser) ticks so it never loses its price references.
   for(const t of logTicks(x0,x1,{decadesOnly:fit})){const xx=x(t.value);svg+=`<line class="grid-line" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}"/>`;if(t.label)svg+=`<text x="${xx}" y="${H-B+18}" text-anchor="middle">${tickLabel(t.value)}</text>`;}
-  const yStep=fit?chartDom.step:viewStep(y1-y0);
-  for(let i=Math.ceil((y0-1e-9)/yStep)*yStep;i<=y1+1e-9;i+=yStep){const yy=y(i);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(i)}</text>`;}
-  svg+=`<text class="axis-label" x="${L}" y="14">${t(scoreTitleKey(binfo.kind))} ↑</text><text class="axis-label" x="${W/2}" y="${H-7}" text-anchor="middle">${esc(t('chart.axisX'))}</text><text x="${W-R}" y="14" text-anchor="end" class="chart-count">${esc(t('chart.count',{scored:scored.length,unscored:selection.rows.length-scored.length}))}</text>`;
+  // Four y gridlines, whatever the score span: the tick count is a reading
+  // aid, not a function of the ladder the zoom math uses.
+  for(const value of axisTicks(y0,y1,4)){const yy=y(value);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(value)}</text>`;}
+  svg+=`<text class="axis-label" x="${L}" y="14">${esc(t(scoreTitleKey(binfo.kind)))}</text><text class="axis-label" x="${W/2}" y="${H-7}" text-anchor="middle">${esc(t('chart.axisX'))}</text><text x="${W-R}" y="14" text-anchor="end" class="chart-count">${esc(t('chart.count',{scored:scored.length,unscored:selection.rows.length-scored.length}))}</text>`;
   // Off-scale promotion fence: an unmetered ≈$0 row cannot sit on a log cost
   // axis, so it is fenced off at the plot's low-cost edge with its end date.
   const promos=selection.rows.filter(p=>p.unmetered);
@@ -540,13 +540,21 @@ function drawChartPlot(m=scatterMetrics()){
     const until=promos[0].promo_until?t('chart.promoUntil',{date:promos[0].promo_until}):'';
     svg+=`<g class="promo-fence" aria-hidden="true"><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"/><text x="${L+6}" y="${T+13}">≈$0${until}</text><title>${esc(t('chart.promoTitle',{names:promoNames,until}))}</title></g>`;
   }
-  // The data layer (frontier line, markers, overlap badges) is clipped to the
-  // plot rect: a zoomed or panned window extrapolates mark coordinates, and
-  // nothing may paint or hit-test into the axis margins.
+  // The data layer (frontier line and markers) is clipped to the plot rect: a
+  // zoomed or panned window extrapolates mark coordinates, and nothing may
+  // paint or hit-test into the axis margins.
   svg+='<g clip-path="url(#plot-clip)">';
   const frontier=selection.frontier.filter(p=>scored.some(q=>q.id===p.id)).sort((a,b)=>costOf(a,state)-costOf(b,state));
   const linePoints=[];let last='';for(const p of frontier){const xy=`${x(costOf(p,state))},${y(scoreOf(p,state))}`;if(last!==xy)linePoints.push(xy);last=xy;}
-  if(linePoints.length>1)svg+=`<polyline class="frontier-line" points="${linePoints.join(' ')}"/>`;
+  if(linePoints.length>1){
+    svg+=`<polyline class="frontier-line" points="${linePoints.join(' ')}"/>`;
+    // The caption replaces the old dash language: a 10px word seated just above
+    // the frontier's expensive end, so the line needs no colour or dashes to
+    // say what it is. Position is clamped to the plot so it never leaks out.
+    const [ex,ey]=linePoints.at(-1).split(',');
+    const cx=Math.min(L+iw-6,Math.max(L+6,Number(ex))),cy=Math.min(T+ih-4,Math.max(T+12,Number(ey)-8));
+    svg+=`<text class="frontier-caption" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="end">${esc(t('chart.frontierLegend'))}</text>`;
+  }
   const groups=new Map();for(const p of points){const key=costOf(p,state).toPrecision(7)+'|'+scoreOf(p,state);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
   const chartPoints=[];let idx=0;
   for(const group of groups.values()){
@@ -559,13 +567,13 @@ function drawChartPlot(m=scatterMetrics()){
     if(state.chartColors==='company')svg+=`<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0"><stop offset="50%" stop-color="${esc(companyColor(p))}"/><stop offset="50%" stop-color="${esc(planColor(p))}"/></linearGradient></defs>`;
     const fill=state.chartColors==='company'?`url(#${gid})`:col;
     const stroke=api?'var(--api-stroke)':state.chartColors==='company'?'var(--key-stroke)':col;
-    svg+=`<g class="plot-mark"><circle class="point" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" tabindex="${idx===1?'0':'-1'}" role="button" aria-label="${esc(label)}" aria-pressed="false" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home End Space Enter Escape" data-point="${esc(p.id)}" data-plan="${esc(planKey(p))}" data-company="${esc(p.company)}" data-overlap="${group.length}" data-members="${esc(JSON.stringify(members))}"></circle>`;
-    if(group.length>1)svg+=`<text x="${xx}" y="${yy+2.5}" class="overlap-count" text-anchor="middle" aria-hidden="true">${group.length}</text>`;
-    svg+='</g>';
+    // A stacked point no longer prints its member count: the numeral crowded the
+    // mark and the chooser is reachable from the selection panel instead.
+    svg+=`<g class="plot-mark"><circle class="point" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" tabindex="${idx===1?'0':'-1'}" role="button" aria-label="${esc(label)}" aria-pressed="false" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home End Space Enter Escape" data-point="${esc(p.id)}" data-plan="${esc(planKey(p))}" data-company="${esc(p.company)}" data-overlap="${group.length}" data-members="${esc(JSON.stringify(members))}"></circle></g>`;
     chartPoints.push({id:p.id,x:xx,y:yy,p,group,label,members,frontier:frontier.some(q=>group.some(g=>g.id===q.id))});
   }
   svg+='</g></svg>';
-  scatter.innerHTML=svg+'<div class="label-layer" id="plot-labels" aria-hidden="true"></div><button class="icon-button" id="label-lock" type="button" aria-pressed="false" title="'+esc(t('chart.labelLock'))+'" aria-label="'+esc(t('chart.labelLock'))+'"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button>';
+  scatter.innerHTML=svg+'<div class="label-layer" id="plot-labels" aria-hidden="true"></div>';
   plot={W,H,bounds:{x:L,y:T,w:iw,h:ih},dom:chartDom,points:chartPoints,byId:new Map(chartPoints.map(p=>[p.id,p]))};
   const dotEls=new Map();
   for(const el of scatter.querySelectorAll('.point'))dotEls.set(el.dataset.point,el);
@@ -582,6 +590,7 @@ function drawChartPlot(m=scatterMetrics()){
   // SVG circles dirtied style each render for 0-1 real changes.
   for(const p of plot.points){const tab=p.id===ix.focused?0:-1;if(p.el.tabIndex!==tab)p.el.tabIndex=tab;}
   ix.hovered=null;renderChartSelection();
+  startSpotlight();
   ix.restoring=true;
   if(focusedId)(plot.byId.get(focusedId)?.el||$('#chart-labels')).focus({preventScroll:true});
   if(panelFocus)(document.getElementById(panelFocus)||$('#chart-labels')).focus({preventScroll:true});
@@ -589,8 +598,13 @@ function drawChartPlot(m=scatterMetrics()){
 }
 const tickLabel=v=>axisTickLabel(v);
 
-// ---- Chart label layer: static frontier chips and floating hover labels ----
-let fx=null,labelsLocked=false;
+// ---- Chart labels: point-anchored chips placed by a deterministic slot solver ----
+// The old engine positioned chips at slotOffset + cursor, re-picked the nearest
+// set on every pointermove and integrated spring physics in 1/120s substeps —
+// three independent motion sources, which is why the labels bounced. Chips now
+// anchor to their own point, the layout is solved only when the labelled set
+// changes, and nothing animates at rest.
+let fx=null,labelsLocked=false,spot=null;
 function syncLabelLockUI(){
   const btn=$('#label-lock');if(!btn)return;
   btn.setAttribute('aria-pressed',String(labelsLocked));
@@ -603,13 +617,15 @@ function renderChartLabels(){
   const scatterEl=$('#scatter'),layer=$('#plot-labels');
   if(fx){fx.stop();fx=null;}
   if(!scatterEl||!layer)return;
-  scatterEl.classList.toggle('floating-labels',state.labels==='floating');
+  const floating=state.labels==='floating';
+  scatterEl.classList.toggle('floating-labels',floating);
+  scatterEl.closest('.scatter-panel')?.classList.toggle('labels-on',floating);
   syncLabelLockUI();
   layer.innerHTML='<svg class="label-lines"></svg>';
   layer.classList.toggle('on',state.labels==='frontier');
   if(!plot||!plot.points.length)return;
   if(state.labels==='frontier')renderFrontierChips(scatterEl,layer);
-  else if(state.labels==='floating')fx=startFloatingLabels(scatterEl,layer);
+  else if(floating)fx=startHoverLabels(scatterEl,layer);
 }
 function renderFrontierChips(scatterEl,layer){
   const svg=scatterEl.querySelector('svg');if(!svg)return;
@@ -647,157 +663,252 @@ function renderFrontierChips(scatterEl,layer){
   lineSvg.setAttribute('viewBox',`0 0 ${base.width} ${base.height}`);
   lineSvg.innerHTML=lines.join('');
 }
-function startFloatingLabels(scatterEl,layer){
-  const N=()=>scatterEl.clientWidth<480?3:5;
-  const reducedFx=matchMedia('(prefers-reduced-motion: reduce)');
-  const dot=document.createElement('i');
-  dot.className='label-dot';dot.hidden=true;dot.setAttribute('aria-hidden','true');
-  layer.append(dot);
+// Hover labels for a fine pointer. A retarget needs BOTH a clear win (a
+// candidate >18% closer than the farthest current label) AND a pointer that
+// has been still for 90ms or has travelled 32px since the last solve, so a set
+// can never be swapped twice inside one flick of the wrist.
+function startHoverLabels(scatterEl,layer){
   const lineSvg=layer.querySelector('.label-lines');
-  let cards=[],cursor=null,cursorT=0,vel={x:0,y:0},raf=0,lastT=0,lastMove=0,visible=false,locked=labelsLocked,touch=null,clearTimer=0;
+  const cap=()=>scatterEl.clientWidth<480?3:5;
+  const cards=new Map();
+  let cursor=null,locked=labelsLocked,dwell=0,fadeTimer=0,solvedAt=null,labeledIds=[];
+  const DWELL_MS=90,TRAVEL_PX=32,SWAP_MARGIN=.82,LEADER_MIN=14;
   const inView=p=>{const b=plot.bounds;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;};
   const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')&&inView(p)):[];
   const localPoint=(cx,cy)=>{const r=scatterEl.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top};};
-  const boundsBox=()=>({minX:4,maxX:scatterEl.clientWidth-4,minY:4,maxY:scatterEl.clientHeight-6});
-  const placeDot=()=>{if(!dot.hidden&&cursor)dot.style.transform=`translate(${cursor.x.toFixed(1)}px,${cursor.y.toFixed(1)}px)`;};
-  const drawCards=()=>{
-    for(const c of cards){
-      c.el.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
-      c.el.dataset.anchor=`${Math.round(c.px)},${Math.round(c.py)}`;
-      const ax=Math.min(Math.max(c.px,c.x),c.x+c.w),ay=Math.min(Math.max(c.py,c.y),c.y+c.h);
-      c.path.setAttribute('d',`M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax+c.px)/2+(c.py-ay)*.12).toFixed(1)} ${((ay+c.py)/2+(ax-c.px)*.12).toFixed(1)} ${c.px.toFixed(1)} ${c.py.toFixed(1)}`);
+  // Screen-local positions of every point: one geometry read per solve, not
+  // per chip and never per animation frame.
+  const localGeometry=()=>{
+    const base=scatterEl.getBoundingClientRect(),out=new Map();
+    for(const [id,g] of chartGeometry())out.set(id,{x:g.x-base.left,y:g.y-base.top});
+    return{base,geo:out};
+  };
+  const candidates=(geo)=>{
+    const seen=new Set(),list=[];
+    for(const tp of pool()){
+      const g=geo.get(tp.id);if(!g)continue;
+      if(seen.has(tp.p.display))continue;seen.add(tp.p.display);
+      list.push({id:tp.id,name:tp.p.display,x:g.x,y:g.y,d:Math.hypot(g.x-cursor.x,g.y-cursor.y)});
     }
-    placeDot();
+    list.sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
+    return list;
   };
-  const loop=()=>{
-    raf=0;
-    const now=performance.now(),dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
-    if(!(dt>0)){raf=requestAnimationFrame(loop);return;}
-    vel.x*=Math.exp(-8*dt);vel.y*=Math.exp(-8*dt);
-    // A small cursor-velocity lead keeps labels beside the pointer; a large
-    // one made them trail and oscillate, so it stays gentle.
-    const lx=cursor.x+vel.x*.04,ly=cursor.y+vel.y*.04,bnd=boundsBox();
-    for(const c of cards){c.tx=Math.min(bnd.maxX-c.w,Math.max(bnd.minX,c.slotX+lx));c.ty=Math.min(bnd.maxY-c.h,Math.max(bnd.minY,c.slotY+ly));}
-    let mx=0;
-    if(reducedFx.matches){for(const c of cards){c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
-    else{let remaining=dt;while(remaining>0){const step=Math.min(1/120,remaining);remaining-=step;mx=stepLabelPhysics(cards,step,{bounds:bnd});}}
-    drawCards();
-    if(mx>2||performance.now()-lastMove<260)raf=requestAnimationFrame(loop);
+  // Hysteresis: current members stay until a newcomer is SWAP_MARGIN closer
+  // than the farthest of them. The first solve is the plain nearest N.
+  const chooseSet=(cand)=>{
+    const byId=new Map(cand.map(c=>[c.id,c]));
+    if(!cards.size)return cand.slice(0,cap()).map(c=>c.id);
+    const out=[...cards.keys()].filter(id=>byId.has(id)).slice(0,cap());
+    const dist=id=>byId.get(id).d;
+    const farthest=()=>out.length?Math.max(...out.map(dist)):Infinity;
+    for(const c of cand){
+      if(out.includes(c.id))continue;
+      if(out.length<cap()){out.push(c.id);continue;}
+      if(!(c.d<farthest()*SWAP_MARGIN))continue;
+      let worst=0;
+      for(let i=1;i<out.length;i++)if(dist(out[i])>dist(out[worst]))worst=i;
+      out.splice(worst,1,c.id);
+    }
+    return out;
   };
-  const ensureLoop=()=>{if(!raf&&cards.length&&!reducedFx.matches)raf=requestAnimationFrame(loop);};
-  // Outline every labeled point and paint it above the unlabeled points so a
-  // leader line's target is unambiguous in a crowded cluster. Runs only when
-  // the labeled set changes (retarget/clear), never per animation frame, so
-  // the settled-idle contracts hold.
-  let labeledIds=[];
+  const drawLines=(base)=>{
+    for(const c of cards.values()){
+      const ax=Math.min(Math.max(c.px,c.x),c.x+c.w),ay=Math.min(Math.max(c.py,c.y),c.y+c.h);
+      // A chip already sitting beside its point needs no leader.
+      c.path.setAttribute('d',Math.hypot(ax-c.px,ay-c.py)<=LEADER_MIN?'':`M${ax.toFixed(1)} ${ay.toFixed(1)}L${c.px.toFixed(1)} ${c.py.toFixed(1)}`);
+    }
+    lineSvg.setAttribute('viewBox',`0 0 ${base.width} ${base.height}`);
+  };
   const syncLabeled=()=>{
     if(!plot){labeledIds=[];return;}
-    const ids=new Set(cards.map(c=>c.id));
+    const ids=new Set(cards.keys());
     for(const id of labeledIds)if(!ids.has(id))plot.byId.get(id)?.el.classList.remove('point-labeled');
-    for(const c of cards){
-      const pt=plot.byId.get(c.id);
-      if(!pt)continue;
+    for(const id of ids){
+      const pt=plot.byId.get(id);if(!pt)continue;
       pt.el.classList.add('point-labeled');
-      // Reorder only when needed: appending an already-last child is a no-op
-      // visually but still churns the SVG DOM on every mousemove.
       if(pt.mark.parentElement?.lastElementChild!==pt.mark)pt.mark.parentElement?.appendChild(pt.mark);
     }
     labeledIds=[...ids];
   };
   const clearLabeled=()=>{if(plot)for(const id of labeledIds)plot.byId.get(id)?.el.classList.remove('point-labeled');labeledIds=[];};
-  const retarget=()=>{
+  const retire=(c)=>{
+    c.el.classList.add('chip-out');
+    c.path.remove();
+    const el=c.el;
+    fadeTimer=setTimeout(()=>el.remove(),90);
+  };
+  // One solve: create/measure/destroy chips, then place each by its own point's
+  // slot. Runs only when the labelled set changed — never per pointermove.
+  const solve=()=>{
     if(!cursor||!plot)return;
-    const base=scatterEl.getBoundingClientRect();
-    const geo=chartGeometry();
-    const cands=[];for(const tp of pool()){const g=geo.get(tp.id);if(g)cands.push({id:tp.id,name:tp.p.display,x:g.x-base.left,y:g.y-base.top});}
-    const seen=new Set(),near=[];
-    for(const p of pickNearest(cands,cursor.x,cursor.y,cands.length)){
-      if(seen.has(p.name))continue;seen.add(p.name);near.push(p);
-      if(near.length>=N())break;
-    }
-    const offs=slotOffsets(N(),132,26);
-    const busy=new Set(),keep=new Map(cards.map(c=>[c.id,c])),next=[];
-    for(const p of near){
-      const ang=Math.atan2(p.y-cursor.y,p.x-cursor.x);
-      let best=-1,bestD=1e9;
-      offs.forEach((o,i)=>{if(busy.has(i))return;const sa=Math.atan2(o[1]+13,o[0]+66);let d=Math.abs(sa-ang);d=Math.min(d,Math.PI*2-d);if(d<bestD){bestD=d;best=i;}});
-      if(best<0)best=0;
-      busy.add(best);
-      let c=keep.get(p.id);
-      if(!c){
-        const el=document.createElement('div');
-        el.className='model-chip';el.textContent=p.name;el.title=p.name;
-        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-        path.setAttribute('class','label-line');
-        layer.append(el);lineSvg.append(path);
-        c={id:p.id,name:p.name,el,path,x:cursor.x,y:cursor.y,vx:0,vy:0,w:0,h:0,tx:cursor.x,ty:cursor.y,slotX:0,slotY:0,px:0,py:0};
-        c.w=el.offsetWidth||120;c.h=el.offsetHeight||26;
-      }
-      c.x=Math.max(4,Math.min(base.width-c.w-4,c.x));
-      c.y=Math.max(4,Math.min(base.height-c.h-6,c.y));
-      c.slotX=offs[best][0];c.slotY=offs[best][1];
-      c.px=p.x;c.py=p.y;
-      next.push(c);
-    }
-    for(const c of cards)if(!next.includes(c)){c.el.remove();c.path.remove();}
-    cards=next;
-    syncLabeled();
-    if(reducedFx.matches){const lx=cursor.x,ly=cursor.y;for(const c of cards){c.tx=c.slotX+lx;c.ty=c.slotY+ly;c.x=c.tx;c.y=c.ty;c.vx=c.vy=0;}}
-    drawCards();
-  };
-  const clearCards=()=>{for(const c of cards){c.el.remove();c.path.remove();}cards=[];clearLabeled();if(raf)cancelAnimationFrame(raf);raf=0;};
-  const showLayer=()=>{clearTimeout(clearTimer);if(!visible){visible=true;layer.classList.add('on');}};
-  const moveCursor=(cx,cy,now)=>{
-    const pos=localPoint(cx,cy);
-    if(cursor){const dt=Math.max(8,now-cursorT)/1000;vel={x:Math.max(-4000,Math.min(4000,(pos.x-cursor.x)/dt)),y:Math.max(-4000,Math.min(4000,(pos.y-cursor.y)/dt))};}
-    cursor=pos;cursorT=now;lastMove=now;
-  };
-  const onMove=e=>{
-    if(!plot||state.labels!=='floating')return;
-    if(e.pointerType==='touch'){
-      if(!touch||e.pointerId!==touch.id)return;
-      if(!touch.moved&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<8)return;
-      touch.moved=true;
-      if(locked)return;
-      showLayer();moveCursor(e.clientX,e.clientY,performance.now());
-      dot.hidden=false;placeDot();
-      retarget();ensureLoop();
+    const {base,geo}=localGeometry();
+    const cand=candidates(geo);
+    const ids=chooseSet(cand);
+    const byId=new Map(cand.map(c=>[c.id,c]));
+    const unchanged=ids.length===cards.size&&ids.every(id=>cards.has(id));
+    if(unchanged){
+      for(const [id,c] of cards){const n=byId.get(id);if(n){c.px=n.x;c.py=n.y;}}
       return;
     }
-    if(locked)return;
-    showLayer();moveCursor(e.clientX,e.clientY,performance.now());retarget();ensureLoop();
+    solvedAt={...cursor};
+    for(const [id,c] of cards){if(!ids.includes(id)){cards.delete(id);retire(c);}}
+    for(const id of ids){
+      if(cards.has(id))continue;
+      const found=byId.get(id);if(!found)continue;
+      const el=document.createElement('div');
+      el.className='model-chip label-chip';el.textContent=found.name;el.title=found.name;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('class','label-line');
+      layer.append(el);lineSvg.append(path);
+      const c={id,el,path,x:found.x,y:found.y,w:el.offsetWidth||120,h:el.offsetHeight||26,px:found.x,py:found.y,slot:''};
+      cards.set(id,c);
+    }
+    for(const [id,c] of cards){const n=byId.get(id);if(n){c.px=n.x;c.py=n.y;}}
+    const bounds={x:2,y:2,w:Math.max(10,base.width-4),h:Math.max(10,base.height-4)};
+    const anchors=[...cards.values()].map(c=>({id:c.id,x:c.px,y:c.py,w:c.w,h:c.h}));
+    const previous=new Map([...cards.values()].filter(c=>c.slot).map(c=>[c.id,c.slot]));
+    const boxes=solveLabelSlots(anchors,{gap:8,bounds,obstacles:[...geo].map(([id,g])=>({id,...g})),previous:previous.size?previous:null});
+    for(const c of cards.values()){
+      const box=boxes.get(c.id);if(!box)continue;
+      c.x=Math.min(bounds.x+bounds.w-c.w,Math.max(bounds.x,box.x));
+      c.y=Math.min(bounds.y+bounds.h-c.h,Math.max(bounds.y,box.y));
+      c.slot=box.slot;
+      c.el.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
+      c.el.dataset.slot=box.slot;
+      c.el.dataset.anchor=`${Math.round(c.px)},${Math.round(c.py)}`;
+    }
+    drawLines(base);
+    syncLabeled();
+    layer.classList.toggle('on',cards.size>0);
   };
-  const onDown=e=>{
-    if(!plot||state.labels!=='floating')return;
-    if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  const clearAll=()=>{
+    clearTimeout(fadeTimer);
+    const list=[...cards.values()];
+    cards.clear();
+    clearLabeled();
+    for(const c of list){c.el.classList.add('chip-out');c.path.remove();}
+    if(list.length)fadeTimer=setTimeout(()=>{for(const c of list)c.el.remove();},90);
+    layer.classList.remove('on');
   };
-  const onUp=e=>{if(e.pointerType==='touch')touch=null;if(visible)lastMove=performance.now();};
+  const onMove=e=>{
+    if(!plot||state.labels!=='floating'||e.pointerType==='touch'||locked)return;
+    cursor=localPoint(e.clientX,e.clientY);
+    if(!cards.size)return solve();
+    // Travel can trigger a retarget on its own; otherwise the dwell timer is
+    // the only path, so a slow drift never re-solves on arrival.
+    clearTimeout(dwell);
+    if(!solvedAt)return solve();
+    if(Math.hypot(cursor.x-solvedAt.x,cursor.y-solvedAt.y)>=TRAVEL_PX)return solve();
+    dwell=setTimeout(()=>{dwell=0;solve();},DWELL_MS);
+  };
   const onLeave=()=>{
-    if(!plot||locked||!dot.hidden)return;
-    visible=false;layer.classList.remove('on');
-    clearTimeout(clearTimer);
-    clearTimer=setTimeout(()=>{if(!visible){clearCards();}},220);
+    clearTimeout(dwell);dwell=0;
+    if(locked)return;
+    // The cursor position survives the leave: the lock lives in the footer, so
+    // engaging it means leaving the plot first, and it needs a place to freeze.
+    solvedAt=null;
+    clearAll();
   };
-  const onScroll=()=>{if(visible&&plot&&cursor){retarget();drawCards();}};
   const stop=()=>{
-    if(raf)cancelAnimationFrame(raf);raf=0;
-    clearTimeout(clearTimer);
+    clearTimeout(dwell);dwell=0;clearTimeout(fadeTimer);
     scatterEl.removeEventListener('pointermove',onMove);
-    scatterEl.removeEventListener('pointerdown',onDown);
-    scatterEl.removeEventListener('pointerup',onUp);
-    scatterEl.removeEventListener('pointercancel',onUp);
     scatterEl.removeEventListener('pointerleave',onLeave);
-    window.removeEventListener('scroll',onScroll);
-    for(const c of cards){c.el.remove();c.path.remove();}
-    cards=[];clearLabeled();
+    for(const c of cards.values()){c.el.remove();c.path.remove();}
+    cards.clear();clearLabeled();
+    layer.classList.remove('on');
   };
   scatterEl.addEventListener('pointermove',onMove);
-  scatterEl.addEventListener('pointerdown',onDown);
-  scatterEl.addEventListener('pointerup',onUp);
-  scatterEl.addEventListener('pointercancel',onUp);
   scatterEl.addEventListener('pointerleave',onLeave);
-  window.addEventListener('scroll',onScroll,{passive:true});
-  return {stop,setLocked:v=>{locked=v;}};
+  // Locking freezes the current set; if the pointer has already left the plot
+  // (the footer toggle is outside it), the last known cursor rebuilds the set
+  // rather than freezing an empty plot.
+  const setLocked=v=>{
+    locked=v;
+    if(v){clearTimeout(dwell);dwell=0;if(!cards.size&&cursor)solve();}
+  };
+  return {stop,setLocked};
+}
+// ---- Progressive spotlight: a five-step distance ramp under the hovered plot ----
+// Desktop-only hover affordance, and strictly additive: keyboard focus keeps
+// its own ring. It never runs while panning, with a point selected, with labels
+// locked, or on a coarse pointer, so it can never become the only affordance.
+function startSpotlight(){
+  const scatterEl=$('#scatter');
+  if(!scatterEl||spot)return;
+  const fine=matchMedia('(pointer: fine)');
+  const coarse=matchMedia('(pointer: coarse)');
+  const LIT=['p-lit-0','p-lit-1','p-lit-2','p-lit-3','p-lit-4'];
+  const EDGES=[36,70,110,150].map(v=>v*v);
+  const bucketOf=d2=>d2<=EDGES[0]?0:d2<=EDGES[1]?1:d2<=EDGES[2]?2:d2<=EDGES[3]?3:4;
+  let raf=0,pos=null,nearEl=null;
+  // Exactly the four documented off-switches plus the pointer class gate.
+  const off=()=>!plot||!fine.matches||coarse.matches||labelsLocked||!!ix.selected||!!panGesture?.moved||scatterEl.classList.contains('panning');
+  const clear=()=>{
+    if(!plot)return;
+    for(const p of plot.points){
+      if(p.el.dataset.b===undefined)continue;
+      p.el.classList.remove(...LIT);
+      delete p.el.dataset.b;
+    }
+    if(nearEl){nearEl.classList.remove('p-near');nearEl=null;}
+  };
+  const paint=()=>{
+    raf=0;
+    const at=pos;pos=null;
+    if(!at||off())return;
+    const geo=chartGeometry();
+    let bestD=Infinity,bestId=null;
+    for(const p of plot.points){
+      // A dimmed point is filtered out of the reading; its bucket must go too,
+      // or the ramp's opacity would outrank .point-dimmed's.
+      if(p.el.classList.contains('point-dimmed')){if(p.el.dataset.b!==undefined){p.el.classList.remove(...LIT);delete p.el.dataset.b;}continue;}
+      const g=geo.get(p.id);if(!g)continue;
+      const d2=(g.x-at.x)**2+(g.y-at.y)**2;
+      const b=String(bucketOf(d2));
+      // Only changed points are touched: a still pointer writes nothing, and a
+      // frame that crosses one radius rewrites one class on the points it moved.
+      if(p.el.dataset.b!==b){
+        p.el.classList.remove(...LIT);
+        p.el.classList.add(LIT[Number(b)]);
+        p.el.dataset.b=b;
+      }
+      if(d2<bestD){bestD=d2;bestId=p.id;}
+    }
+    const near=bestId?plot.byId.get(bestId).el:null;
+    if(near&&near!==nearEl){
+      if(nearEl)nearEl.classList.remove('p-near');
+      nearEl=near;nearEl.classList.add('p-near');
+      // Raised once per nearest-point change, never per frame. While hover
+      // chips are shown the label layer owns the stacking order, so leave it
+      // alone rather than un-seating a labelled mark.
+      const mark=plot.byId.get(bestId)?.mark;
+      if(state.labels!=='floating'&&mark?.parentElement&&mark.parentElement.lastElementChild!==mark)mark.parentElement.appendChild(mark);
+    }
+  };
+  const onMove=e=>{
+    if(e.pointerType==='touch')return;
+    if(off())return;
+    pos={x:e.clientX,y:e.clientY};
+    if(!raf)raf=requestAnimationFrame(paint);
+  };
+  const onLeave=()=>{
+    if(raf){cancelAnimationFrame(raf);raf=0;}
+    pos=null;
+    // The 150ms fade is the points' own opacity transition; the classes go now
+    // so the ramp unwinds at that rate instead of being cancelled mid-way.
+    clear();
+  };
+  const stop=()=>{
+    if(raf)cancelAnimationFrame(raf);raf=0;
+    scatterEl.removeEventListener('pointermove',onMove);
+    scatterEl.removeEventListener('pointerleave',onLeave);
+    clear();
+    if(spot===api)spot=null;
+  };
+  const api={stop,reset:()=>{if(raf){cancelAnimationFrame(raf);raf=0;}pos=null;clear();}};
+  scatterEl.addEventListener('pointermove',onMove);
+  scatterEl.addEventListener('pointerleave',onLeave);
+  spot=api;
 }
 // SVG view-box coordinates and CSS hit radii must use the same transform.
 function chartGeometry(){
@@ -815,7 +926,7 @@ function pointGroup(point){
 function renderChartSelection(){
   $$('#scatter .point-selected').forEach(el=>{el.classList.remove('point-selected');el.setAttribute('aria-pressed','false');});
   const panel=$('#chart-selection'),point=plot?.byId.get(ix.selected);
-  if(!point){panel.innerHTML=`<p class="chart-selection-empty">${esc(t('chart.selectionEmpty'))}</p>`;return;}
+  if(!point){panel.innerHTML=`<p class="chart-selection-hint">${esc(t('chart.selectionHint'))}</p>`;spot?.reset();return;}
   point.el.classList.add('point-selected');point.el.setAttribute('aria-pressed','true');
   const group=pointGroup(point),row=point.p;
   const measure=scoreLabel(benchmarkInfo(meta,normalizeBenchmark(state.benchmark)).kind);
@@ -2072,8 +2183,16 @@ function bind(){
     // A finished pan consumes its synthetic click; it must never clear or
     // re-select around the plot.
     if(performance.now()-panEndedAt<300)return;
-    if(e.target.closest('#label-lock')){labelsLocked=!labelsLocked;if(fx)fx.setLocked(labelsLocked);syncLabelLockUI();return;}
     if(!plot)return;selectChart(pointerPoint(e)?.id||null);
+  });
+  // The lock is a real aria-pressed toggle in the chart footer. Locking holds
+  // the current chips where they are and stands the spotlight down.
+  $('#label-lock').addEventListener('click',()=>{
+    labelsLocked=!labelsLocked;
+    if(fx)fx.setLocked(labelsLocked);
+    if(labelsLocked)spot?.reset();
+    syncLabelLockUI();
+    $('#label-lock').setAttribute('aria-pressed',String(labelsLocked));
   });
   $('#zoom-in').addEventListener('click',()=>zoomAboutCenter(1/1.5));
   $('#zoom-out').addEventListener('click',()=>zoomAboutCenter(1.5));

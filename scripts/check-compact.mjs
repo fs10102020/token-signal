@@ -241,34 +241,49 @@ try{
       assert.ok(Math.abs(m.groupCx-m.fieldCx)<=1.5,JSON.stringify({width,m}));
     }
   });
-  await check('The label lock seats inside the plot corner, dashed like the grid',async p=>{
+  await check('The label lock is a footer toggle beside the legend, not plot chrome',async p=>{
     for(const width of [390,430,760,1440]){
       await p.setViewportSize({width,height:844});
       await p.goto(base);await p.waitForSelector('.point');
+      // Hidden until hover labels are on: the lock only governs that mode.
+      assert.equal(await p.evaluate(()=>!!document.querySelector('#label-lock')?.offsetParent),false,`lock hidden with labels off at ${width}`);
       await p.locator('#chart-labels').selectOption('floating');
       await expect(p.locator('#scatter.floating-labels')).toBeVisible();
       await expect(p.locator('#label-lock')).toBeVisible();
       const m=await p.evaluate(()=>{
         const r=e=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}};
         const lock=r(document.querySelector('#label-lock'));
-        const plot=r(document.querySelector('#scatter .chart-glow'));
+        const footer=r(document.querySelector('#scatter').closest('.scatter-panel').querySelector('.chart-footer'));
+        const legend=r(document.querySelector('.chart-legend'));
+        const plot=r(document.querySelector('#scatter>svg'));
         const cs=getComputedStyle(document.querySelector('#label-lock'));
-        return{lock,plot,radius:cs.borderTopLeftRadius,borderStyle:cs.borderTopStyle,bg:cs.backgroundColor};
+        // DOM order is the wrap-independent half of "beside the legend".
+        const kids=[...document.querySelector('#scatter').closest('.scatter-panel').querySelector('.chart-footer').children];
+        const lockAfterLegend=kids.indexOf(document.querySelector('#label-lock'))>kids.indexOf(document.querySelector('.chart-legend'));
+        return{lock,footer,legend,plot,lockAfterLegend,radius:cs.borderTopLeftRadius,borderStyle:cs.borderTopStyle,bg:cs.backgroundColor};
       });
-      // Seated fully inside the plotting rectangle — never over the axis rows.
-      assert.ok(m.lock.l>=m.plot.l-1&&m.lock.r<=m.plot.r+1,'lock escapes the plot on the right '+JSON.stringify({width,m}));
-      assert.ok(m.lock.t>=m.plot.t-1&&m.lock.b<=m.plot.b+1,'lock escapes the plot on the bottom '+JSON.stringify({width,m}));
-      // Corner seat: a small, even gap to the plot's lower-right corner.
-      const dx=m.plot.r-m.lock.r,dy=m.plot.b-m.lock.b;
-      assert.ok(dx>=2&&dx<=14&&dy>=2&&dy<=14,JSON.stringify({width,dx,dy}));
-      // Clear chrome: transparent fill, dashed outline like the grid lines.
+      // In the footer row, beside the legend — never over the plot.
+      assert.ok(m.lock.t>=m.footer.t-1&&m.lock.b<=m.footer.b+1,`lock sits on the footer row at ${width}: ${JSON.stringify({width,lock:m.lock,footer:m.footer})}`);
+      // The footer is normal flow below the plot, so the test is disjointness,
+      // not "above the plot's bottom edge" (which would only hold on desktop).
+      const overlaps=m.lock.l<m.plot.r&&m.lock.r>m.plot.l&&m.lock.t<m.plot.b&&m.lock.b>m.plot.t;
+      assert.equal(overlaps,false,`lock never occludes the plot at ${width}: ${JSON.stringify({width,lock:m.lock,plot:m.plot})}`);
+      // The footer wraps on phones, so the contract is DOM order after the
+      // legend plus "on the same row as the legend" only where it fits.
+      assert.equal(m.lockAfterLegend,true,`lock follows the legend in the footer at ${width}`);
+      if(width>=760)assert.ok(m.lock.l>=m.legend.r-1,`lock sits after the legend on one row at ${width}: ${JSON.stringify(m)}`);
+      if(width>=760)assert.ok(Math.abs(m.lock.t-m.legend.t)<=22,`lock shares the legend's row at ${width}`);
+      // Clear chrome on the control radius, with a solid rule.
       assert.equal(m.bg,'rgba(0, 0, 0, 0)',JSON.stringify({width,bg:m.bg}));
-      assert.equal(m.borderStyle,'dashed',JSON.stringify({width,borderStyle:m.borderStyle}));
-      // The lock is a control, so it takes --radius-control (2px) under the
-      // two-radius system; it never inherits the panel's --radius-frame.
+      assert.equal(m.borderStyle,'solid',JSON.stringify({width,borderStyle:m.borderStyle}));
       assert.equal(m.radius,'2px','lock chrome keeps the control radius '+JSON.stringify({width,m}));
-      // Still a comfortable touch target.
+      // Still a comfortable target.
       assert.ok(m.lock.h>=32,JSON.stringify({width,h:m.lock.h}));
+      // And a real toggle.
+      await p.locator('#label-lock').click();
+      await expect(p.locator('#label-lock')).toHaveAttribute('aria-pressed','true');
+      await p.locator('#label-lock').click();
+      await expect(p.locator('#label-lock')).toHaveAttribute('aria-pressed','false');
     }
   });
   await check('Token allowance tabs stay beside the title on one row in the longest locales',async p=>{

@@ -451,7 +451,7 @@ registerLocale('bn', {
     'method.floorTitle': 'পূর্ণ-ব্যবহার ফ্লোর',
     'method.floorBody': 'কার্যকর খরচ একটি মূল্য-ফ্লোর: মাসিক ফি ÷ সম্পূর্ণ ব্যবহারযোগ্য বরাদ্দ, তাই প্রতিটি প্ল্যান এমনভাবে তুলনা করা হয় যেন নির্বাচিত ব্যবহারে তার বরাদ্দ শেষ হয়ে গেছে। সব টোকেন প্রকার গণনা হয়; বেশিরভাগ মাস চার সপ্তাহ, Kimi-র স্বতন্ত্র পুল পাঁচ সপ্তাহ, আর এক প্ল্যানের মডেলগুলো একই পুলের বিকল্প, যোগযোগ্য নয়।',
     'method.offerTitle': 'অফারের শর্ত',
-    'method.offerBody': 'আস্থার স্তর ও অফারের সীমাবদ্ধতা আসে প্রাইসিং সূত্র থেকে। এক প্ল্যানের মডেলগুলো একই পুল ভাগ করে। GLM ডিফল্টভাবে মধ্যমবিন্দু সিনারিও ব্যবহার করে। <button class="text-button" data-open-pricing>দাম &amp; যোগ্যতা</button> <button class="text-button" data-open-glossary>গ্লসারি</button>',
+    'method.offerBody': 'আস্থার স্তর ও অফারের সীমাবদ্ধতা আসে প্রাইসিং সূত্র থেকে। এক প্ল্যানের মডেলগুলো একই পুল ভাগ করে। GLM ডিফল্টভাবে মধ্যমবিন্দু সিনারিও ব্যবহার করে।',
     'method.provenanceTitle': 'ডেটার উৎস',
     'method.provenance': 'প্রাইসিং {date}: {subs}টি সাবস্ক্রিপশন কম্বিনেশন, {apis}টি API রেফারেন্স, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">কমিট {commit}</a>, সংগৃহীত {retrieved}। ইন্টিগ্রিটি: {integrity}। আগের রিভিশন: {previous}।<br>AA ইন্টেলিজেন্স: v4.3.2 {v432date} ({v432count}টি ভ্যারিয়েন্ট); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count})। পুরোনো ইন্টেলিজেন্স ও কোডিং স্ন্যাপশট এখনও নির্বাচনযোগ্য।',
     'method.integrityVerified': 'লোডের সময় SHA-256 যাচাইকৃত ({hash}…)',

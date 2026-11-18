@@ -213,24 +213,23 @@ try{
     assert.equal(saved.views.length,1);assert.equal(saved.views[0].name,'Keep me');
     await expect(p.locator('.view-list:not(.view-list-builtin) .view-row')).toHaveCount(1);
   });
-  await check('Detail-dialog watch button stays in sync with the ranking star',async p=>{
+  await check("The ranking star is the watchlist's only add/remove control",async p=>{
+    // One watchlist (plan v2 §8.8): the header chip and the detail-dialog button
+    // that duplicated the row star are gone, so adding only ever happens in the
+    // row and removing un-stars the same row from the Views list.
     await p.locator('#ranking-body .model-link').first().click();
     await expect(p.locator('#modal')).toBeVisible();
-    const button=p.locator('#modal-content [data-watch][data-watch-text]');
-    await expect(button).toHaveText('Add to watchlist');
-    await button.click();
-    await expect(button).toHaveText('Remove from watchlist');
-    await expect(button).toHaveAttribute('aria-pressed','true');
+    assert.equal(await p.locator('#modal-content [data-watch]').count(),0,'the detail dialog carries no second watch control');
     await p.keyboard.press('Escape');
+    const star=p.locator('#ranking-body .watch-toggle').first();
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed','true');
     await openViews(p);
     await expect(p.locator('#modal #watch-count')).toHaveText('1');
+    assert.equal(await p.locator('[data-apply-builtin="watching"]').count(),1);
     await closeViews(p);
-    await expect(p.locator('#ranking-body .watch-toggle').first()).toHaveAttribute('aria-pressed','true');
-    await p.locator('#ranking-body .model-link').first().click();
-    await expect(p.locator('#modal-content [data-watch][data-watch-text]')).toHaveText('Remove from watchlist');
-    await p.locator('#modal-content [data-watch][data-watch-text]').click();
-    await expect(p.locator('#modal-content [data-watch][data-watch-text]')).toHaveText('Add to watchlist');
-    await p.keyboard.press('Escape');
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed','false');
     await openViews(p);
     assert.equal(await p.locator('[data-apply-builtin="watching"]').count(),0,'the watchlist view disappears with the last star');
     await closeViews(p);

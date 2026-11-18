@@ -451,7 +451,7 @@ registerLocale('de', {
     'method.floorTitle': 'Untergrenze bei Vollauslastung',
     'method.floorBody': 'Effektive Kosten sind eine Preisuntergrenze: die Monatsgebühr geteilt durch das volle nutzbare Kontingent, sodass jeder Tarif verglichen wird, als wäre sein Kontingent bei der gewählten Nutzung ausgeschöpft. Alle Token-Typen zählen; die meisten Monate haben vier Wochen, Kimis unabhängiger Pool fünf Wochen, und Modelle in einem Tarif sind Alternativen innerhalb eines Pools, nicht additiv.',
     'method.offerTitle': 'Angebotsbedingungen',
-    'method.offerBody': 'Konfidenz und Angebotseinschränkungen stammen aus der Preisquelle. Modelle in einem Tarif teilen sich einen Pool. GLM nutzt standardmäßig das Mittelpunkt-Szenario. <button class="text-button" data-open-pricing>Preise &amp; Berechtigung</button> <button class="text-button" data-open-glossary>Glossar</button>',
+    'method.offerBody': 'Konfidenz und Angebotseinschränkungen stammen aus der Preisquelle. Modelle in einem Tarif teilen sich einen Pool. GLM nutzt standardmäßig das Mittelpunkt-Szenario.',
     'method.provenanceTitle': 'Datenherkunft',
     'method.provenance': 'Preise {date}: {subs} Abo-Kombinationen, {apis} API-Referenzen, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">Commit {commit}</a>, abgerufen {retrieved}. Integrität: {integrity}. Vorherige Revision: {previous}.<br>AA Intelligence: v4.3.2 {v432date} ({v432count} Varianten); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Ältere Intelligence- und Coding-Snapshots bleiben auswählbar.',
     'method.integrityVerified': 'SHA-256 beim Laden verifiziert ({hash}…)',

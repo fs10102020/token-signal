@@ -451,7 +451,7 @@ registerLocale('hi', {
     'method.floorTitle': 'संतृप्त-उपयोग तल',
     'method.floorBody': 'प्रभावी लागत एक मूल्य तल है: मासिक शुल्क को पूरे उपयोग योग्य मासिक कोटे से विभाजित किया जाता है, इसलिए हर प्लान की तुलना इस तरह होती है जैसे चयनित उपयोग पर उसका मासिक कोटा पूरी तरह खर्च हो गया हो। सभी टोकन प्रकार गिने जाते हैं; अधिकांश महीने चार सप्ताह के होते हैं, Kimi का स्वतंत्र पूल पाँच सप्ताह का है, और एक प्लान के मॉडल एक ही पूल के विकल्प हैं, जोड़े जाने योग्य नहीं।',
     'method.offerTitle': 'ऑफ़र की शर्तें',
-    'method.offerBody': 'विश्वास स्तर और ऑफ़र प्रतिबंध मूल्य स्रोत से आते हैं। एक प्लान के मॉडल एक पूल साझा करते हैं। GLM डिफ़ॉल्ट रूप से मध्यबिंदु परिदृश्य का उपयोग करता है। <button class="text-button" data-open-pricing>मूल्य &amp; पात्रता</button> <button class="text-button" data-open-glossary>शब्दावली</button>',
+    'method.offerBody': 'विश्वास स्तर और ऑफ़र प्रतिबंध मूल्य स्रोत से आते हैं। एक प्लान के मॉडल एक पूल साझा करते हैं। GLM डिफ़ॉल्ट रूप से मध्यबिंदु परिदृश्य का उपयोग करता है।',
     'method.provenanceTitle': 'डेटा उद्गम',
     'method.provenance': 'मूल्य {date}: {subs} सदस्यता संयोजन, {apis} API संदर्भ, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">कमिट {commit}</a>, प्राप्ति {retrieved}। अखंडता: {integrity}। पिछला रिवीज़न: {previous}।<br>AA Intelligence: v4.3.2 {v432date} ({v432count} वैरिएंट); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count})। पुराने Intelligence और Coding स्नैपशॉट चयन योग्य बने रहते हैं।',
     'method.integrityVerified': 'लोड पर SHA-256 सत्यापित ({hash}…)',

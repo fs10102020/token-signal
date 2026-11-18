@@ -451,7 +451,7 @@ registerLocale('ar', {
     'method.floorTitle': 'حدّ الاستخدام المشبع',
     'method.floorBody': 'التكلفة الفعلية حدّ أدنى للسعر: الرسوم الشهرية مقسومة على كامل الحصة القابلة للاستخدام، فتُقارن كل خطة كما لو أن حصتها استُهلكت بالكامل عند الاستخدام المحدد. تُحتسب جميع أنواع الرموز؛ ومعظم الأشهر أربعة أسابيع، ومجمّع Kimi المستقل خمسة أسابيع، والنماذج ضمن الخطة الواحدة بدائل داخل مجمّع واحد وليست قابلة للجمع.',
     'method.offerTitle': 'شروط العروض',
-    'method.offerBody': 'تأتي مستويات الثقة وقيود العروض من مصدر الأسعار. تتشارك النماذج ضمن الخطة الواحدة مجمّعًا واحدًا. يعتمد GLM سيناريو النقطة الوسطى افتراضيًا. <button class="text-button" data-open-pricing>الأسعار &amp; الأهلية</button> <button class="text-button" data-open-glossary>المصطلحات</button>',
+    'method.offerBody': 'تأتي مستويات الثقة وقيود العروض من مصدر الأسعار. تتشارك النماذج ضمن الخطة الواحدة مجمّعًا واحدًا. يعتمد GLM سيناريو النقطة الوسطى افتراضيًا.',
     'method.provenanceTitle': 'مصدر البيانات',
     'method.provenance': 'الأسعار {date}: {subs} تركيبة اشتراك، {apis} مرجع API، <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">الإيداع {commit}</a>، تاريخ الاسترجاع {retrieved}. السلامة: {integrity}. المراجعة السابقة: {previous}.<br>AA Intelligence: v4.3.2 {v432date} ({v432count} نسخة)؛ v4.3 {v43date} ({v43count})؛ v4.2 {v42date} ({v42count}). لا تزال لقطات Intelligence وCoding الأقدم قابلة للاختيار.',
     'method.integrityVerified': 'تم التحقق عبر SHA-256 عند التحميل ({hash}…)',

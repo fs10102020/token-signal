@@ -451,7 +451,7 @@ registerLocale('es', {
     'method.floorTitle': 'Piso de uso saturado',
     'method.floorBody': 'El costo efectivo es un piso de precio: la cuota mensual dividida entre la asignación utilizable completa, de modo que cada plan se compara como si su asignación se agotara con el uso seleccionado. Cuentan todos los tipos de token; la mayoría de los meses son cuatro semanas, la reserva independiente de Kimi es de cinco semanas, y los modelos de un plan son alternativas dentro de una misma reserva, no sumables.',
     'method.offerTitle': 'Condiciones de la oferta',
-    'method.offerBody': 'La confianza y las restricciones de las ofertas provienen de la fuente de precios. Los modelos de un plan comparten una reserva. GLM usa el escenario de punto medio por defecto. <button class="text-button" data-open-pricing>Precios y elegibilidad</button> <button class="text-button" data-open-glossary>Glosario</button>',
+    'method.offerBody': 'La confianza y las restricciones de las ofertas provienen de la fuente de precios. Los modelos de un plan comparten una reserva. GLM usa el escenario de punto medio por defecto.',
     'method.provenanceTitle': 'Procedencia de los datos',
     'method.provenance': 'Precios {date}: {subs} combinaciones de suscripción, {apis} referencias de API, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, obtenido el {retrieved}. Integridad: {integrity}. Revisión anterior: {previous}.<br>AA Intelligence: v4.3.2 {v432date} ({v432count} variantes); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Las instantáneas anteriores de Intelligence y Coding siguen disponibles.',
     'method.integrityVerified': 'SHA-256 verificado al cargar ({hash}…)',

@@ -472,7 +472,7 @@ registerLocale('zh-CN', {
     'method.floorTitle': '满额使用下限',
     'method.floorBody': '有效成本是价格下限：月费除以全部可用额度，即假设每个计划都按所选使用率用尽额度来对比。所有 token 类型都计入；多数月份按四周，Kimi 的独立额度池为五周；同一计划下的模型是同一额度池内的替代项，不能相加。',
     'method.offerTitle': '优惠条件',
-    'method.offerBody': '置信度与优惠限制来自定价来源。同一计划下的模型共享额度池。GLM 默认采用中间值场景。<button class="text-button" data-open-pricing>价格与资格</button> <button class="text-button" data-open-glossary>术语表</button>',
+    'method.offerBody': '置信度与优惠限制来自定价来源。同一计划下的模型共享额度池。GLM 默认采用中间值场景。',
     'method.provenanceTitle': '数据出处',
     'method.provenance': '定价 {date}：{subs} 个订阅组合，{apis} 个 API 参考，<a href="{commitUrl}" target="_blank" rel="noopener noreferrer">提交 {commit}</a>，获取于 {retrieved}。完整性：{integrity}。上一版本：{previous}。<br>AA 智能：v4.3.2 {v432date}（{v432count} 个变体）；v4.3 {v43date}（{v43count}）；v4.2 {v42date}（{v42count}）。更早的智能与编程快照仍可选择。',
     'method.integrityVerified': '加载时已通过 SHA-256 校验（{hash}…）',

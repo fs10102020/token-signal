@@ -108,7 +108,7 @@ try{
 
   // 3. The methodology dialog expands with the saturated-use floor rationale,
   // the Anthropic cache-write caveat, the source list and the archive note.
-  await p.locator('footer [data-open-method]').click();
+  await p.locator('.site-nav [data-open-method]').click();
   const method=p.locator('#modal-content');
   await expect(method).toContainText('Saturated-use floor');
   await expect(method).toContainText('cache writes');

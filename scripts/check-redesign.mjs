@@ -41,13 +41,22 @@ try{
  });
  await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  await expect(p.locator('footer')).toHaveCount(1);
- for(const selector of ['#theme-mode','#theme-accent','.site-nav','[data-open-coverage]']){
+ for(const selector of ['#theme-mode','#theme-accent','.site-nav']){
   assert.equal(await p.locator(selector).count(),await p.locator('footer '+selector).count());
  }
- const footer=await p.locator('footer').evaluate(el=>({position:getComputedStyle(el).position,groups:[el.querySelector('.brand'),el.querySelector('nav'),el.querySelector('.appearance'),...el.querySelector('.footer-grid').children].map(e=>{const r=e.getBoundingClientRect();return r.y+r.height/2})}));
+ const footer=await p.locator('footer').evaluate(el=>({position:getComputedStyle(el).position,groups:[el.querySelector('.brand'),el.querySelector('nav'),el.querySelector('.appearance'),el.querySelector('.footer-stamp')].map(e=>{const r=e.getBoundingClientRect();return r.y+r.height/2})}));
  assert.equal(footer.position,'static');assert.equal(footer.groups.length,4);assert.ok(Math.max(...footer.groups)-Math.min(...footer.groups)<=2,'Desktop footer groups share one row');
- await expect(p.locator('footer a[href="https://github.com/Fei2411/real-api-pricing"]')).toHaveCount(1);
+ // One pricing-source link, reached through the Data dialog: the eight footer
+ // links collapsed into Methodology + Data + Device, and Data carries the one
+ // upstream link.
+ await p.locator('[data-open-data]').click();
+ await expect(p.locator('#modal-content a[href="https://github.com/Fei2411/real-api-pricing"]')).toHaveCount(1);
+ await p.keyboard.press('Escape');
  ok('One compact document footer with four inline groups, unique controls and one pricing-source link');
+ // The Data dialog round-trip left the viewport on the footer; the plot has to
+ // be scrolled back into view before a point can be hit-tested.
+ await p.locator('.scatter-panel').scrollIntoViewIfNeeded();
+ await p.waitForFunction(()=>document.querySelector('#scatter .point')?.getBoundingClientRect().height>0,null,{timeout:15000});
  await tapTopmostPoint(p);
  const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');
  const box=await point.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);
@@ -161,14 +170,13 @@ try{
   const centers=await p.evaluate(()=>{
    const center=el=>{const r=el.getBoundingClientRect();return(r.left+r.right)/2};
    const bars=document.querySelector('.efficiency-panel'),acts=document.querySelector('.bars-actions');
-   const qv=document.querySelector('.quick-views');qv.scrollLeft=qv.scrollWidth;
-   const chips=[...qv.querySelectorAll('button[data-preset]')],sc=document.querySelector('.scatter-panel');
    const legend=document.querySelector('.value-legend'),heading=document.querySelector('.ranking-heading');
-   return{barsDelta:Math.abs(center(acts)-center(bars)),presetDelta:Math.abs(chips[chips.length-1].getBoundingClientRect().right-sc.getBoundingClientRect().right),legendInHeader:!!legend.closest('.ranking-heading')&&legend.getBoundingClientRect().right<=heading.getBoundingClientRect().right+1};
+   const bar=document.querySelector('.app-bar').getBoundingClientRect();
+   return{barsDelta:Math.abs(center(acts)-center(bars)),barH:bar.height,legendInHeader:!!legend.closest('.ranking-heading')&&legend.getBoundingClientRect().right<=heading.getBoundingClientRect().right+1};
   });
-  assert.ok(centers.barsDelta<=2&&centers.legendInHeader&&(expanded||centers.presetDelta<=2),JSON.stringify({width,expanded,centers}));
-  const headers=await p.evaluate(()=>[...document.querySelectorAll('.section-heading,.scatter-panel .panel-header,.efficiency-panel .panel-header')].map(el=>{
-    const r=el.getBoundingClientRect(),title=el.querySelector('h1,h2').getBoundingClientRect(),controls=el.querySelector('.toolbar,.chart-controls,.chart-tabs').getBoundingClientRect();
+  assert.ok(centers.barsDelta<=2&&centers.legendInHeader&&Math.abs(centers.barH-52)<=0.6,JSON.stringify({width,expanded,centers}));
+  const headers=await p.evaluate(()=>[...document.querySelectorAll('.scatter-panel .panel-header,.efficiency-panel .panel-header')].map(el=>{
+    const r=el.getBoundingClientRect(),title=el.querySelector('h1,h2').getBoundingClientRect(),controls=el.querySelector('.chart-controls,.chart-tabs').getBoundingClientRect();
     return {inset:title.left-r.left,rightInset:r.right-controls.right,overlap:title.left<controls.right&&title.right>controls.left&&title.top<controls.bottom&&title.bottom>controls.top};
   }));
   assert.ok(headers.every(h=>h.inset>=-1&&h.inset<=17&&h.rightInset>=-1&&h.rightInset<=17&&!h.overlap),JSON.stringify({width,headers}));
@@ -182,7 +190,7 @@ try{
  }
  ok(`${renders} labeled renders: all nine widths, both themes, both chart sizes and both selection states`);
  await p.setViewportSize({width:390,height:844});await p.goto(base);await p.locator('.compare-checkbox').first().check();await p.locator('#mobile-summary-toggle').click();
- for(const selector of ['#theme-mode','#theme-accent','.site-footer [data-open-coverage]']){
+ for(const selector of ['#theme-mode','#theme-accent','.site-footer [data-open-data]']){
   await p.locator(selector).first().focus();await p.waitForTimeout(100);
   const bounds=await p.locator(selector).first().boundingBox(),overlay=await p.locator('#compare-tray').boundingBox();
   assert.ok(bounds.y>=0&&bounds.y+bounds.height<=overlay.y,JSON.stringify({selector,bounds,overlay}));
@@ -208,13 +216,16 @@ try{
     });
     const bounds=await p.locator('.ranking-heading').evaluate(el=>{
       const rect=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
-      const panel=rect(el.closest('.ranking-panel')),foot=rect(document.querySelector('.site-footer')),title=rect(el.querySelector('h2')),sort=rect(el.querySelector('#sort')),menu=rect(el.querySelector('#view-menu>summary')),csv=rect(document.querySelector('#export'));
+      // The CSV export moved into the Data dialog, so the footer control this
+      // geometry pins is the Data launcher: an intrinsic-width text button, held
+      // to the 40px height floor and to the footer's own box.
+      const panel=rect(el.closest('.ranking-panel')),foot=rect(document.querySelector('.site-footer')),title=rect(el.querySelector('h2')),sort=rect(el.querySelector('#sort')),menu=rect(el.querySelector('#view-menu>summary')),csv=rect(document.querySelector('[data-open-data]'));
       const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
       return{panel,foot,title,sort,menu,csv,titleOverlap:intersects(title,sort),controlsOverlap:intersects(sort,menu)||intersects(menu,csv)};
     });
     const row={width,factor,option,fit,...bounds};geometry.push(row);
     if(bounds.titleOverlap)geometryFailures.push('M1 title/sort intersect: '+JSON.stringify(row));
-    if(bounds.controlsOverlap||[bounds.sort,bounds.menu].some(r=>r.x<bounds.panel.x||r.right>bounds.panel.right)||bounds.csv.x<bounds.foot.x||bounds.csv.right>bounds.foot.right||bounds.csv.width<40||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
+    if(bounds.controlsOverlap||[bounds.sort,bounds.menu].some(r=>r.x<bounds.panel.x||r.right>bounds.panel.right)||bounds.csv.x<bounds.foot.x||bounds.csv.right>bounds.foot.right||bounds.csv.width<24||bounds.csv.height<40)geometryFailures.push('M2 controls clipped/overlap: '+JSON.stringify(row));
     if(fit.width>fit.available)geometryFailures.push('sort text clipped: '+JSON.stringify(row));
   if(width<=760){
    const clipped=await p.locator('.ranking-table td').evaluateAll(cells=>cells.filter(e=>e.getBoundingClientRect().width&&e.scrollWidth>e.clientWidth+1).map(e=>({text:e.textContent,width:e.clientWidth,content:e.scrollWidth})));

@@ -9,6 +9,7 @@ registerLocale('zh-CN', {
     'skip.link': '跳到订阅浏览器',
 
     'heading.title': '比较 AI 订阅',
+    'heading.short': 'Token Signal',
     'quick.aria': '快捷视图',
     'quick.all': '当前优惠',
     'quick.intelligence': '高分',
@@ -249,7 +250,11 @@ registerLocale('zh-CN', {
 
     'footer.navAria': '主导航',
     'footer.brandAria': 'Token Signal 首页',
+    'footer.appearanceAria': '外观',
     'footer.methodology': '方法论',
+    'footer.data': '数据',
+    'footer.device': '设备',
+    'footer.deviceAria': '设备数据',
     'footer.theme': '主题',
     'footer.themeAria': '颜色模式',
     'theme.system': '跟随系统',
@@ -286,6 +291,8 @@ registerLocale('zh-CN', {
     'footer.csv': '下载 CSV',
     'footer.csvTitle': '将当前筛选结果下载为 CSV',
     'footer.downloads': '下载',
+    'footer.updated': '更新于 {date}',
+    'footer.updatedBare': '已更新',
 
     'toast.rowCopied': '已复制该行。',
     'toast.copyFailed': '复制失败。请手动选择文本复制。',
@@ -519,6 +526,8 @@ registerLocale('zh-CN', {
 
     'views.title': '已保存视图',
     'views.intro': '已保存视图与关注列表保留在本设备。分享链接只包含筛选。',
+    'views.builtinHeading': '内置视图',
+    'views.savedHeading': '已保存视图',
     'views.empty': '尚未保存任何视图。先设置筛选，再保存当前视图。',
     'views.nameLabel': '为此视图命名',
     'views.namePlaceholder': '例如：$20 以内的编程',

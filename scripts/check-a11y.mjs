@@ -87,7 +87,7 @@ try{
     await p.locator('#open-compare').click();await p.waitForSelector('.compare-table');await axeRun(p,'comparison');await p.keyboard.press('Escape');
     await p.locator('[data-open-method]').first().click();await p.waitForSelector('.method-grid');await axeRun(p,'methodology');
     await p.locator('[data-open-pricing]').click();await p.waitForSelector('#modal-content h2');await axeRun(p,'pricing');await p.keyboard.press('Escape');
-    await p.locator('[data-open-coverage]').click();await p.waitForSelector('.coverage-list');await axeRun(p,'coverage');await p.keyboard.press('Escape');
+    await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();await p.waitForSelector('.coverage-list');await axeRun(p,'coverage');await p.keyboard.press('Escape');
     await p.locator('#clear-compare').click();
   });
 
@@ -194,7 +194,7 @@ try{
   // 7. ARIA snapshots for the critical regions.
   await check('ARIA snapshots expose the header, chart, ranking, tray and dialogs',async p=>{
     const snapshots={
-      header:await p.locator('.section-heading').ariaSnapshot(),
+      header:await p.locator('.app-bar').ariaSnapshot(),
       chart:await p.locator('.scatter-panel').ariaSnapshot(),
       ranking:await p.locator('.ranking-panel').ariaSnapshot(),
     };
@@ -206,7 +206,8 @@ try{
     await p.locator('#clear-compare').click();
     fs.writeFileSync(path.join(out,'aria-snapshots.json'),JSON.stringify(snapshots,null,2));
     assert.match(snapshots.header,/- button "Filters"/);
-    assert.match(snapshots.header,/- group "Quick views"/);
+    assert.match(snapshots.header,/- button "Views"/);
+    assert.equal(/- group "Quick views"/.test(snapshots.header),false,'the preset strip left the bar');
     assert.match(snapshots.chart,/Interactive scatter plot/);
     assert.match(snapshots.chart,/Selected chart option/);
     assert.match(snapshots.ranking,/- table/);
@@ -335,7 +336,7 @@ try{
         const landmarks=['#explorer','.site-footer','#filters','.scatter-panel','.ranking-panel'];
         return{overflow:document.documentElement.scrollWidth>innerWidth,
           present:landmarks.filter(s=>document.querySelector(s)).length,
-          scrollContainers:[...document.querySelectorAll('.table-scroll,.quick-views,.color-key>div')].every(el=>getComputedStyle(el).overflowX!=='visible')};
+          scrollContainers:[...document.querySelectorAll('.table-scroll,.value-legend,.color-key>div')].every(el=>getComputedStyle(el).overflowX!=='visible')};
       });
       assert.equal(m.overflow,false,`horizontal overflow at ${width}px`);
       assert.equal(m.present,5);

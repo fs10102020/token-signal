@@ -1,6 +1,6 @@
 import {t,tCount,getLang,setLang,validLang,storedLangValue,applyTranslations,periodLabel,LANG_KEY,RTL_LANGS,displayNumber,axisTickLabel,ensureLocale,hasLocale} from './i18n.js';
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues,dateOnly,timeHTML} from './model.js';
-import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS} from './views.js';
+import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS,BUILTIN_VIEWS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,pickNearest,slotOffsets,stepLabelPhysics,logTicks,viewStep,zoomWindow,panWindow} from './chart.js';
 import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from './app-core.js';
@@ -250,8 +250,45 @@ function toast(text){
   const target=$('#modal').open?$('#modal-status'):$('#toast');
   target.textContent=text;target.hidden=false;toastTimer=setTimeout(()=>target.hidden=true,4500);
 }
-function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
+function modal(title,html){$('#modal-status').hidden=true;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){$('#modal').close();const usable=el=>el?.isConnected&&el.getClientRects().length&&!el.disabled;const fallback=lastFocusChart?(plot?.byId.get(ix.selected)?.el||$('#chart-labels')):$('#mobile-filter');(usable(lastFocus)?lastFocus:fallback)?.focus({preventScroll:true});}
+// Sticky app bar: the 52px row never changes height, so the only scroll signal
+// is the 1px bottom rule fading in. 0 at rest (and under 8px of scroll), ramps
+// to 1 over the next 24px. --bar-rule is read by styles.css only.
+function bindBarRule(){
+  const bar=$('#app-bar');
+  if(!bar)return;
+  let frame=0;
+  const paint=()=>{
+    frame=0;
+    const y=window.scrollY||document.documentElement.scrollTop||0;
+    const value=Math.max(0,Math.min(1,(y-8)/24));
+    bar.style.setProperty('--bar-rule',value.toFixed(3));
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(paint);};
+  window.addEventListener('scroll',schedule,{passive:true});
+  paint();
+}
+// "Updated <date>": the pricing snapshot date in the active locale. A calendar
+// date is formatted in UTC from its own parts, so no viewer can see a shifted
+// day (ADR-0007).
+function footerDateLabel(value){
+  const iso=dateOnly(value);
+  if(!iso)return t('footer.updatedBare');
+  const [y,m,d]=iso.split('-').map(Number);
+  const lang=getLang();
+  let formatted=iso;
+  try{formatted=new Intl.DateTimeFormat(lang==='en'?'en-GB':lang,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));}catch{}
+  return t('footer.updated',{date:formatted});
+}
+function syncFooterStamp(){
+  const stamp=$('#footer-updated');
+  if(!stamp||!meta?.pricingDate)return;
+  const text=footerDateLabel(meta.pricingDate);
+  if(stamp.textContent!==text)stamp.textContent=text;
+  const iso=dateOnly(meta.pricingDate);
+  if(stamp.getAttribute('datetime')!==iso)stamp.setAttribute('datetime',iso);
+}
 function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const el of $('#filter-form').elements){if(!(el.name in state))continue;if(el.type==='checkbox')el.checked=state[el.name];else el.value=state[el.name];}$('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-fee-band]').forEach(b=>{const active=b.dataset.feeBand===state.feeBand;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
@@ -320,19 +357,7 @@ function render(){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   $('#benchmark-hint').textContent=(binfo.date?`${binfo.label} · ${binfo.date}. `:`${binfo.label}. `)+t('benchmark.hintSuffix');
   $$('[data-budget]').forEach(b=>{const active=String(state.priceMax)===b.dataset.budget&&state.priceMin==='';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-  $$('[data-preset]').forEach(b=>{
-    const n=b.dataset.preset;
-    // The "Current offers" chip is active only while the view equals what
-    // clicking it would produce: every filter it resets is still at default.
-    const isAll=n==='all'&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all'&&!watchingView;
-    b.classList.toggle('active',isAll
-      ||(n==='budget20'&&String(state.priceMax)==='20'&&state.priceMin==='')
-      ||(n==='premium'&&String(state.priceMin)==='100')
-      ||(n==='intelligence'&&benchmarkInfo(meta,state.benchmark).threshold!=null&&String(state.scoreMin)===(String(benchmarkInfo(meta,state.benchmark).threshold)))
-      ||(n==='frontier'&&state.frontier));
-    b.setAttribute('aria-pressed',String(b.classList.contains('active')));
-  });
-  renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();syncBudgetPresets();
+  syncFooterStamp();renderStats();renderScatter();renderBars();renderTable();renderCompareTray();renderMobileSummary();syncWatchUI();syncBudgetPresets();
   $('#active-filters').innerHTML=activeFilterChips().join('');
   syncSectionResets();
   performance.mark('ts-render-end');performance.measure('ts-render','ts-render-start','ts-render-end');
@@ -926,7 +951,7 @@ function renderTable(){
   }
   $('#page-label').textContent=rows.length?tCount('page.range',rows.length,{from:(page-1)*pageSize+1,to:Math.min(page*pageSize,rows.length),count:rows.length}):t('page.matching');
   $('#page-number').textContent=`${page} / ${Math.max(1,Math.ceil(rows.length/pageSize))}`;
-  $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;$('#export').disabled=!rows.length;
+  $('#prev').disabled=page===1;$('#next').disabled=page*pageSize>=rows.length;const exportBtn=$('#export');if(exportBtn)exportBtn.disabled=!rows.length;
   performance.mark('ts-ranking-end');performance.measure('ts-ranking-render','ts-ranking-start','ts-ranking-end');
 }
 function chosenRows(){return all.filter(p=>chosen.has(p.id));}
@@ -1143,19 +1168,34 @@ function share(){
   copyShareUrl(url,null);
 }
 function exportCSV(){downloadBlob(new Blob(['\ufeff'+csvFor(selection.rows,state,meta)],{type:'text/csv;charset=utf-8;'}),`token-signal-${meta.pricingDate}-${normalizeBenchmark(state.benchmark)}.csv`);toast(tCount('toast.exportCsv',selection.rows.length,{count:selection.rows.length}));}
-function preset(name){
+// Built-in views: the filter sets that used to be header chips, now listed at
+// the top of the Views dialog (BUILTIN_VIEWS in views.js). They are not device
+// records: nothing is stored, renamed or deleted. Applying one resets the data
+// filters to defaults and then merges the view's own patch, exactly as the chips
+// did — the view preferences (benchmark, usage, bars measure, chart colours,
+// label mode, expanded chart, fee band, language) ride along untouched.
+function builtinActive(id){
+  if(id==='watching')return !!watchingView;
+  if(id==='all')return !watchingView&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all';
+  if(id==='budget20')return String(state.priceMax)==='20'&&state.priceMin==='';
+  if(id==='premium')return String(state.priceMin)==='100'&&state.priceMax==='';
+  if(id==='intelligence'){const th=benchmarkInfo(meta,state.benchmark).threshold;return th!=null&&String(state.scoreMin)===String(th);}
+  if(id==='frontier')return !!state.frontier;
+  return false;
+}
+function applyBuiltinView(id){
+  const view=BUILTIN_VIEWS.find(v=>v.id===id);
+  if(!view)return;
+  // Watchlist is a toggle, exactly as its chip was: pressing it while it is
+  // already showing returns to the full ranking without touching filters.
+  if(view.watching){watchingView=!watchingView;apply({},false);closeModal();announceResults(0);return;}
   watchingView=false;
-  let patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand,lang:state.lang};
-  if(name==='budget20'){patch.priceMin='';patch.priceMax='20';}
-  if(name==='premium'){patch.priceMin='100';patch.priceMax='';}
-  if(name==='intelligence'){const threshold=benchmarkInfo(meta,state.benchmark).threshold;if(threshold!=null)patch.scoreMin=String(threshold);}
-  if(name==='frontier')patch.frontier=true;
-  barsLimit=5;apply(patch);announceResults();
+  const patch={...defaults,benchmark:state.benchmark,usage:state.usage,api:state.api,bars:state.bars,chartColors:state.chartColors,labels:state.labels,expanded:state.expanded,feeBand:state.feeBand,lang:state.lang,...view.patch};
+  if(view.threshold){const threshold=benchmarkInfo(meta,state.benchmark).threshold;patch.scoreMin=threshold!=null?String(threshold):'';}
+  barsLimit=5;apply(patch);closeModal();announceResults();
 }
 function persistViews(){try{views=saveStore(localStorage,views);return true;}catch{  toast(t('toast.viewsStored'));return false;}}
 function syncWatchUI(){
-  const chip=$('#watch-view');
-  if(chip){chip.hidden=!views.watching.length;$('#watch-count').textContent=views.watching.length;chip.classList.toggle('active',watchingView);chip.setAttribute('aria-pressed',String(watchingView));}
   for(const b of $$('[data-watch]')){const on=views.watching.includes(b.dataset.watch);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));if(b.dataset.watchText)b.textContent=on?t('row.watchRemoveTitle'):t('row.watchAddTitle');}
 }
 function setWatching(id){
@@ -1166,9 +1206,15 @@ function setWatching(id){
   if(watchingView)announceResults(0);
 }
 function viewSummary(f){return viewSummaryOf(f);}
+function builtinViewRow(view){
+  const label=view.label||t(view.labelKey),active=builtinActive(view.id);
+  const badge=view.watching?` <span class="count-badge" id="watch-count">${views.watching.length}</span>`:'';
+  return `<div class="view-row"><button class="text-button view-apply" data-apply-builtin="${esc(view.id)}" aria-pressed="${active}">${esc(label)}${badge}</button></div>`;
+}
 function showViews(){
   const list=views.views.map(v=>`<div class="view-row"><div><button class="text-button" data-apply-view="${esc(v.id)}">${esc(v.name)}</button><small class="view-summary">${esc(viewSummary(v.filters))}</small></div><button class="icon-button" data-delete-view="${esc(v.id)}" aria-label="${esc(t('views.deleteAria',{name:v.name}))}">${icon('close')}</button></div>`).join('');
-  modal(t('views.title'),`<h2>${esc(t('views.title'))}</h2><p>${esc(t('views.intro'))}</p>${views.views.length?`<div class="view-list">${list}</div>`:`<p class="muted-note">${esc(t('views.empty'))}</p>`}<form id="save-view-form" class="view-save"><label for="view-name">${esc(t('views.nameLabel'))}</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="${esc(t('views.namePlaceholder'))}"><button class="button primary" type="submit">${esc(t('views.save'))}</button></span></form><div class="view-actions"><button class="button" id="export-views">${esc(t('views.export'))}</button><label class="button" for="import-views">${esc(t('views.import'))}<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">${esc(t('views.clearAll'))}</button></div><p class="view-status" id="view-status" role="status"></p>`);
+  const builtins=BUILTIN_VIEWS.filter(view=>view.id!=='watching'||views.watching.length).map(builtinViewRow).join('');
+  modal(t('views.title'),`<h2>${esc(t('views.title'))}</h2><p>${esc(t('views.intro'))}</p><div class="view-list view-list-builtin"><h3 class="view-list-head">${esc(t('views.builtinHeading'))}</h3>${builtins}</div><h3 class="view-list-head">${esc(t('views.savedHeading'))}</h3>${views.views.length?`<div class="view-list">${list}</div>`:`<p class="muted-note">${esc(t('views.empty'))}</p>`}<form id="save-view-form" class="view-save"><label for="view-name">${esc(t('views.nameLabel'))}</label><span><input id="view-name" maxlength="60" autocomplete="off" placeholder="${esc(t('views.namePlaceholder'))}"><button class="button primary" type="submit">${esc(t('views.save'))}</button></span></form><div class="view-actions"><button class="button" id="export-views">${esc(t('views.export'))}</button><label class="button" for="import-views">${esc(t('views.import'))}<input type="file" id="import-views" accept=".json,application/json" hidden></label><button class="button danger" id="clear-views">${esc(t('views.clearAll'))}</button></div><p class="view-status" id="view-status" role="status"></p>`);
 }
 function exportViews(){
   const blob=new Blob([exportStore(views)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -1312,6 +1358,7 @@ function bindHorizontalPanners(){
 }
 function bind(){
   bindHorizontalPanners();
+  bindBarRule();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
   $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,...normalizeFilterValues({[el.name]:value})};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
   $('#lang-mode')?.addEventListener('change',async e=>{const target=validLang(e.target.value)||'en';const loaded=await ensureLocale(target);if(loaded!==target){// The chunk could not be fetched: stay in the current language.
@@ -1330,7 +1377,7 @@ function bind(){
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);
   $('#mobile-filter').onclick=()=>{const f=$('#filters'),open=getComputedStyle(f).display==='none';f.classList.toggle('open',open);f.classList.toggle('collapsed',!open);$('#mobile-filter').setAttribute('aria-expanded',open);};
-  $('#share').onclick=share;$('#refresh').onclick=refreshPricing;$('#export').onclick=exportCSV;
+  $('#share').onclick=share;$('#refresh').onclick=refreshPricing;
   const resizeBars=(limit,trigger)=>{
     barsLimit=Math.max(5,limit);renderBars();
     const target=!trigger.hidden?trigger:!$('#bars-more').hidden?$('#bars-more'):$('#bars-less');
@@ -1342,7 +1389,6 @@ function bind(){
   $('#prev').onclick=()=>{page--;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
   $('#next').onclick=()=>{page++;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
   $('#views')?.addEventListener('click',showViews);
-  $('#watch-view')?.addEventListener('click',()=>{watchingView=!watchingView;render();announceResults(0);});
   $('#modal-content').addEventListener('submit',e=>{
     if(e.target.id==='budget-form'){
       e.preventDefault();
@@ -1384,8 +1430,10 @@ function bind(){
   $('#clear-compare').onclick=()=>{chosen.clear();syncComparison();};$('#open-compare').onclick=showCompare;
   document.addEventListener('click',e=>{
     const menu=$('#view-menu');if(menu?.open&&!menu.contains(e.target))menu.open=false;
+    const device=$('#footer-device');if(device?.open&&!device.contains(e.target))device.open=false;
     const b=e.target.closest('button,a,circle');if(!b)return;
     if(b.hasAttribute('data-open-method'))showMethod();
+    if(b.hasAttribute('data-open-data'))showData();
     if(b.hasAttribute('data-open-pricing'))showPricing();
     if(b.hasAttribute('data-open-downloads'))showDownloads();
     if(b.hasAttribute('data-open-coverage'))showCoverage();
@@ -1395,7 +1443,7 @@ function bind(){
     if(b.id==='sw-update')installOfflineUpdate();
     if(b.id==='sw-clear')clearOfflineData();
     if(b.dataset.term)showTerm(b.dataset.term);
-    if(b.dataset.preset)preset(b.dataset.preset);
+    if(b.dataset.applyBuiltin)applyBuiltinView(b.dataset.applyBuiltin);
     if(b.dataset.budget){apply({priceMin:'',priceMax:b.dataset.budget});announceResults();}
     if(b.dataset.bars)apply({bars:b.dataset.bars},false);
     if(b.dataset.feeBand)apply({feeBand:b.dataset.feeBand},false);
@@ -1411,6 +1459,7 @@ function bind(){
     if(b.hasAttribute('data-clear-legend')){legendFilter=null;render();announceResults();}
     if(b.id==='chart-export-png')exportChart('png');
     if(b.id==='chart-export-svg')exportChart('svg');
+    if(b.id==='export')exportCSV();
     if(b.id==='compare-export')exportCompare();
     if(b.id==='share-filters')copyShareUrl(location.href,$('#share-status'));
     if(b.id==='share-watchlist')exportViews();
@@ -1655,6 +1704,17 @@ function showCoverage(){
 function TERMS(){return Object.fromEntries(['effective','score','allowance','frontier','confidence','workload'].map(key=>[key,{title:t('term.'+key+'.title'),body:t('term.'+key+'.body')}]));}
 function showTerm(key){const entry=TERMS()[key];if(!entry)return;modal(t('footer.glossary'),`<h2>${esc(entry.title)}</h2><p>${esc(entry.body)}</p><p><button class="text-button" data-open-glossary>${esc(t('glossary.allTerms'))} ${icon('arrow','mini')}</button></p>`);}
 function showGlossary(){modal(t('footer.glossary'),`<h2>${esc(t('footer.glossary'))}</h2><div class="method-grid">${Object.entries(TERMS()).map(([key,entry])=>`<div class="method-box"><h3>${esc(entry.title)}</h3><p>${esc(entry.body)}</p></div>`).join('')}</div>`);}
+// One Data dialog for every data surface the footer used to list separately
+// (plan v2 §8.6): the download pack, score coverage, the two upstream sources,
+// the pricing/eligibility audit, the glossary and the CSV export. Every row
+// reuses the label its own dialog already carries, and each row keeps its
+// existing handler, so nothing here is a second implementation.
+function showData(){
+  const standalone=location.protocol==='file:';
+  const row=(attrs,label,extra='')=>`<button class="download-row" type="button" ${attrs}><span class="download-file">${esc(label)}</span>${extra}</button>`;
+  const link=(href,label)=>`<a class="download-row" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="download-file">${esc(label)} ${icon('arrow','mini')}</span></a>`;
+  modal(t('footer.data'),`<h2>${esc(t('footer.data'))}</h2><div class="download-list">${row('data-open-downloads',t('footer.downloads'))}${row('data-open-coverage',t('footer.coverage'))}${standalone?'':link(SOURCE_REPO,t('footer.openData'))+link(meta?.aaUrl||'https://artificialanalysis.ai/leaderboards/models',t('footer.aa'))}${row('data-open-pricing',t('pricing.title'))}${row('data-open-glossary',t('footer.glossary'))}${row(`id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"`,t('footer.csv'))}</div>`);
+}
 function showPricing(){
   const audit=pricingAuditFor(meta);
   modal(t('pricing.title'),`<h2>${esc(t('pricing.heading'))}</h2><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h3>${esc(t('pricing.glmTitle'))}</h3><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h3>${esc(t('pricing.billingTitle'))}</h3><p>${esc(t('pricing.billingBody'))}</p><h3>${esc(t('pricing.otherTitle'))}</h3><p>${esc(t('pricing.otherBody'))}</p>`);

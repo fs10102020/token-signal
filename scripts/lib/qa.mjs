@@ -26,7 +26,6 @@ export const SUITES = [
   'check-evidence',
   'check-ranking',
   'check-compact',
-  'check-topbar-presets',
   'check-performance',
   'check-motion-performance',
   'check-views',
@@ -47,7 +46,6 @@ export const REMOTE_SUITES = [
   'check-polish',
   'check-data-refresh',
   'check-compact',
-  'check-topbar-presets',
   'check-views',
   'check-offline',
 ];

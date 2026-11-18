@@ -21,7 +21,7 @@ try{
   await goto('');
   assert.equal(data.points.length,345);assert.equal(meta.commit,'3d1be6c8bd62a74a3b50c10eeace124b7241a5a9');
   assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),selectRows(all,defaults).rows.length);
-  await p.locator('[data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/65 \/ 82 model families/);await p.keyboard.press('Escape');
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/65 \/ 82 model families/);await p.keyboard.press('Escape');
   ok('Published snapshot has 345 entries and 65/82 reviewed model-family coverage');
   await goto('?provider=Factory');await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label').textContent));assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),28);
   const factoryText=await detail('droid_max::gpt-6-luna');
@@ -53,7 +53,9 @@ try{
   const comparison=await p.locator('#modal-content').textContent();
   assert.match(comparison,/CNY 490 upfront; annual price \/ 12/);assert.match(comparison,/Workload basis/);assert.match(comparison,/Evidence date/);
   await p.keyboard.press('Escape');
+  await p.locator('[data-open-data]').click();
   const event=p.waitForEvent('download');await p.locator('#export').click();
+  await p.keyboard.press('Escape');
   const csv=await fs.readFile(await (await event).path(),'utf8');
   assert.match(csv,/Annual prepayment/);assert.match(csv,/not workload-normalized/);assert.match(csv,/[",]490[",]/);
   assert.ok(csv.includes(meta.commit)&&csv.includes('Allowance evidence date')&&csv.includes('Model developer'));

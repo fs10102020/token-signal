@@ -98,11 +98,35 @@ table (`qa/loc/loc-proof3.mjs`, gitignored with the rest of `qa/`) is re-runnabl
 
 ## Pending — in the order I would do them
 
-1. **Middot separators in `app.js` (15 sites).** The i18n sweep covered `i18n.js` + 11 locales only;
-   these are string concatenations in code. Visible ones include the ranking row sub-label `· Max 5x`,
-   the chart subtitle, compare chips, the detail modal and the coverage dialog.
-   Lines at `307ac50`: `367`, `931`, `988`, `1076`, `1092`, `1100` (×6), `1143`, `1147`, `1843`,
-   `1848`, `1912`, `2226`, `2321`. Replace with space, colon or a layout gap — never another glyph.
+1. **Middot separators — done 2026-11-20, rendered-text verified.** The 15 `app.js` sites listed here
+   were swept in `4ffabe5`; the ranking sub-label's leading middot was already gone before that, replaced
+   by the `.row-flag` `margin-inline-start: 5px` gap (measured: 5.00 px between the plan text and the
+   flag, no glyph, no leading separator). Five more sites survived outside `app.js` and this pass removed
+   them: `app-core.js` `viewSummaryOf` joined saved-view filters with `·` (now a comma-separated
+   sentence), `model.js` read the reviewed `meta.benchmarks[*].label` through verbatim (the three Arena
+   boards painted `Code Arena · WebDev Overall` into the benchmark chip, the hint, the chart aria-label
+   and the coverage blurb — now via `uiLabel()`, comma at the display boundary, `data/` untouched),
+   `app-detail.js` composed `derived from ChatGPT Plus · gpt-5.6-sol` from the payload's
+   `data_date_from` (same rewrite), `i18n.js` `PLAN_ZH` mapped `(CN Annual)` to `（中国·年付）` (now
+   `（中国，年付）`), and `i18n/ru.js` carried `'Ярче — дешевле.'` (now `'Ярче значит дешевле.'`).
+   `index.html`'s static shell held fourteen middots in the option fallbacks and two dialog summaries
+   plus an em-dash in `<title>`, `og:title` and `twitter:title`; all removed, and the option fallbacks
+   are now byte-identical to their dictionary values, which they had drifted from.
+
+   Proof is rendered text, not grep: `separator-acceptance.mjs` (this folder) scans **65 surfaces,
+   5,116 text nodes, 0 chrome hits, 0 data hits, 0 page errors**, covering the ranking table and every
+   plan sub-label, the chart (title, subtitle, axis labels, frontier caption, legend, colour key,
+   unmatched fold), the detail modal and its async evidence panel, the compare tray and dialog (two rows
+   ticked), the data / methodology / glossary dialogs, the tokens panel, both stats presentations, the
+   provider rows inside the Device dialog, the saved-views summaries, all three Arena board labels, and
+   the full page chrome in all twelve locales.
+
+   Retrievable but *not* removed, and deliberately so: `data/points.json` carries `·`/`→` in 324
+   `label`, 88 `data_date_from`, 80 `note` and 16 `source` values, and `data/meta.json` carries 13 more
+   in `githubBoards[*].name`, `benchmarks[*].label` and `offerTerms[*].notes`. `label` is upstream
+   provenance (not rendered as a name — `display` comes from `model_display`, which is clean), `source`
+   and `note` are research record. `plan_en`, `vendor` and `model_display` contain **zero** glyphs, so
+   no row identity needs an exemption. plan-v2 §13 exempts data explicitly.
 2. **`check-performance` timing medians — carried drift, owner decision needed.** The code-gzip budget
    was re-pinned to `145,000` on 2026-11-20 (measured `139,614` on the committed tree, 5,386 bytes of
    headroom); see below. The *size* gate is green

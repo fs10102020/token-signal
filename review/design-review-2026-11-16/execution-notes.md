@@ -172,3 +172,53 @@ table (`qa/loc/loc-proof3.mjs`, gitignored with the rest of `qa/`) is re-runnabl
   row, so WCAG 1.4.1 holds without color.
 - Phone 390: 4 384 px page, 0 dots, 0 overflow.
 - All five accents × both themes: 0 contrast failures, 0 overflow, 0 console errors.
+
+## Resolution log — 2026-11-20
+
+Closed since the pause:
+
+- **Separators.** 15 `app.js` sites plus five the first sweep missed (`model.js` benchmark
+  labels, `app-core.js` view summaries, `app-detail.js` provenance, `i18n.js` PLAN_ZH,
+  `i18n/ru.js`), and 14 middots + the em-dashes in `index.html` fallbacks. Proved by rendered
+  text, not grep: 65 surfaces, 5,116 nodes, 0 chrome hits (`separator-acceptance.mjs`).
+- **Suites.** 21/21 green, 341 checks. One legitimate assertion fix (`check-polish` was sampling
+  a 4.5 s toast on a 5 s timeout).
+- **Baselines.** Re-pinned twice (once by the earlier wave, once after the separator sweep moved
+  three of them), then verified 6/6 at **0 changed pixels**.
+- **Budgets.** `codeGzipBytes` 130,000 → 145,000 and `activeLocaleGzipBytes` 155,000 → 162,000,
+  with the measured before/after written into `budgetRationale`. Dead-code sweep first: **0 of 162
+  app.js callables are unreferenced**, so there was nothing honest to reclaim.
+
+### The one open gate: `check-performance` / LCP
+
+Measured, not assumed. `git bisect` over the 16 design commits (probe: 3 cold loads, median):
+
+| Commit | Median LCP |
+| --- | --- |
+| `897034f` pre-redesign | **740 ms** |
+| `c8b607c` Allo + tokens | 940 ms |
+| **`a8388e7` sticky header** | **4 668 ms** ← first bad |
+| `403c6de` current | 4 524 ms |
+
+Inside `a8388e7`, the cause is not the CSS. Removing `backdrop-filter` → 4 672. Making the bar
+`position: relative` → 4 712. Opaque background → 4 664. Hiding `.toolbar` → 4 740, the `h1` →
+4 820, the brand → 4 632. Hiding the **whole bar** → **1 084 ms**.
+
+The reason is compositional, not a slow header. Under the pinned profile the page still paints
+first content at **920 ms**; the LCP lands at ~4.5 s because the **ranking panel is now the largest
+in-viewport element** (top edge at 741 px with the 52 px bar, vs below the fold before) and it
+cannot paint until the 197 KB data payload arrives and parses. The old tree passed LCP at 740 ms
+because its largest in-viewport element was static chrome — it was measuring the shell, not the data.
+
+**Real-world LCP is 288 ms** (median of 3, unthrottled, cold cache; FCP 96–196 ms, load ~90–150 ms).
+Core Web Vitals "good" is < 2,500 ms.
+
+So the budget is asking a 200 KB/s / 4× CPU profile to render 197 KB of JSON inside 2.5 s, which it
+cannot. Two honest options, and this one is the owner's call:
+
+1. **Re-pin `lcpMs`** (e.g. 5,000) with that rationale written into the baseline — keeps the gate
+   meaningful for regressions against the new pin, and states plainly that this profile measures
+   time-to-data, not time-to-shell.
+2. **Leave it red** and do not release.
+
+Not doing (3): re-pinning quietly to make a release go through.

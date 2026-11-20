@@ -398,6 +398,33 @@ try{
     assert.equal(mutations,0,'a filter interaction must not rewrite html lang/dir');
   });
 
+  // 9b. Every per-field clear carries a translated sentence, never a raw key.
+  //     filters.clearField was referenced but defined in no dictionary, so the
+  //     button announced "Benchmark: filters.clearField".
+  await check('per-field clear names its field and its action in every locale',async p=>{
+    for(const locale of REQUIRED_LANGS){
+      await p.locator('#lang-mode').selectOption(locale);
+      await p.waitForFunction(code=>document.documentElement.lang===code,locale);
+      await p.locator('#benchmark-trigger').click();
+      await p.locator('#benchmark-popup .listbox-option').nth(3).click();
+      await p.waitForFunction(()=>!document.querySelector('#filter-form .listbox-clear')?.hidden);
+      const info=await p.evaluate(()=>{
+        const clear=document.querySelector('#filter-form .listbox-clear:not([hidden])');
+        const label=document.querySelector('label[for="benchmark"]');
+        return{aria:clear.getAttribute('aria-label'),field:label.textContent.trim()};
+      });
+      const action=messages[locale]['filters.clearField'];
+      assert.ok(action&&action.length,`${locale}: filters.clearField is missing`);
+      assert.equal(info.aria,`${info.field}: ${action}`,`${locale}: clear accessible name`);
+      // The action half must be a sentence, not a dotted key or an English copy.
+      assert.equal(/^[a-zA-Z]+\.[a-zA-Z]+$/.test(info.aria.split(': ').pop()),false,`${locale}: clear names a raw key: ${info.aria}`);
+      await p.locator('#benchmark-trigger').click();
+      await p.locator('#benchmark-popup .listbox-option').nth(2).click();
+    }
+    await p.locator('#lang-mode').selectOption('en');
+    await p.waitForFunction(()=>document.documentElement.lang==='en');
+  });
+
   // 10. Per-locale lazy loading: the English first paint must not download a
   //     locale chunk, a switch must fetch exactly the chunk it needs, and a
   //     chunk that cannot be fetched must fall back to English with the page

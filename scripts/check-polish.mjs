@@ -191,6 +191,31 @@ try{
       if(width>=1440)assert.ok(Math.max(...layout.items.map(i=>i.mid))-Math.min(...layout.items.map(i=>i.mid))<=2,JSON.stringify({width,layout}));
     }
   });
+  await check('Footer appearance values render unclipped in every locale',async p=>{
+    // .listbox-value ellipsises, so a trigger sized one font-metric short of its
+    // longest option silently eats the final glyph ("System" lost its "m").
+    // Both widths, every locale, every option — the value must fit its box.
+    const LOCALES=['en','zh-CN','ja','ar','ur','hi','bn','ru','es','pt-BR','id','de'];
+    for(const width of [1440,390]){
+      await p.setViewportSize({width,height:1000});
+      for(const locale of LOCALES){
+        await p.locator('#lang-mode').selectOption(locale);
+        await p.waitForFunction(code=>document.documentElement.lang===code,locale);
+        const clipped=await p.evaluate(()=>{
+          const out=[];
+          for(const sel of ['#theme-mode','#theme-accent','#lang-mode']){
+            const wrap=document.querySelector(sel).closest('.listbox');
+            const v=wrap.querySelector('.listbox-value');
+            if(v.scrollWidth>v.clientWidth+1)out.push({sel,text:v.textContent,need:v.scrollWidth,got:v.clientWidth});
+          }
+          return out;
+        });
+        assert.deepEqual(clipped,[],`${locale}@${width}: appearance values clip ${JSON.stringify(clipped)}`);
+      }
+      await p.locator('#lang-mode').selectOption('en');
+      await p.waitForFunction(()=>document.documentElement.lang==='en');
+    }
+  });
   await check('Empty and unscored-only selections report a missing best score explicitly',async p=>{
     await p.locator('#search').fill('no-such-offer-xyz');
     await expect(p.locator('#page-label')).toContainText('0 matching options');

@@ -254,6 +254,21 @@ await p.locator('#sort').selectOption('monthly');assert.equal(await builtinPress
 await p.keyboard.press('Escape');
 await p.locator('#sort').selectOption('value');ok('Current-offers view tracks every control it would reset');
 {
+  // Configuration is one of the filters the view resets: with
+  // ?configuration=all the All view is not the default view and must not
+  // claim to be pressed.
+  await p.goto(base+'?v=1&configuration=all');await p.waitForSelector('.bar-row');
+  await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label')?.textContent||''));
+  assert.equal(await p.locator('#configuration').inputValue(),'all','the all-configurations view is active');
+  assert.equal(await builtinPressed('all'),'false','Current offers is not pressed under configuration=all');
+  await p.keyboard.press('Escape');
+  await p.goto(base);await p.waitForSelector('.bar-row');
+  await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label')?.textContent||''));
+  assert.equal(await builtinPressed('all'),'true','Current offers is pressed on the default view');
+  await p.keyboard.press('Escape');
+  ok('Current offers never reports pressed outside its own configuration');
+}
+{
   // Arena boards have no high-score threshold; the view must not mint an
   // invalid "null" score floor, and threshold boards must keep applying it.
   await p.goto(base+'?benchmark=board-code-arena');await p.waitForSelector('.bar-row');

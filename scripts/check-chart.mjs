@@ -67,9 +67,9 @@ try{
   await p.locator('#chart-selection-detail').click();await expect(p.locator('#modal')).toBeVisible();
   await p.keyboard.press('Escape');await expect(p.locator('#chart-selection-detail')).toBeFocused();ok('Details return focus to the fixed panel action');
   await p.locator('#clear-chart-focus').click();await expect(p.locator('#chart-selection')).toContainText('Click a point for its numbers');
-  await expect(p.locator('#chart-labels')).toBeFocused();ok('Clear selection restores a stable focus target');
+  await expect(p.locator('#chart-labels-trigger')).toBeFocused();ok('Clear selection restores a stable focus target');
   await tapTopmostPoint(p);await p.locator('#chart-selection-detail').focus();
-  await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
+  await p.keyboard.press('Escape');await expect(p.locator('#chart-labels-trigger')).toBeFocused();
   await expect(p.locator('#chart-selection')).toContainText('Click a point for its numbers');
   ok('Escape from panel clears selection without losing keyboard focus');
   const focused=()=>p.locator('.point:focus').getAttribute('data-point');
@@ -272,6 +272,24 @@ try{
     await p.mouse.move(box.x+box.width*.55,box.y+box.height*.5);
     await p.waitForTimeout(120);
     assert.equal(await p.evaluate(()=>document.querySelectorAll('#scatter .point[data-b]').length),0,'a selected point disables the spotlight');
+    await p.keyboard.press('Escape');
+    // Selecting *while* a ramp is painted must clear it immediately: off()
+    // only gates the next frame, so a commit without a reset left the buckets
+    // and the ring frozen at the pre-click cursor.
+    await p.mouse.move(box.x+box.width*.55,box.y+box.height*.5);
+    await p.waitForTimeout(150);
+    assert.ok(await p.evaluate(()=>document.querySelectorAll('#scatter .point[data-b]').length)>0,'the ramp is painted before the click');
+    const nearBox=await p.evaluate(()=>{const el=document.querySelector('#scatter .point.p-near');if(!el)return null;const b=el.getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}});
+    assert.ok(nearBox,'a nearest point is ringed before the click');
+    await p.mouse.click(nearBox.x,nearBox.y);
+    await p.waitForTimeout(150);
+    const committed=await p.evaluate(()=>({lit:document.querySelectorAll('#scatter .point[data-b]').length,near:document.querySelectorAll('#scatter .point.p-near').length,selected:!!document.querySelector('#scatter .point-selected')}));
+    assert.equal(committed.selected,true,'the click selected a point');
+    assert.equal(committed.lit,0,`committing a selection clears the ramp: ${JSON.stringify(committed)}`);
+    assert.equal(committed.near,0,`committing a selection clears the ring: ${JSON.stringify(committed)}`);
+    await p.mouse.move(5,5);
+    await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(()=>document.querySelectorAll('#scatter .point[data-b],#scatter .point.p-near').length),0,'moving away leaves nothing dimmed while selected');
     await p.keyboard.press('Escape');
     ok('Progressive spotlight ramps five buckets, rings the nearest point, clears on leave and yields to focus and selection');
   }

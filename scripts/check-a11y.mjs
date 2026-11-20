@@ -240,7 +240,49 @@ try{
     assert.equal(await p.evaluate(()=>document.activeElement?.id),'stats-handle');
   });
 
-  // 9. Rendered token contrast for both themes and all accents, plus focus rings.
+  // 9. No programmatic focus may land on the inert native select carrier: a
+  //    listbox replaces each <select> with a visible trigger, and the carrier
+  //    stays in the DOM at opacity 0 / clip-path inset(50%). This walks the
+  //    paths that used to focus it by id.
+  await check('focus lands on the visible listbox trigger, never the clipped native select',async p=>{
+    const focused=()=>p.evaluate(()=>{
+      const el=document.activeElement;if(!el)return {none:true};
+      const cs=getComputedStyle(el);
+      return{id:el.id,opacity:cs.opacity,clip:cs.clipPath,visible:el.getClientRects().length>0,
+        native:el.matches('select.listbox-native')||!!el.closest('.listbox-native')};
+    });
+    const assertVisible=async(label)=>{
+      const f=await focused();
+      assert.equal(f.native??false,false,`${label}: focus must not land on the native carrier ${JSON.stringify(f)}`);
+      assert.notEqual(f.opacity,'0',`${label}: focus target must not be transparent ${JSON.stringify(f)}`);
+      assert.notEqual(f.clip,'inset(50%)',`${label}: focus target must not be clipped ${JSON.stringify(f)}`);
+      assert.equal(f.visible,true,`${label}: focus target must have a box ${JSON.stringify(f)}`);
+      return f;
+    };
+    // a) the chart panel's Clear button
+    await p.locator('.point').first().focus();
+    await p.keyboard.press(' ');
+    await p.locator('#clear-chart-focus').click();
+    assert.equal((await assertVisible('chart Clear')).id,'chart-labels-trigger','chart Clear returns to the labels trigger');
+    // b) Escape while focus sits inside the selection panel
+    await p.locator('.point').first().focus();
+    await p.keyboard.press(' ');
+    await p.locator('#chart-selection .button').first().focus();
+    await p.keyboard.press('Escape');
+    assert.equal((await assertVisible('chart Escape')).id,'chart-labels-trigger','Escape returns to the labels trigger');
+    // c) a label[for] on a listboxed field forwards to the trigger
+    await p.evaluate(()=>document.querySelector('label[for="benchmark"]').click());
+    assert.equal((await assertVisible('label[for=benchmark]')).id,'benchmark-trigger','the field label focuses the visible trigger');
+    // d) the comparison-removal fallback. Remove the last chip: with the tray
+    //    empty and no checkbox focus left, focus must land on a visible target
+    //    rather than the clipped #sort carrier.
+    await p.locator('.compare-checkbox').nth(0).check();
+    await p.locator('.compare-chip button').first().focus();
+    await p.keyboard.press('Enter');
+    await assertVisible('comparison removal');
+  });
+
+  // 10. Rendered token contrast for both themes and all accents, plus focus rings.
   await check('contrast: text, fills and boundaries hold in both themes and all five accents',async p=>{
     for(const theme of ['dark','light'])for(const accent of ['blue','lime','teal','violet','amber']){
       await p.locator('#theme-mode').selectOption(theme);

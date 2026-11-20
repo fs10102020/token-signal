@@ -1577,7 +1577,16 @@ function refreshListbox(sel){
   trigger.dataset.value=sel.value;
   for(const row of listboxRows(popup))row.setAttribute('aria-selected',String(row.dataset.value===sel.value));
   const clear=trigger.parentElement.querySelector('.listbox-clear');
-  if(clear)clear.hidden=!(sel.name in defaults)||String(sel.value)===String(defaults[sel.name]);
+  if(clear){
+    clear.hidden=!(sel.name in defaults)||String(sel.value)===String(defaults[sel.name]);
+    // The clear's name is composed from the field label and the dictionary, so
+    // it is rewritten here rather than baked once at build time: a locale
+    // switch re-renders through refreshListboxes() and must not leave the
+    // previous language (or a raw key) on the button.
+    const label=labelFor(sel);
+    const name=`${label?label.textContent.trim():sel.name}: ${t('filters.clearField')}`;
+    if(clear.getAttribute('aria-label')!==name)clear.setAttribute('aria-label',name);
+  }
 }
 function refreshListboxes(){for(const sel of $$('select.listbox-native'))refreshListbox(sel);}
 function positionListbox(popup,trigger){

@@ -122,6 +122,23 @@ test('phone card labels resolve from data-card-label, never CSS literals', () =>
   assert.ok(!/html\[lang="zh-CN"\][^\n]*td:nth-child\([4-7]\):before/.test(css), 'no per-locale phone label overrides remain');
 });
 
+test('no runtime code upper-cases a user-visible label', () => {
+  // plan-v2 §9 bans all-caps labels, and the CSS-only audit cannot see a
+  // transform performed in JS. Every visible name is the dictionary's own
+  // sentence-case value; emphasis comes from weight and colour.
+  for (const file of ['app.js', 'app-core.js', 'app-detail.js', 'model.js', 'views.js', 'providers.js', 'chart.js']) {
+    const src = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const hits = [...src.matchAll(/\.toUpperCase\(\)/g)].map(m => m.index);
+    assert.deepEqual(hits, [], `${file} still upper-cases a runtime label`);
+  }
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  // The static thead and card-label fallbacks render before hydration, so they
+  // are sentence case too — a stale caps literal would survive the first paint.
+  for (const literal of ['MODEL / SUBSCRIPTION', 'CONFIDENCE<', 'MONTHLY FEE', 'COST $/1M', 'TOKENS / MONTH']) {
+    assert.equal(html.includes(literal), false, `index.html carries a caps fallback: ${literal}`);
+  }
+});
+
 test('first-paint shell copy is dictionary-backed, including the active-filter group name', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const tag = id => {

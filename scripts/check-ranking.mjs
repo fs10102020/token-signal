@@ -217,6 +217,32 @@ try{
   }
   ok('Grade rides colour and weight, the legend is three coloured words and no dot survives');
 
+  // Pagination is a programmatic scroll on phones. Under reduced motion it must
+  // jump: `behavior:'smooth'` ignores both prefers-reduced-motion and the
+  // stylesheet's scroll-behavior:auto, which is why scrollMode() decides in JS.
+  {
+    for(const reduce of [true,false]){
+      const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+      const rp=await ctx.newPage();
+      rp.on('pageerror',e=>errors.push(e.message));
+      const cdp=await ctx.newCDPSession(rp);
+      await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});
+      await rp.goto(base);await slowExpect(rp.locator('.bar-row')).toHaveCount(5);
+      await rp.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label')?.textContent||''));
+      assert.equal(await rp.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),reduce,`emulated reduced-motion=${reduce}`);
+      await rp.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await rp.waitForTimeout(200);
+      await rp.locator('#next').click();
+      const samples=[];
+      for(let i=0;i<5;i++){await rp.waitForTimeout(40);samples.push(await rp.evaluate(()=>Math.round(scrollY)));}
+      const frames=new Set(samples).size;
+      if(reduce)assert.equal(frames,1,`reduced motion must jump, not animate: ${JSON.stringify(samples)}`);
+      else assert.ok(frames>1,`without the preference the scroll still animates: ${JSON.stringify(samples)}`);
+      await ctx.close();
+    }
+    ok('Pagination scroll honours prefers-reduced-motion');
+  }
+
   assert.deepEqual(errors,[]);ok('No page errors or failed first-party requests');
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,errors},null,2));
   console.log(JSON.stringify({checks:checks.length,errors}));

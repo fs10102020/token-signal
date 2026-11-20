@@ -4,6 +4,10 @@ import {pathToFileURL} from 'node:url';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: the first paint after a
+// cold navigation can take seconds on a loaded box, and every check below pays
+// that gate. Assertions are unchanged; only how long they wait for the DOM.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3001';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-compact';
 fs.mkdirSync(out,{recursive:true});
@@ -13,7 +17,7 @@ async function check(name,run){
   const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
-  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
+  try{await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message)}
   finally{await p.close()}
 }

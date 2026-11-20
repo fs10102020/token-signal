@@ -88,9 +88,9 @@ try{
   assert.equal(await p.locator('#unmatched-list button').count(),0,'the list stays empty until the fold opens');
   await p.locator('#unmatched-summary').click();
   await expect(p.locator('#unmatched-list button')).toHaveCount(expectedDefault);
-  const firstNames=await p.locator('#unmatched-list button').evaluateAll(els=>els.map(el=>el.textContent.trim()));
+  const firstNames=await p.locator('#unmatched-list button').evaluateAll(els=>els.map(el=>el.querySelector('span')?.textContent.trim()??el.textContent.trim()));
   const expectedNames=selectRows(all,defaults).rows.filter(p=>!(scoreOf(p,defaults)!=null&&costOf(p,defaults)>0)).map(p=>p.display);
-  assert.deepEqual(firstNames.map(t=>t.split(' · ')[0]),expectedNames);
+  assert.deepEqual(firstNames,expectedNames);
   await p.locator('#unmatched-list button').first().click();
   await expect(p.locator('#modal')).toBeVisible();
   const opened=await p.locator('#modal-content h2').textContent();

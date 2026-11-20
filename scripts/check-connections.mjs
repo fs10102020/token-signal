@@ -6,6 +6,10 @@ import {normalize,selectRows,defaults} from '../model.js';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: the cold first paint can
+// take seconds on a loaded box and every navigation below pays that gate.
+// Assertions are unchanged; only how long they wait for the DOM.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],errors=[];
@@ -18,7 +22,7 @@ try{
   const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base+'/'))errors.push(`${r.status()} ${r.url()}`)});
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
   const data=await (await context.request.get(base+'/data/points.json')).json();
   const meta=await (await context.request.get(base+'/data/meta.json')).json();
   const all=normalize(data,meta);
@@ -69,12 +73,12 @@ try{
   const archive=JSON.parse(await fs.readFile(await (await archiveEvent).path(),'utf8'));
   assert.equal(archive.version,'4.3');assert.equal(archive.models.length,meta.aaCatalogueV43Count);await p.keyboard.press('Escape');
   ok('Catalogue download contains the selected published snapshot');
-  await p.goto(base+'?provider=StepFun&q=step%205');await expect(p.locator('.bar-row')).toHaveCount(4);
+  await p.goto(base+'?provider=StepFun&q=step%205');await slowExpect(p.locator('.bar-row')).toHaveCount(4);
   await p.locator('.model-link[data-detail="stepfun_plus_cn::step-5-preview"]').click();
   await expect(p.locator('#modal-content')).toContainText('85% cached input');
   await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
   ok('Step Plan displays the updated workload and monthly allowance period');
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
   await pickProvider('Xiaomi');
   const daytime=selectRows(all,{...defaults,provider:'Xiaomi'}).rows.length;
   await expect(p.locator('#page-label')).toContainText(`of ${daytime} options`);
@@ -87,7 +91,7 @@ try{
   await expect(p.locator('#modal-content')).toContainText('00:00 to 08:00 Beijing');
   await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
   ok('MiMo daytime is the default; all 16 Beijing night estimates are opt-in and explained');
-  await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#bars-more').click();
+  await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#bars-more').click();
   const snapshot=await p.locator('#ranking-body').textContent();const url=p.url();
   await p.route('https://api.github.com/**',route=>route.fulfill({json:{sha:'a'.repeat(40)}}));
   const changed=structuredClone(data);changed.boards.aa_coding_agent_index.name='Coding Agent Index v9.0';

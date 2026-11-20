@@ -144,7 +144,10 @@ try{
     assert.equal(await p.locator('.usage-head>label').textContent(),'额度使用比例');
     assert.deepEqual(await p.locator('#filter-form legend.filter-group-head').allTextContents(),['预算','模型','分数']);
     assert.ok(hasCJK(await p.locator('.site-footer').textContent()),'footer zh');
-    assert.ok(hasCJK(await p.locator('.checks').textContent()),'filter checks zh');
+    // Two filter groups carry `.checks` now (Models and More); each must be zh.
+    const checkGroups=await p.locator('.checks').allTextContents();
+    assert.ok(checkGroups.length>=2,`expected the split filter groups, got ${checkGroups.length}`);
+    for(const group of checkGroups)assert.ok(hasCJK(group),'filter checks zh');
     assert.ok(hasCJK(await p.locator('#sort').locator('option').first().textContent()),'sort options zh');
     assert.ok(hasCJK(await p.locator('#benchmark option').first().textContent()),'benchmark options zh');
     // Token counts use the upstream yi/wan units; CN plan names stay native.

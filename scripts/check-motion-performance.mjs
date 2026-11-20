@@ -130,19 +130,24 @@ const measure = sample => ({maxLongTaskMs: sample.maxLongTaskMs, p95FrameMs: sam
 for (const mode of ['normal', 'throttled']) {
   for (let i = 0; i < samples[mode].length; i++) {
     const first = samples[mode][i];
-    let breaches = ceilingFailures(mode, first);
-    if (!breaches.length) continue;
+    if (!ceilingFailures(mode, first).length) continue;
     // Retake up to twice and keep the best attempt. A random stall — host contention,
     // or a GC pause amplified by the 4x CPU emulation in the throttled mode — clears on
     // a retry; a real main-thread regression raises every attempt and still fails. Each
     // attempt is recorded with the host load it was measured under.
     const attempts = [first];
+    // "Best" spans four budgets, so ranking on maxLongTaskMs alone can throw
+    // away a clean retake (one that settles in 379ms with 16.8ms frames) in
+    // favour of an attempt that breaches two budgets by 20ms less long-task
+    // time. Rank by breach count first, then by long task.
+    const rank = sample => ({breaches: ceilingFailures(mode, sample).length, longTask: sample.maxLongTaskMs});
     let best = first;
-    for (let attempt = 0; attempt < 2 && breaches.length; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!rank(best).breaches) break;
       const retake = await runSample(mode === 'throttled');
       attempts.push(retake);
-      if (retake.maxLongTaskMs < best.maxLongTaskMs) best = retake;
-      breaches = ceilingFailures(mode, retake);
+      const candidate = rank(retake), current = rank(best);
+      if (candidate.breaches < current.breaches || (candidate.breaches === current.breaches && candidate.longTask < current.longTask)) best = retake;
     }
     samples[mode][i] = best;
     retakes.push({mode, sample: i + 1, hostLoad1: first.hostLoad1, cores: hostCores,

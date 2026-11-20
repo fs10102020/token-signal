@@ -60,6 +60,14 @@ try{
       .sort((a,b)=>metric(b)-metric(a)||a.price_usd-b.price_usd||a.id.localeCompare(b.id));
   };
   const titles=async()=>(await p.locator('.bar-row').evaluateAll(els=>els.map(el=>el.title)));
+  // The bar title names the offer as "display" + a separator + "plan". The
+  // separator is copy, not data: the merged tree renders `display: plan` after
+  // years of `display · plan`. Split on whichever one is there and assert the
+  // two fields, so this ranking check survives the punctuation but not a wrong row.
+  const parseTitle=t=>{
+    const display=all.map(p=>p.display).filter(d=>t.startsWith(d)).sort((a,b)=>b.length-a.length)[0];
+    return display?{display,plan:t.slice(display.length).replace(/^[\s·:–—-]+/,'')}:{display:t,plan:null};
+  };
   await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);
 
   // 2. The chip row is deleted, the state is not. An undivided panel is the
@@ -77,8 +85,11 @@ try{
     const expected=expectedRows({...defaults,feeBand:band});
     await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,expected.length));
     const shown=await titles();
-    assert.deepEqual(shown,expected.slice(0,5).map(x=>`${x.display} · ${x.plan}`),`${band} bars follow the band-filtered ranking`);
-    assert.ok(!shown.some(t=>{const fee=Number((all.find(x=>`${x.display} · ${x.plan}`===t)||{}).price_usd);return !inFeeBand(fee,band)}),`${band} never shows a fee outside the band`);
+    assert.deepEqual(shown.map(parseTitle),expected.slice(0,5).map(x=>({display:x.display,plan:x.plan})),`${band} bars follow the band-filtered ranking`);
+    // The same model appears once per plan, so the fee must be looked up on the
+    // exact rendered label (the title carries the raw plan name), never on the
+    // display alone; every row matching that label must sit inside the band.
+    assert.ok(!shown.some(t=>{const {display,plan}=parseTitle(t);const hits=all.filter(x=>x.display===display&&x.plan===plan);return !hits.length||hits.some(x=>!inFeeBand(Number(x.price_usd),band))}),`${band} never shows a fee outside the band`);
     assert.match(await p.locator('#bar-note').textContent(),band==='0-30'?/\$0–\$30/:new RegExp(`>\\$${band.split('-')[0]}`),`${band} is named in the band note`);
     // The band is shareable, and the active-filter chip is what names it. The
     // strip is a phone-width surface (it has always been display:none above
@@ -100,7 +111,7 @@ try{
   await p.locator('#active-filters [data-clear-filter="feeBand"]').click();
   const restored=expectedRows({...defaults,feeBand:'all'});
   await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,restored.length));
-  assert.deepEqual(await titles(),restored.slice(0,5).map(x=>`${x.display} · ${x.plan}`));
+  assert.deepEqual((await titles()).map(parseTitle),restored.slice(0,5).map(x=>({display:x.display,plan:x.plan})));
   assert.equal(await p.locator('#active-filters [data-clear-filter="feeBand"]').count(),0,'the chip clears with the band');
   assert.equal(new URL(p.url()).searchParams.has('feeBand'),false,'clearing writes the default back out of the URL');
   // The rail's one Clear resets the band too, because the band is filter state.
@@ -120,7 +131,7 @@ try{
   await slowExpect(p.locator('.bar-row')).toHaveCount(Math.min(5,expectedRows({...defaults,feeBand:'0-30'}).length));
   await p.locator('[data-bars="allowance"]').click();
   assert.match(p.url(),/feeBand=0-30/,'the band survives a measure switch');
-  assert.deepEqual(await titles(),expectedRows({...defaults,feeBand:'0-30',bars:'allowance'}).slice(0,5).map(x=>`${x.display} · ${x.plan}`));
+  assert.deepEqual((await titles()).map(parseTitle),expectedRows({...defaults,feeBand:'0-30',bars:'allowance'}).slice(0,5).map(x=>({display:x.display,plan:x.plan})));
   ok('Shared links and the allowance measure both keep the active band');
 
   // 6. The usage control and the bar list read as one column: they share the

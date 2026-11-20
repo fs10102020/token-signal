@@ -107,7 +107,7 @@ test('viewSummaryOf survives partial and nullish imported filters',()=>{
   assert.equal(viewSummaryOf({priceMax:'50'}),'≤$50');
   assert.equal(viewSummaryOf({scoreMin:null,scoreMax:undefined,provider:null,confidence:null,scenario:undefined,usage:null,unscored:undefined,q:null}),'Default filters');
   assert.equal(viewSummaryOf({unscored:false}),'scored only');
-  assert.equal(viewSummaryOf({q:'Step',priceMax:'50',frontier:true,confidence:'high',usage:40}),'“Step” · ≤$50 · frontier · high confidence · 40% usage');
+  assert.equal(viewSummaryOf({q:'Step',priceMax:'50',frontier:true,confidence:'high',usage:40}),'“Step”, ≤$50, frontier, high confidence, 40% usage');
   assert.equal(viewSummaryOf({scenario:'peak'}),'Peak scenario');
   assert.equal(scenarioLabelOf('peak'),'Peak');
   assert.equal(scenarioLabelOf('raw-id'),'raw-id');

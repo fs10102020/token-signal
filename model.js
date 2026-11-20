@@ -71,6 +71,13 @@ export const feeBandLabel = band => {const spec=FEE_BANDS.find(b=>b.id===band);c
 // Localize known levels, but fall back to the raw value so an imported view
 // carrying junk never renders the i18n key.
 export const confidenceLevelLabel = level => {const raw=String(level ?? '');const key='confidence.level.'+raw;const value=t(key);return value===key?raw:value;};
+// A benchmark name is UI chrome, but three of them are authored in the reviewed
+// meta layer as "Code Arena · WebDev Overall" style pairs — a conjunctive
+// middot the copy sweep removed from every dictionary. The meta value is still
+// the best name available, so read it through a display-time rewrite rather
+// than editing data/ (payload strings belong upstream). A middot separating two
+// title-cased names is a comma: the same relationship, no decorative glyph.
+export const uiLabel = value => typeof value==='string' ? value.replace(/\s*·\s*/g, ', ').replace(/\s*—\s*/g, ', ') : value;
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 // Thresholds in BOARD_BENCHMARKS/BENCHMARKS are the "High score" quick-view
 // presets (a UI default for scoreMin), not data claims: they carry no source
@@ -79,10 +86,10 @@ export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
   'board-terminal-bench-4':   {board:'terminal_bench_4',      field:'tb4',         kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0',                    short:'TB 4.0',      version:'4.0', threshold:30,   source:'https://www.tbench.ai/leaderboard'},
   'board-terminal-bench-4-aa':{board:'aa_terminal_bench_4',   field:'tb4aa',       kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0 (AA)',               short:'TB 4.0 (AA)', version:'4.0', threshold:30,   source:'https://artificialanalysis.ai/leaderboards/models'},
-  'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena · WebDev Overall',           short:'Code Arena',  version:'',    threshold:null, source:'https://arena.ai/leaderboard/code'},
-  'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena · Overall',                 short:'Agent Arena', version:'',    threshold:null, source:'https://arena.ai/leaderboard/agent'},
+  'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena, WebDev Overall',            short:'Code Arena',  version:'',    threshold:null, source:'https://arena.ai/leaderboard/code'},
+  'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena, Overall',                  short:'Agent Arena', version:'',    threshold:null, source:'https://arena.ai/leaderboard/agent'},
   'board-aa-coding-agent':    {board:'aa_coding_agent_index', field:'aaCodingIdx', kind:'coding',       metric:'Coding Agent Index',   label:'AA Coding Agent Index v1.5 (upstream)', short:'Coding v1.5', version:'1.5', threshold:50,   source:'https://artificialanalysis.ai/agents/coding-agents'},
-  'board-open-design-arena':  {board:'open_design_arena',     field:'openDesign',  kind:'arena',        metric:'Average task score',   label:'OpenDesign Arena · Quality',            short:'OpenDesign',  version:'',    threshold:null, source:'https://open-design.ai/zh/llm-arena-for-design/'},
+  'board-open-design-arena':  {board:'open_design_arena',     field:'openDesign',  kind:'arena',        metric:'Average task score',   label:'OpenDesign Arena, Quality',             short:'OpenDesign',  version:'',    threshold:null, source:'https://open-design.ai/zh/llm-arena-for-design/'},
   'board-deepswe-1-1':        {board:'deepswe_1_1',           field:'deepswe',     kind:'agentic',      metric:'Pass@1 %',             label:'DeepSWE v1.1',                          short:'DeepSWE',     version:'1.1', threshold:40,   source:'https://deepswe.datacurve.ai/'},
 };
 export const BENCHMARK_ORDER = [
@@ -115,7 +122,7 @@ export function benchmarkInfo(meta,b){
   return {
     id: key,
     key,
-    label:m.label||def.label||'Benchmark',
+    label: uiLabel(m.label)||def.label||'Benchmark',
     date:m.date||def.date||'',
     kind:m.kind||def.kind||'intelligence',
     version:m.version||def.version||'',
@@ -515,7 +522,7 @@ export function queryFor(s){
 export function providerList(s){return s.provider==='all'?[]:String(s.provider).split(',').filter(Boolean);}
 export function benchmarkLabel(s,meta){
   const b=normalizeBenchmark(s.benchmark);
-  if(meta?.benchmarks?.[b]?.label)return meta.benchmarks[b].label;
+  if(meta?.benchmarks?.[b]?.label)return uiLabel(meta.benchmarks[b].label);
   return benchmarkInfo(meta,b).label;
 }
 // OWASP CSV formula-injection guard: a cell whose first character can start a

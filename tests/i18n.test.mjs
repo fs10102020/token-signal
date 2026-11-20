@@ -306,7 +306,7 @@ test('display numbers follow the decimal-comma locales and keep en-US byte-ident
 test('planZh maps the structural English plan suffixes to Chinese and keeps native names', () => {
   assert.equal(planZh('ChatGPT Plus'), 'ChatGPT Plus');
   assert.equal(planZh('Claude Max 20x (9/14+)'), 'Claude Max 20x（9/14 起）');
-  assert.equal(planZh('MiniMax M Plan Go (CN Annual)'), 'MiniMax M Plan Go（中国·年付）');
+  assert.equal(planZh('MiniMax M Plan Go (CN Annual)'), 'MiniMax M Plan Go（中国，年付）');
   assert.equal(planZh('MiniMax M Plan Go (CN)'), 'MiniMax M Plan Go（中国）');
   assert.equal(planZh('MiniMax Token Plan Max (Global)'), 'MiniMax Token Plan Max（全球）');
   assert.equal(planZh('Cursor Pro (Standard)'), 'Cursor Pro（标准）');

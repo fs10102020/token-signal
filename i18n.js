@@ -124,7 +124,7 @@ export function tCount(key, count, vars) {
 const PLAN_ZH = [
   [' (Composer Fast)', '（Composer 快速）'],
   [' (Other Models)', '（其他模型）'],
-  [' (CN Annual)', '（中国·年付）'],
+  [' (CN Annual)', '（中国，年付）'],
   [' (Standard)', '（标准）'],
   [' (Fast)', '（快速）'],
   [' (CN)', '（中国）'],

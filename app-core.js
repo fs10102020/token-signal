@@ -101,7 +101,9 @@ export function viewSummaryOf(raw){
   if(f.scoreMin!=='')parts.push(t('views.summaryScoreMin',{value:f.scoreMin}));if(f.scoreMax!=='')parts.push(t('views.summaryScoreMax',{value:f.scoreMax}));
   if(f.feeBand&&f.feeBand!=='all')parts.push(t('views.summaryFee',{band:feeBandLabel(f.feeBand)}));
   if(f.provider!=='all')parts.push(String(f.provider));if(f.frontier)parts.push(t('views.summaryFrontier'));if(f.intro)parts.push(t('views.summaryIntro'));if(f.special)parts.push(t('views.summarySpecial'));if(f.unique)parts.push(t('views.summaryUnique'));if(!f.unscored)parts.push(t('views.summaryScored'));if(f.confidence!=='all')parts.push(t('views.summaryConfidence',{level:confidenceLevelLabel(f.confidence)}));if(f.scenario&&f.scenario!=='midpoint')parts.push(t('views.summaryScenario',{scenario:scenarioLabelOf(f.scenario)}));if(Number(f.usage)!==100)parts.push(t('views.summaryUsage',{usage:f.usage}));
-  return parts.join(' · ')||t('views.default');
+  // A saved view's filter list is UI chrome, so it reads as a sentence: the
+  // parts are separated by a comma rather than a decorative middot.
+  return parts.join(', ')||t('views.default');
 }
 
 // The slide's easing, solved exactly so the dock/undock clip keyframes follow

@@ -1,12 +1,16 @@
 // Detail-dialog note composition. Pure string building: the caller passes the
 // pricing point and the committed meta, so this module has no page state.
 import { t } from './i18n.js';
-import { pricingAuditFor, usdLabel, workloadBasis, isFutureActive } from './model.js';
+import { pricingAuditFor, usdLabel, workloadBasis, isFutureActive, uiLabel } from './model.js';
 import { scenarioLabelOf } from './app-core.js';
 
 export function detailNotes(p, meta){
   const notes=[workloadBasis(p)],audit=pricingAuditFor(meta);
-  if(p.data_date)notes.push(t('note.evidence',{date:p.data_date,kind:p.data_date_kind||t('note.kindDefault'),from:p.data_date_from?t('note.evidenceFrom',{source:p.data_date_from}):''}));
+  // The adopted payload writes data_date_from as "Plan · model" — a conjunctive
+  // middot that would paint inside this sentence. It is data, so rewrite it at
+  // the display boundary instead of editing data/.
+  const from=uiLabel(p.data_date_from||'');
+  if(p.data_date)notes.push(t('note.evidence',{date:p.data_date,kind:p.data_date_kind||t('note.kindDefault'),from:from?t('note.evidenceFrom',{source:from}):''}));
   if(p.plan_en)notes.push(t('note.chinaPair'));
   if(p.offer?.billingCycle==='annual')notes.push(t('note.annualPrepay',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)}));
   if(p.billing==='metered')return [...notes,t('note.meteredBlend')];

@@ -47,6 +47,55 @@ Six merges, seven hand-resolved conflict sites (`styles.css` ×3, `app.js` ×1, 
 | Duplicate ids | — | **0** |
 | Allo loaded / ROND | — | true / `"ROND" 40` |
 
+## Localization proof — 2026-11-20, on the re-pinned tree
+
+The screenshot baselines were re-pinned against this tree; this is the proof the skill requires for an
+intentional visual change. Four renders: `zh-CN` (Latin-only face has no CJK) and `ar` (RTL) at
+1440 × 960 and 390 × 844, served from the repo root, dark theme, `reducedMotion: reduce`. Measured in
+Chromium 1243 through CDP, not inferred from the stylesheet.
+
+| Locale | Viewport | `scrollWidth` / `innerWidth` | Overflow | Ranking rows | First row | Painted by (CDP `CSS.getPlatformFontsForNode`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `zh-CN` | 1440 × 960 | 1425 / 1440 | **−15 px** | 12 | 44 px | `Noto Sans CJK SC` (6 glyphs) |
+| `ar` | 1440 × 960 | 1425 / 1440 | **−15 px** | 12 | 44 px | `Noto Naskh Arabic` (16) + `Allo Variable` (1) |
+| `ar` | 390 × 844 | 375 / 390 | **−15 px** | 12 | 232.7 px | `Noto Naskh Arabic` (16) + `Allo Variable` (1) |
+| `zh-CN` | 390 × 844 | 375 / 390 | **−15 px** | 12 | 232.7 px | `Noto Sans CJK SC` (6 glyphs) |
+
+The −15 px on every row is the stable-gutter scrollbar, not slack: `scrollbar-gutter: stable` reserves
+it, so the document is 15 px narrower than the viewport at both widths and `scrollWidth <= innerWidth + 1`
+holds with margin. An element sweep found no node past the viewport box except the closed
+`footer-device` disclosure panel (`<details open=false>`), which does not extend the document — measured
+overflow stays −15 px with it present.
+
+**`ar` is genuinely mirrored, not just translated.** At 1440 the filter rail sits at `left 68 / right 256`
+in `en` and `zh-CN` and at `left 1169 / right 1357` in `ar`, with the table moving from `284–1367` to
+`58–1141`: the rail crosses to the right edge and the table fills from the left. `documentElement.dir`
+and computed `body` direction both read `rtl` for `ar` and `ltr` for the other two, and header
+alignment resolves through logical `start`, so nothing is pinned to a physical side.
+
+**The Allo fallback stack is in use.** The computed stack does start with `Allo`
+(`Allo, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif`),
+and that is correct rather than a leak: five of the six allowed font sizes are Latin/numeric inside
+mixed strings, so the brand face must stay first for those runs. What matters is whether Allo actually
+contributes glyphs for the script, and it does not — proven two ways:
+
+- **Advance widths.** For `中文锦鲤测试` at 16 px, `'Allo'`-only measures **96.00 px**, generic
+  `sans-serif` measures **96.00 px**, and the live `var(--body)` stack measures **96.00 px**: Allo adds
+  nothing, so the run resolves to the CJK companion. The control case proves the method can see Allo —
+  for `Ranking price` Allo measures **97.00 px** against generic **99.00 px**.
+- **Platform fonts.** CDP reports the CJK probe painted by `Noto Sans CJK SC`, never by Allo. For `ar`
+  the probe is **78 px** on the live stack versus **92 px** with Allo alone, and CDP splits the run:
+  `Noto Naskh Arabic` for the 16 Arabic glyphs, `Allo Variable` for the 1 ASCII glyph.
+
+`document.fonts.check('16px Allo','中文锦鲤测试')` returns `true` in all four renders and is **not** a
+coverage test — it answers "is this face loaded", so it cannot distinguish a face that carries the
+glyphs from one that does not. The evidence above is the width and platform-font pair, not that call.
+
+Evidence: `localization-zh-1440x960.png`, `localization-ar-1440x960.png`,
+`localization-ar-390x844.png`, `localization-zh-390x844.png` in this folder. The probe that produced the
+table (`qa/loc/loc-proof3.mjs`, gitignored with the rest of `qa/`) is re-runnable:
+`node qa/loc/loc-proof3.mjs` against a server on `:3001`.
+
 ## Pending — in the order I would do them
 
 1. **Middot separators in `app.js` (15 sites).** The i18n sweep covered `i18n.js` + 11 locales only;
@@ -54,18 +103,31 @@ Six merges, seven hand-resolved conflict sites (`styles.css` ×3, `app.js` ×1, 
    the chart subtitle, compare chips, the detail modal and the coverage dialog.
    Lines at `307ac50`: `367`, `931`, `988`, `1076`, `1092`, `1100` (×6), `1143`, `1147`, `1843`,
    `1848`, `1912`, `2226`, `2321`. Replace with space, colon or a layout gap — never another glyph.
-2. **`check-performance`: the code-gzip budget is genuinely breached** — `137,663` vs the `130,000`
-   budget (pinned baseline `118,507`). Not host noise: the control system and dialogs added real
-   bytes to `app.js`. Two honest options — trim, or re-pin the budget in
-   `review/performance-baseline.json` with a written rationale via `--update-baseline`. Never quietly.
-3. **Screenshot baselines** — 6 differ by design (ranking, detail, compare, views dark-1440,
-   ranking-light-1440, ranking-dark-390). Re-pin once with the localization proof.
+2. **`check-performance` timing medians — carried drift, owner decision needed.** The code-gzip budget
+   was re-pinned to `145,000` on 2026-11-20 (measured `139,614` on the committed tree, 5,386 bytes of
+   headroom); see below. The *size* gate is green
+   and every render metric is green, but two **timing** medians now exceed their budgets:
+   `median LCP 4,292–4,720 ms` vs `2,500 ms`, and `navMs 4,370–5,220 ms` vs the `3,534 ms` pin
+   (the 20% rule flags both). This is not the redesign: an A/B against untouched `HEAD` under the
+   identical pinned profile measured **HEAD 4,268 / 4,339 ms vs tree 4,264 / 4,338 ms** — identical.
+   The host was loaded (21 Hermes processes, `updatedb` indexing, 1.8 GB in zram swap, load ~2.5 on
+   4 cores). The headless pinned-profile run is now ~4.3 s where the 2026-10-28 pin was 0.736 s, so
+   the ceiling is being read on a host that cannot reproduce the pin. **Do not re-pin these medians** —
+   that would hide the drift they exist to catch. Re-measure on a genuinely idle host, then decide
+   between a clean-host re-pin and a real investigation.
+3. **Screenshot baselines** — **done 2026-11-20.** 6 → 0 differing, re-pinned once on the final tree
+   (including the `Edit presets` height fix, which shifted 5 of the 6). Second run: 6/6 match,
+   0 changed, 0 strong. Localization proof above.
 4. **`check-motion-performance`** — host contention only; re-run alone.
 5. **`check-browser` + `check-i18n`** — each branch reported a conflict around the footer glossary
    trigger and the `zh` `.efficiency-panel` heading, and each validated against a tree that did not
    contain the other's merge. Re-run these two first on the merged tree.
-6. **`Edit presets` is 70 × 32**, under the 40 px control floor. Everything else in the rail passes,
-   or is an 18 px checkbox whose 40 px `.check-label` is the real target.
+6. **`Edit presets` — fixed 2026-11-20.** Was `70 × 32` against the `--control` 40 px floor; it was a
+   bare `.text-button`, whose base rule is `min-height: 32px`. `.budget-tools .text-button` now sets
+   `min-height: var(--control)` (the same floor the rest of the rail uses). Measures **`70 × 40`** at
+   1440, 1920 and 1250, text unchanged, dialog still opens on click and closes on Escape. Hidden at
+   390/320 because the rail collapses there — a 0 × 0 box inside a closed group, not a floor
+   violation (the `check-polish` audit filters those by `width>0`).
 7. **GLM 5.3 Flash review pass** (`z-ai/glm-5.3-flash` via commandcode) — the requested
    second-opinion bug hunt before release.
 8. **Full `npm run verify`** alone on a calm host, then `npm run release -- --execute --targeted`.

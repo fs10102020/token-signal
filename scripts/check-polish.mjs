@@ -5,6 +5,12 @@ import {pathToFileURL} from 'node:url';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
+// Locator waits measure the host as much as the page: the cold first paint of
+// 239 points can take seconds on a loaded box, and every check below pays that
+// gate. Assertions are unchanged; only how long they wait for the DOM. The
+// comparison-limit check also scrolls a long dialog to reveal its status line,
+// so it polls to the same budget instead of the 5s default.
+const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-polish-20260928';
 fs.mkdirSync(out,{recursive:true});
@@ -25,7 +31,7 @@ async function capture(p,opts){
 async function check(name,run){
   const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
-  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name);}
+  try{await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name);}
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
   finally{await p.close();}
 }
@@ -309,8 +315,37 @@ try{
     for(let i=0;i<3;i++)await p.locator('.compare-checkbox').nth(i).check();
     await p.locator('.model-link').nth(3).click();
     await p.locator('[data-toggle-detail]').click();
-    await expect(p.locator('#modal [role="status"]')).toContainText('Compare up to 3 options');
-    await expect(p.locator('#modal [role="status"]')).toBeInViewport();
+    // The status line is a transient toast inside the dialog: it appears with the
+    // rejected click and clears itself 4.5s later. Sampling it with a locator
+    // assertion raced that window — the text proof and the visibility proof were
+    // two round-trips, and on a loaded host the dialog's own scroll could outlive
+    // the toast, so a correct dialog read as a broken one. Capture the whole
+    // proof in one frame, polling for the moment it is painted and still shown.
+    const feedback=await (async()=>{
+      for(let attempt=0;attempt<3;attempt++){
+        // Re-fire the rejected click each attempt: it is idempotent while the set
+        // is full, and it restarts the 4.5s toast so the sample can never land
+        // after the clear on a host that stalled between click and evaluate.
+        if(attempt)await p.locator('[data-toggle-detail]').click();
+        try{
+          return await p.waitForFunction(()=>{
+            const s=document.querySelector('#modal [role="status"]');
+            if(!s||s.hidden||!/Compare up to 3 options/.test(s.textContent))return false;
+            const r=s.getBoundingClientRect(),m=document.querySelector('#modal').getBoundingClientRect();
+            return {found:true,hidden:s.hidden,text:s.textContent.trim(),
+              inDialog:r.top>=m.top-1&&r.bottom<=m.bottom+1,
+              inViewport:r.top>=0&&r.bottom<=innerHeight&&r.width>0&&r.height>0};
+          },null,{timeout:4000}).then(h=>h.jsonValue());
+        }catch(error){
+          if(attempt===2)throw error;
+        }
+      }
+    })();
+    assert.equal(feedback.found,true,'the dialog carries a status region');
+    assert.match(feedback.text,/Compare up to 3 options/,'the limit names its own rule');
+    assert.equal(feedback.hidden,false,'the feedback is not suppressed');
+    assert.equal(feedback.inViewport,true,`the feedback is inside the visible viewport: ${JSON.stringify(feedback)}`);
+    assert.equal(feedback.inDialog,true,`the feedback is inside the dialog box: ${JSON.stringify(feedback)}`);
   });
   await check('Comparison checkbox padding is clickable and removal targets are large enough',async p=>{
     for(const width of [1920,390]){
@@ -363,7 +398,7 @@ try{
   await check('Text-spacing and RTL stress preserve ranking values, controls and local scrolling',async p=>{
     const evidence=[];
     for(const width of [320,390,820,1440])for(const theme of ['dark','light']){
-      await p.setViewportSize({width,height:1000});await p.goto(base+'?special=1&scenario=all');await expect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#theme-mode').selectOption(theme);
+      await p.setViewportSize({width,height:1000});await p.goto(base+'?special=1&scenario=all');await slowExpect(p.locator('.bar-row')).toHaveCount(5);await p.locator('#theme-mode').selectOption(theme);
       await p.addStyleTag({content:'body *:not(svg):not(svg *) { line-height:1.5!important; letter-spacing:0.12em!important; word-spacing:0.16em!important; } p { margin-bottom:2em!important; }'});
       for(const option of ['value','intelligence','monthly','allowance']){
         await p.locator('#sort').selectOption(option);

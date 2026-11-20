@@ -22,6 +22,7 @@ registerLocale('ru', {
     'toolbar.refreshAria': 'Обновить данные о ценах',
     'filters.heading': 'Фильтры',
     'filters.clear': 'Очистить',
+    'filters.clearField': 'Очистить этот фильтр',
     'filters.group.budget': 'Бюджет',
     'filters.group.models': 'Модели',
     'filters.group.scores': 'Оценки',

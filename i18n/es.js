@@ -22,6 +22,7 @@ registerLocale('es', {
     'toolbar.refreshAria': 'Actualizar los datos de precios',
     'filters.heading': 'Filtros',
     'filters.clear': 'Borrar',
+    'filters.clearField': 'Borrar este filtro',
     'filters.group.budget': 'Presupuesto',
     'filters.group.models': 'Modelos',
     'filters.group.scores': 'Puntuaciones',

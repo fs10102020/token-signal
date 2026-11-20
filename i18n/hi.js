@@ -22,6 +22,7 @@ registerLocale('hi', {
     'toolbar.refreshAria': 'मूल्य डेटा रीफ़्रेश करें',
     'filters.heading': 'फ़िल्टर',
     'filters.clear': 'साफ़ करें',
+    'filters.clearField': 'यह फ़िल्टर साफ़ करें',
     'filters.group.budget': 'बजट',
     'filters.group.models': 'मॉडल',
     'filters.group.scores': 'स्कोर',

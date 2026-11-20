@@ -116,7 +116,7 @@ test('confidenceLevelLabel localizes known levels and falls back to imported-vie
 test('phone card labels resolve from data-card-label, never CSS literals', () => {
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /content: attr\(data-card-label\)/, 'the phone card :before rules read data-card-label');
-  for (const literal of ['INTELLIGENCE', 'CONFIDENCE', 'MONTHLY', 'USD / 1M']) {
+  for (const literal of ['Intelligence', 'Confidence', 'Monthly', '$/1M']) {
     assert.ok(!css.split('\n').some(line => line.includes(`content: "${literal}"`)), `styles.css must not hardcode ${literal}`);
   }
   assert.ok(!/html\[lang="zh-CN"\][^\n]*td:nth-child\([4-7]\):before/.test(css), 'no per-locale phone label overrides remain');

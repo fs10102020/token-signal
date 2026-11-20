@@ -142,6 +142,11 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .app-bar::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: var(--ink); opacity: var(--bar-rule, 0); pointer-events: none; }
 .section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 12px; max-width: 1640px; margin: 0 auto; padding: 0 4%; height: 100%; }
 .app-brand { gap: 8px; font-size: 13px; flex: 0 0 auto; }
+/* The wordmark link is a link, so it takes the coarse-pointer tap floor the
+   rest of the bar holds (the toolbar buttons beside it are --control square);
+   the mark inside keeps its visual size. */
+.app-brand { min-height: var(--control); }
+@media (pointer: coarse) { .app-brand { min-width: var(--control); justify-content: start; } }
 .app-brand .brand-mark { width: 22px; height: 22px; }
 .app-brand .brand-mark .icon { width: 14px; height: 14px; }
 .app-title { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 620; letter-spacing: -.01em; }
@@ -639,13 +644,13 @@ input[type=checkbox]:disabled { cursor: not-allowed; opacity: .45; }
 /* Context metrics: each trigger adopts the type scale and inner padding its
    native select had in the same slot, so no column, header or footer row
    re-measures around the new control. */
-.appearance-select .listbox-trigger { padding: 4px 6px; }
+.appearance-select .listbox-trigger { padding: 4px 6px; gap: 4px; }
 .field .listbox-trigger { padding: 9px 10px; }
 .chart-controls .listbox-trigger { padding: 4px 6px; }
 .ranking-heading .listbox-trigger { padding: 9px 10px; }
 @media (max-width: 760px) {
   .field .listbox-trigger { padding: 5px 8px; font-size: 15px; }
-  .appearance-select .listbox-trigger { padding: 2px 3px; font-size: 17px; }
+  .appearance-select .listbox-trigger { padding: 2px 3px; font-size: 17px; gap: 2px; }
   .chart-controls .listbox-trigger { padding: 2px 3px; font-size: 15px; }
   .chart-controls .listbox-caret { display: none; }
   /* The phone rule pins the selects to 17px so iOS never zooms; the wrapper's
@@ -1024,7 +1029,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .bar-name small { font-size: 11px; }
   .bars-actions { width: 100%; }
   .bars-actions .text-button { min-height: var(--control); }
-  .filters { padding: 10px; --control: 32px; }
+  .filters { padding: 10px; --control: 44px; }
   #filter-form { gap: 6px 10px; }
   .filters input:not([type=checkbox],[type=range]) { padding: 5px 8px; font-size: 15px !important; }
   /* Icon-bearing controls keep their glyph gutter: the phone container shrinks
@@ -1104,11 +1109,11 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .overlap-list .button { min-height: 54px; }
   .scatter-panel .panel-header { flex-wrap: wrap; column-gap: 4px; row-gap: 4px; align-items: flex-start; }
   .scatter-panel .panel-header h2 { flex: 0 1 auto; font-size: 13px; min-height: 32px; }
-  .chart-controls { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; gap: 4px; justify-content: flex-end; align-items: flex-start; }
+  .chart-controls { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; gap: 2px; justify-content: flex-end; align-items: flex-start; }
   .chart-controls label { flex-direction: column-reverse; align-items: center; gap: 1px; font-size: 11px; line-height: 1.2; text-align: center; }
-  .chart-controls select { width: 4.3em; max-width: 4.3em; padding: 2px 3px; min-height: 32px; font-size: 15px !important; }
+  .chart-controls select { width: 4.3em; max-width: 4.3em; padding: 2px 3px; min-height: var(--control); font-size: 15px !important; }
   .chart-controls .listbox { width: 4.3em; max-width: 4.3em; font-size: 15px; }
-  #expand-chart { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 6px; }
+  #expand-chart { flex: 0 0 var(--control); width: var(--control); height: var(--control); min-height: var(--control); padding: 6px; }
   #expand-chart .icon { width: 15px; height: 15px; }
   /* The hidden thead's score label is re-rendered per row from data-card-label,
      which follows the board kind and the active locale — no CSS content
@@ -1120,6 +1125,12 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .site-footer .appearance { width: auto; }
   .site-footer .appearance-select { flex: 0 1 auto; }
   .site-footer .appearance-select select { flex: 0 1 auto; }
+  /* The chart header's controls hold the 44px touch floor on phones, which is
+     12px taller and wider than the 32px variant they replace. Reclaim the row
+     from the gutter instead of the target: 12px inline padding keeps the title
+     and the three controls on one line at 390 (they stack below 360, as
+     before). */
+  .scatter-panel .panel-header { padding-block: 6px; padding-inline: 12px; }
   .panel-header { padding: 8px 16px; }
 }
 @media (max-width:430px) {

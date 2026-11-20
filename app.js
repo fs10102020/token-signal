@@ -7,6 +7,21 @@ import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartD
 import { bindFloatingStats } from './app-pip.js';
 import { detailNotes } from './app-detail.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// A select is replaced at runtime by a listbox: the native carrier stays in the
+// DOM as an inert, clipped element (styles.css `.listbox-native`), so focusing
+// it by id lands on a control with opacity 0 and clip-path inset(50%). Every
+// programmatic focus resolves through here: an id naming a native select
+// redirects to its visible sibling trigger, and everything else is untouched.
+const focusTarget=el=>{
+  if(!el)return null;
+  const native=el.matches?.('select.listbox-native')?el:el.querySelector?.('select.listbox-native');
+  return native?native.closest('.listbox')?.querySelector('.listbox-trigger')||el:el;
+};
+const focusEl=el=>focusTarget(el)?.focus({preventScroll:true});
+// Programmatic scrolls honour the user's motion preference. `behavior:'smooth'`
+// ignores both prefers-reduced-motion and the stylesheet's
+// `scroll-behavior:auto !important`, so the choice has to be made here.
+const scrollMode=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 let data,meta,all=[],state=stateFromURL(location.search),selection={rows:[],base:[],frontier:[],grades:new Map()},page=1,chosen=new Set(),toastTimer,lastFocus,lastFocusChart=false,integrity=null;
 let barsLimit=5, highlightedKey=null, views=loadStore(localStorage), watchingView=false;
@@ -192,16 +207,15 @@ const scenarioLocal=scenarioLabelOf;
 const scoreTitleKey=kind=>kindKeys(kind).title;
 // Phone card labels ride the row markup so styles.css can resolve them with
 // attr(data-card-label) instead of hardcoding English strings per column. The
-// score noun follows the active benchmark kind; the other names are the
-// dictionary's column labels. English keeps its historical short fee/cost
-// labels ("MONTHLY", "USD / 1M") so the English phone layout is unchanged.
+// score noun follows the active benchmark kind; every name is the dictionary's
+// own label in sentence case — the card's hierarchy comes from size, weight and
+// colour, never from an all-caps transform.
 function cardLabels(kind){
-  const en=getLang()==='en';
   return{
-    score:scoreLabel(kind).toUpperCase(),
+    score:scoreLabel(kind),
     confidence:t('th.confidence'),
-    fee:en?'MONTHLY':t('th.fee'),
-    cost:en?'USD / 1M':t('th.cost')
+    fee:t('th.fee'),
+    cost:t('th.cost')
   };
 }
 const estimated=p=>estimatedOf(p,state);
@@ -265,7 +279,7 @@ function closeModal(){
   const usable=el=>!!el?.isConnected&&!el.disabled&&el.getClientRects().length>0&&(el.tagName==='SUMMARY'||!el.closest('details:not([open])'));
   const summary=lastFocus?.closest?.('.footer-device')?.querySelector('summary');
   const chartFallback=plot?.byId.get(ix.selected)?.el||$('#chart-labels');
-  const target=[lastFocus,summary,lastFocusChart?chartFallback:$('#mobile-filter'),$('#mobile-filter')].find(usable);
+  const target=[lastFocus,summary,lastFocusChart?chartFallback:$('#mobile-filter'),$('#mobile-filter')].map(focusTarget).find(usable);
   target?.focus({preventScroll:true});
 }
 // Sticky app bar: the 52px row never changes height, so the only scroll signal
@@ -469,7 +483,7 @@ function renderScatter(){
     itemsEl.innerHTML='<b>'+esc(t('chart.keyCompanyHead'))+'</b>'+companies.map(p=>`<button class="key-item" data-key-company="${esc(p.company)}" aria-pressed="false"><i style="background:${esc(companyColor(p))}"></i>${esc(p.company)}</button>`).join('')
       +'<b>'+esc(t('chart.keyPlanHead'))+'</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${esc(planColor(p))}"></i>${esc(shortPlan(p))}</button>`).join('');
   } else itemsEl.innerHTML='';
-  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)$('#chart-labels').focus({preventScroll:true});return;}
+  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)focusEl($('#chart-labels'));return;}
   const m=scatterMetrics();
   scatter.style.setProperty('--plot-height',m.H+'px');
   // The plot payload is cached so zoom/pan re-renders reuse it untouched.
@@ -618,8 +632,8 @@ function drawChartPlot(m=scatterMetrics()){
   ix.hovered=null;renderChartSelection();
   startSpotlight();
   ix.restoring=true;
-  if(focusedId)(plot.byId.get(focusedId)?.el||$('#chart-labels')).focus({preventScroll:true});
-  if(panelFocus)(document.getElementById(panelFocus)||$('#chart-labels')).focus({preventScroll:true});
+  if(focusedId)focusEl(plot.byId.get(focusedId)?.el||$('#chart-labels'));
+  if(panelFocus)focusEl(document.getElementById(panelFocus)||$('#chart-labels'));
   ix.restoring=false;
 }
 const tickLabel=v=>axisTickLabel(v);
@@ -970,7 +984,14 @@ function setHover(id){
 function selectChart(id,{announce=true}={}){
   if(id&&!plot?.byId.has(id))return;
   if(ix.selected===id)return;
-  ix.selected=id;renderChartSelection();
+  ix.selected=id;
+  // The spotlight's off() switch includes a selection, but `off()` only gates
+  // the *next* frame: committing a selection while a ramp is already painted
+  // would leave the p-lit-* buckets and the .p-near ring frozen at the
+  // pre-click cursor. Reset on both paths so the ramp unwinds the moment a
+  // selection is committed, not when the pointer next moves.
+  spot?.reset();
+  renderChartSelection();
   if(announce)$('#chart-focus-status').textContent=id?t('chart.focusSelected',{name:plot.byId.get(id).p.display}):t('chart.focusCleared');
 }
 function clearChartFocus(){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;selectChart(null);setHover(null);}
@@ -1110,7 +1131,7 @@ function syncComparison(){
   renderCompareTray();
   if(removedFocus&&!$('#modal').open){
     const target=$('#compare-chips button')||$('.compare-checkbox')||$('#sort');
-    target.focus({preventScroll:true});
+    focusEl(target);
   }
 }
 function toggleCompare(id){if(chosen.has(id))chosen.delete(id);else if(chosen.size<3)chosen.add(id);else toast(t('compare.max'));syncComparison();}
@@ -1126,7 +1147,7 @@ function showDetail(id){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const same=[...selection.rows,...(state.api?getApiRows():[])].filter(q=>q.id!==p.id&&costOf(q,state).toPrecision(7)===costOf(p,state).toPrecision(7)&&scoreOf(q,state)===sc);
   const conds=conditionsFor(p);
-  modal('detail',p.vendor.toUpperCase(),`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${scoreLabel(binfo.kind).toUpperCase()}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}"><span>${esc(q.plan)}</span> <span>${esc(q.display)}</span> ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
+  modal('detail',p.vendor,`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${esc(scoreLabel(binfo.kind))}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}"><span>${esc(q.plan)}</span> <span>${esc(q.display)}</span> ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
   renderDetailEvidence(cid);
 }
 // Adoption evidence for the detail modal comes from the pinned downloads pack
@@ -1356,7 +1377,7 @@ function exportCSV(){downloadBlob(new Blob(['\ufeff'+csvFor(selection.rows,state
 // label mode, expanded chart, fee band, language) ride along untouched.
 function builtinActive(id){
   if(id==='watching')return !!watchingView;
-  if(id==='all')return !watchingView&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all';
+  if(id==='all')return !watchingView&&!state.q&&!state.priceMax&&!state.priceMin&&!state.scoreMin&&!state.scoreMax&&!state.frontier&&!state.intro&&!state.special&&!state.unique&&state.unscored&&state.confidence==='all'&&state.scenario==='midpoint'&&state.sort==='value'&&state.provider==='all'&&state.configuration==='best';
   if(id==='budget20')return String(state.priceMax)==='20'&&state.priceMin==='';
   if(id==='premium')return String(state.priceMin)==='100'&&state.priceMax==='';
   if(id==='intelligence'){const th=benchmarkInfo(meta,state.benchmark).threshold;return th!=null&&String(state.scoreMin)===String(th);}
@@ -1452,6 +1473,15 @@ function buildListbox(sel){
   if(label){
     if(!label.id)label.id=`${id}-label`;
     trigger.setAttribute('aria-labelledby',label.id);
+    // A label forwards activation to the control it names, and that control is
+    // the clipped native carrier now: without this, clicking "Benchmark" puts
+    // focus on a 0-opacity element. Hand the label's activation to the visible
+    // trigger instead, exactly as a label for a native select behaved.
+    label.addEventListener('click',event=>{
+      if(event.target.closest('.listbox'))return;
+      event.preventDefault();
+      trigger.focus({preventScroll:true});
+    });
   }else if(sel.getAttribute('aria-label')){
     trigger.setAttribute('aria-label',sel.getAttribute('aria-label'));
   }
@@ -2100,8 +2130,8 @@ function bind(){
   $('#bars-more').onclick=e=>resizeBars(barsLimit+5,e.currentTarget);
   $('#bars-less').onclick=e=>resizeBars(barsLimit-5,e.currentTarget);
   $('#bars-collapse').onclick=e=>resizeBars(5,e.currentTarget);
-  $('#prev').onclick=()=>{page--;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
-  $('#next').onclick=()=>{page++;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:'smooth'});};
+  $('#prev').onclick=()=>{page--;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:scrollMode()});};
+  $('#next').onclick=()=>{page++;renderTable();announceResults();if(innerWidth<=700)$('.ranking-panel').scrollIntoView({behavior:scrollMode()});};
   $('#modal-content').addEventListener('submit',e=>{
     if(e.target.id==='budget-form'){
       e.preventDefault();
@@ -2310,11 +2340,11 @@ function bind(){
     if(next){e.preventDefault();next.el.focus({preventScroll:true});}
   });
   $('#chart-selection').addEventListener('click',e=>{
-    if(e.target.closest('#clear-chart-focus')){clearChartFocus();$('#chart-labels').focus({preventScroll:true});}
+    if(e.target.closest('#clear-chart-focus')){clearChartFocus();focusEl($('#chart-labels'));}
     if(e.target.closest('#chart-selection-detail')&&ix.selected)showPoint(ix.selected);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').open&&!e.defaultPrevented){const fromPanel=$('#chart-selection').contains(document.activeElement);clearChartFocus();if(fromPanel)$('#chart-labels').focus({preventScroll:true});}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').open&&!e.defaultPrevented){const fromPanel=$('#chart-selection').contains(document.activeElement);clearChartFocus();if(fromPanel)focusEl($('#chart-labels'));}});
   // Unmatched points are disclosed lazily: the fold only builds its per-point
   // buttons when opened, and each button opens that point's details.
   $('#unmatched-note')?.addEventListener('toggle',e=>{
@@ -2404,7 +2434,7 @@ async function init(){
 init();
 function bindSummary(){
   $('#mobile-summary-toggle').onclick=()=>{const d=$('#mobile-summary-details');d.hidden=!d.hidden;$('#mobile-summary-toggle').setAttribute('aria-expanded',!d.hidden);};
-  $('#summary-filter').onclick=()=>{const f=$('#filters');f.classList.add('open');f.classList.remove('collapsed');$('#mobile-filter').setAttribute('aria-expanded','true');f.scrollIntoView({behavior:'smooth',block:'start'});$('#search').focus({preventScroll:true});};
+  $('#summary-filter').onclick=()=>{const f=$('#filters');f.classList.add('open');f.classList.remove('collapsed');$('#mobile-filter').setAttribute('aria-expanded','true');f.scrollIntoView({behavior:scrollMode(),block:'start'});$('#search').focus({preventScroll:true});};
 
   document.addEventListener('error',e=>{if(e.target.matches?.('.provider-mark img')){const fallback=document.createElement('span');fallback.textContent=e.target.alt.slice(0,2);e.target.replaceWith(fallback);}},true);
 }

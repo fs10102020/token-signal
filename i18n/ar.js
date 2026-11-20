@@ -22,6 +22,7 @@ registerLocale('ar', {
     'toolbar.refreshAria': 'تحديث بيانات الأسعار',
     'filters.heading': 'عوامل التصفية',
     'filters.clear': 'مسح',
+    'filters.clearField': 'مسح عامل التصفية هذا',
     'filters.group.budget': 'الميزانية',
     'filters.group.models': 'النماذج',
     'filters.group.scores': 'الدرجات',

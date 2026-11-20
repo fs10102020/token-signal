@@ -22,6 +22,7 @@ registerLocale('bn', {
     'toolbar.refreshAria': 'প্রাইসিং ডেটা রিফ্রেশ করুন',
     'filters.heading': 'ফিল্টার',
     'filters.clear': 'মুছুন',
+    'filters.clearField': 'এই ফিল্টারটি মুছুন',
     'filters.group.budget': 'বাজেট',
     'filters.group.models': 'মডেল',
     'filters.group.scores': 'স্কোর',

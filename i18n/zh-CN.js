@@ -24,6 +24,7 @@ registerLocale('zh-CN', {
 
     'filters.heading': '筛选',
     'filters.clear': '清空',
+    'filters.clearField': '清除此筛选条件',
     'filters.group.budget': '预算',
     'filters.group.models': '模型',
     'filters.group.scores': '分数',

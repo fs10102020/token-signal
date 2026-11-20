@@ -22,6 +22,7 @@ registerLocale('id', {
     'toolbar.refreshAria': 'Segarkan data harga',
     'filters.heading': 'Filter',
     'filters.clear': 'Hapus',
+    'filters.clearField': 'Hapus filter ini',
     'filters.group.budget': 'Anggaran',
     'filters.group.models': 'Model',
     'filters.group.scores': 'Skor',

@@ -267,6 +267,7 @@ export const messages = {
     // Filter panel
     'filters.heading': 'Filters',
     'filters.clear': 'Clear',
+    'filters.clearField': 'Clear this filter',
     'filters.group.budget': 'Budget',
     'filters.group.models': 'Models',
     'filters.group.scores': 'Scores',

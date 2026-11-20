@@ -22,6 +22,7 @@ registerLocale('ja', {
     'toolbar.refreshAria': '料金データを更新',
     'filters.heading': 'フィルター',
     'filters.clear': 'クリア',
+    'filters.clearField': 'このフィルターをクリア',
     'filters.group.budget': '予算',
     'filters.group.models': 'モデル',
     'filters.group.scores': 'スコア',

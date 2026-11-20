@@ -51,15 +51,15 @@ async function lazyCheck(name,run,{block=[]}={}){
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
   finally{await context.close();}
 }
-// The four phone-card labels a ranking row must carry for a locale. The score
-// noun is dictionary text rendered uppercase to match the desktop header; the
-// fee/cost labels keep the short historical English strings.
+// The four phone-card labels a ranking row must carry for a locale. Every one
+// is the dictionary's own label in sentence case — no uppercase transform, and
+// no English-only short strings.
 const cardLabel=(locale,n)=>{
   const dict=messages[locale];
-  if(n===4)return dict['scoreLabel.intelligence'].toUpperCase();
+  if(n===4)return dict['scoreLabel.intelligence'];
   if(n===5)return dict['th.confidence'];
-  if(n===6)return locale==='en'?'MONTHLY':dict['th.fee'];
-  return locale==='en'?'USD / 1M':dict['th.cost'];
+  if(n===6)return dict['th.fee'];
+  return dict['th.cost'];
 };
 
 try{
@@ -241,7 +241,7 @@ try{
       const row=document.querySelector('#ranking-body tr'),td=row.querySelector('td:nth-child(4)'),r=td.getBoundingClientRect();
       return{attr:td.getAttribute('data-card-label'),label:getComputedStyle(td,'::before').content,doc:document.documentElement.scrollWidth,vw:innerWidth,left:r.left,right:r.right,scroll:td.scrollWidth,client:td.clientWidth,header:document.querySelector('#score-column').textContent};
     });
-    const want=messages.de['scoreLabel.coding'].toUpperCase();
+    const want=messages.de['scoreLabel.coding'];
     assert.equal(probe.attr,want,`de coding board data-card-label: ${JSON.stringify(probe)}`);
     assert.ok(probe.label.includes(want),`de coding board :before label: ${JSON.stringify(probe)}`);
     assert.equal(probe.header,messages.de['th.scoreCoding'],'de coding board desktop header');

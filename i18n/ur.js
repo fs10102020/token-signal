@@ -22,6 +22,7 @@ registerLocale('ur', {
     'toolbar.refreshAria': 'قیمتوں کا ڈیٹا ریفریش کریں',
     'filters.heading': 'فلٹرز',
     'filters.clear': 'صاف کریں',
+    'filters.clearField': 'یہ فلٹر صاف کریں',
     'filters.group.budget': 'بجٹ',
     'filters.group.models': 'ماڈلز',
     'filters.group.scores': 'اسکورز',

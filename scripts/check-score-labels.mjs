@@ -35,9 +35,9 @@ try{
       ['board-open-design-arena','Arena score','Arena','Arena score vs. cost','arena score'],
     ];
     for(const [benchmark,header,title,chartTitle,labelFragment] of cases){
-      // The ranking header and the chart axis read the dictionary as written (sentence
-      // case); the detail stat and the phone-card :before are uppercased in app.js.
-      const upper=header.toUpperCase();
+      // The ranking header, the chart axis, the detail stat and the phone-card
+      // :before all read the dictionary as written — sentence case, never caps.
+      const upper=header;
       await p.goto(`${base}?benchmark=${benchmark}`);await p.waitForSelector('.bar-row');
       assert.equal(await p.locator('#score-column').textContent(),header,`${benchmark}: ranking header`);
       assert.equal(await p.locator('#chart-title').textContent(),chartTitle,`${benchmark}: chart title`);

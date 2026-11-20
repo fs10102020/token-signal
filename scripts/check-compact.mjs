@@ -202,7 +202,11 @@ try{
         return {header:rect(h),title:rect(h2),controls:rect(controls),expand:rect(controls.querySelector('#expand-chart')),labels,rank:{header:rect(rank),title:rect(rh2),legend:rect(legend),sort:rect(sort),menu:rect(menu)},overflow:document.documentElement.scrollWidth>innerWidth};
       });
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
-      assert.ok(m.labels.every(l=>l.select.width<=66&&l.select.height<=34&&l.label.height>=l.select.height+6&&l.direction==='column-reverse'),JSON.stringify({width,m}));
+      // The two chart options hold the 44px coarse floor, with the caption
+      // stacked under them — the same shape as before, at the tap size the
+      // phone needs. Width stays pinned to the 4.3em box that keeps both
+      // options and the expand button on the title line.
+      assert.ok(m.labels.every(l=>l.select.width<=66&&l.select.height>=44&&l.select.height<=48&&l.label.height>=l.select.height+6&&l.direction==='column-reverse'),JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>l.label.left>=m.header.left-1&&l.label.right<=m.header.right+1),JSON.stringify({width,m}));
       assert.ok(m.labels.every(l=>Math.abs(l.captionCx-l.selectCx)<=2),'captions centered under selects: '+JSON.stringify({width,captions:m.labels.map(l=>({captionCx:+l.captionCx.toFixed(1),selectCx:+l.selectCx.toFixed(1)}))}));
       assert.ok(m.rank.legend.right<=m.rank.header.right+1,JSON.stringify({width,m}));
@@ -236,7 +240,7 @@ try{
       assert.equal(m.overflow,false,JSON.stringify({width,overflow:m.overflow}));
       assert.ok(m.s.left>=m.f.left+8&&m.s.right<=m.f.right-8,JSON.stringify({width,s:m.s,f:m.f}));
       assert.ok(m.b.left>=m.f.left+8&&m.b.right<=m.f.right-8,JSON.stringify({width,b:m.b,f:m.f}));
-      assert.ok(m.controls.every(c=>c.h>=32&&c.h<=36),JSON.stringify({width,controls:m.controls}));
+      assert.ok(m.controls.every(c=>c.h>=44&&c.h<=48),JSON.stringify({width,controls:m.controls}));
     }
   });
   await check('Edit presets is centered under the price presets at every width',async p=>{

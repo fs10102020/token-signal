@@ -97,7 +97,7 @@ try{
  await expect(p.locator('#modal-content .detail-grid')).toBeVisible({timeout:15000});
  // Simulate a background filter update while the modal owns focus.
  await p.evaluate(()=>{const input=document.querySelector('#search');input.value='no-matching-model';input.dispatchEvent(new Event('input',{bubbles:true}))});
- await expect(p.locator('.point')).toHaveCount(0);await p.keyboard.press('Escape');await expect(p.locator('#chart-labels')).toBeFocused();
+ await expect(p.locator('.point')).toHaveCount(0);await p.keyboard.press('Escape');await expect(p.locator('#chart-labels-trigger')).toBeFocused();
  await p.locator('#search').fill('');await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
  ok('Dialog focus has a visible fallback when filtering removes its invoking option');
  await p.locator('#show-api').check();

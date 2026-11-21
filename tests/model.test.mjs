@@ -72,7 +72,7 @@ test('benchmark score versions never borrow from another version',()=>{
 test('monthly price and intelligence ranges intersect inclusively and exclude missing scores',()=>{
   const s={...defaults,priceMin:'20',priceMax:'100',scoreMin:'40',scoreMax:'50'};const rows=selectRows(all,s,atSnapshot()).rows;
   assert.ok(rows.length>0);assert.ok(rows.every(p=>p.price_usd>=20&&p.price_usd<=100&&scoreOf(p,s)>=40&&scoreOf(p,s)<=50));
-  assert.ok(rows.some(p=>p.id==='chatgpt_plus::gpt-5.6-sol'));
+  assert.ok(rows.some(p=>p.id==='devin_pro::muse-wonder'));
   assert.equal(selectRows(all,{...s,priceMin:'101'},atSnapshot()).rows.length,0);assert.match(rangeError({...s,priceMin:'101'}),/minimum/);
 });
 test('usage recalculation raises subscription cost without modifying metered rates',()=>{
@@ -83,8 +83,8 @@ test('usage recalculation raises subscription cost without modifying metered rat
 });
 test('Pareto frontier excludes dominated options, retains ties, excludes unscored',()=>{
   const base=all.find(p=>p.billing==='subscription');
-  const mk=(id,price,score)=>({...base,id,price_usd:price,allowance:1e9,v432Score:score,v43Score:score,currentScore:score});
-  const ps=[mk('a',10,50),mk('b',20,50),mk('c',10,50),{...mk('d',5,null),v432Score:null,v43Score:null,currentScore:null}];
+  const mk=(id,price,score)=>({...base,id,price_usd:price,allowance:1e9,v501Score:score,v432Score:score,v43Score:score,currentScore:score});
+  const ps=[mk('a',10,50),mk('b',20,50),mk('c',10,50),{...mk('d',5,null),v501Score:null,v432Score:null,v43Score:null,currentScore:null}];
   assert.deepEqual(ps.filter(p=>isFrontier(p,ps,defaults)).map(p=>p.id),['a','c']);
 });
 test('eligibility, confidence and unique-model filters operate together',()=>{
@@ -116,7 +116,7 @@ test('unique-model dedupe applies the 1e-10 tie-break epsilon before replacing',
 });
 test('share links round-trip every control and ignore invalid enumerations',()=>{
   const s={...defaults,q:'Kimi & GLM',benchmark:'aa-intelligence-4.1.1',usage:23,priceMin:'10',priceMax:'50',scoreMin:'40',unscored:false,unique:true,sort:'allowance',api:true,scenario:'all',intro:false};assert.deepEqual(stateFromURL(queryFor(s)),s);
-  const invalid=stateFromURL('?usage=-50&benchmark=bogus&sort=wrong');assert.equal(invalid.usage,1);assert.equal(invalid.benchmark,'aa-intelligence-4.3.2');assert.equal(invalid.sort,'value');
+  const invalid=stateFromURL('?usage=-50&benchmark=bogus&sort=wrong');assert.equal(invalid.usage,1);assert.equal(invalid.benchmark,'aa-intelligence-5.0.1');assert.equal(invalid.sort,'value');
   assert.equal(stateFromURL('?benchmark=current').benchmark,'aa-intelligence-4.2');
   assert.equal(stateFromURL('?benchmark=v43').benchmark,'aa-intelligence-4.3');
   assert.equal(normalizeBenchmark('current'),'aa-intelligence-4.2');
@@ -143,8 +143,8 @@ test('boolean URL params parse explicitly and keep the default for junk',()=>{
   assert.equal(new URLSearchParams(queryFor({...defaults,frontier:true,unscored:false})).get('unscored'),'0');
 });
 test('CSV includes provenance and the active score version and guards spreadsheet formulas',()=>{
-  const p={...all.find(q=>q.v432Score!=null),display:'=HYPERLINK("evil")'};const csv=csvFor([p],defaults,meta);
-  assert.ok(csv.includes('AA Intelligence v4.3.2'));assert.ok(csv.includes(meta.commit));assert.ok(csv.includes("'=HYPERLINK"));assert.ok(csv.includes(String(p.v432Score)));
+  const p={...all.find(q=>q.v501Score!=null),display:'=HYPERLINK("evil")'};const csv=csvFor([p],defaults,meta);
+  assert.ok(csv.includes('AA Intelligence v5.0.1'));assert.ok(csv.includes(meta.commit));assert.ok(csv.includes("'=HYPERLINK"));assert.ok(csv.includes(String(p.v501Score)));
   assert.ok(csv.includes('midpoint')||csv.includes('scenario')||csv.includes('GLM scenario'));
   for(const h of ['Score interval','Self-reported','Mapping confidence'])assert.ok(csv.includes(h),h);
 });
@@ -340,10 +340,13 @@ test('coding references retain their own date, tested harness, effort and source
   assert.match(p.codingSource,/artificialanalysis.ai\/agents\/coding-agents/);
 });
 test('CSV preserves inferred match provenance and actual tested configuration',()=>{
-  const p=all.find(p=>p.model==='muse-spark-1.3-contributor');const csv=csvFor([p],defaults,meta);
-  assert.ok(csv.includes(p.v432Variant));assert.ok(csv.includes('alias'));assert.ok(csv.includes(p.v432Source));
-  const archived=csvFor([p],{...defaults,benchmark:'aa-intelligence-4.3'},meta);
-  assert.ok(archived.includes(p.v43Variant)&&archived.includes(p.v43Source));
+  // Under the default v5.0.1 the alias-matched rows are the four reviewed
+  // slots plus Muse Wonder, so the provenance assertions follow that map.
+  const p=all.find(p=>p.id==='devin_pro::muse-wonder');const csv=csvFor([p],defaults,meta);
+  assert.ok(csv.includes(p.v501Variant));assert.ok(csv.includes('alias'));assert.ok(csv.includes(p.v501Source));
+  const archived=all.find(p=>p.model==='muse-spark-1.3-contributor');
+  const old=csvFor([archived],{...defaults,benchmark:'aa-intelligence-4.3'},meta);
+  assert.ok(old.includes(archived.v43Variant)&&old.includes(archived.v43Source));
 });
 test('seller providers and translated peak pricing plans survive normalization',()=>{
   const glm=all.find(p=>p.id==='glm_coding_lite_cn_new_peak::glm-5.3');
@@ -382,7 +385,7 @@ test('future offers become current after the offer date',()=>{
   assert.ok(selectRows(all,{...defaults,special:false},new Date('2026-09-01T00:00:00Z')).rows.every(p=>!isFutureActive(p,new Date('2026-09-01T00:00:00Z'))));
 });
 test('benchmark registry labels versions without mixing scales',()=>{
-  assert.equal(benchmarkLabel(defaults,meta),'AA Intelligence v4.3.2');
+  assert.equal(benchmarkLabel(defaults,meta),'AA Intelligence v5.0.1');
   assert.equal(benchmarkLabel({benchmark:'aa-intelligence-4.3'},meta),'AA Intelligence v4.3');
   assert.equal(benchmarkLabel({benchmark:'aa-intelligence-4.2'},meta),'AA Intelligence v4.2');
   assert.ok(stableColor('opencode_go')!==stableColor('cursor_ultra'));

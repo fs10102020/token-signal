@@ -49,7 +49,7 @@ Commands:
 
 Options:
   --format table|json|csv     Output format (default: table). JSON/CSV go to stdout alone.
-  --board <key>               Benchmark board (default: aa-intelligence-4.3.2), e.g. board-terminal-bench-4
+  --board <key>               Benchmark board (default: aa-intelligence-5.0.1), e.g. board-terminal-bench-4
   --q <text>                  Free-text search over model, plan, provider and company
   --provider <name>           Provider/vendor filter (repeatable, OR)
   --company <name>            Model developer/company filter (repeatable, OR)

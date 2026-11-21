@@ -21,8 +21,8 @@ try{
   await goto('');
   assert.equal(data.points.length,345);assert.equal(meta.commit,'3d1be6c8bd62a74a3b50c10eeace124b7241a5a9');
   assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),selectRows(all,defaults).rows.length);
-  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/65 \/ 82 model families/);await p.keyboard.press('Escape');
-  ok('Published snapshot has 345 entries and 65/82 reviewed model-family coverage');
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/29 \/ 82 model families/);await p.keyboard.press('Escape');
+  ok('Published snapshot has 345 entries and 29/82 reviewed model-family coverage on the default v5.0.1');
   await goto('?provider=Factory');await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label').textContent));assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),28);
   const factoryText=await detail('droid_max::gpt-6-luna');
   assert.match(factoryText,/not a direct measurement/);assert.match(factoryText,/Anthropic workload/);

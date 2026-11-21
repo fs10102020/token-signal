@@ -116,7 +116,7 @@ try{
   const svgEvent=p.waitForEvent('download');
   await p.locator('#chart-export-svg').click();
   const svgDownload=await svgEvent;
-  assert.equal(svgDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-4.3.2.svg');
+  assert.equal(svgDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.1.svg');
   const svgText=fs.readFileSync(await svgDownload.path(),'utf8');
   assert.ok(svgText.startsWith('<svg'),'svg root element');
   assert.match(svgText,/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
@@ -130,7 +130,7 @@ try{
   const pngEvent=p.waitForEvent('download');
   await p.locator('#chart-export-png').click();
   const pngDownload=await pngEvent;
-  assert.equal(pngDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-4.3.2.png');
+  assert.equal(pngDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.1.png');
   const pngBytes=fs.readFileSync(await pngDownload.path());
   assert.deepEqual([...pngBytes.subarray(0,4)],[0x89,0x50,0x4e,0x47],'PNG signature');
   assert.ok(pngBytes.length>10000,`png raster is substantial (${pngBytes.length} bytes)`);

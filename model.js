@@ -4,7 +4,7 @@
 // is the one exception: its links cite the pinned snapshot as recorded.
 import {t,tokensFor,getLang,planZh,validLang,displayNumber} from './i18n.js';
 export const SOURCE_REPO = 'https://github.com/Fei2411/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-4.3.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
+export const defaults = {q:'',benchmark:'aa-intelligence-5.0.1',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
 // and 'all' is the undivided view. Fees above $300 belong to no band.

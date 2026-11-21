@@ -218,7 +218,8 @@ try{
     await p.locator('#search').fill('no-such-offer-xyz');
     await expect(p.locator('#page-label')).toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
-    // MiMo V2.6 is now scored in AA v4.3.2; Composer remains a real unscored result.
+    // MiMo V2.6 is scored on both reviewed intelligence versions (v4.3.2 and
+    // the v5.0.1 default); Composer remains a real unscored result.
     await p.locator('#search').fill('Composer 2.5');
     await expect(p.locator('#page-label')).not.toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {normalize,scoreOf} from '../model.js';
+import {normalize,scoreOf,defaults} from '../model.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {expect}=await import(process.env.PLAYWRIGHT_MODULE?new URL('test.mjs',pathToFileURL(process.env.PLAYWRIGHT_MODULE)).href:'playwright/test');
 const base=process.env.TEST_URL||'http://localhost:3000';
@@ -47,8 +47,8 @@ assert.equal(initialRequests.some(url=>/aa-catalogue/.test(url)),false,JSON.stri
 assert.ok(initialRequests.some(url=>/data\/points\.json/.test(url))&&initialRequests.some(url=>/data\/meta\.json/.test(url)),'initial data is fetched');
 ok('Initial load defers benchmark catalogue downloads');
 assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('.bar-row').count(),5);
-assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-4.3.2');
-assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v4.3.2, five allowance entries, device theme');
+assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-5.0.1');
+assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v5.0.1, five allowance entries, device theme');
 assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
 assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
 await p.locator('#search').fill('SWE-2');
@@ -590,13 +590,17 @@ const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[r
   await p.goto(base);await p.waitForSelector('.bar-row');
   ok('Confidence cell shows board-mapping confidence and marks filter disagreements with a glossary-backed dagger');
 }
-let expectedCoverage=`${bundledFamilies.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${bundledFamilies.length}`;
+// The coverage dialog reports the *active* benchmark, and this block never
+// leaves the default view — so the expected count is derived from
+// `defaults.benchmark` rather than a literal that silently asserts the wrong
+// index version after a default change (ADR-0013).
+let expectedCoverage=`${bundledFamilies.filter(row=>scoreOf(row,{benchmark:defaults.benchmark})!=null).length} / ${bundledFamilies.length}`;
 if(process.env.LIVE_REFRESH==='1'){
  const refreshed=p.waitForResponse(r=>r.url().startsWith('https://raw.githubusercontent.com/Fei2411/real-api-pricing/')&&r.url().endsWith('/derived/points.json'));
  await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,{},{timeout:40000});assert.match(await p.locator('#toast').textContent(),/Pricing checked/);
  const payload=await (await refreshed).json(),metadata=await (await context.request.get(base+'/data/meta.json')).json();
  const families=[...new Map(normalize(payload,metadata).map(row=>[row.model,row])).values()];
- expectedCoverage=`${families.filter(row=>scoreOf(row,{benchmark:'aa-intelligence-4.3.2'})!=null).length} / ${families.length}`;
+ expectedCoverage=`${families.filter(row=>scoreOf(row,{benchmark:defaults.benchmark})!=null).length} / ${families.length}`;
  console.log('Live snapshot:',payload.generatedAt,'entries:',payload.points.length,'coverage:',expectedCoverage);
  ok('Live upstream refresh succeeds');
 }

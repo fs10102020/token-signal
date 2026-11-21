@@ -178,8 +178,19 @@ test('adopted benchmark catalogue pins and mapping integrity',()=>{
     assert.equal(match.score,record.score);assert.equal(match.rawScore,record.rawScore);
     assert.ok(fs.existsSync(new URL('../assets/'+match.logo,import.meta.url)),match.logo);
   }
+  // The v4.3.2 map stays fully pinned even though it is no longer the default:
+  // these are that index version's measurements, so the benchmark is named
+  // explicitly instead of riding `defaults`.
+  const v432={benchmark:'aa-intelligence-4.3.2'};
   for(const [model,score] of [['gpt-6-sol',48],['gpt-6-luna',38],['claude-opus-5.5',58],['mimo-v2.6-pro',46],['mimo-v2.6-flash',38],['gpt-6.1-sol',52],['claude-sonnet-5.5',56],['claude-haiku-5.5',43],['gemini-3.6-flash',34],['kimi-k2.5',23],['glm-5',28],['qwen3.6-max-preview',28],['mistral-medium-3.5',14]]){
-    assert.equal(scoreOf(models.find(p=>p.model===model),defaults),score,model);
+    assert.equal(scoreOf(models.find(p=>p.model===model),v432),score,model);
+  }
+  // The default v5.0.1 reading of the same slots. Five of the thirteen are
+  // unscored on the current-generation payload, which is the coverage cost
+  // ADR-0013 records: the default ranking is shorter, not older.
+  const v501={benchmark:'aa-intelligence-5.0.1'};
+  for(const [model,score] of [['gpt-6-sol',null],['gpt-6-luna',28],['claude-opus-5.5',59],['mimo-v2.6-pro',30],['mimo-v2.6-flash',27],['gpt-6.1-sol',55],['claude-sonnet-5.5',55],['claude-haiku-5.5',36],['gemini-3.6-flash',null],['kimi-k2.5',null],['glm-5',null],['qwen3.6-max-preview',null],['mistral-medium-3.5',5]]){
+    assert.equal(scoreOf(models.find(p=>p.model===model),v501),score,model);
   }
   assert.equal(scoreOf(models.find(p=>p.model==='mimo-v2.6-pro-ultraspeed'),defaults),null);
   assert.equal(scoreOf(models.find(p=>p.model==='qwen3.8-flash'),defaults),null);

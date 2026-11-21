@@ -1,7 +1,8 @@
 # ADR-0011 — AA Intelligence Index v5.0 is selectable, not the default
 
 Date: 2026-10-28
-Status: accepted
+Status: accepted; clause 2 (v4.3.2 stays the default) superseded by
+[ADR-0013](0013-default-benchmark-v5-0-1.md)
 
 ## Context
 
@@ -25,7 +26,10 @@ aliases), 23 carry a v5 score; those 23 cover 131 of the 337 adopted plan rows
 2. **v4.3.2 stays the default** (`defaults.benchmark`). Switching the default
    would drop scored coverage from 311 to 131 rows and make most of the ranking
    unscored — a worse comparison, not a fresher one. This is revisited when AA's
-   migration fills the plans in scope.
+   migration fills the plans in scope. *(Superseded 2026-11-20 by
+   [ADR-0013](0013-default-benchmark-v5-0-1.md): v5.0.1 is the default, because
+   the currency of the index outweighs the coverage cost. The reasoning below is
+   kept as the record of what was decided at the time.)*
 3. A v5.0 refresh **never carries a v4.x score across index versions**. A
    reviewed slot that AA has not scored is recorded with `score: null` and
    `match: 'unmatched'`, together with the note explaining the gap, so

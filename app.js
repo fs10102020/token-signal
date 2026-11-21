@@ -2459,10 +2459,10 @@ function bind(){
 // sidecar manifest before the first render, so the verified bytes are exactly
 // the bytes that parse and render. The hosted edition must match; the
 // standalone edition has no sidecar and skips the check.
-async function verifyIntegrity(fetched){
+async function verifyIntegrity(fetched,pendingManifest){
   let manifest=null;
   try{
-    const response=await fetch('/data/integrity.json',{cache:'no-store'});
+    const response=await (pendingManifest||fetch('/data/integrity.json',{cache:'no-store'}));
     if(response.ok)manifest=await response.json();
   }catch{return null;}
   if(!manifest||manifest.algorithm!=='sha256'||!manifest.files)return null;
@@ -2485,12 +2485,15 @@ async function init(){
   try{
     $('#page-label').textContent=t('load.loading');
     $('#ranking-body')?.setAttribute('aria-busy','true');$('#scatter')?.setAttribute('aria-busy','true');
+    // Kick the integrity manifest off alongside the payloads: it is 493 bytes
+    // and independent, and fetching it afterwards cost a full RTT.
+    const manifestPending=fetch('/data/integrity.json',{cache:'no-store'}).catch(()=>null);
     const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);
     if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');
     // One read per file: these same bytes are hashed for integrity and parsed
     // for the render, so the check covers exactly what the page shows.
     const [pointsBytes,metaBytes]=await Promise.all(responses.map(r=>r.arrayBuffer()));
-    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes});
+    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes},manifestPending);
     const decode=new TextDecoder();
     data=JSON.parse(decode.decode(pointsBytes));meta=JSON.parse(decode.decode(metaBytes));
     validateMeta(meta);validatePayload(data);

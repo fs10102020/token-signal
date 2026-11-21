@@ -118,12 +118,13 @@ def build():
     # to parsing the embedded payloads directly. There is deliberately no
     # `if(false)` wrapper left behind: the block is replaced, not disabled.
     host_init = (
+        "    const manifestPending=fetch('/data/integrity.json',{cache:'no-store'}).catch(()=>null);\n"
         "    const responses=await Promise.all([fetch('/data/points.json'),fetch('/data/meta.json')]);\n"
         "    if(responses.some(r=>!r.ok))throw new Error('Source files unavailable');\n"
         "    // One read per file: these same bytes are hashed for integrity and parsed\n"
         "    // for the render, so the check covers exactly what the page shows.\n"
         "    const [pointsBytes,metaBytes]=await Promise.all(responses.map(r=>r.arrayBuffer()));\n"
-        "    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes});\n"
+        "    await verifyIntegrity({'data/points.json':pointsBytes,'data/meta.json':metaBytes},manifestPending);\n"
         "    const decode=new TextDecoder();\n"
         "    data=JSON.parse(decode.decode(pointsBytes));meta=JSON.parse(decode.decode(metaBytes));"
     )

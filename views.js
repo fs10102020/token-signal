@@ -38,7 +38,7 @@ export function emptyStore() {
   return { version: VIEWS_VERSION, views: [], watching: [], budgets: [...BUDGET_DEFAULTS], updatedAt: new Date().toISOString() };
 }
 
-export function makeId() {
+function makeId() {
   return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 

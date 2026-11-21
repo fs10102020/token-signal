@@ -127,7 +127,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .appearance { display: flex; gap: 10px; }
 .appearance-select { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-muted); }
 .appearance-select select { padding: 4px 6px; font-size: 12px; width: auto; min-height: var(--control); }
-.explorer { --sidebar-width: 210px; --layout-gap: 16px; padding-block: 16px; }
+.explorer { --sidebar-width: 210px; padding-block: 16px; }
 /* Sticky app bar, 52px: wordmark + title left, the four actions right. The bar
    is one row at every width; only the title and the labels change. Its height
    never moves, so the rule's opacity is the only scroll signal and nothing

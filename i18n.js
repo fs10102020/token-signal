@@ -250,9 +250,7 @@ export const messages = {
     'skip.link': 'Skip to subscription explorer',
 
     // Explorer heading + toolbar
-    'heading.title': 'Compare AI subscriptions',
     'heading.short': 'Token Signal',
-    'quick.aria': 'Quick views',
     'quick.all': 'Current offers',
     'quick.intelligence': 'High score',
     'quick.frontier': 'On the frontier',
@@ -365,7 +363,7 @@ export const messages = {
     'term.benchmark': 'What is the benchmark score?',
     'term.allowanceBasis': 'What is the allowance basis?',
     'method.realApi': 'Real API Pricing',
-    'method.attribution': 'Attribution &amp; licenses',
+    'method.attribution': 'Attribution & licenses',
     'method.notRecorded': 'not recorded',
     'load.integrity': 'The bundled {path} did not match its integrity manifest. Reload the page; if this persists, clear offline data or re-download the site.',
     'load.integrityRead': 'The bundled data files could not be re-read for integrity verification.',
@@ -640,7 +638,6 @@ export const messages = {
     'row.watchRemoveAria': 'Remove {name} from the watchlist',
     'row.detailsAria': 'Details for {name}',
     'row.onPlan': '{model} on {plan}',
-    'row.metered': 'Metered API reference',
     'row.unmetered': 'Unmetered',
     'row.zero': '≈$0',
 
@@ -676,8 +673,6 @@ export const messages = {
     'detail.alsoAt': 'Also at this chart position',
     'detail.addCompare': 'Add to comparison',
     'detail.removeCompare': 'Remove from comparison',
-    'detail.addWatch': 'Add to watchlist',
-    'detail.removeWatch': 'Remove from watchlist',
     'detail.viewSource': 'View source evidence',
     'detail.benchmarkSource': 'Benchmark source',
     'detail.scoreBadgeEstimated': 'AA estimated score *',
@@ -760,10 +755,8 @@ export const messages = {
     'term.confidence.body': 'How the allowance evidence was reviewed. High comes from measured usage, medium from scaled or inferred pools, and unverified entries are excluded from ranked filters by default. On an upstream board the column shows score-mapping confidence; † marks a value that differs from the allowance confidence the filter uses.',
     'term.workload.title': 'Workload basis',
     'term.workload.body': 'The token mix used to convert allowances: 97% cached input, 2.5% fresh input and 0.5% output for most providers; Anthropic adds cache writes; Step Plan and Google use 85% / 14.5% / 0.5%. Raw totals that are not workload-normalized are marked as such.',
-    'glossary.allTerms': 'All glossary terms',
 
     // Coverage dialog
-    'coverage.title': 'Score coverage',
     'coverage.heading': '{matched} / {total} model families matched',
     'coverage.blurb': '{label}{datePart}. ≈ = inferred alias; * = AA estimate.',
     'coverage.datePart': ', {date}',
@@ -894,7 +887,6 @@ export const messages = {
     'budget.failed': 'Budget presets could not be saved.',
 
     // Downloads dialog
-    'downloads.title': 'Downloads',
     'downloads.heading': 'Complete source data',
     'downloads.provenance': 'Generated from the pinned pricing bundle (revision {revision}, pricing {date}) and byte-verified before every release, so the downloads always match the loaded snapshot.',
     'downloads.provenanceBare': 'Generated from the pinned pricing bundle.',
@@ -908,7 +900,6 @@ export const messages = {
     'downloads.chartSvg': 'Chart (SVG)',
     'downloads.standaloneNote': 'This standalone edition serves no files, so the pack is not downloadable here. The same records are published by the <a href="{repo}" target="_blank" rel="noopener noreferrer">upstream repository</a> at revision {revision}.',
     'downloads.offlineNote': 'You are offline; a download needs a connection. ',
-    'downloads.hostedNote': 'The <a href="{repo}" target="_blank" rel="noopener noreferrer">upstream repository</a> publishes the source records at revision {revision}.',
     'toast.chartSvg': 'Chart exported as SVG.',
     'toast.chartPng': 'Chart exported as PNG.',
     'toast.chartNone': 'There is no chart to export in this view.',

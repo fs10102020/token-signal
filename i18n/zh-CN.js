@@ -8,9 +8,7 @@ registerLocale('zh-CN', {
     'doc.description': '对比 AI 订阅费用、每百万 token 有效成本、每月额度与 Artificial Analysis 基准评分。',
     'skip.link': '跳到订阅浏览器',
 
-    'heading.title': '比较 AI 订阅',
     'heading.short': 'Token Signal',
-    'quick.aria': '快捷视图',
     'quick.all': '当前优惠',
     'quick.intelligence': '高分',
     'quick.frontier': '前沿选项',
@@ -386,7 +384,6 @@ registerLocale('zh-CN', {
     'row.watchRemoveAria': '将 {name} 从关注列表移除',
     'row.detailsAria': '{name} 详情',
     'row.onPlan': '{model}（{plan}）',
-    'row.metered': '按量 API 参考',
     'row.unmetered': '不限量',
     'row.zero': '≈$0',
 
@@ -420,8 +417,6 @@ registerLocale('zh-CN', {
     'detail.alsoAt': '同一图表位置还有',
     'detail.addCompare': '加入对比',
     'detail.removeCompare': '移出对比',
-    'detail.addWatch': '加入关注列表',
-    'detail.removeWatch': '从关注列表移除',
     'detail.viewSource': '查看来源证据',
     'detail.benchmarkSource': '基准来源',
     'detail.scoreBadgeEstimated': 'AA 估算评分 *',
@@ -500,9 +495,7 @@ registerLocale('zh-CN', {
     'term.confidence.body': '额度证据的审校程度。高置信度来自实测使用量，中置信度来自按比例推算或推断的额度池；未验证条目默认被排行筛选排除。在上游排行榜中该列显示评分映射置信度；† 表示该值与筛选所用的额度置信度不一致。',
     'term.workload.title': '工作量基准',
     'term.workload.body': '用于换算额度的 token 组合：多数服务商为 97% 缓存输入、2.5% 新输入、0.5% 输出；Anthropic 额外计入缓存写入；Step Plan 与 Google 使用 85% / 14.5% / 0.5%。未做工作量归一化的原始总量会明确标注。',
-    'glossary.allTerms': '全部术语',
 
-    'coverage.title': '评分覆盖',
     'coverage.heading': '{matched} / {total} 个模型系列已匹配',
     'coverage.blurb': '{label}{datePart}。≈ = 推断映射；* = AA 估算。',
     'coverage.datePart': '，{date}',
@@ -627,7 +620,6 @@ registerLocale('zh-CN', {
     'budget.invalid': '请输入三个小于 1,000,000 的正数。',
     'budget.failed': '无法保存快捷预算。',
 
-    'downloads.title': '下载',
     'downloads.heading': '完整源数据',
     'downloads.provenance': '由固定定价包生成（版本 {revision}，定价 {date}），每次发布前均做字节校验，因此下载内容始终与已加载快照一致。',
     'downloads.provenanceBare': '由固定定价包生成。',
@@ -641,7 +633,6 @@ registerLocale('zh-CN', {
     'downloads.chartSvg': '图表（SVG）',
     'downloads.standaloneNote': '此单文件版本不提供文件服务，无法在此下载数据包。相同记录发布在 <a href="{repo}" target="_blank" rel="noopener noreferrer">上游仓库</a> 的 {revision} 版本。',
     'downloads.offlineNote': '当前处于离线状态；下载需要网络连接。 ',
-    'downloads.hostedNote': '<a href="{repo}" target="_blank" rel="noopener noreferrer">上游仓库</a> 发布了 {revision} 版本的源记录。',
     'toast.chartSvg': '图表已导出为 SVG。',
     'toast.chartPng': '图表已导出为 PNG。',
     'toast.chartNone': '当前视图没有可导出的图表。',

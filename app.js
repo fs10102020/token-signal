@@ -788,7 +788,11 @@ function startHoverLabels(scatterEl,layer){
     for(const id of ids){
       const pt=plot.byId.get(id);if(!pt)continue;
       pt.el.classList.add('point-labeled');
-      if(pt.mark.parentElement?.lastElementChild!==pt.mark)pt.mark.parentElement?.appendChild(pt.mark);
+      // Moving a node re-parents it, and re-parenting a focused element sends
+      // focus to the body: a labelled point that the reader has tabbed to would
+      // lose its ring mid-render. The raised mark is a stacking nicety, so a
+      // focused mark keeps its place.
+      if(pt.mark.parentElement?.lastElementChild!==pt.mark&&document.activeElement!==pt.mark)pt.mark.parentElement?.appendChild(pt.mark);
     }
     labeledIds=[...ids];
   };
@@ -946,7 +950,7 @@ function startSpotlight(){
       // chips are shown the label layer owns the stacking order, so leave it
       // alone rather than un-seating a labelled mark.
       const mark=plot.byId.get(bestId)?.mark;
-      if(state.labels!=='floating'&&mark?.parentElement&&mark.parentElement.lastElementChild!==mark)mark.parentElement.appendChild(mark);
+      if(state.labels!=='floating'&&mark?.parentElement&&mark.parentElement.lastElementChild!==mark&&document.activeElement!==mark)mark.parentElement.appendChild(mark);
     }
   };
   const onMove=e=>{

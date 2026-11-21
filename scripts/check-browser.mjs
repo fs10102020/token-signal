@@ -373,7 +373,12 @@ await p.locator('#search').fill('contributor');await p.locator('.compare-checkbo
       const name=await p.locator('#modal').getAttribute('data-dialog');
       surfaces.set(name,(surfaces.get(name)||0)+1);
       assert.ok(EXPECTED.includes(name),`${label} landed on unknown surface ${name}`);
-      assert.equal(await p.evaluate(()=>document.querySelectorAll('dialog').length),1,'one dialog element serves every surface');
+      // One element serves the eight content surfaces. The command palette is a
+      // launcher, not a content surface, so it owns a second dialog — but a
+      // third would be sprawl, and that is what this guard is for.
+      const dialogs=await p.evaluate(()=>[...document.querySelectorAll('dialog')].map(d=>d.id));
+      assert.deepEqual(dialogs.filter(id=>id!=='palette'),['modal'],'one dialog element serves every content surface: '+dialogs.join(','));
+      assert.ok(dialogs.length<=2,'a third dialog is sprawl: '+dialogs.join(','));
       const dupes=await p.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});
       assert.deepEqual(dupes,[],`duplicate ids inside ${name}`);
       for(const landing of [].concat(land))assert.equal(await p.locator(landing).count()>0,true,`${label} lost ${landing}`);

@@ -2769,7 +2769,9 @@ function installPalette(){
     // jumping to a model is what this is for — instead of sorting alphabetically.
     if(q)scored.sort((a,b)=>b.s-a.s||a.it.title.localeCompare(b.it.title));
     const shown=scored.slice(0,60);
-    list.innerHTML=shown.length?shown.map((r,i)=>`<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}<span class="palette-kind">${esc(r.it.kind)}</span></li>`).join(''):`<li class="palette-empty">${esc(t('palette.empty'))}</li>`;
+    // The kind is a group heading, not a per-row label: sixty rows all stamped
+    // 'Model' is a column of noise that says nothing.
+    list.innerHTML=shown.length?shown.map((r,i)=>{const head=i===0||shown[i-1].it.kind!==r.it.kind;return `<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}${head?`<span class="palette-kind">${esc(r.it.kind)}</span>`:''}</li>`;}).join(''):`<li class="palette-empty">${esc(t('palette.empty'))}</li>`;
     const act=list.querySelector('[aria-selected="true"]');
     if(act){input.setAttribute('aria-activedescendant',act.id);act.scrollIntoView({block:'nearest'});}
     else input.removeAttribute('aria-activedescendant');

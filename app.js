@@ -490,6 +490,7 @@ function renderScatter(){
   chartCtx={points,scored,binfo,scoreName};
   syncChartDomain(chartDomain(points));
   drawChartPlot(m);
+  playChartIntro();
   performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
 function scatterMetrics(){
@@ -1133,7 +1134,7 @@ function renderTable(){
   $('#ranking-body').innerHTML=slice.map((p,i)=>{
     const g=grade(p),flags=rowFlags(p),cid=canonicalId(p.id),watched=views.watching.includes(cid),conf=confidenceCell(p);
     const onPlan=t('row.onPlan',{model:p.display,plan:p.plan});
-    return `<tr class="${chosen.has(cid)?'selected':''}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${esc(g)}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td data-card-label="${esc(cards.score)}"><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col" data-card-label="${esc(cards.confidence)}"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:confidenceLevelLabel(conf.value),allowance:confidenceLevelLabel(p.confidence)}))}"`:''}>${esc(confidenceLevelLabel(conf.value))}${conf.differs?'†':''}</td><td data-card-label="${esc(cards.fee)}"><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td data-card-label="${esc(cards.cost)}"><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
+    return `<tr class="${chosen.has(cid)?'selected':''}" data-row="${esc(p.id)}"><td><label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare="${esc(cid)}" ${chosen.has(cid)?'checked':''} aria-label="${esc(t('row.compareAria',{name:onPlan}))}"></label></td><td>${String((page-1)*pageSize+i+1).padStart(2,'0')}</td><td><div class="model-cell"><span class="provider-mark" title="${esc(p.logoLabel)}">${p.logo?`<img src="/assets/${esc(p.logo)}" alt="${esc(p.logoLabel)}" width="22" height="22" loading="lazy">`:esc(aliases[p.company]||p.company.slice(0,2))}</span><button class="model-link" data-detail="${esc(p.id)}"><span class="model-name value-${esc(g)}">${esc(p.display)}</span><span class="model-sub">${esc(shortPlan(p))}${flags.map(f=>`<span class="row-flag">${esc(f)}</span>`).join('')}</span></button></div></td><td data-card-label="${esc(cards.score)}"><span class="score-pill ${scoreOf(p,state)==null?'unscored':''}" title="${esc(scoreOf(p,state)==null?(noteOf(p,state)||noScoreTitle):variantOf(p,state)+(estimated(p)?estimatedSuffix:''))}">${matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':''}${scoreText(p)}</span></td><td class="confidence-col" data-card-label="${esc(cards.confidence)}"${conf.differs?` title="${esc(t('row.confidenceDiffers',{value:confidenceLevelLabel(conf.value),allowance:confidenceLevelLabel(p.confidence)}))}"`:''}>${esc(confidenceLevelLabel(conf.value))}${conf.differs?'†':''}</td><td data-card-label="${esc(cards.fee)}"><span class="money">${money(p.price_usd)}<small> ${perMonth}</small></span></td><td data-card-label="${esc(cards.cost)}"><span class="money effective-money">${p.unmetered?t('row.zero'):precise(costOf(p,state))}</span>${p.unmetered&&p.promo_until?`<small class="promo-note">${esc(t('row.promoUntil',{date:p.promo_until}))}</small>`:''}<span class="sr-only">${p.unmetered?`${noFiniteRate}${p.promo_until?esc(t('row.promoPriceUntil',{date:p.promo_until})):''}`:esc(t('row.inSelection',{grade:gradeName(g)}))}</span></td><td class="allowance-col"><span class="allowance-label">${allowanceLabel}</span><span class="allowance-text">${tokens(allowanceOf(p,state))}</span></td><td><div class="row-actions"><button class="row-copy" data-copy-row="${esc(p.id)}" title="${copyTitle}" aria-label="${esc(t('row.copyAria',{name:onPlan}))}">${icon('copy')}</button><button class="watch-toggle${watched?' active':''}" data-watch="${esc(cid)}" aria-pressed="${watched}" title="${watched?watchRemoveTitle:watchAddTitle}" aria-label="${esc(t(watched?'row.watchRemoveAria':'row.watchAddAria',{name:onPlan}))}">${icon('star')}</button><button class="row-arrow" data-detail="${esc(p.id)}" aria-label="${esc(t('row.detailsAria',{name:onPlan}))}">${icon('chevron')}</button></div></td></tr>`;
   }).join('');
   const empty=rows.length===0;
   $('#empty-state').hidden=!empty;$('.table-scroll').hidden=empty;
@@ -2450,7 +2451,7 @@ async function init(){
     rebuildAll();
     populateProviders();
     pruneProviders();
-    syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();
+    syncForm();bind();bindSummary();applyRankingView();render();bindOverlayClearance();bindCrossHighlight();installPalette();
     $('#load-status').hidden=true;$('#load-status').textContent='';
     $('#ranking-body')?.removeAttribute('aria-busy');$('#scatter')?.removeAttribute('aria-busy');
     syncOnlineState();window.addEventListener('online',syncOnlineState);window.addEventListener('offline',syncOnlineState);
@@ -2637,3 +2638,161 @@ function bindOverlayClearance(){
     revealFooterFocus();
   });
 }
+
+// ===========================================================================
+// One instrument: a ranking row and its chart point light each other
+// ---------------------------------------------------------------------------
+// Reading a number in the table and finding that plan in the plot were two
+// separate tasks. Hovering a row now dims the plot to its own point; hovering
+// a point marks its row. Pointer-driven only, and the chart's own spotlight is
+// left alone: the table owns the dimming, the plot owns the ramp.
+// ===========================================================================
+function bindCrossHighlight(){
+  const scatter=$('#scatter'),body=$('#ranking-body');
+  if(!scatter||!body)return;
+  let activeId=null,activePoint=null;
+  const clearPoint=()=>{if(activePoint)activePoint.classList.remove('point-linked');activePoint=null;scatter.classList.remove('linking');};
+  const clearRow=()=>{for(const tr of document.querySelectorAll('#ranking-body tr.row-linked'))tr.classList.remove('row-linked');};
+  const lightRow=id=>{
+    clearRow();
+    if(!id)return;
+    const row=body.querySelector(`tr[data-row="${CSS.escape(id)}"]`);
+    if(row)row.classList.add('row-linked');
+  };
+  const lightPoint=id=>{
+    clearPoint();clearRow();
+    if(!id)return;
+    const point=scatter.querySelector(`.point[data-point="${CSS.escape(id)}"]`);
+    if(point){activePoint=point;point.classList.add('point-linked');scatter.classList.add('linking');}
+    const row=body.querySelector(`tr[data-row="${CSS.escape(id)}"]`);
+    if(row)row.classList.add('row-linked');
+  };
+  body.addEventListener('pointerover',e=>{const tr=e.target.closest?.('tr[data-row]');if(tr)lightPoint(tr.dataset.row);});
+  body.addEventListener('pointerleave',()=>lightPoint(null));
+  // A point hover marks its row but never dims the plot: the spotlight ramp is
+  // already the chart's own answer to the pointer.
+  scatter.addEventListener('pointerover',e=>{const pt=e.target.closest?.('.point');lightRow(pt?pt.dataset.point:null);});
+  scatter.addEventListener('pointerleave',()=>lightRow(null));
+  document.addEventListener('focusin',e=>{
+    const row=e.target.closest?.('tr[data-row]');
+    const point=e.target.closest?.('.point');
+    if(row)lightRow(row.dataset.row);else if(point)lightRow(point.dataset.point);else if(!body.contains(e.target)&&!scatter.contains(e.target)){clearRow();clearPoint();}
+  });
+}
+
+// The one authored moment on the page: on the first plot of a session the
+// frontier draws itself and the marks settle. Driven by the Web Animations API
+// rather than a CSS class, so the end state is discrete by construction: the
+// animation owns the property, finishes, and leaves nothing to transition.
+let chartIntroPlayed=false;
+function playChartIntro(){
+  if(chartIntroPlayed)return;
+  const scatter=$('#scatter');
+  if(!scatter||!scatter.querySelector('.plot-mark'))return;
+  chartIntroPlayed=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const line=scatter.querySelector('.frontier-line');
+  if(line&&line.getTotalLength){
+    let len=0;
+    try{len=Math.ceil(line.getTotalLength());}catch{}
+    if(len>0)line.animate([{strokeDashoffset:String(len)},{strokeDashoffset:'0'}],{duration:720,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+  }
+  let i=0;
+  for(const mark of scatter.querySelectorAll('.plot-mark')){
+    const delay=Math.min(i,60)*5;
+    mark.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'none'}],{duration:340,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+    i++;
+  }
+}
+
+// ===========================================================================
+// Command palette (Ctrl/Cmd+K) — one entry point to everything the page can do
+// ---------------------------------------------------------------------------
+// It reuses the page's own controls instead of reimplementing them: a benchmark
+// pick is committed through the same listbox the rail uses, a toggle flips the
+// same checkbox, a dialog opens through its real opener. Nothing here is a
+// second way to change state.
+// ===========================================================================
+function installPalette(){
+  if($('#palette'))return;
+  const dialog=document.createElement('dialog');
+  dialog.id='palette';dialog.className='palette';
+  dialog.setAttribute('aria-label',t('palette.title'));
+  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox"></ul><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
+  document.body.appendChild(dialog);
+  const input=dialog.querySelector('#palette-input'),list=dialog.querySelector('#palette-list');
+  let items=[],active=0;
+  const commands=()=>{
+    const out=[];
+    const push=(kind,title,sub,run)=>out.push({kind,title,sub,run});
+    for(const p of selection.rows)push(t('palette.model'),p.display,shortPlan(p),()=>showDetail(p.id));
+    for(const opt of $('#benchmark')?.options||[])push(t('label.benchmark'),opt.textContent,opt.value,()=>commitListbox($('#benchmark'),opt.value));
+    for(const opt of $('#theme-mode')?.options||[])push(t('footer.theme'),opt.textContent,opt.value,()=>commitListbox($('#theme-mode'),opt.value));
+    for(const opt of $('#theme-accent')?.options||[])push(t('footer.accent'),opt.textContent,opt.value,()=>commitListbox($('#theme-accent'),opt.value));
+    for(const opt of $('#lang-mode')?.options||[])push(t('footer.language'),opt.textContent,opt.value,()=>commitListbox($('#lang-mode'),opt.value));
+    for(const sel of ['#unscored','#frontier','#special','#intro']){
+      const el=$(sel);if(!el)continue;
+      const label=labelFor(el)?.textContent.trim()||el.name;
+      const on=el.checked;
+      push(t('palette.toggle'),label,on?'✓':'',()=>{el.checked=!on;el.dispatchEvent(new Event('change',{bubbles:true}));});
+    }
+    for(const [opener,key] of [['[data-open-method]','footer.methodology'],['[data-open-data]','footer.data'],['[data-open-glossary]','footer.glossary'],['#views','toolbar.views'],['#share','toolbar.share']]){
+      const el=$(opener);if(!el)continue;
+      push(t('palette.dialog'),t(key),'',()=>{dialog.close();el.click();});
+    }
+    return out;
+  };
+  const fuzzy=(q,s)=>{
+    if(!q)return 0;
+    const t=s.toLowerCase();let i=0,score=0;
+    for(const ch of q.toLowerCase()){
+      const at=t.indexOf(ch,i);
+      if(at<0)return -1;
+      score+=at===i?2:1;i=at+1;
+    }
+    return score+Math.max(0,40-t.length)/40;
+  };
+  const render=()=>{
+    const q=input.value.trim();
+    const scored=items.map((it,idx)=>({it,idx,s:fuzzy(q,it.title+' '+(it.sub||''))})).filter(r=>r.s>=0);
+    // With no query the list keeps its authored order — models first, because
+    // jumping to a model is what this is for — instead of sorting alphabetically.
+    if(q)scored.sort((a,b)=>b.s-a.s||a.it.title.localeCompare(b.it.title));
+    const shown=scored.slice(0,60);
+    list.innerHTML=shown.length?shown.map((r,i)=>`<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}<span class="palette-kind">${esc(r.it.kind)}</span></li>`).join(''):`<li class="palette-empty">${esc(t('palette.empty'))}</li>`;
+    const act=list.querySelector('[aria-selected="true"]');
+    if(act){input.setAttribute('aria-activedescendant',act.id);act.scrollIntoView({block:'nearest'});}
+    else input.removeAttribute('aria-activedescendant');
+    dialog._shown=shown;
+  };
+  const run=(i)=>{
+    const target=dialog._shown?.[i];
+    if(!target)return;
+    dialog.close();
+    target.it.run();
+  };
+  const open=()=>{
+    items=commands();active=0;input.value='';render();
+    if(!dialog.open)dialog.showModal();
+    input.focus();
+  };
+  input.addEventListener('input',()=>{active=0;render();});
+  input.addEventListener('keydown',e=>{
+    const shown=dialog._shown||[];
+    if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,shown.length-1);render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0);render();}
+    else if(e.key==='Home'){e.preventDefault();active=0;render();}
+    else if(e.key==='End'){e.preventDefault();active=shown.length-1;render();}
+    else if(e.key==='Enter'){e.preventDefault();run(active);}
+    else if(e.key==='Escape'){e.preventDefault();dialog.close();}
+  });
+  list.addEventListener('pointermove',e=>{const li=e.target.closest('.palette-item');if(!li)return;const i=Number([...list.children].indexOf(li));if(Number.isFinite(i)&&i!==active){active=i;render();}});
+  list.addEventListener('click',e=>{const li=e.target.closest('.palette-item');if(!li)return;run(Number([...list.children].indexOf(li)));});
+  dialog.addEventListener('close',()=>{if($('#palette-trigger'))$('#palette-trigger').focus();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  window.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(dialog.open)dialog.close();else open();}
+  });
+  dialog._open=open;
+}
+function openPalette(){installPalette();$('#palette')?._open?.();}

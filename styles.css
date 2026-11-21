@@ -282,7 +282,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .frontier-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
 /* .scatter text is (0,1,1); the caption needs the same specificity to win. */
 .scatter .frontier-caption { font-size: 10px; fill: var(--ink-muted); letter-spacing: .02em; }
-.point { cursor: pointer; transition: opacity .15s; fill-opacity: .9; stroke-width: 1; outline: none; }
+.point { cursor: pointer; transition: opacity .12s ease; fill-opacity: .9; stroke-width: 1; outline: none; }
 .point:hover { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 .point:focus { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 .point-dimmed { opacity: .12; }
@@ -896,8 +896,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .footer-device-panel .text-button:hover { background: var(--surface-2); }
 .site-footer .appearance { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .site-footer .appearance-select select { min-height: var(--control); }
-.scatter .point-hovered { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
-/* Points targeted by a floating label chip: same ring language as hover, so a
+.scatter .point-hovered, /* Points targeted by a floating label chip: same ring language as hover, so a
    leader line's anchor reads instantly inside a dense cluster. */
 .scatter .point-labeled { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 /* Selection outranks the label ring: a click is a commitment and must read as
@@ -1328,7 +1327,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
    ========================================================================== */
 /* Opacity only: a ring that eases in reads as lag on hover, and a keyboard
    focus ring caught mid-transition is a lie about its own width. */
-.point { transition: opacity .12s ease; }
 #scatter.linking .point:not(.point-linked) { opacity: .34; }
 #scatter.linking .point.point-linked { stroke-width: 3; stroke: var(--ink); opacity: 1; }
 #scatter.linking .plot-mark { opacity: 1; }

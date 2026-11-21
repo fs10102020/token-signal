@@ -125,7 +125,7 @@ registerLocale('de', {
     'chart.keyCompanyHead': 'Unternehmen (linke Hälfte)',
     'chart.keyPlanHead': 'Abo (rechte Hälfte)',
     'chart.frontierLegend': 'Frontier',
-    'chart.legend': 'Heller heißt günstiger.',
+    'chart.legend': 'Günstigere Tarife sind grüner.',
     'chart.apiPoints': 'API-Referenzpunkte',
     'chart.zoomAria': 'Diagramm-Zoom',
     'chart.zoomOut': 'Verkleinern',

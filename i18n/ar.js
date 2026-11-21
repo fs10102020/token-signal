@@ -125,7 +125,7 @@ registerLocale('ar', {
     'chart.keyCompanyHead': 'الشركة (النصف الأيسر)',
     'chart.keyPlanHead': 'الاشتراك (النصف الأيمن)',
     'chart.frontierLegend': 'الطليعة',
-    'chart.legend': 'كلما زاد السطوع انخفض السعر.',
+    'chart.legend': 'الخطط الأرخص أكثر خضرة.',
     'chart.apiPoints': 'نقاط API المرجعية',
     'chart.zoomAria': 'تكبير الرسم البياني',
     'chart.zoomOut': 'تصغير',

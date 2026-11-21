@@ -2,7 +2,7 @@ import {t,tCount,getLang,setLang,validLang,storedLangValue,applyTranslations,per
 import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,validatePayload,validateRefresh,validateMeta,pricingAuditFor,scoreOf,variantOf,sourceOf,estimatedOf,selfReportedOf,matchOf,noteOf,conditionsFor,rowFlags,workloadBasis,costOf,allowanceOf,selectRows,rangeError,rangeIssues,stateFromURL,queryFor,csvFor,benchmarkLabel,benchmarkInfo,normalizeBenchmark,stableColor,planKey,isFutureActive,providerList,usdLabel,BOARD_BENCHMARKS,expandConfigurations,inFeeBand,feeBandLabel,confidenceLevelLabel,normalizeFilterValues,dateOnly,timeHTML} from './model.js';
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS,BUILTIN_VIEWS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
-import {layoutLabels,directionalPoint,solveLabelSlots,axisTicks,logTicks,zoomWindow,panWindow} from './chart.js';
+import {layoutLabels,directionalPoint,solveLabelSlots,logTicks,zoomWindow,panWindow} from './chart.js';
 import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from './app-core.js';
 import { bindFloatingStats } from './app-pip.js';
 import { detailNotes } from './app-detail.js';
@@ -555,6 +555,17 @@ function syncZoomUI(){
 // box — re-reading clientWidth after its own style writes forced a second
 // full layout flush inside the measured chart render; zoom/pan callers omit
 // it and get a fresh measurement.
+// Axis ticks on a 1-2-5 ladder: four gridlines that land on numbers a reader
+// can count in (0/20/40/60), not quarters of whatever the data happens to span.
+function niceTicks(lo,hi,target=4){
+  const span=hi-lo;
+  if(!(span>0))return [lo];
+  const raw=span/target,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
+  const step=(norm<=1?1:norm<=2?2:norm<=5?5:10)*mag;
+  const out=[];
+  for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step)out.push(+v.toFixed(6));
+  return out.length>=2?out:[lo,hi];
+}
 function drawChartPlot(m=scatterMetrics()){
   const scatter=$('#scatter'),{points,scored,binfo,scoreName}=chartCtx;
   const focusedId=scatter.contains(document.activeElement)&&document.activeElement.dataset?.point?document.activeElement.dataset.point:null;
@@ -570,10 +581,10 @@ function drawChartPlot(m=scatterMetrics()){
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(t('chart.scatterAria',{label:binfo.label}))}" aria-describedby="chart-instructions"><defs><clipPath id="plot-clip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs>`;
   // Fit views keep the historical decade-only grid; a zoomed window falls
   // back to 1-2-5 (and denser) ticks so it never loses its price references.
-  for(const t of logTicks(x0,x1,{decadesOnly:fit})){const xx=x(t.value);svg+=`<line class="grid-line" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}"/>`;if(t.label)svg+=`<text x="${xx}" y="${H-B+18}" text-anchor="middle">${tickLabel(t.value)}</text>`;}
+  for(const t of logTicks(x0,x1,{decadesOnly:fit})){if(!t.label)continue;const xx=x(t.value);svg+=`<text x="${xx}" y="${H-B+18}" text-anchor="middle">${tickLabel(t.value)}</text>`;}
   // Four y gridlines, whatever the score span: the tick count is a reading
   // aid, not a function of the ladder the zoom math uses.
-  for(const value of axisTicks(y0,y1,4)){const yy=y(value);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(value)}</text>`;}
+  for(const value of niceTicks(y0,y1,4)){const yy=y(value);svg+=`<line class="grid-line" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"/><text x="${L-10}" y="${yy+3}" text-anchor="end">${Math.round(value)}</text>`;}
   svg+=`<text class="axis-label" x="${L}" y="14">${esc(t(scoreTitleKey(binfo.kind)))}</text><text class="axis-label" x="${W/2}" y="${H-7}" text-anchor="middle">${esc(t('chart.axisX'))}</text><text x="${W-R}" y="14" text-anchor="end" class="chart-count">${esc(t('chart.count',{scored:scored.length,unscored:selection.rows.length-scored.length}))}</text>`;
   // Off-scale promotion fence: an unmetered ≈$0 row cannot sit on a log cost
   // axis, so it is fenced off at the plot's low-cost edge with its end date.

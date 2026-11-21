@@ -131,7 +131,7 @@ registerLocale('zh-CN', {
     'chart.keyCompanyHead': '公司（左半）',
     'chart.keyPlanHead': '订阅（右半）',
     'chart.frontierLegend': '前沿',
-    'chart.legend': '越亮越便宜。',
+    'chart.legend': '越便宜的方案越绿。',
     'chart.apiPoints': 'API 参考点',
     'chart.zoomAria': '图表缩放',
     'chart.zoomOut': '缩小',

@@ -125,7 +125,7 @@ registerLocale('ur', {
     'chart.keyCompanyHead': 'کمپنی (بایاں حصہ)',
     'chart.keyPlanHead': 'سبسکرپشن (دایاں حصہ)',
     'chart.frontierLegend': 'فرنٹیئر',
-    'chart.legend': 'زیادہ چمک یعنی سستا۔',
+    'chart.legend': 'سستے پلان زیادہ سبز ہیں۔',
     'chart.apiPoints': 'API حوالہ پوائنٹس',
     'chart.zoomAria': 'چارٹ زوم',
     'chart.zoomOut': 'زوم آؤٹ',

@@ -125,7 +125,7 @@ registerLocale('ja', {
     'chart.keyCompanyHead': '企業（左半分）',
     'chart.keyPlanHead': 'サブスクリプション（右半分）',
     'chart.frontierLegend': 'フロンティア',
-    'chart.legend': '明るいほど低コスト。',
+    'chart.legend': '安いプランほど緑が濃くなります。',
     'chart.apiPoints': 'API参考値',
     'chart.zoomAria': 'チャートのズーム',
     'chart.zoomOut': 'ズームアウト',

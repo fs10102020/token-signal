@@ -125,7 +125,7 @@ registerLocale('hi', {
     'chart.keyCompanyHead': 'कंपनी (बायाँ आधा)',
     'chart.keyPlanHead': 'सदस्यता (दायाँ आधा)',
     'chart.frontierLegend': 'फ्रंटियर',
-    'chart.legend': 'अधिक चमक का मतलब कम खर्च।',
+    'chart.legend': 'सस्ते प्लान अधिक हरे हैं।',
     'chart.apiPoints': 'API संदर्भ बिंदु',
     'chart.zoomAria': 'चार्ट ज़ूम',
     'chart.zoomOut': 'ज़ूम आउट',

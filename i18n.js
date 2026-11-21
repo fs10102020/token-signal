@@ -374,7 +374,7 @@ export const messages = {
     'chart.keyCompanyHead': 'Company (left half)',
     'chart.keyPlanHead': 'Subscription (right half)',
     'chart.frontierLegend': 'frontier',
-    'chart.legend': 'Brighter means cheaper.',
+    'chart.legend': 'Cheaper plans are greener.',
     'chart.apiPoints': 'API reference points',
     'chart.zoomAria': 'Chart zoom',
     'chart.zoomOut': 'Zoom out',

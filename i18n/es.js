@@ -125,7 +125,7 @@ registerLocale('es', {
     'chart.keyCompanyHead': 'Empresa (mitad izquierda)',
     'chart.keyPlanHead': 'Suscripción (mitad derecha)',
     'chart.frontierLegend': 'frontera',
-    'chart.legend': 'Más brillo, más barato.',
+    'chart.legend': 'Los planes más baratos son más verdes.',
     'chart.apiPoints': 'Puntos de referencia de API',
     'chart.zoomAria': 'Zoom del gráfico',
     'chart.zoomOut': 'Alejar',

@@ -125,7 +125,7 @@ registerLocale('pt-BR', {
     'chart.keyCompanyHead': 'Empresa (metade esquerda)',
     'chart.keyPlanHead': 'Assinatura (metade direita)',
     'chart.frontierLegend': 'fronteira',
-    'chart.legend': 'Mais brilho, mais barato.',
+    'chart.legend': 'Planos mais baratos são mais verdes.',
     'chart.apiPoints': 'Pontos de referência de API',
     'chart.zoomAria': 'Zoom do gráfico',
     'chart.zoomOut': 'Reduzir zoom',

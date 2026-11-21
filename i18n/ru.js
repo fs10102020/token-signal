@@ -127,7 +127,7 @@ registerLocale('ru', {
     'chart.keyCompanyHead': 'Компания (левая половина)',
     'chart.keyPlanHead': 'Подписка (правая половина)',
     'chart.frontierLegend': 'фронтир',
-    'chart.legend': 'Ярче значит дешевле.',
+    'chart.legend': 'Чем дешевле план, тем зеленее.',
     'chart.apiPoints': 'Справочные точки API',
     'chart.zoomAria': 'Масштаб графика',
     'chart.zoomOut': 'Уменьшить',

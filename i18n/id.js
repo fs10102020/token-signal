@@ -125,7 +125,7 @@ registerLocale('id', {
     'chart.keyCompanyHead': 'Perusahaan (separuh kiri)',
     'chart.keyPlanHead': 'Langganan (separuh kanan)',
     'chart.frontierLegend': 'garis terdepan',
-    'chart.legend': 'Makin terang, makin murah.',
+    'chart.legend': 'Paket lebih murah lebih hijau.',
     'chart.apiPoints': 'Titik referensi API',
     'chart.zoomAria': 'Zoom grafik',
     'chart.zoomOut': 'Perkecil',

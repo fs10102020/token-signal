@@ -125,7 +125,7 @@ registerLocale('bn', {
     'chart.keyCompanyHead': 'কোম্পানি (বাঁ অর্ধেক)',
     'chart.keyPlanHead': 'সাবস্ক্রিপশন (ডান অর্ধেক)',
     'chart.frontierLegend': 'ফ্রন্টিয়ার',
-    'chart.legend': 'উজ্জ্বল মানে সস্তা।',
+    'chart.legend': 'সস্তা প্ল্যান বেশি সবুজ।',
     'chart.apiPoints': 'API রেফারেন্স পয়েন্ট',
     'chart.zoomAria': 'চার্ট জুম',
     'chart.zoomOut': 'জুম আউট',

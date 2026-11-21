@@ -901,8 +901,10 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
    leader line's anchor reads instantly inside a dense cluster. */
 .scatter .point-labeled { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 /* Selection outranks the label ring: a click is a commitment and must read as
-   one even when the point is also carrying a chip. */
-.scatter .point-selected { stroke: var(--accent); stroke-width: 2.5; fill-opacity: 1; }
+   one even when the point is also carrying a chip. Keyboard focus still wins:
+   the user needs to know which mark the arrows are on, not what they picked
+   last. */
+.scatter .point-selected:not(:focus-visible) { stroke: var(--accent); stroke-width: 2.5; fill-opacity: 1; }
 .label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
 .label-layer.on { opacity: 1; }
 .label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1320,7 +1322,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
    Pointer-driven only; the keyboard keeps its own focus rings and never has
    anything dimmed underneath it.
    ========================================================================== */
-.point { transition: stroke-width .12s ease, opacity .12s ease; }
+/* Opacity only: a ring that eases in reads as lag on hover, and a keyboard
+   focus ring caught mid-transition is a lie about its own width. */
+.point { transition: opacity .12s ease; }
 #scatter.linking .point:not(.point-linked) { opacity: .34; }
 #scatter.linking .point.point-linked { stroke-width: 3; stroke: var(--ink); opacity: 1; }
 #scatter.linking .plot-mark { opacity: 1; }

@@ -278,6 +278,7 @@ registerLocale('zh-CN', {
     'palette.empty': '没有匹配项',
     'palette.model': '模型',
     'palette.toggle': '开关',
+    'palette.dialog': '对话框',
     'footer.languageAria': '语言',
     'lang.en': 'English',
     'lang.zh': '简体中文',

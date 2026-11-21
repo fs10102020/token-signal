@@ -673,6 +673,9 @@ function renderChartLabels(){
   if(fx){fx.stop();fx=null;}
   if(!scatterEl||!layer)return;
   const floating=state.labels==='floating';
+  // Leaving hover mode releases the lock: it only means anything while chips
+  // can be pinned, and a stuck aria-pressed="true" with zero chips lies.
+  if(!floating&&labelsLocked)labelsLocked=false;
   scatterEl.classList.toggle('floating-labels',floating);
   scatterEl.closest('.scatter-panel')?.classList.toggle('labels-on',floating);
   syncLabelLockUI();
@@ -2695,6 +2698,10 @@ function bindOverlayClearance(){
 // a point marks its row. Pointer-driven only, and the chart's own spotlight is
 // left alone: the table owns the dimming, the plot owns the ramp.
 // ===========================================================================
+function inPlot(el,scatter){
+  const a=el.getBoundingClientRect(),b=scatter.getBoundingClientRect();
+  return a.width>0&&a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom;
+}
 function bindCrossHighlight(){
   const scatter=$('#scatter'),body=$('#ranking-body');
   if(!scatter||!body)return;
@@ -2711,7 +2718,10 @@ function bindCrossHighlight(){
     clearPoint();clearRow();
     if(!id)return;
     const point=scatter.querySelector(`.point[data-point="${CSS.escape(id)}"]`);
-    if(point){activePoint=point;point.classList.add('point-linked');scatter.classList.add('linking');}
+    // Dim the plot only to a mark the user can actually see: zoomed in, the
+    // linked point can sit far outside the clip rect, and dimming 111 marks to
+    // an invisible anchor reads as "hovering the table broke the chart".
+    if(point&&inPlot(point,scatter)){activePoint=point;point.classList.add('point-linked');scatter.classList.add('linking');}
     const row=body.querySelector(`tr[data-row="${CSS.escape(id)}"]`);
     if(row)row.classList.add('row-linked');
   };
@@ -2775,8 +2785,8 @@ function installPalette(){
   let items=[],active=0;
   const commands=()=>{
     const out=[];
-    const push=(kind,title,sub,run)=>out.push({kind,title,sub,run});
-    for(const p of selection.rows)push(t('palette.model'),p.display,shortPlan(p),()=>showDetail(p.id));
+    const push=(kind,title,sub,run,group=kind)=>out.push({kind,title,sub,run,group});
+    for(const p of selection.rows)push(t('palette.model'),p.display,shortPlan(p),()=>showDetail(p.id),'model');
     for(const opt of $('#benchmark')?.options||[])push(t('label.benchmark'),opt.textContent,opt.value,()=>commitListbox($('#benchmark'),opt.value));
     for(const opt of $('#theme-mode')?.options||[])push(t('footer.theme'),opt.textContent,opt.value,()=>commitListbox($('#theme-mode'),opt.value));
     for(const opt of $('#theme-accent')?.options||[])push(t('footer.accent'),opt.textContent,opt.value,()=>commitListbox($('#theme-accent'),opt.value));
@@ -2789,7 +2799,7 @@ function installPalette(){
     }
     for(const [opener,key] of [['[data-open-method]','footer.methodology'],['[data-open-data]','footer.data'],['[data-open-glossary]','footer.glossary'],['#views','toolbar.views'],['#share','toolbar.share']]){
       const el=$(opener);if(!el)continue;
-      push(t('palette.dialog'),t(key),'',()=>{dialog.close();el.click();});
+      push(t('palette.dialog'),t(key),'',()=>{dialog.close();el.click();},'dialog');
     }
     return out;
   };
@@ -2805,11 +2815,12 @@ function installPalette(){
   };
   const render=()=>{
     const q=input.value.trim();
-    const scored=items.map((it,idx)=>({it,idx,s:fuzzy(q,it.title+' '+(it.sub||''))})).filter(r=>r.s>=0);
-    // With no query the list keeps its authored order — models first, because
-    // jumping to a model is what this is for — instead of sorting alphabetically.
-    if(q)scored.sort((a,b)=>b.s-a.s||a.it.title.localeCompare(b.it.title));
-    const shown=scored.slice(0,60);
+    const scored=items.map((it,idx)=>({it,idx,s:q?fuzzy(q,`${it.group} ${it.title} ${it.sub||''}`):0}));
+    // With no query, show every non-model command plus a short model preview:
+    // sixty models pushed the settings off the list entirely.
+    const shown=q
+      ? scored.filter(r=>r.s>=0).sort((a,b)=>b.s-a.s||a.it.title.localeCompare(b.it.title)).slice(0,60)
+      : [...scored.filter(r=>r.it.group!=='model'),...scored.filter(r=>r.it.group==='model').slice(0,20)];
     // The kind is a group heading, not a per-row label: sixty rows all stamped
     // 'Model' is a column of noise that says nothing.
     list.innerHTML=shown.length?shown.map((r,i)=>{const head=i===0||shown[i-1].it.kind!==r.it.kind;return `<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}${head?`<span class="palette-kind">${esc(r.it.kind)}</span>`:''}</li>`;}).join(''):`<li class="palette-empty">${esc(t('palette.empty'))}</li>`;
@@ -2830,6 +2841,15 @@ function installPalette(){
     if(!dialog.open)dialog.showModal();
     input.focus();
   };
+  // The palette is modal; Tab must not walk into the page behind it.
+  dialog.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const f=[...dialog.querySelectorAll('input,button,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
   input.addEventListener('input',()=>{active=0;render();});
   input.addEventListener('keydown',e=>{
     const shown=dialog._shown||[];

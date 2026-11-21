@@ -527,6 +527,7 @@ export const messages = {
     'palette.empty': 'Nothing matches',
     'palette.model': 'Model',
     'palette.toggle': 'Toggle',
+    'palette.dialog': 'Dialog',
     'footer.languageAria': 'Language',
     'lang.en': 'English',
     'lang.zh': '简体中文',

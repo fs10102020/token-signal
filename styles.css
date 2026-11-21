@@ -744,7 +744,10 @@ html[dir="rtl"] #next .icon { transform: scaleX(-1); }
 dialog { --modal-top-pad: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-frame); max-width: 720px; width: calc(100% - 32px); max-height: 88dvh; padding: 0 30px 24px; overscroll-behavior: contain; }
 /* The scrim is ground at 60%, so it follows both modes and all five accents
    instead of a fixed black; the blur keeps the panel legible over dense data. */
-dialog::backdrop { background: color-mix(in srgb, var(--ground) 72%, transparent); backdrop-filter: blur(4px); }
+/* A flat scrim, not a blurred one: backdrop-filter over the dialog's own
+   freshly-built markup measured ~290ms of compositing stall on the Data panel,
+   for a 4px blur nobody asked for. */
+dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent); }
 .modal-top { position: sticky; top: 0; z-index: 2; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; padding-top: var(--modal-top-pad); padding-bottom: 8px; }
 .modal-top .eyebrow { display: none; }
 .modal-status { position: sticky; top: calc(52px + var(--modal-top-pad)); z-index: 1; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--accent); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); font-size: 12px; }
@@ -931,6 +934,9 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
   background: transparent; border: 1px solid var(--rule);
   border-radius: var(--radius-control); color: var(--ink-muted); }
 .scatter-panel.labels-on #label-lock { display: inline-flex; }
+/* The lock keeps its slot while hidden: appearing mid-session used to shove the
+   zoom group 44px sideways. */
+.scatter-panel:not(.labels-on) #label-lock { display: inline-flex; visibility: hidden; }
 #label-lock:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
 #label-lock[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 #label-lock>.icon { width: 16px; color: currentColor; }
@@ -1368,7 +1374,7 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
 /* Transient surfaces arrive rather than pop. Opacity only on the dialog: its
    centring is positional and a transform here would fight it. */
 @keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ts-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ts-rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 #modal[open] { animation: ts-fade .14s ease-out; }
 #modal[open]::backdrop { animation: ts-fade .14s ease-out; }
 .toast:not([hidden]) { animation: ts-rise .14s cubic-bezier(.22,1,.36,1); }
@@ -1390,3 +1396,8 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
 
 /* 9 — two controls used the 1.46:1 decorative rule as their only boundary. */
 .provider-picker > summary, #label-lock { border-color: var(--control-line); }
+
+/* Press states that survive their own base rules: `.toolbar .button` sets
+   background:none, and the primary button was flashing from accent to grey. */
+.toolbar .button:active { background: var(--surface-2); border-color: var(--control-line); }
+.button.primary:active { background: var(--accent); filter: brightness(.92); }

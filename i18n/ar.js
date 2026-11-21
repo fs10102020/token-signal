@@ -266,6 +266,7 @@ registerLocale('ar', {
     'palette.empty': 'لا شيء يطابق',
     'palette.model': 'نموذج',
     'palette.toggle': 'تبديل',
+    'palette.dialog': 'نافذة',
     'footer.languageAria': 'اللغة',
     'lang.en': 'English',
     'lang.zh': '简体中文',

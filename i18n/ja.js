@@ -266,6 +266,7 @@ registerLocale('ja', {
     'palette.empty': '一致なし',
     'palette.model': 'モデル',
     'palette.toggle': '切り替え',
+    'palette.dialog': 'ダイアログ',
     'footer.languageAria': '言語',
     'lang.en': 'English',
     'lang.zh': '简体中文',

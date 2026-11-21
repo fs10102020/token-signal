@@ -272,6 +272,7 @@ registerLocale('ru', {
     'palette.empty': 'Ничего не найдено',
     'palette.model': 'Модель',
     'palette.toggle': 'Переключатель',
+    'palette.dialog': 'Окно',
     'footer.languageAria': 'Язык',
     'lang.en': 'English',
     'lang.zh': '简体中文',

@@ -266,6 +266,7 @@ registerLocale('hi', {
     'palette.empty': 'कुछ नहीं मिला',
     'palette.model': 'मॉडल',
     'palette.toggle': 'टॉगल',
+    'palette.dialog': 'डायलॉग',
     'footer.languageAria': 'भाषा',
     'lang.en': 'English',
     'lang.zh': '简体中文',

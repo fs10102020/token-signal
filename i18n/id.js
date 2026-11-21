@@ -266,6 +266,7 @@ registerLocale('id', {
     'palette.empty': 'Tidak ada yang cocok',
     'palette.model': 'Model',
     'palette.toggle': 'Ubah',
+    'palette.dialog': 'Dialog',
     'footer.languageAria': 'Bahasa',
     'lang.en': 'English',
     'lang.zh': '简体中文',

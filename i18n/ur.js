@@ -266,6 +266,7 @@ registerLocale('ur', {
     'palette.empty': 'کچھ نہیں ملا',
     'palette.model': 'ماڈل',
     'palette.toggle': 'ٹوگل',
+    'palette.dialog': 'ڈائیلاگ',
     'footer.languageAria': 'زبان',
     'lang.en': 'English',
     'lang.zh': '简体中文',

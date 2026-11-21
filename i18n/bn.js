@@ -266,6 +266,7 @@ registerLocale('bn', {
     'palette.empty': 'কিছু মেলেনি',
     'palette.model': 'মডেল',
     'palette.toggle': 'টগল',
+    'palette.dialog': 'ডায়ালগ',
     'footer.languageAria': 'ভাষা',
     'lang.en': 'English',
     'lang.zh': '简体中文',

@@ -266,6 +266,7 @@ registerLocale('de', {
     'palette.empty': 'Keine Treffer',
     'palette.model': 'Modell',
     'palette.toggle': 'Umschalten',
+    'palette.dialog': 'Dialog',
     'footer.languageAria': 'Sprache',
     'lang.en': 'English',
     'lang.zh': '简体中文',

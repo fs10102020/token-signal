@@ -905,6 +905,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
    the user needs to know which mark the arrows are on, not what they picked
    last. */
 .scatter .point-selected:not(:focus-visible) { stroke: var(--accent); stroke-width: 2.5; fill-opacity: 1; }
+.plot-mark { transform-box: fill-box; transform-origin: center; }
 .label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
 .label-layer.on { opacity: 1; }
 .label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

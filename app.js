@@ -555,8 +555,9 @@ function syncZoomUI(){
 // box — re-reading clientWidth after its own style writes forced a second
 // full layout flush inside the measured chart render; zoom/pan callers omit
 // it and get a fresh measurement.
-// Axis ticks on a 1-2-5 ladder: four gridlines that land on numbers a reader
-// can count in (0/20/40/60), not quarters of whatever the data happens to span.
+// Axis ticks on a 1-2-5 ladder: gridlines that land on numbers a reader can
+// count in (0/20/40/60), not quarters of whatever the data happens to span.
+// The count is approximate by design — a step that fits the span decides it.
 function niceTicks(lo,hi,target=4){
   const span=hi-lo;
   if(!(span>0))return [lo];
@@ -2727,7 +2728,10 @@ function playChartIntro(){
   if(line&&line.getTotalLength){
     let len=0;
     try{len=Math.ceil(line.getTotalLength());}catch{}
-    if(len>0)line.animate([{strokeDashoffset:String(len)},{strokeDashoffset:'0'}],{duration:720,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+    if(len>0){
+      line.style.strokeDasharray=String(len);
+      line.animate([{strokeDashoffset:String(len)},{strokeDashoffset:'0'}],{duration:720,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+    }
   }
   let i=0;
   for(const mark of scatter.querySelectorAll('.plot-mark')){
@@ -2749,8 +2753,8 @@ function installPalette(){
   if($('#palette'))return;
   const dialog=document.createElement('dialog');
   dialog.id='palette';dialog.className='palette';
-  dialog.setAttribute('aria-label',t('palette.title'));
-  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox"></ul><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
+  dialog.setAttribute('aria-label',t('palette.title'));dialog.setAttribute('data-i18n-aria-label','palette.title');
+  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox"></ul><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
   document.body.appendChild(dialog);
   const input=dialog.querySelector('#palette-input'),list=dialog.querySelector('#palette-list');
   let items=[],active=0;
@@ -2806,6 +2810,7 @@ function installPalette(){
     target.it.run();
   };
   const open=()=>{
+    returnFocus=document.activeElement;
     items=commands();active=0;input.value='';render();
     if(!dialog.open)dialog.showModal();
     input.focus();
@@ -2822,11 +2827,14 @@ function installPalette(){
   });
   list.addEventListener('pointermove',e=>{const li=e.target.closest('.palette-item');if(!li)return;const i=Number([...list.children].indexOf(li));if(Number.isFinite(i)&&i!==active){active=i;render();}});
   list.addEventListener('click',e=>{const li=e.target.closest('.palette-item');if(!li)return;run(Number([...list.children].indexOf(li)));});
-  dialog.addEventListener('close',()=>{if($('#palette-trigger'))$('#palette-trigger').focus();});
+  // Return focus to whatever held it before the palette opened; the old
+  // branch pointed at an id the document never defines.
+  let returnFocus=null;
+  dialog.addEventListener('close',()=>{const el=returnFocus;returnFocus=null;if(el&&document.contains(el))try{el.focus({preventScroll:true});}catch{}});
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   window.addEventListener('keydown',e=>{
     if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(dialog.open)dialog.close();else open();}
   });
   dialog._open=open;
 }
-function openPalette(){installPalette();$('#palette')?._open?.();}
+

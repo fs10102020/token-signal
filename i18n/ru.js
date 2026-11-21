@@ -55,7 +55,7 @@ registerLocale('ru', {
     'confidence.level.high': 'высокое',
     'confidence.level.medium': 'среднее',
     'confidence.level.low': 'низкое',
-    'scenario.midpoint': 'Средний (по умолчанию)',
+    'scenario.midpoint': 'Средний',
     'scenario.peak': 'Пик',
     'scenario.offpeak': 'Вне пика',
     'scenario.all': 'Все сценарии',

@@ -1521,9 +1521,17 @@ function buildListbox(sel){
   trigger.setAttribute('aria-expanded','false');
   trigger.setAttribute('aria-controls',`${id}-popup`);
   const label=labelFor(sel);
+  // Read the label's own text before the wrapper is inserted inside it: after
+  // that, label.textContent contains the entire popup, which is how five of
+  // these triggers came to be named after their own option list.
+  const labelText=label?(label.textContent||'').trim():'';
+  if(labelText)trigger.dataset.label=labelText;
   if(label){
     if(!label.id)label.id=`${id}-label`;
-    trigger.setAttribute('aria-labelledby',label.id);
+    // Name the control with its label AND its current value. Naming it by the
+    // label element alone left a screen reader hearing "Benchmark, button" and
+    // never "DeepSWE v1.1".
+    trigger.setAttribute('aria-label',labelText);
     // A label forwards activation to the control it names, and that control is
     // the clipped native carrier now: without this, clicking "Benchmark" puts
     // focus on a 0-opacity element. Hand the label's activation to the visible
@@ -1624,7 +1632,9 @@ function refreshListbox(sel){
     if(listboxOpen===popup)positionListbox(popup,trigger);
   }
   const selected=sel.selectedOptions[0];
-  trigger.querySelector('.listbox-value').textContent=selected?selected.textContent.trim():'';
+  const valueText=selected?selected.textContent.trim():'';
+  trigger.querySelector('.listbox-value').textContent=valueText;
+  if(trigger.dataset.label)trigger.setAttribute('aria-label',`${trigger.dataset.label}: ${valueText}`);
   trigger.dataset.value=sel.value;
   for(const row of listboxRows(popup))row.setAttribute('aria-selected',String(row.dataset.value===sel.value));
   const clear=trigger.parentElement.querySelector('.listbox-clear');
@@ -2566,12 +2576,17 @@ function jumpTo(name){
   target.scrollIntoView({block:'start'});
   if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
   target.focus({preventScroll:true});
+  // The panel content changes under the nav; without this a screen reader has
+  // no way to know which section it is now in.
+  for(const item of document.querySelectorAll('.dialog-nav-item'))item.removeAttribute('aria-current');
+  const active=document.querySelector(`.dialog-nav-item[data-open-${name}]`);
+  if(active)active.setAttribute('aria-current','true');
   return true;
 }
 // A jump strip is how one panel keeps four former dialogs reachable without a
 // second surface behind a button.
 function dialogNav(label,items){
-  return `<div class="dialog-nav" role="group" aria-label="${esc(label)}">${items.map(([name,text])=>`<button class="dialog-nav-item" type="button" data-open-${name}>${esc(text)}</button>`).join('')}</div>`;
+  return `<div class="dialog-nav" role="group" aria-label="${esc(label)}">${items.map(([name,text],i)=>`<button class="dialog-nav-item" type="button" data-open-${name}${i===0?' aria-current="true"':''}>${esc(text)}</button>`).join('')}</div>`;
 }
 function coverageSection(){
   const models=[...new Map(all.map(p=>[p.model,p])).values()];

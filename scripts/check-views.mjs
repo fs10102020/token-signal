@@ -7,6 +7,12 @@ const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath||'playwright');
 const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePath)).href:'playwright/test');
 const base=process.env.TEST_URL||'http://127.0.0.1:3001';
+// A remote host is a network hop plus a 3.4MB payload, and this box runs the
+// suites under load: the localhost-tuned 20-30s waits are the reason the
+// candidate suites failed intermittently while passing standalone.
+const remoteHost=!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
+const SLOW=remoteHost?90000:30000;
+
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-views';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
@@ -15,7 +21,7 @@ async function check(name,run){
   const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
-  try{await p.goto(base);await expect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
+  try{await p.goto(base,{timeout:SLOW});await expect(p.locator('.bar-row')).toHaveCount(5,{timeout:SLOW});await run(p);checks.push(name);console.log('PASS',name)}
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message)}
   finally{await p.close()}
 }
@@ -54,7 +60,7 @@ try{
     // Device-local: a separate context starts empty.
     const other=await browser.newContext({viewport:{width:1440,height:1000}});
     const q=await other.newPage();
-    await q.goto(base);await q.waitForSelector('.bar-row');
+    await q.goto(base,{timeout:SLOW});await q.waitForSelector('.bar-row',{timeout:SLOW});
     await openViews(q);
     assert.equal(await q.locator('[data-apply-builtin="watching"]').count(),0,'a fresh context has no watchlist view');
     await q.keyboard.press('Escape');
@@ -85,7 +91,7 @@ try{
   await check('Watched offers missing from the snapshot get an explanation',async p=>{
     await p.locator('#ranking-body .watch-toggle').first().click();
     await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('ts-views'));s.watching.push('ghost-offer-xyz');localStorage.setItem('ts-views',JSON.stringify(s));});
-    await p.reload();await p.waitForSelector('.bar-row');
+    await p.reload({timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
     assert.equal(await watchCount(p),'2');
     await closeViews(p);
     await toggleWatching(p);
@@ -145,7 +151,7 @@ try{
     await p.locator('input[name="priceMax"]').fill('');
     await p.locator('#views').click();await p.locator('[data-apply-view]').click();
     await expect(p.locator('#search')).toHaveValue('Step');
-    await p.reload();await p.waitForSelector('.bar-row');
+    await p.reload({timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
     await p.locator('#views').click();
     await expect(p.locator('.view-list:not(.view-list-builtin) .view-row')).toHaveCount(1);
     await expect(p.locator('.view-list:not(.view-list-builtin) .view-row')).toContainText('Under fifty');
@@ -384,7 +390,7 @@ try{
   });
   await check('Ranking view menu opens inside the card below its header trigger',async p=>{
     for(const width of [390,320]){
-      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.setViewportSize({width,height:844});await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
       await p.locator('#view-menu>summary').scrollIntoViewIfNeeded();
       if(!(await p.locator('#view-menu').evaluate(el=>el.open)))await p.locator('#view-menu>summary').click();
       await expect(p.locator('.view-menu-panel')).toBeVisible();

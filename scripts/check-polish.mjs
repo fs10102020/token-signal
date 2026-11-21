@@ -10,8 +10,14 @@ const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePa
 // gate. Assertions are unchanged; only how long they wait for the DOM. The
 // comparison-limit check also scrolls a long dialog to reveal its status line,
 // so it polls to the same budget instead of the 5s default.
-const slowExpect=expect.configure({timeout:20000});
+const slowExpect=expect.configure({timeout:90000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
+// A remote host is a network hop plus a 3.4MB payload, and this box runs the
+// suites under load: the localhost-tuned 20-30s waits are the reason the
+// candidate suites failed intermittently while passing standalone.
+const remoteHost=!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
+const SLOW=remoteHost?90000:30000;
+
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-polish-20260928';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
@@ -31,7 +37,7 @@ async function capture(p,opts){
 async function check(name,run){
   const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
-  try{await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name);}
+  try{await p.goto(base,{timeout:SLOW});await slowExpect(p.locator('.bar-row')).toHaveCount(5,{timeout:SLOW});await run(p);checks.push(name);console.log('PASS',name);}
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message);}
   finally{await p.close();}
 }
@@ -268,7 +274,7 @@ try{
     // container is the whole contract — pin every side, not just top.
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:900});
-      await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
       const tabs=await p.locator('.efficiency-panel .chart-tabs').evaluate(el=>{
         const s=getComputedStyle(el);
         return{borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],background:s.backgroundColor,shadow:s.boxShadow};

@@ -7,6 +7,12 @@ import {normalize,scoreOf,defaults} from '../model.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {expect}=await import(process.env.PLAYWRIGHT_MODULE?new URL('test.mjs',pathToFileURL(process.env.PLAYWRIGHT_MODULE)).href:'playwright/test');
 const base=process.env.TEST_URL||'http://localhost:3000';
+// A remote host is a network hop plus a 3.4MB payload, and this box runs the
+// suites under load: the localhost-tuned 20-30s waits are the reason the
+// candidate suites failed intermittently while passing standalone.
+const remoteHost=!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
+const SLOW=remoteHost?90000:30000;
+
 const out=process.env.QA_OUTPUT||'/tmp/token-signal-qa';fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
 const errors=[],checks=[];
@@ -41,7 +47,7 @@ const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
 p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
 const initialRequests=[];
 p.on('request',r=>initialRequests.push(r.url()));
-await p.goto(base);await p.waitForSelector('.bar-row');await p.waitForTimeout(400);
+await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});await p.waitForTimeout(400);
 // Catalogue downloads are deferred: the first view must not fetch them.
 assert.equal(initialRequests.some(url=>/aa-catalogue/.test(url)),false,JSON.stringify(initialRequests.filter(u=>/aa-catalogue/.test(u))));
 assert.ok(initialRequests.some(url=>/data\/points\.json/.test(url))&&initialRequests.some(url=>/data\/meta\.json/.test(url)),'initial data is fetched');
@@ -152,7 +158,7 @@ assert.equal(phone.overflow,false,'Horizontal overflow at 390px');
 await p.setViewportSize({width:1440,height:1000});
 ok('Ranking title, sort and view trigger share the title line, legend on its own row on phones');
 // Filter checkboxes: explicit columns, real gap, 44px rows and single-toggle labels.
-await p.goto(base);await p.waitForSelector('.bar-row');
+await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
 const boxes=await p.locator('.checks .check-label').evaluateAll(els=>els.map(l=>{
   const input=l.querySelector('input').getBoundingClientRect();
   const span=l.querySelector('span').getBoundingClientRect();
@@ -262,7 +268,7 @@ await p.locator('#sort').selectOption('value');ok('Current-offers view tracks ev
   assert.equal(await p.locator('#configuration').inputValue(),'all','the all-configurations view is active');
   assert.equal(await builtinPressed('all'),'false','Current offers is not pressed under configuration=all');
   await p.keyboard.press('Escape');
-  await p.goto(base);await p.waitForSelector('.bar-row');
+  await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
   await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label')?.textContent||''));
   assert.equal(await builtinPressed('all'),'true','Current offers is pressed on the default view');
   await p.keyboard.press('Escape');
@@ -286,7 +292,7 @@ await p.locator('#sort').selectOption('value');ok('Current-offers view tracks ev
   assert.equal(await p.locator('#score-min').inputValue(),'45','threshold boards still fill the score floor');
   assert.equal(await builtinPressed('intelligence'),'true','view active with a threshold');
   await p.keyboard.press('Escape');
-  await p.goto(base);await p.waitForSelector('.bar-row');
+  await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
   ok('High-score view skips boards without a threshold and keeps working on reviewed benchmarks');
 }
 await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('5');
@@ -514,7 +520,7 @@ for(const accent of ['blue','lime','teal','violet','amber']){
  assert.equal(ui.primaryBg,ui.primary,JSON.stringify(ui));assert.equal(ui.primaryBorder,ui.boundary,JSON.stringify(ui));
 }
 await p.locator('.compare-checkbox').first().uncheck();
-await p.locator('#theme-accent').selectOption('blue');await p.reload();await p.waitForSelector('.bar-row');assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes keep 4.5:1 text contrast, vivid fills with readable ink and boundaries; appearance persists outside URL');
+await p.locator('#theme-accent').selectOption('blue');await p.reload({timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(!/theme|accent/.test(new URL(p.url()).search));ok('Five light palettes keep 4.5:1 text contrast, vivid fills with readable ink and boundaries; appearance persists outside URL');
 for(const width of [320,390,760,768,1024,1250,1251,1440]){
  await p.setViewportSize({width,height:900});await p.waitForTimeout(250);
  assert.ok(await p.locator('#theme-mode').isVisible());
@@ -555,7 +561,7 @@ for(const width of [390,768,1024,1440]){
   await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
 ok('Catalogue and mapping downloads reachable from Score coverage at 390–1440px');
-await p.setViewportSize({width:1440,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
+await p.setViewportSize({width:1440,height:1000});await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
 await p.locator('#bars-more').click();const snapshot=await p.locator('#ranking-body').textContent(),url=p.url();
 await p.route('https://api.github.com/**',route=>route.abort());await p.locator('#refresh').click();await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);assert.equal(await p.locator('#ranking-body').textContent(),snapshot);assert.equal(p.url(),url);assert.equal(await p.locator('.bar-row').count(),10);assert.match(await p.locator('#toast').textContent(),/Could not refresh/);await p.unroute('https://api.github.com/**');ok('Network refresh failure preserves data, URL and allowance depth');
 await p.route('https://api.github.com/**',route=>route.fulfill({json:{sha:'a'.repeat(40)}}));
@@ -587,7 +593,7 @@ const bundledFamilies=[...new Map(normalize(bundledData,bundledMeta).map(row=>[r
   await expect(p.locator('#modal-content')).toContainText('score-mapping confidence');
   await expect(p.locator('#modal-content')).toContainText('†');
   await p.keyboard.press('Escape');
-  await p.goto(base);await p.waitForSelector('.bar-row');
+  await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
   ok('Confidence cell shows board-mapping confidence and marks filter disagreements with a glossary-backed dagger');
 }
 // The coverage dialog reports the *active* benchmark, and this block never

@@ -7,8 +7,14 @@ const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePa
 // Locator waits measure the host as much as the page: the first paint after a
 // cold navigation can take seconds on a loaded box, and every check below pays
 // that gate. Assertions are unchanged; only how long they wait for the DOM.
-const slowExpect=expect.configure({timeout:20000});
+const slowExpect=expect.configure({timeout:90000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3001';
+// A remote host is a network hop plus a 3.4MB payload, and this box runs the
+// suites under load: the localhost-tuned 20-30s waits are the reason the
+// candidate suites failed intermittently while passing standalone.
+const remoteHost=!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
+const SLOW=remoteHost?90000:30000;
+
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-compact';
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
@@ -17,7 +23,7 @@ async function check(name,run){
   const p=await browser.newPage({viewport:{width:1920,height:1000},reducedMotion:'reduce'});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin)errors.push(r.status()+' '+r.url())});
-  try{await p.goto(base);await slowExpect(p.locator('.bar-row')).toHaveCount(5);await run(p);checks.push(name);console.log('PASS',name)}
+  try{await p.goto(base,{timeout:SLOW});await slowExpect(p.locator('.bar-row')).toHaveCount(5,{timeout:SLOW});await run(p);checks.push(name);console.log('PASS',name)}
   catch(e){failures.push({name,error:e.message});console.error('FAIL',name,e.message)}
   finally{await p.close()}
 }
@@ -118,7 +124,7 @@ try{
   });
   await check('Filter sidebar is compact and the tablet grid keeps single gaps',async p=>{
     for(const width of [1524,900]){
-      await p.setViewportSize({width,height:1000});await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.setViewportSize({width,height:1000});await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
       const m=await p.evaluate(()=>{
         const panel=document.querySelector('.filters'),form=document.querySelector('#filter-form');
@@ -167,7 +173,7 @@ try{
     // the value text AND sit on the text's centre line at every width. Fixed
     // pixel tops drift the moment an input's rendered height changes.
     for(const width of [390,430,760,1440]){
-      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.setViewportSize({width,height:844});await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
       const m=await p.evaluate(()=>{
         const px=v=>parseFloat(v)||0;
@@ -231,7 +237,7 @@ try{
   });
   await check('Phone filter search and presets stay inside the panel gutters at dense size',async p=>{
     for(const width of [390,320]){
-      await p.setViewportSize({width,height:844});await p.goto(base);await p.waitForSelector('.bar-row');
+      await p.setViewportSize({width,height:844});await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
       if(await p.locator('#filters').isHidden())await p.locator('#mobile-filter').click();
       const m=await p.evaluate(()=>{
         const f=document.querySelector('.filters').getBoundingClientRect();
@@ -352,7 +358,7 @@ try{
   await check('Phone card layout hides the density option that cannot apply',async p=>{
     // Density does nothing to card-layout rows, so the option is not shown.
     await p.setViewportSize({width:390,height:844});
-    await p.goto(base);await p.waitForSelector('.bar-row');
+    await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});
     await p.locator('#view-menu>summary').scrollIntoViewIfNeeded();
     await p.locator('#view-menu>summary').click();
     await expect(p.locator('.view-menu-panel')).toBeVisible();

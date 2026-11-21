@@ -892,6 +892,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .footer-device { position: relative; display: inline-flex; align-items: center; }
 .footer-device>summary { list-style: none; cursor: pointer; align-items: center; min-height: var(--control); }
 .footer-device>summary::-webkit-details-marker { display: none; }
+.footer-device:not([open]) > .footer-device-panel, .view-menu:not([open]) > .view-menu-panel { display: none; }
 .footer-device-panel { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: stretch; gap: 2px; min-width: 168px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
 /* Each option is a full-width row, so the whole row is the target — the same
    contract the Language, Accent and Theme menus keep. */
@@ -1010,7 +1011,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .app-bar .section-heading { gap: 8px; }
   .panel-header h2 { font-size: 17px; }
   .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  @media (max-width:379px) { .app-brand .app-wordmark { display: none; } }
   .toolbar { gap: 6px; width: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; }
   .toolbar .button { min-height: var(--control); width: var(--control); padding: 0; gap: 0; justify-content: center; }
   .toolbar .button span { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
@@ -1046,7 +1046,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   /* Icon-bearing controls keep their glyph gutter: the phone container shrinks
      inputs, but the magnifier and the currency sign must stay clear of the text. */
   .filters .search-field input { padding-inline-start: 28px; }
-  .filters .currency-input input { padding-inline-start: 20px; }
+  .filters .currency-input input { padding-inline: 2px; }
   .filters .currency-input>.number-unit { inset-inline-start: 34px; }
   .filters .budget-form input { padding-inline-start: 8px; }
   .filters select { padding: 5px 8px; font-size: 15px !important; }
@@ -1401,3 +1401,16 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
    background:none, and the primary button was flashing from accent to grey. */
 .toolbar .button:active { background: var(--surface-2); border-color: var(--control-line); }
 .button.primary:active { background: var(--accent); filter: brightness(.92); }
+
+/* Last, so it wins by source order: at 320 the wordmark cannot fit beside four
+   icon buttons, and a later block re-showed it at equal specificity. */
+@media (max-width:379px) { .app-brand .app-wordmark { display: none; } }
+
+/* The palette's focus lives in an input with no outline; the field itself says
+   where you are. */
+.palette-field:focus-within { border-bottom-color: var(--accent); }
+/* A repeated group label is for the screen reader, not the eye. */
+.palette-item .palette-kind-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Selected mark: accent alone can sit at 1.01:1 against its own fill, so the
+   ring keeps the ink stroke and the accent becomes an outline outside it. */
+.scatter .point-selected:not(:focus-visible) { stroke: var(--ink); stroke-width: 3; outline: 2px solid var(--accent); outline-offset: 1px; }

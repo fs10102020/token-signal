@@ -2193,6 +2193,14 @@ function bind(){
   const syncFilterDisclosure=()=>$('#mobile-filter').setAttribute('aria-expanded',getComputedStyle($('#filters')).display!=='none');
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);
+  // The phone layout hides the header row, so its sortable th's must leave the
+  // tab order: four invisible stops with no focus ring is worse than none.
+  const syncHeaderTabs=()=>{
+    const narrow=matchMedia('(max-width: 760px)').matches;
+    for(const th of document.querySelectorAll('.ranking-table thead th[tabindex]'))th.tabIndex=narrow?-1:0;
+  };
+  syncHeaderTabs();
+  matchMedia('(max-width: 760px)').addEventListener('change',syncHeaderTabs);
   $('#mobile-filter').onclick=()=>{const f=$('#filters'),open=getComputedStyle(f).display==='none';f.classList.toggle('open',open);f.classList.toggle('collapsed',!open);$('#mobile-filter').setAttribute('aria-expanded',open);};
   // The phone rail is 887px tall on an 844px viewport and has no in-rail
   // close, so Escape is the only dismissal a keyboard user would expect.
@@ -2642,6 +2650,9 @@ const OPENERS={
   providers:()=>showProviders(),
   budgets:()=>showBudgets(),
   views:()=>showViews(),
+  // The palette needs a pointer-reachable trigger: Ctrl+K alone leaves it
+  // unreachable for touch, switch and screen-reader users.
+  palette:()=>{installPalette();$('#palette')?._open?.();},
 };
 function showData(focus=''){
   modal('data',t('footer.data'),`<h2>${esc(t('footer.data'))}</h2>${dialogNav(t('footer.data'),[['downloads',t('footer.downloads')],['coverage',t('footer.coverage')],['sources',t('footer.sources')]])}<div class="download-list"><button class="download-row" type="button" id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"><span class="download-file">${esc(t('footer.csv'))}</span><small>${esc(t('footer.csvTitle'))}</small></button></div>${downloadsSection()}${coverageSection()}${sourcesSection()}`);
@@ -2737,7 +2748,7 @@ function bindCrossHighlight(){
   document.addEventListener('focusin',e=>{
     const row=e.target.closest?.('tr[data-row]');
     const point=e.target.closest?.('.point');
-    if(row)lightRow(row.dataset.row);else if(point)lightRow(point.dataset.point);else if(!body.contains(e.target)&&!scatter.contains(e.target)){clearRow();clearPoint();}
+    if(row)lightPoint(row.dataset.row);else if(point)lightRow(point.dataset.point);else if(!body.contains(e.target)&&!scatter.contains(e.target)){clearRow();clearPoint();}
   });
 }
 
@@ -2782,7 +2793,7 @@ function installPalette(){
   const dialog=document.createElement('dialog');
   dialog.id='palette';dialog.className='palette';
   dialog.setAttribute('aria-label',t('palette.title'));dialog.setAttribute('data-i18n-aria-label','palette.title');
-  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox"></ul><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
+  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox" aria-label="${esc(t('palette.title'))}" data-i18n-aria-label="palette.title"></ul><p class="palette-empty" role="status" aria-live="polite" hidden></p><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
   document.body.appendChild(dialog);
   const input=dialog.querySelector('#palette-input'),list=dialog.querySelector('#palette-list');
   let items=[],active=0;
@@ -2826,7 +2837,17 @@ function installPalette(){
       : [...scored.filter(r=>r.it.group!=='model'),...scored.filter(r=>r.it.group==='model').slice(0,20)];
     // The kind is a group heading, not a per-row label: sixty rows all stamped
     // 'Model' is a column of noise that says nothing.
-    list.innerHTML=shown.length?shown.map((r,i)=>{const head=i===0||shown[i-1].it.kind!==r.it.kind;return `<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}${head?`<span class="palette-kind">${esc(r.it.kind)}</span>`:''}</li>`;}).join(''):`<li class="palette-empty">${esc(t('palette.empty'))}</li>`;
+    const empty=dialog.querySelector('.palette-empty');
+    if(!shown.length){
+      list.innerHTML='';
+      empty.textContent=t('palette.empty');empty.hidden=false;
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    empty.hidden=true;
+    // The kind stays in every option for screen readers; the group heading is
+    // only the first row's job visually.
+    list.innerHTML=shown.map((r,i)=>{const head=i===0||shown[i-1].it.kind!==r.it.kind;return `<li class="palette-item" role="option" id="palette-opt-${i}" data-i="${r.idx}" aria-selected="${i===active}"><span class="palette-title">${esc(r.it.title)}</span>${r.it.sub?`<span class="palette-sub">${esc(r.it.sub)}</span>`:''}<span class="palette-kind${head?'':' palette-kind-sr'}">${esc(r.it.kind)}</span></li>`;}).join('');
     const act=list.querySelector('[aria-selected="true"]');
     if(act){input.setAttribute('aria-activedescendant',act.id);act.scrollIntoView({block:'nearest'});}
     else input.removeAttribute('aria-activedescendant');
@@ -2876,3 +2897,24 @@ function installPalette(){
   dialog._open=open;
 }
 
+// The stats card is a fixed overlay. When it covers the control the keyboard
+// just landed on, scroll it clear instead of hiding a focus target.
+document.addEventListener('focusin',e=>{
+  const card=document.querySelector('#stats-card');
+  if(!card||document.documentElement.dataset.statsDocked)return;
+  if(card.contains(e.target))return;
+  const t=e.target.getBoundingClientRect?.();if(!t||!t.width||!t.height)return;
+  const c=card.getBoundingClientRect();
+  if(t.left<c.right&&t.right>c.left&&t.top<c.bottom&&t.bottom>c.top)
+    window.scrollBy({top:t.bottom-c.top+16,behavior:'instant'});
+});
+
+// Popover disclosures render as overlays but only closed on click-outside;
+// Escape is the dismissal every keyboard user tries first.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented)return;
+  for(const id of ['#view-menu','#footer-device','#provider-picker']){
+    const d=document.querySelector(id);
+    if(d?.open){e.preventDefault();d.open=false;d.querySelector('summary')?.focus();return;}
+  }
+});

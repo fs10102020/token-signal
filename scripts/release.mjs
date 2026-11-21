@@ -118,15 +118,15 @@ const candidateUrl = upload.url.startsWith('http') ? upload.url : `https://${upl
 const candidateId = upload.id;
 console.log(`staged candidate: ${candidateId} at ${candidateUrl}`);
 
-// 4b. Wait for the immutable URL to actually serve this bundle. A fresh
-// deployment can answer with the previous build, or with a routing stub, for
-// several seconds after `vercel deploy` returns; a suite that waits for
-// rendered data reads that window as an empty page. That is how one release
-// failed its candidate verification — 28 checks timed out on `.bar-row` — while
-// the very same URL rendered 112 points a minute later. The gate compares the
-// served bytes to the hashes frozen before the upload, so it cannot pass on a
-// cached previous build.
-const readinessMarkers = ['index.html', 'styles.css', 'app.js'].filter(file => frozen[file]);
+// 4b. Wait for the immutable URL to actually serve this bundle, and warm the
+// payload the suites block on. A fresh deployment answers with the previous
+// build, or with a routing stub, for several seconds after `vercel deploy`
+// returns; and its edge cache starts cold for 3.4MB of points.json, which the
+// first-load wait reads as an empty page. Both were seen here: 28 checks timed
+// out on `.bar-row` while the same URL passed 39/39 once warmed. The gate
+// compares served bytes to the hashes frozen before the upload, so it cannot
+// pass on a cached previous build.
+const readinessMarkers = ['index.html', 'styles.css', 'app.js', 'data/meta.json', 'data/points.json'].filter(file => frozen[file]);
 const readyDeadline = Date.now() + 180000;
 let candidateReady = false;
 while (Date.now() < readyDeadline) {
@@ -142,6 +142,14 @@ while (Date.now() < readyDeadline) {
 }
 if (!candidateReady) throw new Error(`candidate ${candidateUrl} never served the frozen bundle (${readinessMarkers.join(', ')}) within 180s`);
 console.log(`candidate ready: ${readinessMarkers.join(', ')} match the frozen hashes`);
+
+// Remote suites run back-to-back against a deployment only seconds old, and
+// Vercel's managed challenge reads that burst as automated traffic: the browser
+// receives a challenge page instead of index.html, so every suite that waits
+// for rendered data times out on `.bar-row` while `curl` gets the real file.
+// Pacing the hosts is the documented mitigation (verify-production reads this),
+// and a release that does not set it fails exactly this way.
+process.env.SUITE_DELAY_MS ||= '6000';
 
 // 5. Verify the immutable candidate before promotion; abort on any failure.
 const receiptDir = path.join(root, 'review', `release-${new Date().toISOString().slice(0, 10)}-${topic}`);

@@ -118,6 +118,31 @@ const candidateUrl = upload.url.startsWith('http') ? upload.url : `https://${upl
 const candidateId = upload.id;
 console.log(`staged candidate: ${candidateId} at ${candidateUrl}`);
 
+// 4b. Wait for the immutable URL to actually serve this bundle. A fresh
+// deployment can answer with the previous build, or with a routing stub, for
+// several seconds after `vercel deploy` returns; a suite that waits for
+// rendered data reads that window as an empty page. That is how one release
+// failed its candidate verification — 28 checks timed out on `.bar-row` — while
+// the very same URL rendered 112 points a minute later. The gate compares the
+// served bytes to the hashes frozen before the upload, so it cannot pass on a
+// cached previous build.
+const readinessMarkers = ['index.html', 'styles.css', 'app.js'].filter(file => frozen[file]);
+const readyDeadline = Date.now() + 180000;
+let candidateReady = false;
+while (Date.now() < readyDeadline) {
+  try {
+    const served = await Promise.all(readinessMarkers.map(async file => {
+      const res = await fetch(`${candidateUrl}/${file}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex');
+    }));
+    if (served.every((hash, i) => hash === frozen[readinessMarkers[i]])) { candidateReady = true; break; }
+  } catch { /* not routing yet */ }
+  await new Promise(resolve => setTimeout(resolve, 2000));
+}
+if (!candidateReady) throw new Error(`candidate ${candidateUrl} never served the frozen bundle (${readinessMarkers.join(', ')}) within 180s`);
+console.log(`candidate ready: ${readinessMarkers.join(', ')} match the frozen hashes`);
+
 // 5. Verify the immutable candidate before promotion; abort on any failure.
 const receiptDir = path.join(root, 'review', `release-${new Date().toISOString().slice(0, 10)}-${topic}`);
 fs.mkdirSync(receiptDir, { recursive: true });

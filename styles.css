@@ -1375,7 +1375,11 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
    centring is positional and a transform here would fight it. */
 @keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ts-rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
-#modal[open] { animation: ts-fade .14s ease-out; }
+/* The panel lifts rather than fades: text must never render at partial
+   opacity, which is both a contrast failure while it lasts and what made axe
+   measure the dialog mid-animation. The scrim still fades. */
+@keyframes ts-lift { from { translate: 0 6px; } to { translate: 0 0; } }
+#modal[open] { animation: ts-lift .14s cubic-bezier(.22,1,.36,1); }
 #modal[open]::backdrop { animation: ts-fade .14s ease-out; }
 .toast:not([hidden]) { animation: ts-rise .14s cubic-bezier(.22,1,.36,1); }
 

@@ -43,21 +43,19 @@ try{
       for(let toggle=0;toggle<2;toggle++){
         const m=await p.evaluate(()=>{
           const R=s=>document.querySelector(s).getBoundingClientRect();
-          const bar=R('.app-bar'),row=R('.app-bar .section-heading'),title=R('.app-bar .app-title'),a=R('.app-bar .toolbar');
+          const bar=R('.app-bar'),row=R('.app-bar .section-heading'),a=R('.app-bar .toolbar');
           const cs=getComputedStyle(document.querySelector('.app-bar .section-heading'));
           const contentLeft=row.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth);
           const contentRight=row.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
           const brand=R('.app-bar .app-brand');
-          return{barH:bar.height,rowH:row.height,brandInset:brand.left-contentLeft,titleInset:title.left-contentLeft,actionInset:contentRight-a.right,titleFollowsBrand:title.left>=brand.right-1,titleClearsActions:title.right<=a.left+1};
+          return{barH:bar.height,rowH:row.height,brandInset:brand.left-contentLeft,actionInset:contentRight-a.right,brandClearsActions:brand.right<=a.left+1};
         });
         assert.ok(Math.abs(m.barH-52)<=0.6,JSON.stringify({width,m}));
         // The row fills the bar's content box (52px minus the 1px bottom rule).
         assert.ok(m.rowH>50&&m.rowH<=52,JSON.stringify({width,m}));
         assert.ok(m.brandInset>=0&&m.brandInset<=1,JSON.stringify({width,m}));
-        assert.ok(m.titleInset>0,JSON.stringify({width,m}));
-        assert.ok(m.titleFollowsBrand,JSON.stringify({width,m}));
         assert.ok(m.actionInset>=0&&m.actionInset<=17,JSON.stringify({width,m}));
-        assert.ok(m.titleClearsActions,JSON.stringify({width,m}));
+        assert.ok(m.brandClearsActions,JSON.stringify({width,m}));
         await p.locator('#mobile-filter').click();
       }
     }

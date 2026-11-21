@@ -149,9 +149,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 @media (pointer: coarse) { .app-brand { min-width: var(--control); justify-content: start; } }
 .app-brand .brand-mark { width: 22px; height: 22px; }
 .app-brand .brand-mark .icon { width: 14px; height: 14px; }
-.app-title { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 620; letter-spacing: -.01em; }
-.app-title .title-long, .app-title .title-short { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-title .title-short { display: none; }
 /* Toolbar actions keep the dense fee-chip face — intrinsic width, xs radius,
    11px type, 2px/8px padding — while staying buttons (line border, accent-text
    hover, no selected state) and holding the 40px control floor inside 52px. */
@@ -558,25 +555,24 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .number-field input::-webkit-outer-spin-button, .number-field input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
 .number-field input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .number-field.is-invalid { box-shadow: inset 0 0 0 1px var(--bad); }
-/* The $ sits in the input's own start gutter: the input reserves 20px of
-   padding for it, and the sign is centred on the field's line box, so the
-   glyph's centre line stays the text's centre line in every context. The
-   field frame is the positioning context (it already carries position:
-   relative); this rule only replaces the old 9px inset the sign had. */
-.currency-input>.number-unit { position: absolute; inset-inline-start: 34px; inset-block-start: 50%; transform: translateY(-50%); padding: 0; color: var(--ink-muted); font-size: 11px; }
+/* A price field carries a currency prefix, not steppers. At the rail's width
+   two 28px buttons left the number a 5px content box, so "Any" and three-digit
+   values were clipped mid-glyph and read as noise. The prefix and the value are
+   centred as one group instead, and the field is typed into. */
+.number-field.currency-input { align-items: center; justify-content: center; gap: 4px; padding-inline: 6px; }
+.number-field.currency-input > .number-step { display: none; }
+.number-field.currency-input > .number-unit { position: static; inset-inline-start: auto; transform: none; padding: 0; color: var(--ink-muted); font-size: 12px; }
+.number-field.currency-input input { flex: 0 1 56px; min-width: 0; padding: 0; text-align: center; }
 .number-field .number-unit { flex: 0 0 auto; align-self: center; padding-inline: 6px 0; color: var(--ink-muted); font-size: 11px; }
 .number-message { color: var(--bad); font-size: 11px; line-height: 1.4; margin: 4px 0 0; }
-/* The currency variant is the field itself (class="currency-input number-
-   field"), not a wrapper around it, so the sign's gutter is declared on the
-   combined class. */
-.number-field.currency-input input { padding-inline-start: 20px; }
-/* The phone rail pins inputs to 17px so iOS never zooms; the sign follows, or
-   the $ would be the smallest glyph in a 17px field. The steppers grow to the
-   container's own 32px control size there. These rules are re-declared after
-   the rail's own input rule (see the phone block near the breakpoint
-   overrides) so the 32px floor wins over its padding shorthand. */
+/* The phone rail pins inputs to 17px so iOS never zooms; the prefix follows,
+   or the $ would be the smallest glyph in a 17px field. */
 @media (max-width: 760px) {
   .number-field .number-unit { font-size: 15px; }
+  .number-field.currency-input > .number-unit { font-size: 15px; }
+  /* The drawer is 158px wide here, so the value gets the room it lacks in the
+     desktop rail instead of clipping "Any" by two pixels. */
+  .number-field.currency-input input { flex: 1 1 auto; max-width: 104px; padding: 0; }
   .number-field .number-step { width: 30px; min-width: 30px; }
   .usage-control .usage-value { min-height: 32px; height: 32px; font-size: 15px; width: 3.6em; }
 }
@@ -798,7 +794,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 72%, transparent
 .view-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .view-row>div { min-width: 0; }
 .download-list { display: grid; gap: 8px; margin: 14px 0; }
-.download-row { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.download-row { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); text-decoration: none; cursor: pointer; }
+/* The CSV export is the one download that is an action, not a file: its title
+   sits centred in the row instead of hugging the left edge like a filename. */
+#export .download-file, #export small { justify-content: center; text-align: center; }
 a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent); }
 .download-file { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
 .download-row small { color: var(--ink-muted); font-size: 12px; }
@@ -890,8 +889,11 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .footer-device { position: relative; display: inline-flex; align-items: center; }
 .footer-device>summary { list-style: none; cursor: pointer; align-items: center; min-height: var(--control); }
 .footer-device>summary::-webkit-details-marker { display: none; }
-.footer-device-panel { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: start; gap: 2px; min-width: 150px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
-.footer-device-panel .text-button { min-height: var(--control); white-space: nowrap; }
+.footer-device-panel { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: stretch; gap: 2px; min-width: 168px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+/* Each option is a full-width row, so the whole row is the target — the same
+   contract the Language, Accent and Theme menus keep. */
+.footer-device-panel .text-button { width: 100%; min-height: var(--control); padding-inline: 8px; border-radius: var(--radius-control); white-space: nowrap; justify-content: flex-start; }
+.footer-device-panel .text-button:hover { background: var(--surface-2); }
 .site-footer .appearance { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .site-footer .appearance-select select { min-height: var(--control); }
 .scatter .point-hovered { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
@@ -997,9 +999,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
      actions become icon-only buttons (4 x 40px + gaps fits 350px). */
   .app-bar .section-heading { gap: 8px; }
   .app-brand .app-wordmark { display: none; }
-  .app-title { font-size: 15px; }
-  .app-title .title-long { display: none; }
-  .app-title .title-short { display: block; }
   .toolbar { gap: 6px; width: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; }
   .toolbar .button { min-height: var(--control); width: var(--control); padding: 0; gap: 0; justify-content: center; }
   .toolbar .button span { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
@@ -1136,11 +1135,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 @media (max-width:430px) {
   /* The title icon is decorative; drop it only when the options must share its line. */
   .scatter-panel .panel-header h2>.icon { display: none; }
-  /* Phone: the title truncates to the short form and the actions stay icon-only,
-     so the 52px row never wraps. */
+  /* Phone: the wordmark hides so the actions fit icon-only and the 52px row
+     never wraps. */
   .app-brand .app-wordmark { display: none; }
-  .app-title .title-long { display: none; }
-  .app-title .title-short { display: block; }
   .app-bar .section-heading { gap: 6px; }
   .toolbar { gap: 4px; }
   .toolbar .button { min-height: var(--control); width: var(--control); }

@@ -407,10 +407,10 @@ try{
   await check('Opening Views does not shift the page sideways',async p=>{
     await p.setViewportSize({width:1440,height:1000});
     assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).scrollbarGutter),'stable');
-    const before=await p.locator('.app-bar .app-title').evaluate(el=>el.getBoundingClientRect().left);
+    const before=await p.locator('.app-bar .app-brand').evaluate(el=>el.getBoundingClientRect().left);
     await p.locator('#views').click();
     await expect(p.locator('#modal')).toBeVisible();
-    const during=await p.locator('.app-bar .app-title').evaluate(el=>el.getBoundingClientRect().left);
+    const during=await p.locator('.app-bar .app-brand').evaluate(el=>el.getBoundingClientRect().left);
     assert.ok(Math.abs(during-before)<=1,JSON.stringify({before,during}));
     await p.keyboard.press('Escape');
     await expect(p.locator('#modal')).toBeHidden();

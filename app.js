@@ -703,16 +703,18 @@ function renderFrontierChips(scatterEl,layer){
   lineSvg.setAttribute('viewBox',`0 0 ${base.width} ${base.height}`);
   lineSvg.innerHTML=lines.join('');
 }
-// Hover labels for a fine pointer. A retarget needs BOTH a clear win (a
-// candidate >18% closer than the farthest current label) AND a pointer that
-// has been still for 90ms or has travelled 32px since the last solve, so a set
-// can never be swapped twice inside one flick of the wrist.
+// Hover labels for a fine pointer. The set is the nearest N to the pointer and
+// is recomputed in full on every solve; stability comes from one rule only — a
+// newcomer must beat the farthest current member by TIE_PX before it displaces
+// it — so near-ties never thrash, but a chip the pointer has left behind cannot
+// survive. Re-solving is gated on TRAVEL_PX of movement or DWELL_MS of stillness
+// so a solve never runs per animation frame.
 function startHoverLabels(scatterEl,layer){
   const lineSvg=layer.querySelector('.label-lines');
   const cap=()=>scatterEl.clientWidth<480?3:5;
   const cards=new Map();
   let cursor=null,locked=labelsLocked,dwell=0,fadeTimer=0,solvedAt=null,labeledIds=[];
-  const DWELL_MS=90,TRAVEL_PX=32,SWAP_MARGIN=.82,LEADER_MIN=14;
+  const DWELL_MS=90,TRAVEL_PX=12,TIE_PX=4,LEADER_MIN=14;
   const inView=p=>{const b=plot.bounds;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;};
   const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')&&inView(p)):[];
   const localPoint=(cx,cy)=>{const r=scatterEl.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top};};
@@ -723,30 +725,41 @@ function startHoverLabels(scatterEl,layer){
     for(const [id,g] of chartGeometry())out.set(id,{x:g.x-base.left,y:g.y-base.top});
     return{base,geo:out};
   };
+  // One chip per model name, and the instance kept is the *nearest* one. The
+  // de-duplication has to happen after the distance sort: a name can appear on
+  // eight plans, and keeping the first in DOM order threw away the point under
+  // the pointer in favour of a same-named one on the far side of the plot —
+  // which is what made the labelled set read as random.
   const candidates=(geo)=>{
-    const seen=new Set(),list=[];
+    const list=[];
     for(const tp of pool()){
       const g=geo.get(tp.id);if(!g)continue;
-      if(seen.has(tp.p.display))continue;seen.add(tp.p.display);
       list.push({id:tp.id,name:tp.p.display,x:g.x,y:g.y,d:Math.hypot(g.x-cursor.x,g.y-cursor.y)});
     }
     list.sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
-    return list;
+    const seen=new Set(),out=[];
+    for(const c of list){
+      if(seen.has(c.name))continue;
+      seen.add(c.name);out.push(c);
+    }
+    return out;
   };
-  // Hysteresis: current members stay until a newcomer is SWAP_MARGIN closer
-  // than the farthest of them. The first solve is the plain nearest N.
+  // The labelled set is the nearest N to the cursor. Current members are seeded
+  // in distance order, then the nearest non-members are considered in order; a
+  // newcomer displaces the farthest member only when it is TIE_PX closer. That
+  // dead band is the whole stability budget: it stops two near-equidistant
+  // points from swapping on every pixel, and nothing else. Because `cand` is
+  // sorted by distance, the first candidate that fails to displace also ends
+  // the scan — no later candidate can be closer.
   const chooseSet=(cand)=>{
     const byId=new Map(cand.map(c=>[c.id,c]));
-    if(!cards.size)return cand.slice(0,cap()).map(c=>c.id);
-    const out=[...cards.keys()].filter(id=>byId.has(id)).slice(0,cap());
-    const dist=id=>byId.get(id).d;
-    const farthest=()=>out.length?Math.max(...out.map(dist)):Infinity;
+    const out=[...cards.keys()].filter(id=>byId.has(id)).sort((a,b)=>byId.get(a).d-byId.get(b).d).slice(0,cap());
     for(const c of cand){
       if(out.includes(c.id))continue;
       if(out.length<cap()){out.push(c.id);continue;}
-      if(!(c.d<farthest()*SWAP_MARGIN))continue;
       let worst=0;
-      for(let i=1;i<out.length;i++)if(dist(out[i])>dist(out[worst]))worst=i;
+      for(let i=1;i<out.length;i++)if(byId.get(out[i]).d>byId.get(out[worst]).d)worst=i;
+      if(byId.get(out[worst]).d<=c.d+TIE_PX)break;
       out.splice(worst,1,c.id);
     }
     return out;
@@ -1193,12 +1206,12 @@ function showCompare(){
   modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?`: ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' ('+binfo.short+')',p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(confidenceLevelLabel(p.confidence)))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
 }
 function showMethod(focus=''){
-  const b432=meta.benchmarks?.['aa-intelligence-4.3.2'], b43=meta.benchmarks?.['aa-intelligence-4.3'], b42=meta.benchmarks?.['aa-intelligence-4.2'];
+  const bDefault=meta.benchmarks?.[normalizeBenchmark(defaults.benchmark)],b432=meta.benchmarks?.['aa-intelligence-4.3.2'],b43=meta.benchmarks?.['aa-intelligence-4.3'],b42=meta.benchmarks?.['aa-intelligence-4.2'];
   // Prices & eligibility is a section of this dialog, not a second surface
   // (plan v2 §8.7): the audit is methodology, so it reads with the formula.
   const audit=pricingAuditFor(meta);
   const pricingSection=`<section class="dialog-section" id="method-pricing" data-dialog-section="pricing"><h3>${esc(t('pricing.title'))}</h3><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h4>${esc(t('pricing.glmTitle'))}</h4><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h4>${esc(t('pricing.billingTitle'))}</h4><p>${esc(t('pricing.billingBody'))}</p><h4>${esc(t('pricing.otherTitle'))}</h4><p>${esc(t('pricing.otherBody'))}</p></section>`;
-  modal('methodology',t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p>${dialogNav(t('method.title'),[['pricing',t('pricing.title')]])}<div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:b432?.version||'4.3.2',datePart:b432?.date?esc(t('method.scoresDate',{date:b432.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.usageTitle'))}</h3><p>${esc(t('method.usageBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div>${pricingSection}<h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p class="source-links"><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a><a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a><a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
+  modal('methodology',t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p>${dialogNav(t('method.title'),[['pricing',t('pricing.title')]])}<div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:bDefault?.version||'',datePart:bDefault?.date?esc(t('method.scoresDate',{date:bDefault.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div>${pricingSection}<h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p class="source-links"><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a><a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a><a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
   if(focus)jumpTo(focus);
 }
 async function refreshPricing(){

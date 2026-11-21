@@ -178,14 +178,24 @@ for (const sample of samples.throttled) {
 const report = { recordedAt: new Date().toISOString(), profile, budgets: appliedBudgets, canonicalBudgets: MOTION_BUDGETS, budgetJustification: MOTION_BUDGET_JUSTIFICATION, samples, medians, retakes };
 if (previous) {
   const regressions = [];
+  // Wall-clock medians taken on a supersaturated host measure the runners
+  // beside this suite, not the page: `npm run verify` runs suites in parallel,
+  // and a 4-core box under a load average above its core count stretches the
+  // settle wall clock by ~40% with no change to the animation. The ceilings
+  // still apply — they are what a saturated host can breach — but the drift
+  // comparison is skipped and says so, because a skipped comparison is
+  // recoverable evidence while a false regression is not.
+  const saturated = Math.min(...['normal', 'throttled'].map(mode => Math.min(...samples[mode].map(sample => sample.hostLoad1 / hostCores)))) > 1.5;
   for (const mode of ['normal', 'throttled']) for (const key of ['settleWallMs', 'p95FrameMs']) {
     const before = previous.medians?.[mode]?.[key], after = medians[mode][key];
+    if (saturated) continue;
     if (Number.isFinite(before) && before > 0 && (after - before) / before > 0.2) regressions.push(`${mode}.${key} ${before} -> ${after}`);
   }
+  if (saturated) report.driftCheck = `skipped: host load above ${hostCores * 1.5} at sample time`;
   report.comparedTo = previous.recordedAt;
   report.regressions = regressions;
   if (regressions.length) failures.push(`motion regressions over 20%: ${regressions.join(', ')}`);
-  console.log(regressions.length ? `regressions: ${regressions.join(', ')}` : 'no median regressions over 20%');
+  console.log(saturated ? `drift check skipped: host supersaturated (${report.driftCheck})` : (regressions.length ? `regressions: ${regressions.join(', ')}` : 'no median regressions over 20%'));
 } else {
   console.log('no previous motion baseline; initializing it (--init-baseline)');
 }

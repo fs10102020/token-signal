@@ -445,8 +445,6 @@ registerLocale('es', {
     'method.scoresDate': ' ({date})',
     'method.tokenTitle': 'Estimaciones de tokens',
     'method.tokenBody': 'Las estimaciones de tokens suponen 97% de entrada en caché, 2.5% de entrada nueva y 0.5% de salida. Anthropic factura ese 2.5% como escrituras de caché de cinco minutos; Step Plan y Google usan 85/14.5/0.5. La mayoría de los meses son cuatro semanas; las reservas mensuales explícitas conservan el límite del proveedor.',
-    'method.usageTitle': 'Uso',
-    'method.usageBody': 'El control ajusta los tokens utilizables; la cuota mensual no cambia.',
     'method.frontierTitle': 'Frontera',
     'method.frontierBody': 'Las opciones de frontera no tienen rival con una puntuación igual o mayor a un costo igual o menor.',
     'method.floorTitle': 'Piso de uso saturado',

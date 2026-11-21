@@ -445,8 +445,6 @@ registerLocale('id', {
     'method.scoresDate': ' ({date})',
     'method.tokenTitle': 'Perkiraan token',
     'method.tokenBody': 'Perkiraan token mengasumsikan 97% input cache, 2.5% input baru dan 0.5% output. Anthropic menagih 2.5% itu sebagai penulisan cache lima menit; Step Plan dan Google memakai 85/14.5/0.5. Sebagian besar bulan adalah empat minggu; kumpulan bulanan eksplisit mempertahankan batas penyedia.',
-    'method.usageTitle': 'Penggunaan',
-    'method.usageBody': 'Penggeser menskalakan token yang bisa dipakai; biaya bulanan tetap.',
     'method.frontierTitle': 'Garis terdepan',
     'method.frontierBody': 'Opsi garis terdepan tidak punya pesaing dengan skor setara atau lebih tinggi pada biaya setara atau lebih rendah.',
     'method.floorTitle': 'Batas bawah penggunaan jenuh',

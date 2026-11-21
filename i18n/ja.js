@@ -445,8 +445,6 @@ registerLocale('ja', {
     'method.scoresDate': ' （{date}）',
     'method.tokenTitle': 'トークン推定',
     'method.tokenBody': 'トークン推定は、キャッシュ済み入力97%、新規入力2.5%、出力0.5%を前提とします。Anthropic はその2.5%を5分キャッシュ書き込みとして課金します。Step Plan と Google は85/14.5/0.5を使用します。ほとんどの月は4週間で、明示的な月次プールはプロバイダーの上限を保ちます。',
-    'method.usageTitle': '使用量',
-    'method.usageBody': 'スライダーは使用可能なトークン量を調整します。月額料金は変わりません。',
     'method.frontierTitle': 'フロンティア',
     'method.frontierBody': 'フロンティアのオプションには、同等以上のスコアを同等以下のコストで実現する競合がありません。',
     'method.floorTitle': '使い切り時の価格下限',

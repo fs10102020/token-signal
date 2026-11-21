@@ -445,8 +445,6 @@ registerLocale('de', {
     'method.scoresDate': ' ({date})',
     'method.tokenTitle': 'Token-Schätzungen',
     'method.tokenBody': 'Token-Schätzungen nehmen 97% zwischengespeicherte Eingabe, 2.5% frische Eingabe und 0.5% Ausgabe an. Anthropic berechnet diese 2.5% als Fünf-Minuten-Cache-Writes; Step Plan und Google nutzen 85/14.5/0.5. Die meisten Monate haben vier Wochen; explizite Monats-Pools behalten das Anbieterlimit.',
-    'method.usageTitle': 'Nutzung',
-    'method.usageBody': 'Der Regler skaliert die nutzbaren Tokens; die Monatsgebühr bleibt fest.',
     'method.frontierTitle': 'Frontier',
     'method.frontierBody': 'Frontier-Optionen haben keinen Rivalen mit gleichem oder höherem Score bei gleichen oder niedrigeren Kosten.',
     'method.floorTitle': 'Untergrenze bei Vollauslastung',

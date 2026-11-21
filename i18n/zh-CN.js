@@ -466,8 +466,6 @@ registerLocale('zh-CN', {
     'method.scoresDate': '（{date}）',
     'method.tokenTitle': 'Token 估算',
     'method.tokenBody': 'Token 估算假设 97% 缓存输入、2.5% 新输入、0.5% 输出。Anthropic 将这 2.5% 按五分钟缓存写入计费；Step Plan 与 Google 使用 85/14.5/0.5。多数月份按四周计；明确标注的月度额度池保留厂商上限。',
-    'method.usageTitle': '使用率',
-    'method.usageBody': '滑块缩放可用 token，月费不变。',
     'method.frontierTitle': '前沿',
     'method.frontierBody': '前沿选项没有评分相同或更高、成本相同或更低的对手。',
     'method.floorTitle': '满额使用下限',

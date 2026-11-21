@@ -725,8 +725,6 @@ export const messages = {
     'method.scoresDate': ' ({date})',
     'method.tokenTitle': 'Token estimates',
     'method.tokenBody': 'Token estimates assume 97% cached input, 2.5% fresh input, 0.5% output. Anthropic bills that 2.5% as five-minute cache writes; Step Plan and Google use 85/14.5/0.5. Most months are four weeks; explicit monthly pools keep the provider\'s limit.',
-    'method.usageTitle': 'Usage',
-    'method.usageBody': 'Usage scales usable tokens; the monthly fee stays fixed.',
     'method.frontierTitle': 'Frontier',
     'method.frontierBody': 'Frontier options have no rival with an equal or higher score at an equal or lower cost.',
     'method.floorTitle': 'Saturated-use floor',

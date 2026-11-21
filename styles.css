@@ -257,7 +257,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .active-filters.can-left, .value-legend.can-left { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px); mask-image: linear-gradient(to right,transparent,#000 24px); }
 .active-filters.can-right, .value-legend.can-right { -webkit-mask-image: linear-gradient(to left,transparent,#000 24px); mask-image: linear-gradient(to left,transparent,#000 24px); }
 .active-filters.can-left.can-right, .value-legend.can-left.can-right { -webkit-mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
-.chart-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: stretch; margin-bottom: 16px; gap: 16px; }
+.chart-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); align-items: start; margin-bottom: 16px; gap: 16px; }
 /* Side-by-side panels share a header height so title and control centerlines align; stacked layouts keep natural height. */
 @media (min-width:1251px) { .chart-grid:not(.chart-expanded) .panel-header { min-height: calc(var(--control) + 22px); } }
 .panel { border: 1px solid var(--rule); border-radius: var(--radius-frame); background: var(--surface); min-width: 0; overflow: hidden; }
@@ -279,7 +279,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .grid-line { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: none; stroke: color-mix(in srgb, var(--rule) 70%, var(--ink-muted)); }
 /* Frontier: a plain 1px ink rule, named by a 10px caption — no accent hue and
    no dashes, so it reads as a reference line rather than a second series. */
-.frontier-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.frontier-line { stroke: var(--ink); stroke-width: 1; fill: none; }
 /* .scatter text is (0,1,1); the caption needs the same specificity to win. */
 .scatter .frontier-caption { font-size: 10px; fill: var(--ink-muted); letter-spacing: .02em; }
 .point { cursor: pointer; transition: opacity .12s ease; fill-opacity: .9; stroke-width: 1; outline: none; }
@@ -879,7 +879,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
    ring in a static screenshot or on paper. */
 .point:focus-visible { stroke: var(--ink); stroke-width: 3; outline: 2px solid var(--accent); outline-offset: 2px; }
 .load-status { margin-top: 8px; color: var(--bad); font-size: 12px; }
-.efficiency-panel { align-self: stretch; display: flex; flex-direction: column; }
+.efficiency-panel { align-self: start; display: flex; flex-direction: column; }
 .efficiency-panel .bars { align-content: start; }
 .value-unmetered { color: var(--ink); }
 .site-nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; }
@@ -935,9 +935,6 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
   background: transparent; border: 1px solid var(--rule);
   border-radius: var(--radius-control); color: var(--ink-muted); }
 .scatter-panel.labels-on #label-lock { display: inline-flex; }
-/* The lock keeps its slot while hidden: appearing mid-session used to shove the
-   zoom group 44px sideways. */
-.scatter-panel:not(.labels-on) #label-lock { display: inline-flex; visibility: hidden; }
 #label-lock:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
 #label-lock[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 #label-lock>.icon { width: 16px; color: currentColor; }
@@ -1316,6 +1313,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   #label-lock { border-color: var(--rule); }
   #label-lock[aria-pressed="true"] { border-color: var(--accent); }
   .stats-card { border-color: var(--rule); }
+  .ranking-table tbody tr.row-linked { background: var(--tint); }
   .grid-line { stroke: var(--ink-muted); }
   /* Without color-mix() the bar falls back to the opaque ground: a translucent
      ground that resolves to transparent would let content bleed through. */
@@ -1337,7 +1335,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 #scatter.linking .point.point-linked { stroke-width: 3; stroke: var(--ink); opacity: 1; }
 #scatter.linking .plot-mark { opacity: 1; }
 .ranking-table tbody tr { transition: background-color .12s ease; }
-.ranking-table tbody tr.row-linked { background: var(--tint); }
+.ranking-table tbody tr.row-linked { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); box-shadow: inset 2px 0 0 var(--accent); }
 .ranking-table tbody tr.row-linked .model-name { color: var(--ink); }
 .ranking-table tbody tr.row-linked .model-sub { color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) {
@@ -1361,11 +1359,11 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
 .palette-list { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 420px); overflow: auto; scrollbar-gutter: stable; }
 .palette-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--ink); cursor: pointer; }
 .palette-item[aria-selected="true"] { background: var(--tint); }
-.palette-item .palette-kind { font-size: 10px; color: var(--ink-muted); margin-inline-start: auto; white-space: nowrap; }
+.palette-item .palette-kind { font-size: 11px; color: var(--ink-muted); margin-inline-start: auto; white-space: nowrap; }
 .palette-item .palette-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-item .palette-sub { color: var(--ink-muted); font-size: 11px; white-space: nowrap; }
 .palette-empty { padding: 14px 12px; color: var(--ink-muted); }
-.palette-foot { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: 10px; }
+.palette-foot { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: 11px; }
 @media (max-width: 760px) {
   .palette-box { top: 6vh; }
   .palette-list { max-height: 60vh; }

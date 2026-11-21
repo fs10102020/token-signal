@@ -357,7 +357,7 @@ try{
     assert.equal(hint.h,32,'the empty selection is one 32px line: '+JSON.stringify(hint));
     // The legend is one line of text with no swatch.
     const legend=await p.evaluate(()=>({text:document.querySelector('.chart-legend')?.textContent.trim(),swatch:document.querySelectorAll('.legend-line').length}));
-    assert.equal(legend.text,'Brighter means cheaper.');
+    assert.equal(legend.text,'Cheaper plans are greener.');
     assert.equal(legend.swatch,0,'the legend carries no marks: '+JSON.stringify(legend));
     ok('Chart chrome: no glow, no overlap badges, plain axes with four y ticks, a 32px hint line and a text legend');
   }

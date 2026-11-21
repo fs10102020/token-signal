@@ -310,7 +310,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .zoom-controls .icon-button { padding: 0; }
 .zoom-controls .icon { width: 16px; height: 16px; color: currentColor; }
 /* The plot is a pan surface: grab cursor, grabbing while dragging. */
-.scatter>svg { cursor: grab; }
+.scatter:not(.fit)>svg { cursor: grab; }
 .scatter.panning>svg { cursor: grabbing; }
 .scatter.panning { user-select: none; }
 .chart-legend { font-size: 11px; color: var(--ink-muted); }
@@ -897,10 +897,12 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .site-footer .appearance { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .site-footer .appearance-select select { min-height: var(--control); }
 .scatter .point-hovered { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
-.scatter .point-selected { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
 /* Points targeted by a floating label chip: same ring language as hover, so a
    leader line's anchor reads instantly inside a dense cluster. */
 .scatter .point-labeled { stroke: var(--ink); stroke-width: 3; fill-opacity: 1; }
+/* Selection outranks the label ring: a click is a commitment and must read as
+   one even when the point is also carrying a chip. */
+.scatter .point-selected { stroke: var(--accent); stroke-width: 2.5; fill-opacity: 1; }
 .label-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 3; }
 .label-layer.on { opacity: 1; }
 .label-layer .label-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1356,3 +1358,16 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
   .palette-box { top: 6vh; }
   .palette-list { max-height: 60vh; }
 }
+
+/* Transient surfaces arrive rather than pop. Opacity only on the dialog: its
+   centring is positional and a transform here would fight it. */
+@keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ts-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#modal[open] { animation: ts-fade .14s ease-out; }
+#modal[open]::backdrop { animation: ts-fade .14s ease-out; }
+.toast:not([hidden]) { animation: ts-rise .14s cubic-bezier(.22,1,.36,1); }
+
+/* Press states: every button used to land without answering the finger. */
+.button:active, .icon-button:active { background: var(--surface-2); transform: translateY(.5px); }
+.text-button:active { color: var(--ink); }
+.chip:active { background: var(--surface-2); }

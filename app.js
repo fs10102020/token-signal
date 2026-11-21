@@ -546,6 +546,8 @@ function syncZoomUI(){
   zin.disabled=!ready||isChartMaxZoom();
   zout.disabled=!ready||fit;
   zreset.disabled=!ready||fit;
+  // The grab cursor is only honest once a drag can actually move the view.
+  $('#scatter')?.classList.toggle('fit',fit);
 }
 // Draws (or redraws) the plot from chartCtx + chartView: grid, annotations,
 // points, label layer and selection state all re-project on every view change.
@@ -857,7 +859,11 @@ function startHoverLabels(scatterEl,layer){
     if(list.length)fadeTimer=setTimeout(()=>{for(const c of list)c.el.remove();},90);
     layer.classList.remove('on');
   };
+  // Whether the pointer is currently over the plot: the lock lives in the
+  // footer, so unlocking can happen with no cursor anywhere near the marks.
+  let inside=false;
   const onMove=e=>{
+    inside=true;
     if(!plot||state.labels!=='floating'||e.pointerType==='touch'||locked)return;
     cursor=localPoint(e.clientX,e.clientY);
     if(!cards.size)return solve();
@@ -871,6 +877,7 @@ function startHoverLabels(scatterEl,layer){
     dwell=setTimeout(()=>{dwell=0;if(solvedAt&&Math.hypot(cursor.x-solvedAt.x,cursor.y-solvedAt.y)>=MIN_DWELL_PX)solve();},DWELL_MS);
   };
   const onLeave=()=>{
+    inside=false;
     clearTimeout(dwell);dwell=0;
     if(locked)return;
     // The cursor position survives the leave: the lock lives in the footer, so
@@ -894,6 +901,9 @@ function startHoverLabels(scatterEl,layer){
   const setLocked=v=>{
     locked=v;
     if(v){clearTimeout(dwell);dwell=0;if(!cards.size&&cursor)solve();}
+    // Unlocking with the pointer away from the plot used to leave the frozen
+    // chips floating over a cursorless chart until the pointer came back.
+    else if(!inside)clearAll();
   };
   return {stop,setLocked};
 }

@@ -288,8 +288,8 @@ try{
       assert.ok(vm.x>=-0.5&&vm.right<=vm.vw+0.5,`${code} view-menu panel opens fully on-screen: ${JSON.stringify(vm)}`);
       await p.locator('#view-menu summary').click();
       await p.waitForFunction(()=>!document.querySelector('#view-menu').open);
-      const head=await p.evaluate(()=>{const h=document.querySelector('.app-bar .app-title')?.getBoundingClientRect(),t=document.querySelector('.app-bar .toolbar')?.getBoundingClientRect();if(!h||!t)return null;return{overlap:!(h.right<=t.left||t.right<=h.left||h.bottom<=t.top||t.bottom<=h.top)};});
-      assert.notEqual(head,null,`${code} hero toolbar renders at 1440`);
+      const head=await p.evaluate(()=>{const h=document.querySelector('.app-bar .app-brand')?.getBoundingClientRect(),t=document.querySelector('.app-bar .toolbar')?.getBoundingClientRect();if(!h||!t)return null;return{overlap:!(h.right<=t.left||t.right<=h.left||h.bottom<=t.top||t.bottom<=h.top)};});
+      assert.notEqual(head,null,`${code} hero brand and toolbar render at 1440`);
       assert.ok(!head.overlap,`${code} hero toolbar stays clear of the title: ${JSON.stringify(head)}`);
       await p.setViewportSize({width:390,height:844});
       const phone=await p.evaluate(()=>{const row=document.querySelector('#ranking-body tr').getBoundingClientRect(),box=document.querySelector('#ranking-body td:nth-child(1)').getBoundingClientRect();return{doc:document.documentElement.scrollWidth,vw:innerWidth,boxMid:box.x+box.width/2,rowMid:row.x+row.width/2};});

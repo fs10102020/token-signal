@@ -111,22 +111,53 @@ try{
     await p.waitForTimeout(140);
     const fs2=await p.locator('#plot-labels .model-chip').first().evaluate(el=>getComputedStyle(el).fontSize);
     assert.equal(fs1,fs2,'chip text must not resize while floating');
-    // Stability is the point of the rework: chips anchor to their own point and
-    // the slot layout is solved only when the labelled SET changes, so a batch
-    // of pointermoves that keeps the set must not move a single chip.
-    const snap=()=>p.evaluate(()=>[...document.querySelectorAll('#plot-labels .model-chip')]
-      .map(c=>({id:c.dataset.anchor,slot:c.dataset.slot,t:c.style.transform}))
-      .sort((a,b)=>a.id<b.id?-1:1));
+    // The label set is the nearest N, so membership may change as the pointer
+    // moves; what must never happen is a chip moving while the set is
+    // unchanged. The slot layout is solved only on a set change, so an
+    // unchanged frame has to be byte-identical.
+    const snap=()=>p.evaluate(()=>[...document.querySelectorAll('#plot-labels .model-chip:not(.chip-out)')]
+      .map(c=>({name:c.textContent.trim(),anchor:c.dataset.anchor,slot:c.dataset.slot,t:c.style.transform}))
+      .sort((a,b)=>a.name<b.name?-1:1));
     const before=await snap();
-    const idsBefore=await p.evaluate(()=>[...document.querySelectorAll('#plot-labels .model-chip')].map(c=>c.dataset.anchor));
-    let movedFrames=0;
+    let unstableFrames=0,setChanges=0;
     for(let i=1;i<=8;i++){
-      // 2px steps: below the 32px travel threshold and never dwelling 90ms.
       await p.mouse.move(cv.x+cv.width*.5+i*2,cv.y+cv.height*.5+i);
       const now=await snap();
-      if(JSON.stringify(now)!==JSON.stringify(before))movedFrames+=1;
+      const sameSet=now.length===before.length&&now.every((c,j)=>c.name===before[j].name);
+      if(sameSet&&JSON.stringify(now)!==JSON.stringify(before))unstableFrames+=1;
+      if(!sameSet)setChanges+=1;
     }
-    assert.equal(movedFrames,0,`chips moved inside one labelled set: ${movedFrames}/8 moves`);
+    assert.equal(unstableFrames,0,`chips moved while the labelled set was unchanged: ${unstableFrames}/8 moves`);
+    // Membership is allowed to change — it tracks the nearest five — but after
+    // the moves the labelled names must still be the nearest five distinct
+    // models to the pointer, which is the contract the labels exist to keep.
+    // Accuracy is asserted after a deliberate move, not the two-pixel jitter:
+    // a re-solve needs MIN_DWELL_PX of travel behind it, so labels trail a
+    // hand that drifts by a couple of pixels and that is the intended trade.
+    const dest={x:cv.x+cv.width*.5+40,y:cv.y+cv.height*.5+30};
+    await p.mouse.move(dest.x,dest.y);
+    await p.waitForTimeout(350);
+    const accuracy=await p.evaluate(({x,y})=>{
+      const sc=document.querySelector('#scatter'), r=sc.getBoundingClientRect();
+      const cx=x-r.left, cy=y-r.top, best=new Map();
+      for(const el of sc.querySelectorAll('.point')){
+        if(el.classList.contains('point-dimmed'))continue;
+        const name=(el.getAttribute('aria-label')||'').split(',')[0].trim();
+        const d=Math.hypot(+el.getAttribute('cx')-cx,+el.getAttribute('cy')-cy);
+        if(!best.has(name)||d<best.get(name))best.set(name,d);
+      }
+      const ranked=[...best.entries()].sort((a,b)=>a[1]-b[1]);
+      const nearest=ranked.slice(0,5).map(([n])=>n);
+      const cut=ranked.length>=5?ranked[4][1]:Infinity;
+      const chips=[...document.querySelectorAll('#plot-labels .model-chip:not(.chip-out)')]
+        .map(c=>{const n=c.textContent.trim();return {name:n,d:best.has(n)?Math.round(best.get(n)):null};});
+      return {nearest,cut:Math.round(cut),chips,misses:nearest.filter(n=>!chips.some(c=>c.name===n))};
+    },dest);
+    // A chip may sit up to the dead band outside the strict cut — that band is
+    // what stops two near-equidistant points swapping on every pixel.
+    const TIE=8;
+    const stray=accuracy.chips.filter(c=>c.d===null||c.d>accuracy.cut+TIE);
+    assert.equal(stray.length,0,`chips drifted off the nearest five: ${JSON.stringify(accuracy)}`);
     // Every chip anchors to its own point, never to the cursor.
     const anchored=await p.evaluate(()=>{
       const base=document.querySelector('#scatter').getBoundingClientRect();

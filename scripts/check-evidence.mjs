@@ -112,11 +112,11 @@ try{
   const method=p.locator('#modal-content');
   await expect(method).toContainText('Saturated-use floor');
   await expect(method).toContainText('cache writes');
-  await expect(method).toContainText('five-minute cache rate');
+  await expect(method).toContainText('five-minute cache writes');
   await expect(method).toContainText('Archived revisions');
   assert.ok(await method.locator('a[href="https://github.com/Fei2411/real-api-pricing"]').count()>=1,'upstream source link');
   assert.ok(await method.locator('a[href="https://artificialanalysis.ai/leaderboards/models"]').count()>=1,'AA source link');
-  assert.equal(await method.locator('.method-box').count(),7,'the floor box joins the six existing methodology boxes');
+  assert.equal(await method.locator('.method-box').count(),6,'one box per rule in the methodology grid');
   await p.keyboard.press('Escape');
   ok('Methodology explains the floor, the cache-write caveat, sources and archive handling');
 

@@ -184,7 +184,9 @@ try{
       assert.ok(m.icon.r<=m.search.l+m.searchPad+2,'search icon overlaps text '+JSON.stringify({width,m}));
       assert.ok(m.searchPad>=26,`search control text starts too close to the icon: ${m.searchPad}px`);
       assert.ok(m.pre.r<=m.price.l+m.pricePad+2,'currency prefix overlaps text '+JSON.stringify({width,m}));
-      assert.ok(m.pricePad>=20,`price control text starts too close to the sign: ${m.pricePad}px`);
+      // The prefix is a flex sibling now, not an overlaid glyph with a 20px
+      // gutter, so the clearance is measured from the prefix's right edge.
+      assert.ok(m.price.l-m.pre.r>=2,`price control prefix sits too close to the text: ${(m.price.l-m.pre.r).toFixed(1)}px`);
       // Centred on the text line vertically.
       assert.ok(Math.abs(m.icon.cy-m.search.cy)<=1,'search glyph sits off-centre '+JSON.stringify({width,dy:m.icon.cy-m.search.cy}));
       assert.ok(Math.abs(m.pre.cy-m.price.cy)<=1,'currency glyph sits off-centre '+JSON.stringify({width,dy:m.pre.cy-m.price.cy}));

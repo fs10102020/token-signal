@@ -714,7 +714,7 @@ function startHoverLabels(scatterEl,layer){
   const cap=()=>scatterEl.clientWidth<480?3:5;
   const cards=new Map();
   let cursor=null,locked=labelsLocked,dwell=0,fadeTimer=0,solvedAt=null,labeledIds=[];
-  const DWELL_MS=90,TRAVEL_PX=12,TIE_PX=4,LEADER_MIN=14;
+  const DWELL_MS=90,TRAVEL_PX=12,MIN_DWELL_PX=8,TIE_PX=8,LEADER_MIN=14;
   const inView=p=>{const b=plot.bounds;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;};
   const pool=()=>plot?plot.points.filter(p=>p.p.billing!=='metered'&&!p.el.classList.contains('point-dimmed')&&inView(p)):[];
   const localPoint=(cx,cy)=>{const r=scatterEl.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top};};
@@ -737,12 +737,21 @@ function startHoverLabels(scatterEl,layer){
       list.push({id:tp.id,name:tp.p.display,x:g.x,y:g.y,d:Math.hypot(g.x-cursor.x,g.y-cursor.y)});
     }
     list.sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
-    const seen=new Set(),out=[];
-    for(const c of list){
-      if(seen.has(c.name))continue;
-      seen.add(c.name);out.push(c);
+    // The nearest instance of a name wins, unless the instance already carrying
+    // that chip is within TIE_PX of it. A name is often on eight plans, and
+    // swapping instances on a two-pixel move made the chip hop between two
+    // points that read as the same label.
+    const shown=new Map();
+    for(const [id,c] of cards)if(c.name)shown.set(c.name,id);
+    const best=new Map();
+    for(const c of list)if(!best.has(c.name))best.set(c.name,c);
+    for(const [name,b] of best){
+      const prevId=shown.get(name);
+      if(!prevId||prevId===b.id)continue;
+      const prev=list.find(x=>x.id===prevId);
+      if(prev&&prev.d-b.d<TIE_PX)best.set(name,prev);
     }
-    return out;
+    return [...best.values()].sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
   };
   // The labelled set is the nearest N to the cursor. Current members are seeded
   // in distance order, then the nearest non-members are considered in order; a
@@ -813,7 +822,7 @@ function startHoverLabels(scatterEl,layer){
       const path=document.createElementNS('http://www.w3.org/2000/svg','path');
       path.setAttribute('class','label-line');
       layer.append(el);lineSvg.append(path);
-      const c={id,el,path,x:found.x,y:found.y,w:el.offsetWidth||120,h:el.offsetHeight||26,px:found.x,py:found.y,slot:''};
+      const c={id,name:found.name,el,path,x:found.x,y:found.y,w:el.offsetWidth||120,h:el.offsetHeight||26,px:found.x,py:found.y,slot:''};
       cards.set(id,c);
     }
     for(const [id,c] of cards){const n=byId.get(id);if(n){c.px=n.x;c.py=n.y;}}
@@ -852,7 +861,9 @@ function startHoverLabels(scatterEl,layer){
     clearTimeout(dwell);
     if(!solvedAt)return solve();
     if(Math.hypot(cursor.x-solvedAt.x,cursor.y-solvedAt.y)>=TRAVEL_PX)return solve();
-    dwell=setTimeout(()=>{dwell=0;solve();},DWELL_MS);
+    // A dwell re-solve needs real movement behind it: without this a two-pixel
+    // drift re-solved every 90ms and the set churned under a resting hand.
+    dwell=setTimeout(()=>{dwell=0;if(solvedAt&&Math.hypot(cursor.x-solvedAt.x,cursor.y-solvedAt.y)>=MIN_DWELL_PX)solve();},DWELL_MS);
   };
   const onLeave=()=>{
     clearTimeout(dwell);dwell=0;

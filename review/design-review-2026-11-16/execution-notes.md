@@ -222,3 +222,55 @@ cannot. Two honest options, and this one is the owner's call:
 2. **Leave it red** and do not release.
 
 Not doing (3): re-pinning quietly to make a release go through.
+
+## 2026-11-21 — round 41: one instrument, one moment, one palette
+
+Three additions and two sweeps. Everything below is measured in the running page, not inferred
+from the diff.
+
+### Added
+
+**Row ↔ point linking** (`bindCrossHighlight`, `app.js`). A ranking row and its chart point were two
+representations of one thing that never acknowledged each other. Hovering a row now dims the plot to
+that point and marks the row; hovering a point marks its row. Only the table dims — the chart's own
+spotlight ramp is left alone, so the two hover languages do not fight. Pointer-only; keyboard focus
+marks rows without dimming anything.
+
+**The intro moment** (`playChartIntro`). On the first plot of a session the frontier draws itself
+(`getTotalLength` → 720 ms stroke-dashoffset) and the 112 marks settle with a 5 ms per-mark stagger.
+Driven by the Web Animations API, not a CSS class: `fill` leaves the end state discrete, so nothing
+remains for a transition to replay — the failure mode behind the floating-window flash. Skipped
+entirely under `prefers-reduced-motion`, verified settling at `strokeDashoffset: 0px` with zero
+animations left running.
+
+**Command palette** (`installPalette`, ⌘K / Ctrl+K). Models, benchmarks, theme, accent, language,
+the four filter toggles and five dialogs. Every entry drives the page's existing control — the same
+listbox commit, the same checkbox change, the same dialog opener — so it is a second way to reach a
+control, never a second implementation. Empty query keeps authored order (models first); a query
+fuzzy-filters. Five palette keys across twelve locales.
+
+### Swept
+
+**Dead weight** (measured by an AST pass: 0 unreferenced functions, 0 duplicated bodies, 0 unused
+imports across the ten runtime files). What it did find: nine i18n keys with zero references outside
+archived review snapshots (108 lines, base keys 696 → 687) and eight SVG symbols referenced only by
+their own definitions (1.1 kB). Both deleted; `--layout-gap` and views.js's `makeId` export went with
+them, and the standalone builder's export-count guard moved from 16 to 15 in the same commit — `npm
+test` caught that, which is the guard working.
+
+**Copy against the code.** Four claims checked, four real: the label mode still said `All` while the
+plan locked `None / Frontier / Nearest`; the glossary called a solid 1 px ink stroke a "dashed line";
+the refresh toast announced "AA scores remain v4.3.2" after the default moved to `aa-intelligence-5.0.1`
+and printed an empty `{aaDate}`; `placeholder.any` was 50 px of text in a 26 px box in nine languages.
+All corrected in twelve locales. Two of that review's twelve findings were rejected — `share.standalone`
+and `pricing.heading` have live references.
+
+Also fixed: `method.attribution` stored `&amp;` in ten locales while its render site escapes, so those
+languages printed the literal entity.
+
+### Gate
+
+`npm test` 326/326, `i18n:check` 687 base keys × 12 locales, `PREFLIGHT OK`, `check-a11y` 14/14 with
+zero axe findings. `check-chart` could not complete: Chromium was killed mid-run while six review
+subagents held their own browsers (18 checks passed first; no assertion failed). It re-runs on a quiet
+machine before release.

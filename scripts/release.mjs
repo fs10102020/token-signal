@@ -152,6 +152,10 @@ console.log(`candidate ready: ${readinessMarkers.join(', ')} match the frozen ha
 process.env.SUITE_DELAY_MS ||= '6000';
 
 // 5. Verify the immutable candidate before promotion; abort on any failure.
+// Before the suites, prove a browser can render the deployment: the hash gate
+// above proves the bytes, and this proves the origin serves them to a browser
+// rather than a managed challenge page (see candidate-preflight.mjs).
+runLive('candidate preflight', process.execPath, ['scripts/candidate-preflight.mjs', candidateUrl]);
 const receiptDir = path.join(root, 'review', `release-${new Date().toISOString().slice(0, 10)}-${topic}`);
 fs.mkdirSync(receiptDir, { recursive: true });
 // The frozen manifest is the per-file hash proof behind `files: N`; qa/ is

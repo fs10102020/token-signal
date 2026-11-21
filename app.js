@@ -2180,6 +2180,17 @@ function bind(){
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);
   $('#mobile-filter').onclick=()=>{const f=$('#filters'),open=getComputedStyle(f).display==='none';f.classList.toggle('open',open);f.classList.toggle('collapsed',!open);$('#mobile-filter').setAttribute('aria-expanded',open);};
+  // The phone rail is 887px tall on an 844px viewport and has no in-rail
+  // close, so Escape is the only dismissal a keyboard user would expect.
+  $('#filters').addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const f=$('#filters');
+    if(!f.classList.contains('open'))return;
+    e.stopPropagation();
+    f.classList.remove('open');f.classList.add('collapsed');
+    $('#mobile-filter').setAttribute('aria-expanded','false');
+    $('#mobile-filter').focus();
+  });
   $('#share').onclick=share;$('#refresh').onclick=refreshPricing;
   const resizeBars=(limit,trigger)=>{
     barsLimit=Math.max(5,limit);renderBars();

@@ -378,17 +378,10 @@ export function bindFloatingStats($ = selector => document.querySelector(selecto
       setDockedAttr(card.docked);
       measure();
       const pos=dockPos(card.docked);place(pos.x,pos.y);card.vx=card.vy=0;
-    }else if(!stored){
-      // First visit: an open card sits over the ranking table, hiding the rows
-      // a visitor came for. It starts docked and remembers whatever they do.
-      card.docked='right';card.restore=null;
-      setDockedAttr('right');
-      measure();
-      const pos=dockPos('right');place(pos.x,pos.y);card.vx=card.vy=0;
     }else{
       card.docked=null;card.restore=null;
       setDockedAttr(null);
-      const pos=clamp(stored);place(pos.x,pos.y);card.vx=card.vy=0;
+      const pos=clamp(stored||defaultPos());place(pos.x,pos.y);card.vx=card.vy=0;
     }
     setDockExpanded(!card.docked);
     document.documentElement.dataset.statsReady='1';

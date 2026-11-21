@@ -1198,7 +1198,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .stats-dock .icon { display: block; }
   .stats-dock:hover, .stats-dock:focus-visible { color: var(--accent); background: var(--tint); }
   html[data-stats-docked] .stats-card { width: var(--control); height: 112px; padding: 0; overflow: hidden; }
-  html[data-stats-docked] .stats-handle, html[data-stats-docked] .stats { opacity: 0; visibility: hidden; transition: opacity .1s ease, visibility 0s linear .1s; }
+  html[data-stats-docked] .stats-handle, html[data-stats-docked] .stats { opacity: 0; visibility: hidden; transition: opacity 0s, visibility 0s linear 0s; }
   html[data-stats-docked] .stats-dock { opacity: 1; visibility: visible; transition: opacity .14s ease .12s, visibility 0s linear 0s; }
   html[data-stats-docked=right] .stats-dock .icon { transform: scaleX(-1); }
   .stats-shell.morphing { will-change: transform; }

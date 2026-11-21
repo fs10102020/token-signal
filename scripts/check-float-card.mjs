@@ -787,6 +787,25 @@ try{
     assert.equal(d.animations,0,'reduced motion docks without an animation: '+JSON.stringify(d));
     assert.ok(Math.abs(d.left)<=.5&&Math.abs(d.width-40)<=.5,JSON.stringify(d));
   });
+  await scenario('The docked content hides discretely, so no engine can restart its fade',{},async p=>{
+    // The morph parks the content's specified opacity at 1 and lets the WAAPI
+    // fade carry the real value. If the docked state also declares an opacity
+    // transition, an engine that reads the specified value when the animation
+    // is cancelled restarts a fade from 1 — the one-frame flash of text at the
+    // end of the hide. The docked state must therefore declare no opacity
+    // transition at all; this asserts the mechanism, which is the part CI can
+    // see, rather than the pixels, which it cannot.
+    await p.locator('#stats-handle').focus();
+    await p.keyboard.press('End');
+    await p.waitForFunction(()=>!!document.documentElement.dataset.statsDocked,{timeout:5000});
+    await p.waitForTimeout(700);
+    const rule=await p.evaluate(()=>{const st=getComputedStyle(document.querySelector('#stats')),hd=getComputedStyle(document.querySelector('#stats-handle'));
+      return{statsDur:st.transitionDuration,statsProp:st.transitionProperty,handleDur:hd.transitionDuration,opacity:st.opacity,visibility:st.visibility};});
+    assert.equal(rule.statsDur.split(',')[0].trim(),'0s','docked content must not transition opacity: '+JSON.stringify(rule));
+    assert.equal(rule.handleDur.split(',')[0].trim(),'0s','docked handle must not transition opacity: '+JSON.stringify(rule));
+    assert.equal(rule.opacity,'0',JSON.stringify(rule));
+    assert.equal(rule.visibility,'hidden',JSON.stringify(rule));
+  });
   assert.deepEqual(errors,[]);
   fs.writeFileSync(out+'/results.json',JSON.stringify({checks,failures,errors},null,2));
   assert.deepEqual(failures,[]);

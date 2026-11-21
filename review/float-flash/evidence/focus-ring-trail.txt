@@ -1,0 +1,10 @@
+# drag-deep-gpu-03 (chromium-1243): handle :focus-visible + card outline/border across completion.
+t   +0ms focusVisible=1 outline|width|color|border=solid|2px|rgb(36, 87, 230)|rgb(36, 87, 230)
+t +129ms focusVisible=1 outline|width|color|border=solid|2px|rgb(36, 87, 230)|rgb(36, 87, 230)
+t +139ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +181ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +188ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +205ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +222ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +239ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)
+t +255ms focusVisible=0 outline|width|color|border=none|3px|rgb(26, 26, 22)|color(srgb 0.592353 0.662353 0.833137)

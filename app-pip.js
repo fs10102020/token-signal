@@ -284,7 +284,11 @@ export function bindFloatingStats($ = selector => document.querySelector(selecto
     if(e.type==='pointercancel'){clearTuck();settle();return;}
     fling();
     const side=dockSideFor();
-    if(side){setDocked(side,!reduced.matches);return;}
+    // The handle keeps :focus-visible from the press, and the docked state
+    // holds the content for one more frame while the tab fades in — long
+    // enough to see an accent ring on the finished pill. A pointer release has
+    // no focus to preserve (keyboard docking never comes through here).
+    if(side){handle.blur();setDocked(side,!reduced.matches);return;}
     // The spring rebound re-places the card only, so a leftover drag clip
     // would stay frozen for the whole settle (and the trim would flash back
     // into view as the card returns). At release any trim is already

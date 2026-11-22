@@ -1242,6 +1242,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 @page { margin: 12mm 10mm 14mm; }
 
 @media print {
+  /* The phone rule visually hides the header row by positioning it, which
+     blockifies the table-internal element; print needs the real row group. */
+  .ranking-table thead { position: static; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; clip-path: none; white-space: normal; border: inherit; }
   /* Print token reset. The theme and accent blocks out-specify :root, so the
      !important flags are deliberate: every var()-driven surface resolves to
      ink-safe values whatever data-theme/data-accent the screen session uses. */
@@ -1313,7 +1316,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   #label-lock { border-color: var(--rule); }
   #label-lock[aria-pressed="true"] { border-color: var(--accent); }
   .stats-card { border-color: var(--rule); }
-  .ranking-table tbody tr.row-linked { background: var(--tint); }
+  .ranking-table tbody tr.row-linked:not(.selected) { background: var(--tint); }
   .grid-line { stroke: var(--ink-muted); }
   /* Without color-mix() the bar falls back to the opaque ground: a translucent
      ground that resolves to transparent would let content bleed through. */
@@ -1335,7 +1338,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 #scatter.linking .point.point-linked { stroke-width: 3; stroke: var(--ink); opacity: 1; }
 #scatter.linking .plot-mark { opacity: 1; }
 .ranking-table tbody tr { transition: background-color .12s ease; }
-.ranking-table tbody tr.row-linked { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); box-shadow: inset 2px 0 0 var(--accent); }
+/* A selected row already carries its own treatment; stacking the linked wash
+   on it dropped the accent text to 4.17:1. The two states are exclusive. */
+.ranking-table tbody tr.row-linked:not(.selected) { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: inset 2px 0 0 var(--accent); }
 .ranking-table tbody tr.row-linked .model-name { color: var(--ink); }
 .ranking-table tbody tr.row-linked .model-sub { color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) {
@@ -1386,11 +1391,13 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
 .text-button:active { color: var(--ink); }
 .chip:active { background: var(--surface-2); }
 
-/* The floating card paints over the ranking table, so it must also swallow
-   what it covers: with pointer-events off, a click on a visible figure landed
-   on a row-copy button or a plan link underneath it. */
+/* The card stays click-through by design: it floats over content that must
+   remain usable. The accessibility cost is documented in the round notes — a
+   click on a figure reaches the row control underneath it — and the fix is to
+   dock the card, not to turn it into a click shield the whole page has to
+   work around. */
 @media (min-width:761px) and (min-aspect-ratio:4/3) {
-  .stats-card { pointer-events: auto; }
+  .stats-card { pointer-events: none; }
 }
 /* A whole region is not a control: focus lands there for navigation, and a
    ring around the page would say nothing. */

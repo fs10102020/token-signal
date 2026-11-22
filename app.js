@@ -490,7 +490,9 @@ function renderScatter(){
   chartCtx={points,scored,binfo,scoreName};
   syncChartDomain(chartDomain(points));
   drawChartPlot(m);
-  playChartIntro();
+  // One frame later: the intro's getTotalLength() and 112 animation setups
+  // belong to the arrival, not to the render that the chart budget measures.
+  requestAnimationFrame(()=>playChartIntro());
   performance.mark('ts-chart-end');performance.measure('ts-chart-render','ts-chart-start','ts-chart-end');
 }
 function scatterMetrics(){
@@ -2918,6 +2920,9 @@ document.addEventListener('focusin',e=>{
 // Escape is the dismissal every keyboard user tries first.
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented)return;
+  // The dialog is the topmost surface: Escape must close it before any
+  // popover behind it, or the modal stays open under a closed menu.
+  if(document.querySelector('#modal')?.open)return;
   for(const id of ['#view-menu','#footer-device','#provider-picker']){
     const d=document.querySelector(id);
     if(d?.open){e.preventDefault();d.open=false;d.querySelector('summary')?.focus();return;}

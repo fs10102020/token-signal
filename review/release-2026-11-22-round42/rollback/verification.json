@@ -1,0 +1,891 @@
+{
+  "checkedAt": "2026-11-22T09:25:20.185Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [],
+  "candidate": null,
+  "suiteMode": null,
+  "suiteSet": [],
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 0,
+      "mismatched": [],
+      "missing": [
+        {
+          "file": "app-core.js",
+          "status": 403
+        },
+        {
+          "file": "app-detail.js",
+          "status": 403
+        },
+        {
+          "file": "app-pip.js",
+          "status": 403
+        },
+        {
+          "file": "app.js",
+          "status": 403
+        },
+        {
+          "file": "assets/alibaba_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/anomaly.png",
+          "status": 403
+        },
+        {
+          "file": "assets/anthropic_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/cursor.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/deepseek_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/fonts/AlloVariable.woff2",
+          "status": 403
+        },
+        {
+          "file": "assets/google_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/icon-192.png",
+          "status": 403
+        },
+        {
+          "file": "assets/icon-512.png",
+          "status": 403
+        },
+        {
+          "file": "assets/kimi.jpg",
+          "status": 403
+        },
+        {
+          "file": "assets/longcat_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/meta_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/minimax_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/mistral_small.png",
+          "status": 403
+        },
+        {
+          "file": "assets/nvidia_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/og.png",
+          "status": 403
+        },
+        {
+          "file": "assets/openai_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/spacexai.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/stepfun_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/tencent_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/thinking_machines.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/xiaomi_small.svg",
+          "status": 403
+        },
+        {
+          "file": "assets/zai_small.svg",
+          "status": 403
+        },
+        {
+          "file": "chart.js",
+          "status": 403
+        },
+        {
+          "file": "data/aa-catalogue-v4.2.json",
+          "status": 403
+        },
+        {
+          "file": "data/aa-catalogue-v4.3.2.json",
+          "status": 403
+        },
+        {
+          "file": "data/aa-catalogue-v4.3.json",
+          "status": 403
+        },
+        {
+          "file": "data/aa-catalogue-v5.0.json",
+          "status": 403
+        },
+        {
+          "file": "data/aa-catalogue.json",
+          "status": 403
+        },
+        {
+          "file": "data/board-configurations.json",
+          "status": 403
+        },
+        {
+          "file": "data/downloads/adopted.json",
+          "status": 403
+        },
+        {
+          "file": "data/downloads/benchmark-configurations.csv",
+          "status": 403
+        },
+        {
+          "file": "data/downloads/benchmark-points.csv",
+          "status": 403
+        },
+        {
+          "file": "data/downloads/points.csv",
+          "status": 403
+        },
+        {
+          "file": "data/integrity.json",
+          "status": 403
+        },
+        {
+          "file": "data/meta.json",
+          "status": 403
+        },
+        {
+          "file": "data/points.json",
+          "status": 403
+        },
+        {
+          "file": "favicon.svg",
+          "status": 403
+        },
+        {
+          "file": "i18n.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/ar.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/bn.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/de.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/es.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/hi.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/id.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/ja.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/pt-BR.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/ru.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/ur.js",
+          "status": 403
+        },
+        {
+          "file": "i18n/zh-CN.js",
+          "status": 403
+        },
+        {
+          "file": "index.html",
+          "status": 403
+        },
+        {
+          "file": "manifest.webmanifest",
+          "status": 403
+        },
+        {
+          "file": "model.js",
+          "status": 403
+        },
+        {
+          "file": "providers.js",
+          "status": 403
+        },
+        {
+          "file": "robots.txt",
+          "status": 403
+        },
+        {
+          "file": "sitemap.xml",
+          "status": 403
+        },
+        {
+          "file": "styles.css",
+          "status": 403
+        },
+        {
+          "file": "sw.js",
+          "status": 403
+        },
+        {
+          "file": "views.js",
+          "status": 403
+        }
+      ],
+      "root": false
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [
+        {
+          "file": ".editorconfig",
+          "status": 403
+        },
+        {
+          "file": ".env.local",
+          "status": 403
+        },
+        {
+          "file": ".gitattributes",
+          "status": 403
+        },
+        {
+          "file": ".githooks/pre-push",
+          "status": 403
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "status": 403
+        },
+        {
+          "file": ".gitignore",
+          "status": 403
+        },
+        {
+          "file": ".hermes/cls-probe.mjs",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-09_164914-mobile-visual-polish.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-10_015623-polish-round-two.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-12_120000-benchmark-boards-and-borrows.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-13-value-ranking-audit-plan.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-14_141633-pip-docked-reposition-hitch.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-14_182500-pip-undock-tuck-feealign.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-15_174845-ranking-options-allowance-measure.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/2026-10-18_s3-i18n-lazy-load.md",
+          "status": 403
+        },
+        {
+          "file": ".hermes/plans/token-signal-design-systems-review.md",
+          "status": 403
+        },
+        {
+          "file": ".nvmrc",
+          "status": 403
+        },
+        {
+          "file": ".vercelignore",
+          "status": 403
+        },
+        {
+          "file": "AGENTS.md",
+          "status": 403
+        },
+        {
+          "file": "CHANGELOG.md",
+          "status": 403
+        },
+        {
+          "file": "DEPLOYMENT.md",
+          "status": 403
+        },
+        {
+          "file": "FINAL_plan.md",
+          "status": 403
+        },
+        {
+          "file": "GLM-5.3-Flash-PythonExample.py",
+          "status": 403
+        },
+        {
+          "file": "GLM_Second_Opinion(MERGED_WITH)plan.md",
+          "status": 403
+        },
+        {
+          "file": "README.md",
+          "status": 403
+        },
+        {
+          "file": "REFERENCE_SKILLS_REVIEW_PLAN.md",
+          "status": 403
+        },
+        {
+          "file": "cli/token-signal.mjs",
+          "status": 403
+        },
+        {
+          "file": "data/UPSTREAM-LICENSE",
+          "status": 403
+        },
+        {
+          "file": "data/UPSTREAM-SOURCES.md",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/meta.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/points.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-01-35b06e0/snapshot.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-08-5262576/meta.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-08-5262576/points.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-08-5262576/snapshot.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-27-63e8bee/meta.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-27-63e8bee/points.json",
+          "status": 403
+        },
+        {
+          "file": "data/snapshots/2026-10-27-63e8bee/snapshot.json",
+          "status": 403
+        },
+        {
+          "file": "data/vendor/README.md",
+          "status": 403
+        },
+        {
+          "file": "data/vendor/real-api-pricing-3d1be6c/adopted.en.json",
+          "status": 403
+        },
+        {
+          "file": "data/vendor/real-api-pricing-3d1be6c/research-files.json",
+          "status": 403
+        },
+        {
+          "file": "debug-2026-10-03-03:48:18.out",
+          "status": 403
+        },
+        {
+          "file": "deepseek(MERGED_WITH)plan.md",
+          "status": 403
+        },
+        {
+          "file": "deepseek_prompt(MERGED_WITH)plan.md",
+          "status": 403
+        },
+        {
+          "file": "docs/accessibility.md",
+          "status": 403
+        },
+        {
+          "file": "docs/cli.md",
+          "status": 403
+        },
+        {
+          "file": "docs/conventions.md",
+          "status": 403
+        },
+        {
+          "file": "docs/data-update.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0001-restyle-measure-switch-in-place.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0002-no-framework-runtime.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0003-vercel-pinned-cli-staged-release.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0004-runtime-i18n.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0005-privacy-no-telemetry.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0006-csp-report-only.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0007-date-time-and-locale-display.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0008-i18n-lazy-load-deferred.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0009-print-and-document-exports.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0010-i18n-lazy-load.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0011-aa-v5-index-version.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0012-aa-v5-0-1-patch-revision.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/0013-default-benchmark-v5-0-1.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/README.md",
+          "status": 403
+        },
+        {
+          "file": "docs/decisions/open-questions.md",
+          "status": 403
+        },
+        {
+          "file": "docs/features.md",
+          "status": 403
+        },
+        {
+          "file": "docs/i18n.md",
+          "status": 403
+        },
+        {
+          "file": "docs/keyboard.md",
+          "status": 403
+        },
+        {
+          "file": "docs/plans/2026-10-18-s11-plan-system.md",
+          "status": 403
+        },
+        {
+          "file": "docs/plans/README.md",
+          "status": 403
+        },
+        {
+          "file": "docs/plans/template.md",
+          "status": 403
+        },
+        {
+          "file": "docs/privacy.md",
+          "status": 403
+        },
+        {
+          "file": "docs/runbooks/first-hour-watch.md",
+          "status": 403
+        },
+        {
+          "file": "docs/runbooks/rollback.md",
+          "status": 403
+        },
+        {
+          "file": "docs/runbooks/vercel-5xx-alerting.md",
+          "status": 403
+        },
+        {
+          "file": "i18n-all.js",
+          "status": 403
+        },
+        {
+          "file": "package-lock.json",
+          "status": 403
+        },
+        {
+          "file": "package.json",
+          "status": 403
+        },
+        {
+          "file": "review/a11y-2026-10-03/axe-results.json",
+          "status": 403
+        },
+        {
+          "file": "review/a11y-2026-10-03/engine-results.json",
+          "status": 403
+        },
+        {
+          "file": "review/a11y-2026-10-03/orca-review.md",
+          "status": 403
+        },
+        {
+          "file": "review/a11y-2026-10-03/orca-speech.txt",
+          "status": 403
+        },
+        {
+          "file": "review/aa-2026-10-28/catalogue-adoption-v5.0.json",
+          "status": 403
+        },
+        {
+          "file": "review/aa-2026-11-15/README.md",
+          "status": 403
+        },
+        {
+          "file": "review/aa-2026-11-15/catalogue-adoption-v5.0.1.json",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-09-28/AUDIT.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/AUDIT.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/REMEDIATION.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/evidence/04-modal-views-open.png",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/evidence/07-fail-abort.png",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/evidence/10-fail-slow-loading.png",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/m1-clean.mjs",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-11/verify-findings.mjs",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-20/PLAN_STATUS.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-20/RELEASE_READINESS.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-22/PLAN_AUDIT.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-28/BRIEF.md",
+          "status": 403
+        },
+        {
+          "file": "review/audit-2026-10-28/REVIEW.md",
+          "status": 403
+        },
+        {
+          "file": "review/baselines-2026-10-22.md",
+          "status": 403
+        },
+        {
+          "file": "review/baselines-2026-10-28.md",
+          "status": 403
+        },
+        {
+          "file": "review/compact-2026-10-02/implementation.md",
+          "status": 403
+        },
+        {
+          "file": "review/compact-2026-10-02/verification.json",
+          "status": 403
+        },
+        {
+          "file": "review/data-adoption-2026-10-12/aa-catalogue-prev-689.json",
+          "status": 403
+        },
+        {
+          "file": "review/data-adoption-2026-10-12/aa-methodology-2026-10-12.html",
+          "status": 403
+        },
+        {
+          "file": "review/data-adoption-2026-10-12/aa-models-2026-10-12.html",
+          "status": 403
+        },
+        {
+          "file": "review/data-adoption-2026-10-12/evidence-report.json",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/execution-notes.md",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/localization-ar-1440x960.png",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/localization-ar-390x844.png",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/localization-zh-1440x960.png",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/localization-zh-390x844.png",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/plan-v2.md",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/plan.md",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/separator-acceptance.mjs",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-axis-sheet.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-000.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-020.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-040.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-060.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-080.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/design-review-2026-11-16/specimens/allo-rond-100.jpg",
+          "status": 403
+        },
+        {
+          "file": "review/float-flash/.gitignore",
+          "status": 403
+        }
+      ],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "cspReportOnly": null,
+      "csp": null,
+      "nosniff": null,
+      "referrer": null,
+      "hsts": null,
+      "xFrameOptions": null,
+      "permissionsPolicy": null
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 403,
+      "encoding": "gzip",
+      "contentLength": "10690",
+      "decodedBytes": 25123,
+      "cacheControl": "private, no-store, max-age=0"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 403,
+      "encoding": "gzip",
+      "contentLength": "10690",
+      "decodedBytes": 25123,
+      "cacheControl": "private, no-store, max-age=0"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 403,
+      "encoding": "gzip",
+      "contentLength": "10690",
+      "decodedBytes": 25123,
+      "cacheControl": "private, no-store, max-age=0"
+    }
+  },
+  "suites": [],
+  "targetedRemote": {
+    "mode": "skipped",
+    "set": [],
+    "checks": 0,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": []
+  },
+  "totals": {
+    "deployFiles": 64,
+    "publicFiles": 63,
+    "fileMatches": 0,
+    "fileChecks": 63,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 120,
+    "integrityChecked": 0,
+    "suitePass": 0,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "failures": [
+    "base: app-core.js returned 403",
+    "base: app-detail.js returned 403",
+    "base: app-pip.js returned 403",
+    "base: app.js returned 403",
+    "base: assets/alibaba_small.svg returned 403",
+    "base: assets/anomaly.png returned 403",
+    "base: assets/anthropic_small.svg returned 403",
+    "base: assets/cursor.svg returned 403",
+    "base: assets/deepseek_small.svg returned 403",
+    "base: assets/fonts/AlloVariable.woff2 returned 403",
+    "base: assets/google_small.svg returned 403",
+    "base: assets/icon-192.png returned 403",
+    "base: assets/icon-512.png returned 403",
+    "base: assets/kimi.jpg returned 403",
+    "base: assets/longcat_small.svg returned 403",
+    "base: assets/meta_small.svg returned 403",
+    "base: assets/minimax_small.svg returned 403",
+    "base: assets/mistral_small.png returned 403",
+    "base: assets/nvidia_small.svg returned 403",
+    "base: assets/og.png returned 403",
+    "base: assets/openai_small.svg returned 403",
+    "base: assets/spacexai.svg returned 403",
+    "base: assets/stepfun_small.svg returned 403",
+    "base: assets/tencent_small.svg returned 403",
+    "base: assets/thinking_machines.svg returned 403",
+    "base: assets/xiaomi_small.svg returned 403",
+    "base: assets/zai_small.svg returned 403",
+    "base: chart.js returned 403",
+    "base: data/aa-catalogue-v4.2.json returned 403",
+    "base: data/aa-catalogue-v4.3.2.json returned 403",
+    "base: data/aa-catalogue-v4.3.json returned 403",
+    "base: data/aa-catalogue-v5.0.json returned 403",
+    "base: data/aa-catalogue.json returned 403",
+    "base: data/board-configurations.json returned 403",
+    "base: data/downloads/adopted.json returned 403",
+    "base: data/downloads/benchmark-configurations.csv returned 403",
+    "base: data/downloads/benchmark-points.csv returned 403",
+    "base: data/downloads/points.csv returned 403",
+    "base: data/integrity.json returned 403",
+    "base: data/meta.json returned 403",
+    "base: data/points.json returned 403",
+    "base: favicon.svg returned 403",
+    "base: i18n.js returned 403",
+    "base: i18n/ar.js returned 403",
+    "base: i18n/bn.js returned 403",
+    "base: i18n/de.js returned 403",
+    "base: i18n/es.js returned 403",
+    "base: i18n/hi.js returned 403",
+    "base: i18n/id.js returned 403",
+    "base: i18n/ja.js returned 403",
+    "base: i18n/pt-BR.js returned 403",
+    "base: i18n/ru.js returned 403",
+    "base: i18n/ur.js returned 403",
+    "base: i18n/zh-CN.js returned 403",
+    "base: index.html returned 403",
+    "base: manifest.webmanifest returned 403",
+    "base: model.js returned 403",
+    "base: providers.js returned 403",
+    "base: robots.txt returned 403",
+    "base: sitemap.xml returned 403",
+    "base: styles.css returned 403",
+    "base: sw.js returned 403",
+    "base: views.js returned 403",
+    "base: data/integrity.json is missing (403)",
+    "base: root response is not the local index.html",
+    "https://token-signal.vercel.app: internal files are public: [{\"file\":\".editorconfig\",\"status\":403},{\"file\":\".env.local\",\"status\":403},{\"file\":\".gitattributes\",\"status\":403},{\"file\":\".githooks/pre-push\",\"status\":403},{\"file\":\".github/workflows/ci.yml\",\"status\":403},{\"file\":\".gitignore\",\"status\":403},{\"file\":\".hermes/cls-probe.mjs\",\"status\":403},{\"file\":\".hermes/plans/2026-10-09_164914-mobile-visual-polish.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-10_015623-polish-round-two.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-12_120000-benchmark-boards-and-borrows.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-13-value-ranking-audit-plan.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-14_141633-pip-docked-reposition-hitch.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-14_182500-pip-undock-tuck-feealign.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-15_174845-ranking-options-allowance-measure.md\",\"status\":403},{\"file\":\".hermes/plans/2026-10-18_s3-i18n-lazy-load.md\",\"status\":403},{\"file\":\".hermes/plans/token-signal-design-systems-review.md\",\"status\":403},{\"file\":\".nvmrc\",\"status\":403},{\"file\":\".vercelignore\",\"status\":403},{\"file\":\"AGENTS.md\",\"status\":403},{\"file\":\"CHANGELOG.md\",\"status\":403},{\"file\":\"DEPLOYMENT.md\",\"status\":403},{\"file\":\"FINAL_plan.md\",\"status\":403},{\"file\":\"GLM-5.3-Flash-PythonExample.py\",\"status\":403},{\"file\":\"GLM_Second_Opinion(MERGED_WITH)plan.md\",\"status\":403},{\"file\":\"README.md\",\"status\":403},{\"file\":\"REFERENCE_SKILLS_REVIEW_PLAN.md\",\"status\":403},{\"file\":\"cli/token-signal.mjs\",\"status\":403},{\"file\":\"data/UPSTREAM-LICENSE\",\"status\":403},{\"file\":\"data/UPSTREAM-SOURCES.md\",\"status\":403},{\"file\":\"data/snapshots/2026-10-01-35b06e0/meta.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-01-35b06e0/points.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-01-35b06e0/snapshot.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-08-5262576/meta.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-08-5262576/points.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-08-5262576/snapshot.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-27-63e8bee/meta.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-27-63e8bee/points.json\",\"status\":403},{\"file\":\"data/snapshots/2026-10-27-63e8bee/snapshot.json\",\"status\":403},{\"file\":\"data/vendor/README.md\",\"status\":403},{\"file\":\"data/vendor/real-api-pricing-3d1be6c/adopted.en.json\",\"status\":403},{\"file\":\"data/vendor/real-api-pricing-3d1be6c/research-files.json\",\"status\":403},{\"file\":\"debug-2026-10-03-03:48:18.out\",\"status\":403},{\"file\":\"deepseek(MERGED_WITH)plan.md\",\"status\":403},{\"file\":\"deepseek_prompt(MERGED_WITH)plan.md\",\"status\":403},{\"file\":\"docs/accessibility.md\",\"status\":403},{\"file\":\"docs/cli.md\",\"status\":403},{\"file\":\"docs/conventions.md\",\"status\":403},{\"file\":\"docs/data-update.md\",\"status\":403},{\"file\":\"docs/decisions/0001-restyle-measure-switch-in-place.md\",\"status\":403},{\"file\":\"docs/decisions/0002-no-framework-runtime.md\",\"status\":403},{\"file\":\"docs/decisions/0003-vercel-pinned-cli-staged-release.md\",\"status\":403},{\"file\":\"docs/decisions/0004-runtime-i18n.md\",\"status\":403},{\"file\":\"docs/decisions/0005-privacy-no-telemetry.md\",\"status\":403},{\"file\":\"docs/decisions/0006-csp-report-only.md\",\"status\":403},{\"file\":\"docs/decisions/0007-date-time-and-locale-display.md\",\"status\":403},{\"file\":\"docs/decisions/0008-i18n-lazy-load-deferred.md\",\"status\":403},{\"file\":\"docs/decisions/0009-print-and-document-exports.md\",\"status\":403},{\"file\":\"docs/decisions/0010-i18n-lazy-load.md\",\"status\":403},{\"file\":\"docs/decisions/0011-aa-v5-index-version.md\",\"status\":403},{\"file\":\"docs/decisions/0012-aa-v5-0-1-patch-revision.md\",\"status\":403},{\"file\":\"docs/decisions/0013-default-benchmark-v5-0-1.md\",\"status\":403},{\"file\":\"docs/decisions/README.md\",\"status\":403},{\"file\":\"docs/decisions/open-questions.md\",\"status\":403},{\"file\":\"docs/features.md\",\"status\":403},{\"file\":\"docs/i18n.md\",\"status\":403},{\"file\":\"docs/keyboard.md\",\"status\":403},{\"file\":\"docs/plans/2026-10-18-s11-plan-system.md\",\"status\":403},{\"file\":\"docs/plans/README.md\",\"status\":403},{\"file\":\"docs/plans/template.md\",\"status\":403},{\"file\":\"docs/privacy.md\",\"status\":403},{\"file\":\"docs/runbooks/first-hour-watch.md\",\"status\":403},{\"file\":\"docs/runbooks/rollback.md\",\"status\":403},{\"file\":\"docs/runbooks/vercel-5xx-alerting.md\",\"status\":403},{\"file\":\"i18n-all.js\",\"status\":403},{\"file\":\"package-lock.json\",\"status\":403},{\"file\":\"package.json\",\"status\":403},{\"file\":\"review/a11y-2026-10-03/axe-results.json\",\"status\":403},{\"file\":\"review/a11y-2026-10-03/engine-results.json\",\"status\":403},{\"file\":\"review/a11y-2026-10-03/orca-review.md\",\"status\":403},{\"file\":\"review/a11y-2026-10-03/orca-speech.txt\",\"status\":403},{\"file\":\"review/aa-2026-10-28/catalogue-adoption-v5.0.json\",\"status\":403},{\"file\":\"review/aa-2026-11-15/README.md\",\"status\":403},{\"file\":\"review/aa-2026-11-15/catalogue-adoption-v5.0.1.json\",\"status\":403},{\"file\":\"review/audit-2026-09-28/AUDIT.md\",\"status\":403},{\"file\":\"review/audit-2026-10-11/AUDIT.md\",\"status\":403},{\"file\":\"review/audit-2026-10-11/REMEDIATION.md\",\"status\":403},{\"file\":\"review/audit-2026-10-11/evidence/04-modal-views-open.png\",\"status\":403},{\"file\":\"review/audit-2026-10-11/evidence/07-fail-abort.png\",\"status\":403},{\"file\":\"review/audit-2026-10-11/evidence/10-fail-slow-loading.png\",\"status\":403},{\"file\":\"review/audit-2026-10-11/m1-clean.mjs\",\"status\":403},{\"file\":\"review/audit-2026-10-11/verify-findings.mjs\",\"status\":403},{\"file\":\"review/audit-2026-10-20/PLAN_STATUS.md\",\"status\":403},{\"file\":\"review/audit-2026-10-20/RELEASE_READINESS.md\",\"status\":403},{\"file\":\"review/audit-2026-10-22/PLAN_AUDIT.md\",\"status\":403},{\"file\":\"review/audit-2026-10-28/BRIEF.md\",\"status\":403},{\"file\":\"review/audit-2026-10-28/REVIEW.md\",\"status\":403},{\"file\":\"review/baselines-2026-10-22.md\",\"status\":403},{\"file\":\"review/baselines-2026-10-28.md\",\"status\":403},{\"file\":\"review/compact-2026-10-02/implementation.md\",\"status\":403},{\"file\":\"review/compact-2026-10-02/verification.json\",\"status\":403},{\"file\":\"review/data-adoption-2026-10-12/aa-catalogue-prev-689.json\",\"status\":403},{\"file\":\"review/data-adoption-2026-10-12/aa-methodology-2026-10-12.html\",\"status\":403},{\"file\":\"review/data-adoption-2026-10-12/aa-models-2026-10-12.html\",\"status\":403},{\"file\":\"review/data-adoption-2026-10-12/evidence-report.json\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/execution-notes.md\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/localization-ar-1440x960.png\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/localization-ar-390x844.png\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/localization-zh-1440x960.png\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/localization-zh-390x844.png\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/plan-v2.md\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/plan.md\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/separator-acceptance.mjs\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-axis-sheet.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-000.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-020.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-040.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-060.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-080.jpg\",\"status\":403},{\"file\":\"review/design-review-2026-11-16/specimens/allo-rond-100.jpg\",\"status\":403},{\"file\":\"review/float-flash/.gitignore\",\"status\":403}]",
+    "https://token-signal.vercel.app: missing content-security-policy-report-only",
+    "https://token-signal.vercel.app: missing x-content-type-options",
+    "https://token-signal.vercel.app: missing referrer-policy",
+    "https://token-signal.vercel.app: missing strict-transport-security",
+    "https://token-signal.vercel.app: missing x-frame-options",
+    "https://token-signal.vercel.app: missing permissions-policy",
+    "https://token-signal.vercel.app/styles.css: 403",
+    "https://token-signal.vercel.app/app.js: 403",
+    "https://token-signal.vercel.app/data/points.json: 403"
+  ],
+  "ok": false
+}

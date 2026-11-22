@@ -2191,7 +2191,13 @@ function bind(){
     th.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('button,a'))return;e.preventDefault();sortByColumn(th.dataset.sortHeader);});
   }
   $('#show-api').addEventListener('change',e=>apply({api:e.target.checked}));
-  $('#reset').onclick=$('#empty-reset').onclick=()=>{watchingView=false;legendFilter=null;barsLimit=5;apply({...defaults,benchmark:state.benchmark,lang:state.lang});announceResults();};
+  // Delegated, not bound to the elements: a re-render of the rail or the empty
+  // state replaces those buttons, and a direct handler dies with them — which is
+  // exactly how a Clear click could stop doing anything mid-session.
+  const resetAll=()=>{watchingView=false;legendFilter=null;barsLimit=5;apply({...defaults,benchmark:state.benchmark,lang:state.lang});announceResults();};
+  document.addEventListener('click',event=>{
+    if(event.target.closest?.('#reset,#empty-reset'))resetAll();
+  });
   const syncFilterDisclosure=()=>$('#mobile-filter').setAttribute('aria-expanded',getComputedStyle($('#filters')).display!=='none');
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);

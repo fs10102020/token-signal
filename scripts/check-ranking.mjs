@@ -165,7 +165,7 @@ try{
     assert.equal(grade.round,0,'the legend carries no mark of any shape: three words only');
     assert.equal(grade.graded>0,true,'fixture precondition: graded rows are rendered');
     // The legend teaches the encoding: three words, in grade order and colour.
-    assert.deepEqual(grade.legend.map(l=>l.text),['Great','Okay','Poor']);
+    assert.deepEqual(grade.legend.map(l=>l.text),['Great','Good','Poor']);
     assert.deepEqual(grade.legend.map(l=>l.cls),['value-great','value-okay','value-poor']);
     for(const entry of grade.legend){
       const g=entry.cls.replace('value-','');

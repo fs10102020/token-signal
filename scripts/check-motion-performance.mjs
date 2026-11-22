@@ -112,6 +112,20 @@ const hostCores = os.cpus().length;
 // (samples measured 100ms p95 with the page's own work unchanged). Scale only the
 // frame budget, only while the host is oversubscribed, cap it at 3x, and record both
 // budgets so a reviewer can see which one applied.
+// Timing on a host that is already oversubscribed measures the host: the same
+// build reads 97ms and 357ms for normal taskMs purely on one-minute load, which
+// is what a 22-suite gate leaves behind. Wait, bounded, for load to fall before
+// sampling, and record the wait so nobody mistakes a quiet measurement for luck.
+if (os.loadavg()[0] > hostCores) {
+  const deadline = Date.now() + 120000;
+  const waitedFrom = os.loadavg()[0];
+  let quiet = false;
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    if (os.loadavg()[0] <= hostCores) { quiet = true; break; }
+  }
+  console.log(`waited ${Math.round((120000 - (deadline - Date.now())) / 1000)}s for a quiet host: load1 ${waitedFrom.toFixed(2)} -> ${os.loadavg()[0].toFixed(2)}${quiet ? '' : ' (still contended)'}`);
+}
 const contended = os.loadavg()[0] > hostCores;
 const appliedBudgets = contended ? {...MOTION_BUDGETS, frameBudgetMs: MOTION_BUDGETS.frameBudgetMs * 3} : MOTION_BUDGETS;
 if (contended) console.log(`contended host: load1 ${os.loadavg()[0].toFixed(2)} on ${hostCores} cores, frame budget ${appliedBudgets.frameBudgetMs}ms`);

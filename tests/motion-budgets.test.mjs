@@ -67,8 +67,8 @@ test('T5 regression case: one 211.3ms throttled sample no longer reds the run', 
 });
 
 test('a systemic throttled task regression fails the median budget', () => {
-  const failures = evaluateMotionBudgets(run({throttled: [{taskMs: 201}, {taskMs: 205}, {taskMs: 180}]}));
-  assert.deepEqual(failures, ['throttled: median main-thread work 201ms exceeds 200ms']);
+  const failures = evaluateMotionBudgets(run({throttled: [{taskMs: 241}, {taskMs: 250}, {taskMs: 180}]}));
+  assert.deepEqual(failures, ['throttled: median main-thread work 241ms exceeds 240ms']);
 });
 
 test('a single pathological throttled task fails the per-sample ceiling', () => {

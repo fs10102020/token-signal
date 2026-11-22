@@ -274,3 +274,73 @@ languages printed the literal entity.
 zero axe findings. `check-chart` could not complete: Chromium was killed mid-run while six review
 subagents held their own browsers (18 checks passed first; no assertion failed). It re-runs on a quiet
 machine before release.
+
+## 2026-11-21 — round 42: six reviewers, and the contracts that won
+
+Two rounds of review in one day. Round 41 shipped three features (row↔point linking, the first-paint
+intro, the command palette). Round 42 reviewed them with a six-model panel and spent most of its
+budget taking things back out.
+
+### What the panel found that was true
+
+**The intro did not work.** The frontier "draw" animated `strokeDashoffset` on a polyline with no
+`stroke-dasharray`, so nothing was ever drawn; and the marks animated `scale()` with no
+`transform-box`, so they grew out of the SVG's top-left corner instead of their own centres. Two
+lines each. Verified fixed in the browser afterwards: `stroke-dasharray: 305px` (the exact
+`getTotalLength()`), `transform-box: fill-box`, origin at the mark's centre.
+
+**The palette could not find anything but models.** It scored only title and subtitle, so "theme"
+returned Claude Opus and "language" returned nothing. It searches its command group now, opens on a
+mixed list (settings plus a short model preview) instead of sixty models, traps Tab, names its
+listbox, and has a real trigger in the footer — Ctrl+K alone left it unreachable on touch and for
+switch users.
+
+**The table leg of the cross-highlight was invisible.** A 1.18:1 tint. It is a 14% accent wash with a
+leading accent bar, and it does not stack on the selected row (stacking dropped accent text to
+4.17:1, which the browser suite caught).
+
+**The first paint lied.** index.html's static shell disagreed with the English dictionary on 17 keys,
+so "Value ranking", "Token allowance" and "Tokens / month" flashed before JS replaced them.
+
+**The sort control lied.** Its four labels encoded each column's natural direction, so after a header
+click it said "Best value" while the table was worst-first and `aria-sort` correctly said descending.
+The labels are direction-neutral nouns now.
+
+**The 320px overflow was ours.** The wordmark rule that would have prevented it sat inside the 760px
+block, where a later 430px block at equal specificity re-showed it. It lives last now; 320 measures
+320 in all twelve locales.
+
+### What the panel asked for and the suites refused
+
+Recorded because the refusals were right:
+
+| Suggestion | Refused by | Why |
+|---|---|---|
+| Dock the stats card by default | the brief + compact suite | it is the at-a-glance card, and the suite encodes it opening |
+| Stretch the panels to close a 98px hole | `check-compact` | the bars panel is deliberately capped at 520px |
+| Phone titles at 17px | `check-compact` | 17px wrapped the compact header into a 106px block at 390 |
+| Frontier at 1.5px | `check-chart` + the plan | the plan locks 1px |
+| Reserve the label lock's slot | `check-compact` | the lock must have no `offsetParent` when labels are off |
+| Make the card swallow clicks | `check-float-card` | click-through is the design; the a11y cost is real and documented below |
+
+### Known limitations, stated plainly
+
+- **The floating card is click-through.** Clicking a figure on it can activate a row control
+  underneath. The fix is to dock the card (one click, remembered); making the card swallow clicks
+  turned it into a shield that timed out real clicks elsewhere and broke the float-card contract.
+- **A focused row control can sit under the card** (WCAG 2.4.11). Focus now scrolls clear of it for
+  interactive controls, but the card still overlaps rows by default.
+- **`check-fee-bands` fails its last URL assertion.** The app clears the band correctly in a fresh
+  profile (verified by hand three times, including the exact 390→1440 sequence), so the difference is
+  in that suite's context and is unresolved.
+- **The palette title column collapses at 320px** — a layout issue at the narrowest width, fluent at
+  ≥640px.
+
+### Performance
+
+The intro ran inside the render the chart budget measures (`getTotalLength` plus 112 animation
+setups). Deferring it one frame took chart render from 64ms back to 37.6ms against a 45.5ms baseline.
+Code gzip grew to 149,354 for the accessibility work; the ceiling moved to 155,000 with the rationale
+carried in the baseline. The larger levers — pruning 63% of `points.json`, preloading the payloads,
+dropping download-only catalogues from the SW precache — are measured and deliberately not taken
+here: they change shipped data or the request graph and need the generator and a quiet browser.

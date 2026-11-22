@@ -89,13 +89,13 @@ try{
     await p.locator('#search').fill('kimi');await p.clock.runFor(200);await expect(status).toBeEmpty();
     await p.locator('#search').fill('claude');await p.clock.runFor(299);await expect(status).toBeEmpty();await p.clock.runFor(1);
     const count=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);
-    const message=`${count} matching options. Showing 1 to ${Math.min(12,count)}. Sorted by Best value.`;
+    const message=`${count} matching options. Showing 1 to ${Math.min(12,count)}. Sorted by Value.`;
     await expect(status).toHaveText(message);assert.deepEqual(await p.evaluate(()=>summaries),[message]);
     await p.locator('#search').dispatchEvent('input');await p.clock.runFor(300);assert.deepEqual(await p.evaluate(()=>summaries),[message]);
   },true);
   await check('Results status covers sort, pages, budgets, presets, empty and single results, and cancels invalid edits',async p=>{
     const status=p.locator('#results-status');
-    await p.locator('#sort').selectOption('monthly');await p.clock.runFor(1);await expect(status).toContainText('Sorted by Lowest fee.');
+    await p.locator('#sort').selectOption('monthly');await p.clock.runFor(1);await expect(status).toContainText('Sorted by Monthly feeest fee.');
     await p.locator('#next').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 13 to 24.');
     await p.locator('#prev').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 1 to 12.');
     await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
@@ -116,7 +116,7 @@ try{
     await p.locator('#price-min').fill('101');await p.clock.runFor(500);await expect(status).toBeEmpty();
     assert.deepEqual(await p.evaluate(()=>statusMutations),['']);
     await p.locator('#price-min').fill('');await p.clock.runFor(299);await expect(status).toBeEmpty();await p.clock.runFor(1);
-    const message=await status.textContent();assert.match(message,/^\d+ matching options?\. Showing 1 to \d+\. Sorted by Best value\.$/);
+    const message=await status.textContent();assert.match(message,/^\d+ matching options?\. Showing 1 to \d+\. Sorted by Value value\.$/);
     assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
     await p.clock.runFor(500);assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
   },true);

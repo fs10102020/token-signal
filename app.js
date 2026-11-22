@@ -613,11 +613,24 @@ function drawChartPlot(m=scatterMetrics()){
     svg+=`<text class="frontier-caption" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="end">${esc(t('chart.frontierLegend'))}</text>`;
   }
   const groups=new Map();for(const p of points){const key=costOf(p,state).toPrecision(7)+'|'+scoreOf(p,state);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
-  const chartPoints=[];let idx=0;
+  // Exact-value groups are not enough: two marks whose centres are closer than
+  // one radius overlap on screen, and whichever draws last covers the other's
+  // centre, so the one underneath can never be clicked. Merge those into one
+  // cluster so the existing chooser disambiguates them, and no mark is a dead
+  // target. The representative keeps the first member's position, so the plot
+  // still says exactly what the data says.
+  const radiusOf=q=>q.billing==='metered'?5:6;
+  const clusters=[];
   for(const group of groups.values()){
-    const p=group[0],xx=x(costOf(p,state)),yy=y(scoreOf(p,state)),api=p.billing==='metered',g=gradeOf(p.id);
+    const head=group[0],hx=x(costOf(head,state)),hy=y(scoreOf(head,state)),hr=radiusOf(head);
+    const host=clusters.find(c=>Math.hypot(c.xx-hx,c.yy-hy)<Math.max(hr,c.r));
+    if(host){host.group.push(...group);host.r=Math.max(host.r,hr);}
+    else clusters.push({group:[...group],xx:hx,yy:hy,r:hr});
+  }
+  const chartPoints=[];let idx=0;
+  for(const {group,xx,yy,r} of clusters){
+    const p=group[0],api=p.billing==='metered',g=gradeOf(p.id);
     const col=api?'var(--api)':gradeColor(g);
-    const r=api?5:6;
     const members=group.map(q=>({plan:planKey(q),company:q.company}));
     const label=tCount(group.length>1?'point.labelOverlap':'point.label',group.length,{display:p.display,plan:p.plan,scoreName:scoreNameLower,score:scoreText(p),short:binfo.short,cost:precise(costOf(p,state)),count:group.length});
     const gid='split-'+idx++;

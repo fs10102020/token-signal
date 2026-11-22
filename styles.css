@@ -79,7 +79,7 @@ html { font-optical-sizing: auto; }
 :lang(ru) { --display: 'Allo', 'PT Sans', 'Noto Sans', 'Segoe UI', system-ui, sans-serif; --body: var(--display); font-family: var(--body); }
 :root.theme-changing *, :root.theme-changing *::before, :root.theme-changing *::after { transition: none !important; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; scroll-padding-bottom: calc(var(--overlay-clearance, 0px) + 16px); scrollbar-gutter: stable; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; scroll-padding-bottom: calc(var(--overlay-clearance, 0px) + 16px); scrollbar-gutter: stable; }
 body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; font-weight: 400; -webkit-font-smoothing: antialiased; padding-bottom: calc(var(--overlay-clearance, 0px) + 24px); }
 body:has(dialog[open]) { overflow: hidden; }
 h1 { margin: 0; font-family: var(--display); font-weight: 700; text-wrap: balance; font-size: 21px; letter-spacing: -.01em; line-height: 1.3; }

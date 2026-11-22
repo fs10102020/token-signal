@@ -1007,7 +1007,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
      actions become icon-only buttons (4 x 40px + gaps fits 350px). */
   .app-bar .section-heading { gap: 8px; }
   .panel-header h2 { font-size: 17px; }
-  .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; pointer-events: none; }
   .toolbar { gap: 6px; width: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; }
   .toolbar .button { min-height: var(--control); width: var(--control); padding: 0; gap: 0; justify-content: center; }
   .toolbar .button span { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
@@ -1146,7 +1146,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .scatter-panel .panel-header h2>.icon { display: none; }
   /* Phone: the wordmark hides so the actions fit icon-only and the 52px row
      never wraps. */
-  .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; pointer-events: none; }
   .app-bar .section-heading { gap: 6px; }
   .toolbar { gap: 4px; }
   .toolbar .button { min-height: var(--control); width: var(--control); }

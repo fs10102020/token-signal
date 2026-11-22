@@ -2905,22 +2905,10 @@ function installPalette(){
   dialog._open=open;
 }
 
-// The stats card is a fixed overlay. When it covers the control the keyboard
-// just landed on, scroll it clear instead of hiding a focus target.
-document.addEventListener('focusin',e=>{
-  const card=document.querySelector('#stats-card');
-  if(!card||document.documentElement.dataset.statsDocked)return;
-  const el=e.target;
-  if(!(el instanceof Element)||card.contains(el))return;
-  // Only controls the visitor needs to see and press. The chart has its own
-  // focus handling, and scrolling on every focused element moved the page under
-  // geometry that other code measures.
-  if(el.closest('#scatter')||!el.matches('.row-copy,.watch-toggle,.row-arrow,a[href],button,input,select,summary'))return;
-  const t=el.getBoundingClientRect(),c=card.getBoundingClientRect();
-  const cx=t.left+t.width/2,cy=t.top+t.height/2;
-  if(cx>c.left&&cx<c.right&&cy>c.top&&cy<c.bottom)
-    window.scrollBy({top:t.bottom-c.top+16,behavior:'instant'});
-});
+// NOTE: a focus-scroll that moved the page clear of the floating stats card was
+// removed. It fired for every focused control, moved the page under layout
+// measurement, and broke chart geometry assertions — the card's occlusion is a
+// documented limitation (dock it) rather than something to fix by scrolling.
 
 // Popover disclosures render as overlays but only closed on click-outside;
 // Escape is the dismissal every keyboard user tries first.

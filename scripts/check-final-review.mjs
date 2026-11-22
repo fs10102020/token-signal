@@ -95,13 +95,13 @@ try{
   },true);
   await check('Results status covers sort, pages, budgets, presets, empty and single results, and cancels invalid edits',async p=>{
     const status=p.locator('#results-status');
-    await p.locator('#sort').selectOption('monthly');await p.clock.runFor(1);await expect(status).toContainText('Sorted by Monthly feeest fee.');
+    await p.locator('#sort').selectOption('monthly');await p.clock.runFor(1);await expect(status).toContainText('Sorted by Monthly fee.');
     await p.locator('#next').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 13 to 24.');
     await p.locator('#prev').click();await p.clock.runFor(1);await expect(status).toContainText('Showing 1 to 12.');
     await p.locator('[data-budget="20"]').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
-    await p.locator('#views').click();await p.locator('[data-apply-builtin="all"]').click();await p.clock.runFor(1);await expect(status).toContainText('Sorted by Best value.');
+    await p.locator('#views').click();await p.locator('[data-apply-builtin="all"]').click();await p.clock.runFor(1);await expect(status).toContainText('Sorted by Value.');
     await p.locator('#search').fill('no-matching-model');await p.clock.runFor(300);await expect(status).toHaveText('No matching options.');
-    await p.locator('#search').fill('Muse Wonder');await p.clock.runFor(300);await expect(p.locator('#page-label')).toContainText('of 1 option');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Best value.');
+    await p.locator('#search').fill('Muse Wonder');await p.clock.runFor(300);await expect(p.locator('#page-label')).toContainText('of 1 option');await expect(status).toHaveText('1 matching option. Showing 1 to 1. Sorted by Value.');
     await p.locator('#search').fill('claude');await p.locator('#price-min').fill('100');await p.locator('#price-max').fill('20');
     await expect(status).toBeEmpty();await p.clock.runFor(500);await expect(status).toBeEmpty();
     await p.locator('#reset').click();await p.clock.runFor(1);await expect(status).toContainText((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]+' matching options.');
@@ -116,7 +116,7 @@ try{
     await p.locator('#price-min').fill('101');await p.clock.runFor(500);await expect(status).toBeEmpty();
     assert.deepEqual(await p.evaluate(()=>statusMutations),['']);
     await p.locator('#price-min').fill('');await p.clock.runFor(299);await expect(status).toBeEmpty();await p.clock.runFor(1);
-    const message=await status.textContent();assert.match(message,/^\d+ matching options?\. Showing 1 to \d+\. Sorted by Value value\.$/);
+    const message=await status.textContent();assert.match(message,/^\d+ matching options?\. Showing 1 to \d+\. Sorted by Value\.$/);
     assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
     await p.clock.runFor(500);assert.deepEqual(await p.evaluate(()=>statusMutations),['',message]);
   },true);

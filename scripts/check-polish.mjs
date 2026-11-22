@@ -134,7 +134,7 @@ try{
         const mid=r=>(r.top+r.bottom)/2;
         return {legendText:el.querySelector('.value-legend').textContent.trim().replace(/\s+/g,' '),legendFlush:panel.right-legend.right,sortOnTitle:Math.abs(mid(sort)-mid(heading))<=6,sortAfterTitle:sort.left>=heading.right-1,sortContained:sort.left>=panel.left-1&&sort.right<=panel.right+1,sortBelowTitle:sort.top>=heading.bottom-2,legendBelowSort:legend.top>=sort.bottom-2,overflow:document.documentElement.scrollWidth>innerWidth};
       });
-      assert.equal(m.legendText,'Value:GreatOkayPoor',JSON.stringify({width,m}));
+      assert.equal(m.legendText,'Value:GreatGoodPoor',JSON.stringify({width,m}));
       assert.equal(m.overflow,false,JSON.stringify({width,m}));
       assert.ok(m.sortContained,JSON.stringify({width,m}));
       if(width<=360){

@@ -146,8 +146,11 @@ const coldPass = async () => {
   const loads = [];
   for (let i = 0; i < 3; i++) {
     loads.push(await measure(true, async p => {
-      await p.goto(base);
-      await p.waitForSelector('.bar-row');
+      // The cold pass reads the whole 197 kB payload through the gzip server; on a
+      // contended host Playwright's default 30 s navigation timeout fires and the
+      // crash reads like a budget failure. 90 s matches the SLOW budget elsewhere.
+      await p.goto(base, { timeout: 90000 });
+      await p.waitForSelector('.bar-row', { timeout: 60000 });
       // Time to content on the page clock: navigation start to the first
       // usable ranking row. (The old Node wall-clock also included the fixed
       // 600 ms settle wait below, diluting every nav measurement by 600 ms.)

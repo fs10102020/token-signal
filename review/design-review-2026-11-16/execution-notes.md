@@ -491,3 +491,31 @@ Handled exactly as `references/release-workflow.md` prescribes: no re-run into t
 minutes of silence, a full `verify-production` against the staged URL (63/63, 0 leaks), then
 `vercel promote` by hand, then the same verification against the alias. Both passed. The lesson is
 that the checkpoint is time-and-volume shaped: stop probing, wait, verify once, promote, verify once.
+
+## 2026-11-23 (c) — the install got 841 kB lighter, and the gate would not certify it twice
+
+**Shipped to the branch, not to production.** `6d4daf0` stops precaching the four superseded AA
+catalogue archives. They are read only by the coverage dialog — `check-browser` already asserts that
+none is requested on load — yet all five versions were installed on every first visit: 977 kB of a
+5.90 MB precache for a dialog most visitors never open. The current version stays precached; the
+archives follow the locale-chunk policy this file already had (network first, cached on first read,
+cached copy offline). The install is 5.06 MB.
+
+Verified before it was held: `preflight` OK, 326/326 unit tests, `check-offline` 3/3,
+`check-browser` 37/37 including its no-catalogue-on-load assertion, `check-connections` 10/10.
+
+**Why it is not live.** Four consecutive release attempts passed every assertion and crashed on a
+different suite each time, at load1 ~6 on four cores with `kwin_wayland`, `plasmashell` and the
+desktop app itself holding half the machine:
+
+- `check-redesign` — its "40 pointer jitters over one mark produce zero DOM mutations" invariant saw
+  exactly 1 mutation; the same suite passed 12/12 on the next run and twice before.
+- `check-performance` — navigation into its own gzip server (fixed at the source; 90 s now).
+- `check-motion-performance` — drift against an idle-host baseline (fixed; skips when contended).
+- `check-browser` — provider logos asserted before decode (fixed; waits now).
+
+The gate is telling the truth about the host, not about the build. Rather than weaken another
+assertion or promote a build whose gate did not certify it, the commit stays on the branch with this
+record. Production remains `dpl_AMZ36VBYd4hFAPSEWk2esKzUyTSV`, verified 63/63 at the alias.
+
+**Next attempt should run when the desktop is idle**, not write another tolerance.

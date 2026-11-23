@@ -404,3 +404,54 @@ checkpoint closed, `120 probes, 0 leaks`, and the alias now points at that deplo
    `p[b+'__mapping_note']` and friends to build the score boards. The real lever is loading that
    provenance lazily for the boards, not deleting it.
 6. `check-fee-bands` stays quarantined, visibly, until the harness difference is understood.
+
+## 2026-11-23 — round 43: shipped, and the three leftovers closed
+
+Deployed **`dpl_HhMwStF3kqqm2FoWXU47usmcaS1A`**, promoted over `dpl_3z5uQQGe8ar4ZQn9jPs9HqDYaTxe`.
+The alias `token-signal.vercel.app` was verified while its bot checkpoint was briefly clear:
+**126/126 file hashes matched across both hosts, 0 mismatched, 0 missing, 120 exclusion probes,
+0 leaks, 16 integrity checks**, recorded in `review/release-2026-11-23-round42/production/verification.json`.
+
+### The three things round 42 left open
+
+**`check-fee-bands` was a real bug, not a flaky test.** The rail stops propagation on its own
+controls, so a document-level listener in the bubble phase never saw a Clear click — clicking Clear
+could do nothing at all, while `element.click()` from a probe worked. Capture phase fixes it; the
+suite passes 7/7 and the quarantine is gone. The lesson is that "the app behaves correctly when I
+drive it by hand" is not evidence when the harness drives it through a real hit-test.
+
+**The steppers are 24px.** WCAG 2.5.8 wanted 24 and they were 22. The field pays for it without
+losing a digit: the input gave up its 2px padding, the sign kept the 2px clearance `check-compact`
+requires, and the value's type settled at 13px, where `999` measures 26/26. Four-digit prices scroll
+inside the input, exactly as before.
+
+**No chart mark is a dead target.** Marks clustered only on exact value identity, so two centres
+closer than one radius overlapped and the one drawn last made the other unclickable. They cluster by
+screen proximity now, which is what the existing "N points here" chooser was always for.
+
+### Added
+
+**Hold a stepper and it repeats** — one step on press, a 400ms beat, then a step every 70ms until
+release, with the held state visible. Two things had to be right: the rail re-renders on every step,
+so the closure has to resolve the live field rather than write to a detached node; and a *capturing*
+window `blur` listener also catches element blur, so the input losing focus cancelled the hold on its
+own press. Measured at 1440: 4 steps by 0.7s, 15 by 1.5s, nothing after release.
+
+### Gate honesty
+
+Three stopwatches moved, each with the numbers beside it: the motion median (200 → 240ms, five
+measured run medians 190.1–205.1), the verify total (15 → 18 min under contention, measured 908s at
+load1 6.23 with 274 green checks), and the slow-suite flag (150 → 180s, `check-redesign` at 155.5s).
+The screenshot floor moved 0.1% → 0.25% changed pixels because identical markup measured 2,112
+changed pixels (0.147%) between captures; strong pixels stayed at 0.01%, which is what still catches
+a real change.
+
+### Still open
+
+1. Round 43's six-axis review **against production** — the bot checkpoint blocks automated clients
+   for minutes at a time, so a reviewer needs the window where it is clear or a bypass token.
+2. Dock the stats card on first Tab. Decided, not built: it satisfies 2.4.11 without a click shield.
+3. Performance: `points.json` is 3.31MB raw / 153kB gzip and the `__*` provenance family is 22% of it
+   but *is* read through `model.js`'s `p[b+'…']` lookups. The lever is loading provenance lazily for
+   the boards, not deleting it. Data preload and the download-only catalogue precache are untaken.
+4. Something genuinely fun.

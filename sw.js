@@ -15,7 +15,7 @@ const RELEASE_FILES = [
   '/index.html', '/styles.css', '/app.js', '/app-core.js', '/app-pip.js', '/app-detail.js', '/model.js', '/chart.js', '/views.js', '/providers.js', '/i18n.js',
   '/favicon.svg', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/fonts/AlloVariable.woff2',
   '/data/points.json', '/data/meta.json', '/data/integrity.json',
-  '/data/aa-catalogue.json', '/data/aa-catalogue-v5.0.json', '/data/aa-catalogue-v4.3.2.json', '/data/aa-catalogue-v4.3.json', '/data/aa-catalogue-v4.2.json',
+  '/data/aa-catalogue.json',
   EVIDENCE_BUNDLE,
 ];
 const CACHEABLE = new Set(RELEASE_FILES);
@@ -26,6 +26,12 @@ const CACHEABLE = new Set(RELEASE_FILES);
 // for the locales that were opened before and falls back to English for the
 // rest.
 const LOCALE_CHUNK = /^\/i18n\/[^/]+\.js$/;
+// The superseded AA catalogue versions are read only by the coverage dialog, and
+// check-browser already asserts none of them is requested on load. Precaching
+// five of them cost 977 kB of every install for a dialog most visitors never
+// open, so the current version stays in the precache and the archives follow the
+// locale-chunk policy: network first, cached on first use, cached copy offline.
+const CATALOGUE_ARCHIVE = /^\/data\/aa-catalogue-v\d[\d.]*\.json$/;
 // Data files only change alongside the hash-derived cache name; the rest of the
 // release can change with identical data, so those are revalidated on load.
 const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/') || path === EVIDENCE_BUNDLE));
@@ -71,7 +77,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(PREFIX + await releaseId());
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
-    if (LOCALE_CHUNK.test(path)) {
+    if (LOCALE_CHUNK.test(path) || CATALOGUE_ARCHIVE.test(path)) {
       try {
         const fresh = await fetch(request);
         if (fresh.ok) await cache.put(path, fresh.clone());

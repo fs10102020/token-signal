@@ -634,7 +634,11 @@ assert.match(await p.locator('#chart-selection').textContent(),/Coding score/);
 assert.doesNotMatch(await p.locator('#chart-selection').textContent(),/Intelligence/);
 await p.selectOption('#benchmark','aa-intelligence-4.3.2');
 ok('Fixed chart selection panel follows the active benchmark');
-await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal(await p.locator('.provider-mark img').count(),await p.locator('.model-cell').count());assert.ok(await p.locator('.provider-mark img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));ok('Kimi images load locally');
+await p.locator('#search').fill('kimi');await p.waitForTimeout(200);assert.equal(await p.locator('.provider-mark img').count(),await p.locator('.model-cell').count());
+// Logos decode after the row markup exists; asserting completeness without waiting
+// failed once per few loaded runs while every image arrived a moment later.
+await p.waitForFunction(()=>[...document.querySelectorAll('.provider-mark img')].every(i=>i.complete&&i.naturalWidth>0),{timeout:15000});
+assert.ok(await p.locator('.provider-mark img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));ok('Kimi images load locally');
 {
   // #ranking-body/#scatter carry aria-busy while the snapshot loads and clear
   // it after the first render.

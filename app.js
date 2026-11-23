@@ -1829,8 +1829,17 @@ function buildNumberField(input){
   plus.setAttribute('aria-label',`${label} + ${step}`);
   plus.dataset.tooltip=`+${step}`;
   plus.textContent='+';
+  // Each step re-renders the rail, which replaces this input. A held stepper
+  // must therefore write to whichever node is live now, or it would increment a
+  // detached copy while the visible field stayed put.
+  const liveInput=()=>{
+    if(input.isConnected)return input;
+    const sel=input.id?`#${CSS.escape(input.id)}`:(input.name?`[name="${CSS.escape(input.name)}"]`:null);
+    return (sel&&document.querySelector(sel))||input;
+  };
   const nudge=delta=>{
-    const current=input.value===''?null:Number(input.value);
+    const field=liveInput();
+    const current=field.value===''?null:Number(field.value);
     // From empty, + steps to the first valid value above zero (not to 0, which
     // would need a second click) and − to the floor.
     let next=current===null?(delta>0?Math.max(step,min??step):(min??0)):current+delta*step;
@@ -1838,12 +1847,44 @@ function buildNumberField(input){
     if(max!==null&&next>max)next=max;
     if(next<0)next=0;
     next=Number(next.toFixed(Math.max(decimals,2)));
-    input.value=Number.isFinite(next)?String(next):'';
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.dispatchEvent(new Event('change',{bubbles:true}));
+    field.value=Number.isFinite(next)?String(next):'';
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    field.dispatchEvent(new Event('change',{bubbles:true}));
   };
-  minus.addEventListener('click',()=>nudge(-1));
-  plus.addEventListener('click',()=>nudge(1));
+  // A held stepper repeats like a held keyboard key: one step on press, a short
+  // beat, then a steady rate. Stopping is bound to the window rather than the
+  // button because every step re-renders the rail, which replaces the button
+  // under the pointer — a per-element pointerup would never fire, and the repeat
+  // would outlive the press.
+  if(!window.__stepperHoldBound){
+    window.__stepperHoldBound=true;
+    window.__stopStepperHold=()=>{if(window.__stepperHold){window.__stepperHold();window.__stepperHold=null;}};
+    window.addEventListener('pointerup',window.__stopStepperHold,true);
+    window.addEventListener('pointercancel',window.__stopStepperHold,true);
+    // No capture flag here: `blur` does not bubble, but a capturing listener on
+    // the window still receives it from every descendant, so focusing the input
+    // and then pressing a stepper would cancel the hold on its own press.
+    window.addEventListener('blur',window.__stopStepperHold);
+  }
+  const holdable=(button,delta)=>{
+    button.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      window.__stopStepperHold();
+      let delay=0,repeat=0;
+      const stop=()=>{clearTimeout(delay);clearInterval(repeat);delay=repeat=0;button.removeAttribute('data-holding');};
+      window.__stepperHold=stop;
+      button.setAttribute('data-holding','');
+      try{button.setPointerCapture(event.pointerId);}catch{/* engine without capture */ }
+      nudge(delta);
+      delay=setTimeout(()=>{repeat=setInterval(()=>nudge(delta),70);},400);
+    });
+    // The press already stepped, so the click that follows a pointer is
+    // redundant. A keyboard or assistive activation reports detail 0 and still
+    // steps exactly once.
+    button.addEventListener('click',event=>{if(!event.detail)nudge(delta);});
+  };
+  holdable(minus,-1);
+  holdable(plus,1);
   if(currency){
     const unit=holder.querySelector(':scope>span');
     if(unit)unit.className='number-unit';

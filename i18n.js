@@ -1007,12 +1007,12 @@ export const messages = {
 
     // Snapshot card (round 43)
     'snapshot.open': 'Snapshot',
-    'snapshot.title': 'Snapshot',
     'snapshot.copy': 'Copy summary',
     'snapshot.download': 'Download PNG',
     'snapshot.copied': 'Summary copied.',
     'snapshot.textFooter': '{count} options, updated {date}',
-    'snapshot.row': '{rank}. {model} ({plan}, {vendor}) {score} {fee}',
+    'snapshot.all': 'All plans',
+    'snapshot.saved': 'Saved.',
 
     // Frontier tour (round 43)
     'tour.start': 'Tour',
@@ -1023,9 +1023,7 @@ export const messages = {
     'sim.title': 'Usage simulator',
     'sim.tokensLabel': 'Tokens a month, millions',
     'sim.readout': '{spend} a month at {tokens} million tokens',
-    'sim.covered': 'Included: {allowance} tokens a month at this usage.',
-    'sim.exceeds': 'Included: {allowance} tokens a month at this usage; this volume exceeds it.',
-    'sim.unmetered': 'No metered allowance on this offer.',
-    'sim.metered': 'Metered API: every million tokens is billed at the rate above.',
+    'sim.covered': 'Included: {allowance} tokens a month.',
+    'sim.exceeds': 'Included: {allowance} tokens a month; this volume exceeds it.',
   },
 };

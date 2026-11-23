@@ -263,27 +263,25 @@ function initTheme(){
 }
 function gradeColor(g){return g==='great'?'var(--ok)':g==='poor'?'var(--bad)':'var(--warn)';}
 // ---- Snapshot card (round 43) ----
-// Canvas has no CSS ellipsis, so the card trims its own text; the clipboard
-// keeps the full line. All three helpers below are pure (tests/snapshot-card).
+// Company colour rides the accent bar only: a labelled figure in grade colour
+// would be a second colour system on one row.
 const SNAP_W=1200,SNAP_H=630,SNAP_PAD=64;
-function snapshotFilterLabels(){
-  return activeFilterChips().map(chip=>{
-    const holder=document.createElement('div');
-    holder.innerHTML=chip;
-    const button=holder.firstElementChild;
-    button?.querySelector('[aria-hidden="true"]')?.remove();
-    return button?.textContent.replace(/\s+/g,' ').trim()||'';
-  }).filter(Boolean);
-}
 function snapshotModel(){
-  const rows=snapshotRows(selection.rows.map(p=>({
-    id:p.id,display:p.display,plan:shortPlan(p),vendor:p.vendor,
-    score:scoreText(p),fee:p.unmetered?t('row.zero'):money(p.price_usd),color:companyColor(p)
-  })));
-  return {date:dateStamp(meta.pricingDate,getLang()),stamp:footerDateLabel(meta.pricingDate),line:filterLine(snapshotFilterLabels()),rows,total:selection.rows.length};
+  return {
+    date:dateStamp(meta.pricingDate,getLang()),
+    // A chip's "×" is decorative; the words are the filter's name.
+    line:filterLine([...$('#active-filters').querySelectorAll('button')].map(b=>b.textContent.replace('×','').trim()),t('snapshot.all')),
+    scoreLabel:t(scoreTitleKey(benchmarkInfo(meta,normalizeBenchmark(state.benchmark)).kind)),
+    rows:snapshotRows(selection.rows.map(p=>({
+      id:p.id,model:p.model,display:p.display,plan:shortPlan(p),vendor:p.vendor,
+      score:scoreText(p),scored:scoreOf(p,state)!=null,fee:p.unmetered?t('row.zero'):money(p.price_usd),color:companyColor(p)
+    }))),
+    total:selection.rows.length
+  };
 }
+// The card's text twin, which is also its accessible description.
 function snapshotTextVersion(model){
-  return snapshotText({date:model.date,filterLine:model.line,rows:model.rows,total:model.total});
+  return snapshotText({date:model.date,filterLine:model.line,rows:model.rows,total:model.total,scoreLabel:model.scoreLabel});
 }
 function drawSnapshot(){
   const canvas=$('#snapshot-canvas');if(!canvas)return;
@@ -291,33 +289,50 @@ function drawSnapshot(){
   if(canvas.width!==SNAP_W*dpr){canvas.width=SNAP_W*dpr;canvas.height=SNAP_H*dpr;}
   const ctx=canvas.getContext('2d');if(!ctx)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const token=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const ink=token('--ink'),muted=token('--ink-muted'),rule=token('--rule'),accent=token('--accent');
-  const font=(size,weight)=>`${weight} ${size}px ${token('--display')||'system-ui, sans-serif'}`;
-  const cut=(text,width)=>{const out=clipToWidth(text,s=>ctx.measureText(s).width,width);return out;};
+  const font=(w,s)=>`${w} ${s}px ${token('--display')||'system-ui, sans-serif'}`;
+  const measure=text=>ctx.measureText(text).width;
   ctx.fillStyle=token('--ground');ctx.fillRect(0,0,SNAP_W,SNAP_H);
   ctx.textBaseline='alphabetic';
-  ctx.fillStyle=ink;ctx.font=font(44,700);ctx.fillText('Token Signal',SNAP_PAD,104);
-  ctx.fillStyle=muted;ctx.font=font(22,400);ctx.textAlign='right';ctx.fillText(model.stamp,SNAP_W-SNAP_PAD,100);ctx.textAlign='left';
-  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,132,SNAP_W-SNAP_PAD*2,1);
-  ctx.fillStyle=muted;ctx.font=font(21,400);
-  ctx.fillText(cut(model.line||t('filter.activeAria'),SNAP_W-SNAP_PAD*2),SNAP_PAD,172);
+  ctx.fillStyle=ink;ctx.font=font(700,44);ctx.fillText('Token Signal',SNAP_PAD,104);
+  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,132,1072,1);
+  ctx.fillStyle=muted;ctx.font=font(400,21);ctx.fillText(clipToWidth(model.line,measure,1072),SNAP_PAD,172);
   model.rows.forEach((row,index)=>{
-    const y=214+index*104,grade=gradeOf(row.id);
+    const y=214+index*104;
     ctx.fillStyle=row.color||accent;ctx.fillRect(SNAP_PAD,y+8,4,74);
-    ctx.fillStyle=grade==='great'?token('--ok'):grade==='poor'?token('--bad'):grade==='unmetered'?muted:token('--warn');
-    ctx.font=font(30,620);ctx.fillText(cut(row.display,540),SNAP_PAD+22,y+42);
-    ctx.fillStyle=muted;ctx.font=font(20,400);ctx.fillText(cut(`${row.plan}, ${row.vendor}`,540),SNAP_PAD+22,y+72);
-    ctx.textAlign='right';ctx.fillStyle=ink;ctx.font=font(30,620);ctx.fillText(row.fee,SNAP_W-SNAP_PAD,y+42);
-    ctx.fillStyle=muted;ctx.font=font(20,400);ctx.fillText(row.score,SNAP_W-SNAP_PAD,y+72);ctx.textAlign='left';
+    ctx.fillStyle=ink;ctx.font=font(620,30);ctx.fillText(clipToWidth(row.display,measure,540),SNAP_PAD+22,y+42);
+    ctx.fillStyle=muted;ctx.font=font(400,20);ctx.fillText(clipToWidth(`${row.plan}, ${row.vendor}`,measure,540),SNAP_PAD+22,y+72);
+    // Two labelled figures: price and score, never a bare number.
+    ctx.textAlign='right';
+    ctx.fillStyle=muted;ctx.font=font(400,18);ctx.fillText(t('th.fee'),SNAP_W-SNAP_PAD,y+20);
+    ctx.fillStyle=ink;ctx.font=font(620,30);ctx.fillText(row.fee,SNAP_W-SNAP_PAD,y+50);
+    if(row.scored!==false&&row.score){
+      ctx.fillStyle=muted;ctx.font=font(400,18);ctx.fillText(clipToWidth(model.scoreLabel,measure,240),SNAP_W-SNAP_PAD,y+72);
+      ctx.fillStyle=ink;ctx.font=font(400,20);ctx.fillText(row.score,SNAP_W-SNAP_PAD,y+94);
+    }
+    ctx.textAlign='left';
   });
-  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,SNAP_H-84,SNAP_W-SNAP_PAD*2,1);
-  ctx.fillStyle=muted;ctx.font=font(20,400);
+  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,SNAP_H-84,1072,1);
+  ctx.fillStyle=muted;ctx.font=font(400,20);
   ctx.fillText(t('snapshot.textFooter',{count:model.total,date:model.date}),SNAP_PAD,SNAP_H-44);
+  const alt=$('#snapshot-text');if(alt)alt.textContent=snapshotTextVersion(model);
 }
 function showSnapshot(){
-  modal('snapshot',t('snapshot.title'),`<h2>${esc(t('snapshot.title'))}</h2><canvas id="snapshot-canvas" width="${SNAP_W}" height="${SNAP_H}" role="img" aria-label="${esc(t('snapshot.title'))}" style="width:100%;max-width:${SNAP_W}px;height:auto;image-rendering:auto;border:1px solid var(--rule);border-radius:var(--radius-control);display:block"></canvas><div class="view-actions"><button class="button primary" id="snapshot-copy">${esc(t('snapshot.copy'))}</button><button class="button" id="snapshot-download">${esc(t('snapshot.download'))}</button></div><p class="view-status" id="snapshot-status" role="status"></p>`);
+  modal('snapshot',t('snapshot.open'),`<h2>${esc(t('snapshot.open'))}</h2><canvas id="snapshot-canvas" width="${SNAP_W}" height="${SNAP_H}" role="img" aria-describedby="snapshot-text" style="width:100%;max-width:${SNAP_W}px;height:auto;image-rendering:auto;border:1px solid var(--rule);border-radius:var(--radius-control);display:block"></canvas><p id="snapshot-text" class="sr-only"></p><div class="view-actions"><button class="button primary" id="snapshot-copy">${esc(t('snapshot.copy'))}</button><button class="button" id="snapshot-download">${esc(t('snapshot.download'))}</button></div><p class="view-status" id="snapshot-status" role="status"></p>`);
   drawSnapshot();
+}
+// The failure text goes in a sibling: writing it into the status node would
+// delete the readonly input the reader needs to copy from.
+async function copySnapshotText(text){
+  const status=$('#snapshot-status');if(!status)return;
+  try{
+    await navigator.clipboard.writeText(text);
+    status.textContent=t('snapshot.copied');
+  }catch{
+    status.innerHTML=`<input class="share-input" id="snapshot-url" readonly aria-label="${esc(t('snapshot.copy'))}" value="${esc(text)}"><span class="muted-note">${esc(t('toast.copyFailed'))}</span>`;
+    $('#snapshot-url')?.select();
+  }
 }
 function toast(text){
   clearTimeout(toastTimer);
@@ -360,13 +375,8 @@ function bindBarRule(){
 // date is formatted in UTC from its own parts, so no viewer can see a shifted
 // day (ADR-0007).
 function footerDateLabel(value){
-  const iso=dateOnly(value);
-  if(!iso)return t('footer.updatedBare');
-  const [y,m,d]=iso.split('-').map(Number);
-  const lang=getLang();
-  let formatted=iso;
-  try{formatted=new Intl.DateTimeFormat(lang==='en'?'en-GB':lang,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));}catch{}
-  return t('footer.updated',{date:formatted});
+  const iso=dateStamp(value,getLang());
+  return iso?t('footer.updated',{date:iso}):t('footer.updatedBare');
 }
 function syncFooterStamp(){
   const stamp=$('#footer-updated');
@@ -1131,7 +1141,6 @@ function selectChart(id,{announce=true}={}){
 }
 function clearChartFocus(){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;selectChart(null);setHover(null);}
 // ---- Frontier tour (round 43) ----
-// A cursor into the plotted frontier in its own cost order.
 const tour={active:false,index:0,points:[]};
 function tourFrontier(){
   if(!plot)return [];
@@ -1146,7 +1155,6 @@ function tourPan(id){
   if(cx==null||cy==null)return;
   const lx=Math.log10(cx);
   if(lx>=view.x0&&lx<=view.x1&&cy>=view.y0&&cy<=view.y1)return;
-  // Centre the point only when it is off-plot, so a walk keeps its context.
   const spanX=view.x1-view.x0,spanY=view.y1-view.y0;
   const x0=Math.min(Math.max(lx-spanX/2,dom.x0),dom.x1-spanX);
   const y0=Math.min(Math.max(cy-spanY/2,dom.y0),dom.y1-spanY);
@@ -1156,17 +1164,19 @@ function tourPan(id){
 function tourPaint(){
   const total=tour.points.length;
   if(!total)return;
-  tour.index=Math.min(total-1,Math.max(0,tour.index));
+  tour.index=tourStep(tour.index,0,total);
   const point=tour.points[tour.index];
+  // Focus moves only if it was already in the scatter: a control the reader
+  // just used must keep it.
+  const scatter=$('#scatter'),hadFocus=!!scatter&&scatter.contains(document.activeElement);
   selectChart(point.id);
   tourPan(point.id);
   const info=plot?.byId.get(point.id);
   if(info?.el){
     for(const p of plot.points)p.el.tabIndex=p.id===point.id?0:-1;
     ix.focused=point.id;
-    if(!ix.restoring)info.el.focus({preventScroll:true});
+    if(hadFocus&&!ix.restoring)info.el.focus({preventScroll:true});
   }
-  // Written after selectChart, which suppresses its own line during a tour.
   $('#chart-focus-status').textContent=t('tour.progress',tourProgress(tour.index,total));
 }
 function syncTourButton(){
@@ -1197,7 +1207,6 @@ function stopTour(){
 function tourStepBy(delta){
   if(!tour.active||!tour.points.length)return;
   const next=tourStep(tour.index,delta,tour.points.length);
-  // The walk holds at either end rather than wrapping.
   if(next===tour.index)return;
   tour.index=next;
   tourPaint();
@@ -1294,6 +1303,7 @@ function sortByColumn(column){
   const natural=SORT_NATURAL[mode];
   let dir='';
   if(state.sort===mode){const effective=effectiveDir();dir=effective===natural?(natural==='asc'?'desc':'asc'):'';}
+  stopTour();
   apply({sort:mode,dir},false);
   announceResults();
 }
@@ -1345,15 +1355,13 @@ function toggleCompare(id){if(chosen.has(id))chosen.delete(id);else if(chosen.si
 // ---- Usage simulator (round 43) ----
 // Session-only: survives reopening the dialog, never enters the URL or storage.
 let simTokens=10;
-// The included allowance uses the app's own token formatter (B/M/K), so the
-// readout never invents a unit the rest of the page does not use.
 function simReadout(p){
   const allowance=simAllowance(allowanceOf(p,state));
-  const spend=simSpend(p.price_usd||0,costOf(p,state),simTokens);
-  const volume=displayNumber(simTokens,{maximumFractionDigits:1});
-  const lines=[t('sim.readout',{spend:money(spend),tokens:volume})];
-  if(p.billing==='metered')return lines.concat(t('sim.metered')).join('\n');
-  if(!allowance.finite)return lines.concat(t('sim.unmetered')).join('\n');
+  // A metered API includes nothing: every token is billed at its rate.
+  const included=p.billing==='metered'?0:(allowance.finite?allowance.millions:null);
+  const spend=simSpend(p.price_usd||0,costOf(p,state),simTokens,included);
+  const lines=[t('sim.readout',{spend:money(spend),tokens:displayNumber(simTokens,{maximumFractionDigits:1})})];
+  if(p.billing==='metered'||!allowance.finite)return lines.join('\n');
   lines.push(t(simExceeds(simTokens,allowance.millions)?'sim.exceeds':'sim.covered',{allowance:tokens(allowance.millions*1e6)}));
   return lines.join('\n');
 }
@@ -1605,8 +1613,13 @@ function clearGroup(key){
   announceResults();
 }
 async function copyShareUrl(url,statusEl){
-  try{await navigator.clipboard.writeText(url);if(statusEl)statusEl.textContent=t('toast.linkCopiedDevice');else toast(t('toast.viewLinkCopied'));return true;}
-  catch{if(statusEl)statusEl.innerHTML=`<input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`;else modal('share',t('share.modalTitle'),`<h2>${esc(t('share.modalHeading'))}</h2><p>${esc(t('share.modalBody'))}</p><input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`);$('#share-url')?.select();return false;}
+  // On failure the readonly input is the fallback, so the notice goes beside it:
+  // writing statusEl.textContent here would delete the input itself.
+  const fail=()=>{if(statusEl)statusEl.innerHTML=`<input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}"><span class="muted-note">${esc(t('toast.copyFailed'))}</span>`;else modal('share',t('share.modalTitle'),`<h2>${esc(t('share.modalHeading'))}</h2><p>${esc(t('share.modalBody'))}</p><input class="share-input" id="share-url" readonly aria-label="${esc(t('share.urlAria'))}" value="${esc(url)}">`);$('#share-url')?.select();};
+  try{await navigator.clipboard.writeText(url);}
+  catch{fail();return false;}
+  if(statusEl)statusEl.textContent=t('toast.linkCopiedDevice');else toast(t('toast.viewLinkCopied'));
+  return true;
 }
 function share(){
   const url=location.href;
@@ -2409,7 +2422,7 @@ function bind(){
   $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
   $('#chart-labels').addEventListener('change',e=>apply({labels:e.target.value},false));
   $('#expand-chart').addEventListener('click',()=>apply({expanded:!state.expanded},false));
-  $('#sort').addEventListener('change',e=>{apply({sort:e.target.value,dir:''});announceResults();});
+  $('#sort').addEventListener('change',e=>{stopTour();apply({sort:e.target.value,dir:''});announceResults();});
   for(const th of $$('[data-sort-header]')){
     th.addEventListener('click',e=>{if(e.target.closest('button,a'))return;sortByColumn(th.dataset.sortHeader);});
     th.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('button,a'))return;e.preventDefault();sortByColumn(th.dataset.sortHeader);});
@@ -2454,22 +2467,14 @@ function bind(){
   $('#modal-content').addEventListener('click',async e=>{
     const button=e.target.closest('#snapshot-copy,#snapshot-download');
     if(!button)return;
-    const status=$('#snapshot-status'),model=snapshotModel();
-    if(button.id==='snapshot-copy'){
-      const text=snapshotTextVersion(model);
-      // copyShareUrl owns the clipboard path and its readonly-input fallback;
-      // this only needs its own confirmation line, inside the dialog.
-      const copied=await copyShareUrl(text,status).catch(()=>false);
-      if(status)status.textContent=copied===false?status.textContent||t('toast.copyFailed'):t('snapshot.copied');
-      else toast(t(copied===false?'toast.copyFailed':'snapshot.copied'));
-      return;
-    }
+    const status=$('#snapshot-status'),text=snapshotTextVersion(snapshotModel());
+    if(button.id==='snapshot-copy'){await copySnapshotText(text);return;}
     const canvas=$('#snapshot-canvas');
     if(!canvas){if(status)status.textContent=t('chart.empty');return;}
     canvas.toBlob(blob=>{
       if(!blob){if(status)status.textContent=t('toast.chartNone');return;}
       downloadBlob(blob,`token-signal-${meta.pricingDate}.png`);
-      if(status)status.textContent=t('snapshot.copied');
+      if(status)status.textContent=t('snapshot.saved');
     },'image/png');
   });
   // A theme or accent change repaints the tokens the card reads, and the card

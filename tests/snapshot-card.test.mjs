@@ -35,8 +35,8 @@ test('snapshotRows keeps the incoming sort order and stops at three', () => {
   const rows = [row(1), row(2), row(3), row(4), row(5)];
   const top = snapshotRows(rows);
   assert.deepEqual(top.map(r => r.id), [row(1).id, row(2).id, row(3).id]);
-  // The card's four printed fields survive the mapping untouched.
-  assert.deepEqual(Object.keys(top[0]).sort(), ['color', 'display', 'fee', 'id', 'plan', 'score', 'vendor']);
+  // The card's printed fields survive the mapping untouched.
+  assert.deepEqual(Object.keys(top[0]).sort(), ['color', 'display', 'fee', 'id', 'plan', 'score', 'scored', 'vendor']);
   assert.equal(top[1].display, 'Model 2');
   // Fewer than three rows is not padded.
   assert.equal(snapshotRows([row(9)]).length, 1);
@@ -78,9 +78,9 @@ test('snapshotText lays the card out in the documented order', () => {
   const lines = text.split('\n');
   assert.equal(lines[0], 'Token Signal, 10 Nov 2026');
   assert.equal(lines[1], 'Budget $40, High score');
-  assert.equal(lines[2], '1. Model 1 (Plan 1, Vendor 1) 49 $21');
-  assert.equal(lines[3], '2. Model 2 (Plan 2, Vendor 2) 48 $22');
-  assert.equal(lines[4], '3. Model 3 (Plan 3, Vendor 3) 47 $23');
+  assert.equal(lines[2], '1. Model 1 (Plan 1, Vendor 1) $21, 49');
+  assert.equal(lines[3], '2. Model 2 (Plan 2, Vendor 2) $22, 48');
+  assert.equal(lines[4], '3. Model 3 (Plan 3, Vendor 3) $23, 47');
   // The footer repeats the date and names the full option count, not the three
   // rows the card prints.
   assert.equal(lines.at(-1), '4 options, updated 10 Nov 2026');
@@ -94,7 +94,7 @@ test('snapshotText is deterministic for the same input', () => {
   // A different order in produces a different order out: the builder never sorts.
   const reversed = snapshotText({ ...input, rows: snapshotRows([row(3), row(2), row(1)]) });
   assert.notEqual(reversed, first);
-  assert.equal(reversed.split('\n')[2], '1. Model 3 (Plan 3, Vendor 3) 47 $23');
+  assert.equal(reversed.split('\n')[2], '1. Model 3 (Plan 3, Vendor 3) $23, 47');
 });
 
 test('snapshotText carries no middot, dash or arrow separator', () => {
@@ -112,5 +112,21 @@ test('snapshotText carries no middot, dash or arrow separator', () => {
 
 test('snapshotText omits an empty filter line instead of printing a blank row', () => {
   const text = snapshotText({ date: '10 Nov 2026', filterLine: '', rows: snapshotRows([row(1)]), total: 1 });
-  assert.equal(text.split('\n')[1], '1. Model 1 (Plan 1, Vendor 1) 49 $21');
+  assert.equal(text.split('\n')[1], '1. Model 1 (Plan 1, Vendor 1) $21, 49');
+});
+
+test('a row with no score prints its price alone, never a dangling label', () => {
+  // The same defect the filter line had: "Intelligence" with a placeholder
+  // after it. The score column simply drops out of that row.
+  const text = snapshotText({
+    date: '10 Nov 2026',
+    filterLine: 'All plans',
+    scoreLabel: 'Intelligence',
+    rows: snapshotRows([row(1, { scored: false, score: '—' })]),
+    total: 1,
+  });
+  const line = text.split('\n')[2];
+  assert.equal(line, '1. Model 1 (Plan 1, Vendor 1) $21');
+  for (const glyph of BANNED) assert.equal(text.includes(glyph), false, `unscored row carries ${glyph}`);
+  assert.equal(text.includes('Intelligence'), false, 'the label is not printed without a value');
 });

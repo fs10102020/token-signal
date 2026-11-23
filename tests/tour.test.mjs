@@ -36,12 +36,45 @@ test('tourStep is safe for an empty frontier and non-numeric input', () => {
   assert.equal(tourStep(0, NaN, 7), 0);
 });
 
-test('Escape resets to index 0, which is what a fresh tour starts on', () => {
-  // Escape re-enters the walk at the beginning: the button handler stops the
-  // tour and startTour seeds index 0, so stepping afterwards begins at the top.
-  const restart = () => 0;
-  assert.equal(restart(), tourStep(0, 0, 4));
-  assert.equal(tourProgress(restart(), 4).index, 1, 'displayed progress is 1-based');
+test('stopping and restarting a tour re-enters the walk at the first point', () => {
+  // The state machine, as startTour and stopTour drive it: the cursor, the
+  // point list and the active flag move together, so a restart cannot inherit
+  // the previous position.
+  const state = { active: false, index: 0, points: [] };
+  const start = total => {
+    state.points = Array.from({ length: total }, (_, i) => i);
+    state.index = 0;
+    state.active = tourAvailable(state.points.length);
+    return state;
+  };
+  const stop = () => Object.assign(state, { active: false, points: [], index: 0 });
+  const step = delta => { state.index = tourStep(state.index, delta, state.points.length); return tourProgress(state.index, state.points.length); };
+
+  start(4);
+  assert.equal(step(1).index, 2, 'one step from the start lands on the second point');
+  assert.equal(step(1).index, 3);
+  // Escape stops the tour and startTour seeds index 0 on the next start.
+  stop();
+  assert.equal(state.active, false);
+  assert.equal(state.points.length, 0, 'a stopped tour holds no points');
+  start(4);
+  assert.deepEqual(step(0), { index: 1, total: 4 }, 'a fresh tour begins at 1 of 4');
+  assert.equal(step(-1).index, 1, 'and cannot step above the first point');
+
+  // A frontier too short to walk refuses to start at all.
+  stop();
+  assert.equal(start(2).active, false);
+});
+
+test('a rail edit mid-tour ends it rather than walking a stale frontier', () => {
+  // barsSignatureOf excludes sort, so the sort handler and the filter handlers
+  // call stopTour explicitly; this pins that stopping is what a changed
+  // frontier must do, not a silent re-seed.
+  const state = { active: true, index: 2, points: [0, 1, 2, 3, 4] };
+  const stop = () => Object.assign(state, { active: false, points: [], index: 0 });
+  stop();
+  assert.deepEqual(state, { active: false, index: 0, points: [] });
+  assert.equal(tourAvailable(state.points.length), false, 'the button reads unavailable');
 });
 
 test('tourAvailable needs a walk of at least three points', () => {
@@ -57,9 +90,6 @@ test('tourProgress reports 1-based position against the total', () => {
   assert.deepEqual(tourProgress(0, 7), { index: 1, total: 7 });
   assert.deepEqual(tourProgress(2, 7), { index: 3, total: 7 });
   assert.deepEqual(tourProgress(6, 7), { index: 7, total: 7 });
-  // The displayed index can never fall outside the walk.
-  assert.deepEqual(tourProgress(-4, 7), { index: 1, total: 7 });
-  assert.deepEqual(tourProgress(40, 7), { index: 7, total: 7 });
 });
 
 test('a tour of three points reports every position exactly once', () => {

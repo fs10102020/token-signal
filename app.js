@@ -2208,9 +2208,12 @@ function bind(){
   // state replaces those buttons, and a direct handler dies with them — which is
   // exactly how a Clear click could stop doing anything mid-session.
   const resetAll=()=>{watchingView=false;legendFilter=null;barsLimit=5;apply({...defaults,benchmark:state.benchmark,lang:state.lang});announceResults();};
+  // Capture phase: the rail and the summary stop propagation on their own
+  // controls (the popover click-outside logic), so a bubble-phase listener never
+  // sees a Clear click at all.
   document.addEventListener('click',event=>{
     if(event.target.closest?.('#reset,#empty-reset'))resetAll();
-  });
+  },true);
   const syncFilterDisclosure=()=>$('#mobile-filter').setAttribute('aria-expanded',getComputedStyle($('#filters')).display!=='none');
   syncFilterDisclosure();
   matchMedia('(max-width: 1100px)').addEventListener('change',syncFilterDisclosure);

@@ -1845,8 +1845,7 @@ function buildNumberField(input){
     field.dispatchEvent(new Event('input',{bubbles:true}));
     field.dispatchEvent(new Event('change',{bubbles:true}));
   };
-  // Hold repeats like a held key: one step, a beat, then a steady rate. Stopping is
-  // bound to the window because a re-render replaces the button under the pointer.
+  // Hold repeats like a held key. Stop on window: a re-render replaces the button.
   if(!window.__stepperHoldBound){
     window.__stepperHoldBound=true;
     window.__stopStepperHold=()=>{if(window.__stepperHold){window.__stepperHold();window.__stepperHold=null;}};

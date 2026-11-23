@@ -365,19 +365,14 @@ export function bindFloatingStats($ = selector => document.querySelector(selecto
     if(card.docked)setDocked(null,false);
     const p=defaultPos();place(p.x,p.y);card.vx=card.vy=0;save();
   });
-  // A keyboard visitor only meets the overlay by tabbing into the table, and by
-  // then it is covering the row controls focus is moving through (WCAG 2.4.11).
-  // Dock it on the first Tab rather than moving the page: same figures, in a tab
-  // that never covers content. Not `{once:true}` — that would unregister on the
-  // first key of any kind, so a visitor who pressed nothing else would still be
-  // left with a floating card.
-  let dockedForKeyboard = false;
-  document.addEventListener('keydown', event => {
-    if (dockedForKeyboard || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
-    dockedForKeyboard = true;
-    if (card.docked || cardEl.getBoundingClientRect().width === 0) return;
-    const view = viewport();
-    setDocked(card.x + card.w / 2 < view.w / 2 ? 'left' : 'right', false);
+  // WCAG 2.4.11: tabbing into the table used to put a row control under the
+  // floating card. Dock on the first Tab instead of moving the page. Not
+  // `{once:true}`: that unregisters on any key, not on a Tab.
+  let kbDock=0;
+  document.addEventListener('keydown',e=>{
+    if(kbDock||e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;
+    kbDock=1;if(card.docked||!cardEl.getBoundingClientRect().width)return;
+    setDocked(card.x+card.w/2<viewport().w/2?'left':'right',false);
   });
   const activate=()=>{
     refreshBounds();

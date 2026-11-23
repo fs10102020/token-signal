@@ -199,13 +199,18 @@ if (previous) {
   // still apply — they are what a saturated host can breach — but the drift
   // comparison is skipped and says so, because a skipped comparison is
   // recoverable evidence while a false regression is not.
-  const saturated = Math.min(...['normal', 'throttled'].map(mode => Math.min(...samples[mode].map(sample => sample.hostLoad1 / hostCores)))) > 1.5;
+  // The drift comparison is against a baseline recorded on an idle host, so it is
+  // only meaningful when this host is idle too. 1.5x was too generous: at 1.4x the
+  // compositor already drops every second frame (p95 16.7 -> 33.2) and the suite
+  // reported a regression for the host's load. The threshold is the same one the
+  // frame budget uses for "contended" (load1 above the core count).
+  const saturated = Math.min(...['normal', 'throttled'].map(mode => Math.min(...samples[mode].map(sample => sample.hostLoad1 / hostCores)))) > 1;
   for (const mode of ['normal', 'throttled']) for (const key of ['settleWallMs', 'p95FrameMs']) {
     const before = previous.medians?.[mode]?.[key], after = medians[mode][key];
     if (saturated) continue;
     if (Number.isFinite(before) && before > 0 && (after - before) / before > 0.2) regressions.push(`${mode}.${key} ${before} -> ${after}`);
   }
-  if (saturated) report.driftCheck = `skipped: host load above ${hostCores * 1.5} at sample time`;
+  if (saturated) report.driftCheck = `skipped: host load above ${hostCores * 1} at sample time`;
   report.comparedTo = previous.recordedAt;
   report.regressions = regressions;
   if (regressions.length) failures.push(`motion regressions over 20%: ${regressions.join(', ')}`);

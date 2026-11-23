@@ -455,3 +455,39 @@ a real change.
    but *is* read through `model.js`'s `p[b+'…']` lookups. The lever is loading provenance lazily for
    the boards, not deleting it. Data preload and the download-only catalogue precache are untaken.
 4. Something genuinely fun.
+
+## 2026-11-23 (b) — the keyboard dock, and four races the gate was hiding
+
+Deployed **`dpl_AMZ36VBYd4hFAPSEWk2esKzUyTSV`**. Verified at the alias with the same standard as
+before: **63/63 file hashes match, root=true, 120 probes, 0 leaks, 8 integrity files**
+(`review/release-2026-11-23-round43/production/verification.json`).
+
+**The stats card docks on the first Tab.** WCAG 2.4.11, and the last round-42 leftover. It docks to
+the nearest edge and does not move the page — measured at 1440: floating 640x110 at x=113 becomes a
+40x112 chevron tab at x=0, and no focused control overlaps it. Deliberately not `{once:true}`, which
+would unregister on the first key of any kind.
+
+### Four races the release runs exposed
+
+Every one of these was the gate measuring a busy machine, and each cost a release attempt:
+
+1. **The first-visit byte budget** counted the dock's own comments. 189 bytes over 168,000, paid down
+   by condensing the listener and the comments this session added — the ceiling did not move.
+2. **`check-performance`'s cold pass** used Playwright's default 30 s navigation timeout to read a
+   197 kB payload through its own gzip server. It is 90 s now, with a 60 s first-row wait.
+3. **The motion drift check** compared against an idle-host baseline while the host sat at 1.4× cores,
+   where the compositor drops every second frame (p95 16.7 → 33.2). It now skips whenever the host is
+   contended by the same rule the frame budget uses, and still records `driftCheck`.
+4. **`check-browser` asserted provider logos had decoded** without waiting for them. It waits, 15 s
+   ceiling, like the screenshot capture.
+
+### What the release protocol could and could not do
+
+The local gate passed **274 checks across 23 suites, 0 failed**, and the staged build verified at
+**63/63 with 8 integrity files** — but the platform checkpoint closed partway through the release's
+own candidate verification (`data/points.json: 403`) and the protocol aborted before promoting.
+
+Handled exactly as `references/release-workflow.md` prescribes: no re-run into the same wall. Ten
+minutes of silence, a full `verify-production` against the staged URL (63/63, 0 leaks), then
+`vercel promote` by hand, then the same verification against the alias. Both passed. The lesson is
+that the checkpoint is time-and-volume shaped: stop probing, wait, verify once, promote, verify once.

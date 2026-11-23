@@ -534,3 +534,23 @@ archives are out of the precache in the build that is actually serving.
 The lesson stands and is the one worth keeping: the gate was never wrong about the build, only about
 the machine. Waiting for an idle host cost less than the five tolerances it would have taken to make
 a loaded host pass.
+
+## 2026-11-23 (e) — the data preload was measured and rejected
+
+Round 42 deferred preloading `data/points.json` pending proof that it does not double-fetch. The
+proof exists now, and it says not to ship it.
+
+- **It does not double-download.** With `<link rel="preload" as="fetch">`, the resource timeline shows
+  the payload starting at 31 ms (initiator `link`, 3.39 MB) and the app's own fetch hitting it at 742 ms
+  with `transferSize: 0` — the cache entry, not a second download.
+- **It starves the shell instead.** On `check-performance`'s pinned 200 kB/s profile, a 3.4 MB payload
+  competing with the module graph meant `load` never fired inside the suite's 90 s navigation timeout.
+  This is the same failure the budget exists to model: on a slow connection the first paint is the
+  shell, and the payload must not outrank it.
+- **Low priority does not rescue it.** `fetchpriority="low"` loads, but costs 4 bytes over the
+  168,000 first-visit budget and buys no measured `navMs` improvement — the suite's medians with the
+  preload never even reached the report because the byte budget failed first.
+
+Reverted. The lever that did ship is the catalogue precache trim (43d): 841 kB off every install,
+with no effect on the critical path. `points.json` stays fetched by the app, after the modules it
+depends on, which is the order a 200 kB/s visitor needs.

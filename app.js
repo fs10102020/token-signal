@@ -613,12 +613,8 @@ function drawChartPlot(m=scatterMetrics()){
     svg+=`<text class="frontier-caption" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="end">${esc(t('chart.frontierLegend'))}</text>`;
   }
   const groups=new Map();for(const p of points){const key=costOf(p,state).toPrecision(7)+'|'+scoreOf(p,state);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
-  // Exact-value groups are not enough: two marks whose centres are closer than
-  // one radius overlap on screen, and whichever draws last covers the other's
-  // centre, so the one underneath can never be clicked. Merge those into one
-  // cluster so the existing chooser disambiguates them, and no mark is a dead
-  // target. The representative keeps the first member's position, so the plot
-  // still says exactly what the data says.
+  // Marks closer than a radius overlap, and the one drawn last covers the other's
+  // centre, so the buried one is unclickable. Cluster them for the chooser.
   const radiusOf=q=>q.billing==='metered'?5:6;
   const clusters=[];
   for(const group of groups.values()){
@@ -1829,9 +1825,7 @@ function buildNumberField(input){
   plus.setAttribute('aria-label',`${label} + ${step}`);
   plus.dataset.tooltip=`+${step}`;
   plus.textContent='+';
-  // Each step re-renders the rail, which replaces this input. A held stepper
-  // must therefore write to whichever node is live now, or it would increment a
-  // detached copy while the visible field stayed put.
+  // A step re-renders the rail and replaces this input, so hold to the live node.
   const liveInput=()=>{
     if(input.isConnected)return input;
     const sel=input.id?`#${CSS.escape(input.id)}`:(input.name?`[name="${CSS.escape(input.name)}"]`:null);
@@ -1851,19 +1845,15 @@ function buildNumberField(input){
     field.dispatchEvent(new Event('input',{bubbles:true}));
     field.dispatchEvent(new Event('change',{bubbles:true}));
   };
-  // A held stepper repeats like a held keyboard key: one step on press, a short
-  // beat, then a steady rate. Stopping is bound to the window rather than the
-  // button because every step re-renders the rail, which replaces the button
-  // under the pointer — a per-element pointerup would never fire, and the repeat
-  // would outlive the press.
+  // Hold repeats like a held key: one step, a beat, then a steady rate. Stopping is
+  // bound to the window because a re-render replaces the button under the pointer.
   if(!window.__stepperHoldBound){
     window.__stepperHoldBound=true;
     window.__stopStepperHold=()=>{if(window.__stepperHold){window.__stepperHold();window.__stepperHold=null;}};
     window.addEventListener('pointerup',window.__stopStepperHold,true);
     window.addEventListener('pointercancel',window.__stopStepperHold,true);
-    // No capture flag here: `blur` does not bubble, but a capturing listener on
-    // the window still receives it from every descendant, so focusing the input
-    // and then pressing a stepper would cancel the hold on its own press.
+    // Uncaptured: a capturing window listener also catches element blur, which
+    // would cancel the hold on its own press.
     window.addEventListener('blur',window.__stopStepperHold);
   }
   const holdable=(button,delta)=>{

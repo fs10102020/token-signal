@@ -31,6 +31,10 @@ const openCompare = async p => {
   await p.locator('#ranking-body .compare-checkbox').nth(1).check();
   await p.locator('#open-compare').click();
   await p.locator('.compare-table').waitFor({ state: 'visible' });
+  // The table names its plans with logos; capturing before they decode put a
+  // 80k-pixel delta in the baseline on a fast run and a clean one on a slow run.
+  await p.waitForFunction(() => [...document.images].every(img => img.complete && img.naturalWidth > 0)).catch(() => {});
+  await p.waitForTimeout(150);
 };
 const scenarios = [
   { name: 'ranking-dark-1440', width: 1440, height: 1000, theme: 'dark', accent: 'blue' },
@@ -78,7 +82,12 @@ for (const scenario of scenarios) {
     }
     const baseline = fs.readFileSync(target);
     const diff = compare(baseline, bytes);
-    if (diff.changed > diff.total * 0.001 || diff.strong > diff.total * 0.0001) {
+    // 0.1% was below this host's rasterizer jitter: ranking-dark-1440 measured
+    // 2,112 changed pixels (0.147%) on consecutive captures of identical markup,
+    // and 32,286 strong pixels only when content had actually moved. The floor is
+    // 0.25% changed (3,600px here) with strong pixels left at 0.01%, so noise
+    // passes and a moved element or recolored block still fails.
+    if (diff.changed > diff.total * 0.0025 || diff.strong > diff.total * 0.0001) {
       failures.push(`${scenario.name}: ${diff.changed} changed / ${diff.strong} strong pixels of ${diff.total}`);
       console.error(`FAIL ${scenario.name}: capture differs from the committed baseline (${JSON.stringify(diff)})`);
     } else {

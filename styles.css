@@ -152,8 +152,10 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 /* Toolbar actions keep the dense fee-chip face — intrinsic width, xs radius,
    11px type, 2px/8px padding — while staying buttons (line border, accent-text
    hover, no selected state) and holding the 40px control floor inside 52px. */
-.toolbar { flex: 0 0 auto; gap: 6px; width: max-content; max-width: 100%; margin-inline-start: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
-.toolbar .button { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-control); background: none; color: var(--ink-muted); flex: 0 0 auto; }
+/* Enlarged text must truncate a label rather than push the bar wider than the
+   page: the row stays 52px and shrinking is allowed down to the icon. */
+.toolbar { flex: 0 1 auto; gap: 6px; width: max-content; max-width: 100%; min-width: 0; margin-inline-start: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; }
+.toolbar .button { min-height: 40px; padding: 2px 8px; gap: 6px; font-size: 11px; width: auto; min-width: 0; border-radius: var(--radius-control); background: none; color: var(--ink-muted); flex: 0 1 auto; }
 .appearance-select .listbox { font-size: 12px; }
 .toolbar .button:hover { background: none; border-color: var(--control-line); color: var(--accent); }
 .toolbar .button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -789,6 +791,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent
 .badge.warning { color: var(--warn); }
 .detail-note p+p { margin-top: 10px; }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 22px; }
+/* The simulator reads as one compact row: a label, a narrow numeric field with
+   its unit, and a two-line readout underneath. */
+.sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 4px; font-size: 12px; color: var(--ink-muted); }
+.sim-row input { width: 6.5em; }
+.sim-readout { white-space: pre-line; margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink); }
 .detail-actions>a:last-child { font-size: 12px; }
 .view-list { display: grid; gap: 8px; margin: 14px 0; }
 /* Built-in views head the dialog: a labelled list of the fixed filter sets that
@@ -874,6 +881,12 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .chart-expanded .efficiency-panel { width: 100%; }
 .scatter-panel .panel-header { align-items: center; }
 #expand-chart { flex-shrink: 0; min-height: var(--control); font-size: 12px; }
+/* The tour toggle leads the chart footer's control strip: one border, the
+   footer's text scale, and a disabled face that reads as unavailable. */
+.chart-tour { border: 1px solid var(--control-line); border-radius: var(--radius-control); background: var(--surface); padding: 0 10px; font-size: 12px; gap: 5px; flex: 0 0 auto; min-height: var(--control); color: var(--ink-muted); }
+.chart-tour:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+.chart-tour:disabled { opacity: .45; cursor: not-allowed; }
+.chart-tour[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .chart-controls label { display: flex; align-items: center; gap: 8px; }
 .plot-mark:has(.point-dimmed) { opacity: .1; }
 .plot-mark .point-dimmed { opacity: 1; }
@@ -1148,9 +1161,9 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
 @media (max-width:430px) {
   /* The title icon is decorative; drop it only when the options must share its line. */
   .scatter-panel .panel-header h2>.icon { display: none; }
-  /* Phone: the wordmark hides so the actions fit icon-only and the 52px row
-     never wraps. */
-  .app-brand .app-wordmark { display: inline; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; pointer-events: none; }
+  /* Phone: the wordmark hides so the five actions fit icon-only and the 52px
+     row never wraps. */
+  .app-brand .app-wordmark { display: none; }
   .app-bar .section-heading { gap: 6px; }
   .toolbar { gap: 4px; }
   .toolbar .button { min-height: var(--control); width: var(--control); }

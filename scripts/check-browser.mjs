@@ -98,7 +98,7 @@ const toolbar=await p.locator('.app-bar .section-heading').evaluate(el=>{
   const contentRight=box.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);
   return {buttons,rightInset:contentRight-el.querySelector('.toolbar').getBoundingClientRect().right};
 });
-assert.equal(toolbar.buttons.length,4,JSON.stringify(toolbar));
+assert.equal(toolbar.buttons.length,5,JSON.stringify(toolbar));
 assert.ok(toolbar.buttons.every(b=>b.height===40),`toolbar chips keep the 40px desktop floor: ${JSON.stringify(toolbar)}`);
 assert.ok(toolbar.buttons.every(b=>Math.abs(b.width-b.content)<=3),`toolbar chips are intrinsically sized: ${JSON.stringify(toolbar)}`);
 assert.ok(new Set(toolbar.buttons.map(b=>Math.round(b.width))).size>1,`toolbar chips no longer share stretched 1fr tracks: ${JSON.stringify(toolbar)}`);
@@ -539,7 +539,7 @@ for(const width of [320,390,760,768,1024,1250,1251,1440]){
   })};
  });
  assert.ok(chips.buttons.every(x=>x.h>=(width<=760?44:40)),`${width}px toolbar chips below the control floor: ${JSON.stringify({width,chips})}`);
- // Above 760px the four actions are intrinsic labelled chips; at and below
+ // Above 760px the five actions are intrinsic labelled chips; at and below
  // that they are square icon-only buttons whose label is the accessible name,
  // so intrinsic width only applies to the labelled variant.
  if(width>760)assert.ok(chips.buttons.every(x=>Math.abs(x.w-x.content)<=3),`${width}px toolbar chips are not intrinsically sized: ${JSON.stringify({width,chips})}`);

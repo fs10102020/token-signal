@@ -25,9 +25,9 @@ const without = (dict, key) => {
 test('the shipped dictionaries pass every structural check', () => {
   const { errors, baseKeys, stats } = checkMessages(messages);
   assert.deepEqual(errors, []);
-  assert.equal(baseKeys.length, 688);
+  assert.equal(baseKeys.length, 705);
   assert.equal(stats.length, 12);
-  assert.equal(stats.find(entry => entry.locale === 'ru').keys, 703);
+  assert.equal(stats.find(entry => entry.locale === 'ru').keys, 720);
 });
 
 test('checkMessages reports missing, unknown, empty and raw-key values', () => {

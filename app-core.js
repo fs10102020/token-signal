@@ -136,3 +136,78 @@ export function morphFrames(side,fullW,pad,destW,r,x0,x1,viewW,dir,tabGutter){
   }
   return frames;
 }
+
+// ---- Round 43: snapshot, tour and simulator helpers ----
+// Pure, so the unit tests pin them without a DOM; app.js wraps them with state.
+
+// A calendar date formatted in UTC from its own parts, so no viewer sees a
+// shifted day (ADR-0007).
+export function dateStamp(value, locale='en'){
+  const iso=String(value??'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';
+  const [y,m,d]=iso.split('-').map(Number);
+  try{return new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));}
+  catch{return iso;}
+}
+
+// Rows arrive already sorted by the active view, so the caller's slice is the
+// card's order.
+export function snapshotRows(rows, limit=3){
+  return rows.slice(0,limit).map(p=>({id:p.id,display:p.display,plan:p.plan,vendor:p.vendor,score:p.score,fee:p.fee,color:p.color}));
+}
+
+export function filterLine(labels){
+  return labels.map(label=>String(label).trim()).filter(Boolean).join(', ');
+}
+
+// Canvas has no CSS ellipsis, so the card trims by measurement here.
+export function clipToWidth(text,measure,max){
+  const source=String(text);
+  if(!source||measure(source)<=max)return source;
+  let lo=0,hi=source.length;
+  while(lo<hi){
+    const mid=Math.ceil((lo+hi)/2);
+    if(measure(source.slice(0,mid)+'…')<=max)lo=mid;else hi=mid-1;
+  }
+  return lo>0?source.slice(0,lo).trimEnd()+'…':'…';
+}
+
+// Plain text: no markdown, no emoji, comma separators only.
+export function snapshotText({date,filterLine:line,rows,total}){
+  const out=[`Token Signal, ${date}`];
+  if(line)out.push(line);
+  rows.forEach((row,index)=>out.push(`${index+1}. ${row.display} (${row.plan}, ${row.vendor}) ${row.score} ${row.fee}`));
+  out.push(`${total} options, updated ${date}`);
+  return out.join('\n');
+}
+
+// Points arrive in cost order, the same order the frontier line uses. Clamping
+// is wrap-free at both ends.
+export function tourStep(index,delta,total){
+  if(!(total>0))return 0;
+  const next=Number(index)+Number(delta);
+  if(!Number.isFinite(next))return 0;
+  return Math.min(total-1,Math.max(0,next));
+}
+
+export const tourAvailable=total=>Number(total)>=3;
+
+export const tourProgress=(index,total)=>({index:Math.min(total,Math.max(1,index+1)),total});
+
+// Unmetered costOf is 0, so the volume term vanishes and only the fee remains.
+export function simSpend(fee,costPerMillion,millions){
+  const volume=Number.isFinite(Number(millions))&&Number(millions)>0?Number(millions):0;
+  return Number(fee||0)+volume*Number(costPerMillion||0);
+}
+
+// A null or infinite allowance has no boundary, so `finite` gates the readout.
+export function simAllowance(allowance){
+  if(allowance==null||allowance===Infinity)return {millions:null,finite:false};
+  return {millions:Number(allowance)/1e6,finite:true};
+}
+
+// Spends exactly the allowance is covered; the next tenth is not.
+export function simExceeds(millions,allowanceMillions){
+  if(allowanceMillions==null)return false;
+  return Number(millions)>Number(allowanceMillions)+1e-9;
+}

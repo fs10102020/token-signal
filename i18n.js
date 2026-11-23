@@ -1004,5 +1004,28 @@ export const messages = {
     'feeband.0-30': '$0–$30',
     'feeband.30-100': '>$30–$100',
     'feeband.100-300': '>$100–$300',
+
+    // Snapshot card (round 43)
+    'snapshot.open': 'Snapshot',
+    'snapshot.title': 'Snapshot',
+    'snapshot.copy': 'Copy summary',
+    'snapshot.download': 'Download PNG',
+    'snapshot.copied': 'Summary copied.',
+    'snapshot.textFooter': '{count} options, updated {date}',
+    'snapshot.row': '{rank}. {model} ({plan}, {vendor}) {score} {fee}',
+
+    // Frontier tour (round 43)
+    'tour.start': 'Tour',
+    'tour.stop': 'End tour',
+    'tour.progress': '{index} of {total}',
+
+    // Usage simulator (round 43)
+    'sim.title': 'Usage simulator',
+    'sim.tokensLabel': 'Tokens a month, millions',
+    'sim.readout': '{spend} a month at {tokens} million tokens',
+    'sim.covered': 'Included: {allowance} tokens a month at this usage.',
+    'sim.exceeds': 'Included: {allowance} tokens a month at this usage; this volume exceeds it.',
+    'sim.unmetered': 'No metered allowance on this offer.',
+    'sim.metered': 'Metered API: every million tokens is billed at the rate above.',
   },
 };

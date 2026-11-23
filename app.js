@@ -3,7 +3,7 @@ import {SOURCE_REPO,defaults,money,precise,tokens,escapeHTML as esc,normalize,va
 import {loadStore,saveStore,addView,removeView,toggleWatch,exportStore,parseImport,emptyStore,setBudgets,BUDGET_DEFAULTS,BUILTIN_VIEWS} from './views.js';
 import {loadProviders,saveProviders,exportProviders,parseProviders,providerPoints} from './providers.js';
 import {layoutLabels,directionalPoint,solveLabelSlots,logTicks,zoomWindow,panWindow} from './chart.js';
-import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames} from './app-core.js';
+import {barsSignatureOf,canonicalIdOf,rowForOf,gradeFor,confidenceCellFor,chartDomainFor,chartViewFor,minChartSpanFor,chartIsFit,chartIsMaxZoom,scenarioLabelOf,viewSummaryOf,morphFrames,snapshotRows,filterLine,clipToWidth,snapshotText,tourStep,tourAvailable,tourProgress,simSpend,simAllowance,simExceeds,dateStamp} from './app-core.js';
 import { bindFloatingStats } from './app-pip.js';
 import { detailNotes } from './app-detail.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -262,6 +262,63 @@ function initTheme(){
   $('#theme-accent')?.addEventListener('change',e=>{accent=e.target.value;try{localStorage.setItem('ts-theme-accent',accent);}catch{}apply(true);});
 }
 function gradeColor(g){return g==='great'?'var(--ok)':g==='poor'?'var(--bad)':'var(--warn)';}
+// ---- Snapshot card (round 43) ----
+// Canvas has no CSS ellipsis, so the card trims its own text; the clipboard
+// keeps the full line. All three helpers below are pure (tests/snapshot-card).
+const SNAP_W=1200,SNAP_H=630,SNAP_PAD=64;
+function snapshotFilterLabels(){
+  return activeFilterChips().map(chip=>{
+    const holder=document.createElement('div');
+    holder.innerHTML=chip;
+    const button=holder.firstElementChild;
+    button?.querySelector('[aria-hidden="true"]')?.remove();
+    return button?.textContent.replace(/\s+/g,' ').trim()||'';
+  }).filter(Boolean);
+}
+function snapshotModel(){
+  const rows=snapshotRows(selection.rows.map(p=>({
+    id:p.id,display:p.display,plan:shortPlan(p),vendor:p.vendor,
+    score:scoreText(p),fee:p.unmetered?t('row.zero'):money(p.price_usd),color:companyColor(p)
+  })));
+  return {date:dateStamp(meta.pricingDate,getLang()),stamp:footerDateLabel(meta.pricingDate),line:filterLine(snapshotFilterLabels()),rows,total:selection.rows.length};
+}
+function snapshotTextVersion(model){
+  return snapshotText({date:model.date,filterLine:model.line,rows:model.rows,total:model.total});
+}
+function drawSnapshot(){
+  const canvas=$('#snapshot-canvas');if(!canvas)return;
+  const model=snapshotModel(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(canvas.width!==SNAP_W*dpr){canvas.width=SNAP_W*dpr;canvas.height=SNAP_H*dpr;}
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ink=token('--ink'),muted=token('--ink-muted'),rule=token('--rule'),accent=token('--accent');
+  const font=(size,weight)=>`${weight} ${size}px ${token('--display')||'system-ui, sans-serif'}`;
+  const cut=(text,width)=>{const out=clipToWidth(text,s=>ctx.measureText(s).width,width);return out;};
+  ctx.fillStyle=token('--ground');ctx.fillRect(0,0,SNAP_W,SNAP_H);
+  ctx.textBaseline='alphabetic';
+  ctx.fillStyle=ink;ctx.font=font(44,700);ctx.fillText('Token Signal',SNAP_PAD,104);
+  ctx.fillStyle=muted;ctx.font=font(22,400);ctx.textAlign='right';ctx.fillText(model.stamp,SNAP_W-SNAP_PAD,100);ctx.textAlign='left';
+  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,132,SNAP_W-SNAP_PAD*2,1);
+  ctx.fillStyle=muted;ctx.font=font(21,400);
+  ctx.fillText(cut(model.line||t('filter.activeAria'),SNAP_W-SNAP_PAD*2),SNAP_PAD,172);
+  model.rows.forEach((row,index)=>{
+    const y=214+index*104,grade=gradeOf(row.id);
+    ctx.fillStyle=row.color||accent;ctx.fillRect(SNAP_PAD,y+8,4,74);
+    ctx.fillStyle=grade==='great'?token('--ok'):grade==='poor'?token('--bad'):grade==='unmetered'?muted:token('--warn');
+    ctx.font=font(30,620);ctx.fillText(cut(row.display,540),SNAP_PAD+22,y+42);
+    ctx.fillStyle=muted;ctx.font=font(20,400);ctx.fillText(cut(`${row.plan}, ${row.vendor}`,540),SNAP_PAD+22,y+72);
+    ctx.textAlign='right';ctx.fillStyle=ink;ctx.font=font(30,620);ctx.fillText(row.fee,SNAP_W-SNAP_PAD,y+42);
+    ctx.fillStyle=muted;ctx.font=font(20,400);ctx.fillText(row.score,SNAP_W-SNAP_PAD,y+72);ctx.textAlign='left';
+  });
+  ctx.fillStyle=rule;ctx.fillRect(SNAP_PAD,SNAP_H-84,SNAP_W-SNAP_PAD*2,1);
+  ctx.fillStyle=muted;ctx.font=font(20,400);
+  ctx.fillText(t('snapshot.textFooter',{count:model.total,date:model.date}),SNAP_PAD,SNAP_H-44);
+}
+function showSnapshot(){
+  modal('snapshot',t('snapshot.title'),`<h2>${esc(t('snapshot.title'))}</h2><canvas id="snapshot-canvas" width="${SNAP_W}" height="${SNAP_H}" role="img" aria-label="${esc(t('snapshot.title'))}" style="width:100%;max-width:${SNAP_W}px;height:auto;image-rendering:auto;border:1px solid var(--rule);border-radius:var(--radius-control);display:block"></canvas><div class="view-actions"><button class="button primary" id="snapshot-copy">${esc(t('snapshot.copy'))}</button><button class="button" id="snapshot-download">${esc(t('snapshot.download'))}</button></div><p class="view-status" id="snapshot-status" role="status"></p>`);
+  drawSnapshot();
+}
 function toast(text){
   clearTimeout(toastTimer);
   $('#toast').hidden=true;$('#modal-status').hidden=true;
@@ -328,7 +385,9 @@ function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const 
   refreshListboxes();syncNumberFields();syncRange();syncSegmented();syncGroupClears();
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
-function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...normalizeFilterValues(patch)};syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
+// A tour walks the frontier, so it only ends when the ranked set itself moves:
+// a presentation change (expand, sort) leaves the same points in the same order.
+function apply(patch={},resetPage=true){const prevKey=barsSignature();state={...state,...normalizeFilterValues(patch)};if(barsSignature()!==prevKey)stopTour();syncLanguage();if(resetPage)page=1;if(barsSignature()!==prevKey)barsLimit=5;syncForm();updateURL();render();}
 function barsSignature(){return barsSignatureOf(state);}
 function describeWith(el,id,active){
   const ids=new Set((el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));
@@ -483,13 +542,22 @@ function renderScatter(){
     itemsEl.innerHTML='<b>'+esc(t('chart.keyCompanyHead'))+'</b>'+companies.map(p=>`<button class="key-item" data-key-company="${esc(p.company)}" aria-pressed="false"><i style="background:${esc(companyColor(p))}"></i>${esc(p.company)}</button>`).join('')
       +'<b>'+esc(t('chart.keyPlanHead'))+'</b>'+plans.map(p=>`<button class="key-item" data-key-plan="${esc(planKey(p))}" aria-pressed="false"><i style="background:${esc(planColor(p))}"></i>${esc(shortPlan(p))}</button>`).join('');
   } else itemsEl.innerHTML='';
-  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)focusEl($('#chart-labels'));return;}
+  if(!points.length){if(fx){fx.stop();fx=null;}scatter.innerHTML=`<div class="chart-empty">${esc(t('chart.empty'))}<small>${esc(t('chart.emptyHint'))}</small></div>`;ix.selected=null;ix.focused=null;renderChartSelection();syncZoomUI();if(focusedId||panelFocus)focusEl($('#chart-labels'));syncTourButton();return;}
   const m=scatterMetrics();
   scatter.style.setProperty('--plot-height',m.H+'px');
   // The plot payload is cached so zoom/pan re-renders reuse it untouched.
   chartCtx={points,scored,binfo,scoreName};
   syncChartDomain(chartDomain(points));
   drawChartPlot(m);
+  // A tour holds a list of ids from the previous frontier. If a rail edit moved
+  // that frontier, the walk ends rather than stepping through stale ids; if the
+  // list is unchanged the current step is simply repainted onto the new plot.
+  if(tour.active){
+    const fresh=tourFrontier(),same=fresh.length===tour.points.length&&fresh.every((p,i)=>p.id===tour.points[i].id);
+    if(same){tour.points=fresh;tour.index=Math.min(tour.index,fresh.length-1);tourPaint();}
+    else stopTour();
+  }
+  syncTourButton();
   // One frame later: the intro's getTotalLength() and 112 animation setups
   // belong to the arrival, not to the render that the chart budget measures.
   requestAnimationFrame(()=>playChartIntro());
@@ -1057,9 +1125,83 @@ function selectChart(id,{announce=true}={}){
   // selection is committed, not when the pointer next moves.
   spot?.reset();
   renderChartSelection();
-  if(announce)$('#chart-focus-status').textContent=id?t('chart.focusSelected',{name:plot.byId.get(id).p.display}):t('chart.focusCleared');
+  // A tour owns the live region while it runs: its progress line is the thing a
+  // screen reader needs, and the generic "selected" sentence would erase it.
+  if(announce&&!tour.active)$('#chart-focus-status').textContent=id?t('chart.focusSelected',{name:plot.byId.get(id).p.display}):t('chart.focusCleared');
 }
 function clearChartFocus(){cancelAnimationFrame(ix.raf);ix.raf=0;ix.pointer=null;selectChart(null);setHover(null);}
+// ---- Frontier tour (round 43) ----
+// A cursor into the plotted frontier in its own cost order.
+const tour={active:false,index:0,points:[]};
+function tourFrontier(){
+  if(!plot)return [];
+  return selection.frontier
+    .filter(p=>plot.byId.has(p.id))
+    .sort((a,b)=>costOf(a,state)-costOf(b,state));
+}
+function tourPan(id){
+  if(!plot||!chartView)return;
+  const view=chartView,dom=plot.dom;
+  const cx=costOf(plot.byId.get(id).p,state),cy=scoreOf(plot.byId.get(id).p,state);
+  if(cx==null||cy==null)return;
+  const lx=Math.log10(cx);
+  if(lx>=view.x0&&lx<=view.x1&&cy>=view.y0&&cy<=view.y1)return;
+  // Centre the point only when it is off-plot, so a walk keeps its context.
+  const spanX=view.x1-view.x0,spanY=view.y1-view.y0;
+  const x0=Math.min(Math.max(lx-spanX/2,dom.x0),dom.x1-spanX);
+  const y0=Math.min(Math.max(cy-spanY/2,dom.y0),dom.y1-spanY);
+  chartView={x0,x1:x0+spanX,y0,y1:y0+spanY};
+  drawChartPlot();
+}
+function tourPaint(){
+  const total=tour.points.length;
+  if(!total)return;
+  tour.index=Math.min(total-1,Math.max(0,tour.index));
+  const point=tour.points[tour.index];
+  selectChart(point.id);
+  tourPan(point.id);
+  const info=plot?.byId.get(point.id);
+  if(info?.el){
+    for(const p of plot.points)p.el.tabIndex=p.id===point.id?0:-1;
+    ix.focused=point.id;
+    if(!ix.restoring)info.el.focus({preventScroll:true});
+  }
+  // Written after selectChart, which suppresses its own line during a tour.
+  $('#chart-focus-status').textContent=t('tour.progress',tourProgress(tour.index,total));
+}
+function syncTourButton(){
+  const button=$('#chart-tour');if(!button)return;
+  button.disabled=!tourAvailable(tour.active?tour.points.length:tourFrontier().length);
+  const label=t(tour.active?'tour.stop':'tour.start');
+  button.setAttribute('aria-pressed',String(tour.active));
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  const text=button.querySelector('span');
+  if(text)text.textContent=label;else button.textContent=label;
+}
+function startTour(){
+  tour.points=tourFrontier();
+  tour.index=0;
+  if(!tourAvailable(tour.points.length)){tour.active=false;syncTourButton();return;}
+  tour.active=true;
+  syncTourButton();
+  tourPaint();
+}
+function stopTour(){
+  if(!tour.active)return;
+  tour.active=false;
+  tour.points=[];
+  tour.index=0;
+  syncTourButton();
+}
+function tourStepBy(delta){
+  if(!tour.active||!tour.points.length)return;
+  const next=tourStep(tour.index,delta,tour.points.length);
+  // The walk holds at either end rather than wrapping.
+  if(next===tour.index)return;
+  tour.index=next;
+  tourPaint();
+}
 function pointerPoint(event){
   const target=event.target.closest?.('.point');
   if(target&&!target.classList.contains('point-dimmed'))return plot.byId.get(target.dataset.point)||null;
@@ -1200,6 +1342,44 @@ function syncComparison(){
   }
 }
 function toggleCompare(id){if(chosen.has(id))chosen.delete(id);else if(chosen.size<3)chosen.add(id);else toast(t('compare.max'));syncComparison();}
+// ---- Usage simulator (round 43) ----
+// Session-only: survives reopening the dialog, never enters the URL or storage.
+let simTokens=10;
+// The included allowance uses the app's own token formatter (B/M/K), so the
+// readout never invents a unit the rest of the page does not use.
+function simReadout(p){
+  const allowance=simAllowance(allowanceOf(p,state));
+  const spend=simSpend(p.price_usd||0,costOf(p,state),simTokens);
+  const volume=displayNumber(simTokens,{maximumFractionDigits:1});
+  const lines=[t('sim.readout',{spend:money(spend),tokens:volume})];
+  if(p.billing==='metered')return lines.concat(t('sim.metered')).join('\n');
+  if(!allowance.finite)return lines.concat(t('sim.unmetered')).join('\n');
+  lines.push(t(simExceeds(simTokens,allowance.millions)?'sim.exceeds':'sim.covered',{allowance:tokens(allowance.millions*1e6)}));
+  return lines.join('\n');
+}
+function simSection(p){
+  return `<section class="dialog-section" id="detail-sim" data-dialog-section="sim"><h3>${esc(t('sim.title'))}</h3><div class="sim-row"><label for="sim-tokens">${esc(t('sim.tokensLabel'))}</label><input id="sim-tokens" type="number" inputmode="decimal" min="0.1" max="1000" step="0.1" value="${simTokens}" autocomplete="off"></div><p class="sim-readout" id="sim-readout" role="status" aria-live="polite"></p></section>`;
+}
+function syncSimulator(p){
+  const output=$('#sim-readout');if(!output)return;
+  output.textContent=simReadout(p);
+}
+function bindSimulator(p){
+  const input=$('#sim-tokens');if(!input)return;
+  const clamp=value=>{
+    const n=Number(value);
+    if(!Number.isFinite(n)||n<=0)return simTokens;
+    return Math.min(1000,Math.max(0.1,Math.round(n*10)/10));
+  };
+  input.addEventListener('input',()=>{
+    if(input.value===''){syncSimulator(p);return;}
+    simTokens=clamp(input.value);
+    syncSimulator(p);
+  });
+  // Pin the clamped value back into the box, so the number shown is the one used.
+  input.addEventListener('change',()=>{simTokens=clamp(input.value);if(String(simTokens)!==input.value)input.value=String(simTokens);syncSimulator(p);});
+  syncSimulator(p);
+}
 function showPoint(id){
   const p=rowFor(id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
@@ -1212,8 +1392,9 @@ function showDetail(id){
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const same=[...selection.rows,...(state.api?getApiRows():[])].filter(q=>q.id!==p.id&&costOf(q,state).toPrecision(7)===costOf(p,state).toPrecision(7)&&scoreOf(q,state)===sc);
   const conds=conditionsFor(p);
-  modal('detail',p.vendor,`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${esc(scoreLabel(binfo.kind))}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}"><span>${esc(q.plan)}</span> <span>${esc(q.display)}</span> ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
+  modal('detail',p.vendor,`<h2>${esc(p.display)}</h2><p>${esc(p.plan)}${p.scenario?esc(t('detail.scenarioSuffix',{scenario:scenarioLocal(p.scenario)})):''}</p><div class="detail-badges"><span class="badge">${esc(t('detail.allowanceConfidence',{level:confidenceLevelLabel(p.confidence)}))}</span>${conds.map(c=>`<span class="badge${c.id==='existing'||c.id==='data-sharing'?' warning':''}">${esc(c.label)}</span>`).join('')}${estimated(p)?`<span class="badge warning">${esc(t('detail.scoreBadgeEstimated'))}</span>`:''}${selection.frontier.some(q=>q.id===cid)?`<span class="badge">${esc(t('detail.onFrontier'))}</span>`:''}</div><div class="detail-grid"><div class="detail-stat"><span>${esc(t(p.offer?.billingCycle==='annual'?'detail.monthlyEquivalent':'detail.monthlyFee'))}</span><strong>${money(p.price_usd)}</strong><small>${esc(p.billing==='metered'?t('detail.meteredRef'):p.offer?.billingCycle==='annual'?t('detail.usdMonthAnnual'):t('detail.usdMonth'))}</small></div><div class="detail-stat"><span>${esc(t(p.unmetered?'detail.tokenRate':'detail.effectiveCost'))}</span><strong>${p.unmetered?esc(t('row.unmetered')):precise(costOf(p,state))}</strong><small>${esc(p.unmetered?t('detail.noFiniteAllowance'):t('detail.usdPerMillion')+(p.billing==='metered'?t('detail.metered'):t('detail.usageSuffix',{usage:state.usage})))}</small></div><div class="detail-stat"><span>${esc(scoreLabel(binfo.kind))}</span><strong>${scoreText(p)}</strong><small>${esc(binfo.short)}${matchOf(p,state)==='alias'&&sc!=null?esc(t('detail.inferredAliasSuffix')):''}</small></div></div>${simSection(p)}${p.billing==='subscription'&&!p.unmetered?`<div class="formula">${esc(t('detail.formula',{fee:money(p.price_usd),tokens:tokens(allowanceOf(p,state)),cost:precise(costOf(p,state))}))}</div><p>${t('detail.estimatedAllowance',{tokens:tokens(p.allowance),period:periodLabel(p.allowancePeriod),usage:state.usage,used:tokens(allowanceOf(p,state))})}</p>`:''}<h3>${esc(t('detail.benchmarkMatch'))}</h3><p>${sc==null?esc(noteOf(p,state)||t('detail.noVerifiedScore')):`${esc(variant)}${estimated(p)?esc(t('detail.estimatedMark')):''}.`} ${sc==null?'':esc(noteOf(p,state))} ${esc(t('detail.scoresApply'))}</p><h3>${esc(t('detail.allowanceBasis'))}</h3><div class="detail-note">${detailNotes(p,meta).map(n=>`<p>${esc(n)}</p>`).join('')||`<p>${esc(t('detail.sourceAllowance'))}</p>`}</div><h3>${esc(t('detail.adoptionEvidence'))}</h3><div class="evidence-box" id="detail-evidence" data-evidence-id="${esc(cid)}"><p class="muted-note">${esc(t('detail.evidenceLoading'))}</p></div>${same.length?`<h3>${esc(t('detail.alsoAt'))}</h3><p>${same.map(q=>`<button class="text-button" data-detail="${esc(q.id)}"><span>${esc(q.plan)}</span> <span>${esc(q.display)}</span> ${icon('arrow','mini')}</button>`).join('<br>')}</p>`:''}<div class="detail-actions">${p.billing==='subscription'?`<button class="button primary" data-toggle-detail="${esc(cid)}">${esc(t(chosen.has(cid)?'detail.removeCompare':'detail.addCompare'))}</button>`:''}<a class="button" href="${SOURCE_REPO}/blob/${esc(meta.commit)}/data/adopted.csv" target="_blank" rel="noopener noreferrer">${esc(t('detail.viewSource'))} ${icon('arrow')}</a><a href="${esc(sourceOf(p,state,meta))}" target="_blank" rel="noopener noreferrer">${esc(t('detail.benchmarkSource'))} ${icon('arrow','mini')}</a></div>`);
   renderDetailEvidence(cid);
+  bindSimulator(p);
 }
 // Adoption evidence for the detail modal comes from the pinned downloads pack
 // (data/downloads/adopted.json, generated by scripts/generate-downloads.mjs and
@@ -2220,9 +2401,9 @@ function bind(){
   bindHorizontalPanners();
   bindBarRule();
   $('#filter-form').addEventListener('submit',e=>e.preventDefault());
-  $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;state={...state,...normalizeFilterValues({[el.name]:value})};page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
+  $('#filter-form').addEventListener('input',e=>{const el=e.target;if(!(el.name in defaults))return;const value=el.type==='checkbox'?el.checked:el.name==='usage'?Number(el.value):el.value;const prevKey=barsSignature();state={...state,...normalizeFilterValues({[el.name]:value})};if(barsSignature()!==prevKey)stopTour();page=1;barsLimit=5;updateURL();render();announceResults(el.type==='checkbox'||el.tagName==='SELECT'?0:300);});
   // The usage slider is outside #filter-form, so it drives the same state here.
-  $('#usage').addEventListener('input',e=>{const value=Number(e.target.value);state={...state,...normalizeFilterValues({usage:value})};page=1;updateURL();render();announceResults(300);});
+  $('#usage').addEventListener('input',e=>{const value=Number(e.target.value);const prevKey=barsSignature();state={...state,...normalizeFilterValues({usage:value})};if(barsSignature()!==prevKey)stopTour();page=1;updateURL();render();announceResults(300);});
   $('#lang-mode')?.addEventListener('change',async e=>{const target=validLang(e.target.value)||'en';const loaded=await ensureLocale(target);if(loaded!==target){// The chunk could not be fetched: stay in the current language.
     e.target.value=getLang();toast(t('toast.localeFailed'));return;}apply({lang:target});announceResults(0);});
   $('#chart-colors').addEventListener('change',e=>{if(e.target.value!=='company')legendFilter=null;apply({chartColors:e.target.value},false);});
@@ -2268,6 +2449,35 @@ function bind(){
     $('#mobile-filter').focus();
   });
   $('#share').onclick=share;$('#refresh').onclick=refreshPricing;
+  // The snapshot's two actions are bound once here: the buttons are inside the
+  // modal, which outlives every render, so they never need rebinding.
+  $('#modal-content').addEventListener('click',async e=>{
+    const button=e.target.closest('#snapshot-copy,#snapshot-download');
+    if(!button)return;
+    const status=$('#snapshot-status'),model=snapshotModel();
+    if(button.id==='snapshot-copy'){
+      const text=snapshotTextVersion(model);
+      // copyShareUrl owns the clipboard path and its readonly-input fallback;
+      // this only needs its own confirmation line, inside the dialog.
+      const copied=await copyShareUrl(text,status).catch(()=>false);
+      if(status)status.textContent=copied===false?status.textContent||t('toast.copyFailed'):t('snapshot.copied');
+      else toast(t(copied===false?'toast.copyFailed':'snapshot.copied'));
+      return;
+    }
+    const canvas=$('#snapshot-canvas');
+    if(!canvas){if(status)status.textContent=t('chart.empty');return;}
+    canvas.toBlob(blob=>{
+      if(!blob){if(status)status.textContent=t('toast.chartNone');return;}
+      downloadBlob(blob,`token-signal-${meta.pricingDate}.png`);
+      if(status)status.textContent=t('snapshot.copied');
+    },'image/png');
+  });
+  // A theme or accent change repaints the tokens the card reads, and the card
+  // is a bitmap: redraw it while it is the open surface.
+  const redrawSnapshot=()=>{if($('#modal')?.open&&$('#modal').dataset.dialog==='snapshot')drawSnapshot();};
+  $('#theme-mode')?.addEventListener('change',redrawSnapshot);
+  $('#theme-accent')?.addEventListener('change',redrawSnapshot);
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change',redrawSnapshot);
   const resizeBars=(limit,trigger)=>{
     barsLimit=Math.max(5,limit);renderBars();
     const target=!trigger.hidden?trigger:!$('#bars-more').hidden?$('#bars-more'):$('#bars-less');
@@ -2468,6 +2678,18 @@ function bind(){
   $('#zoom-in').addEventListener('click',()=>zoomAboutCenter(1/1.5));
   $('#zoom-out').addEventListener('click',()=>zoomAboutCenter(1.5));
   $('#zoom-reset').addEventListener('click',resetChartZoom);
+  $('#chart-tour').addEventListener('click',()=>{if(tour.active)stopTour();else startTour();});
+  // Capture phase: the plot's own arrow handler runs on bubble and would move
+  // the focus ring instead of walking the frontier. It also claims Escape, so
+  // the tour's keys must be read before it.
+  document.addEventListener('keydown',e=>{
+    if(!tour.active)return;
+    if($('#modal')?.open)return;
+    if(e.target.closest?.('input,select,textarea'))return;
+    if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();tourStepBy(1);return;}
+    if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();tourStepBy(-1);return;}
+    if(e.key==='Escape'){e.stopPropagation();stopTour();$('#chart-tour').focus({preventScroll:true});}
+  },true);
   scatter.addEventListener('focusin',e=>{
     if(!e.target.matches('.point')||!plot)return;
     for(const p of plot.points)p.el.tabIndex=p.id===e.target.dataset.point?0:-1;
@@ -2704,6 +2926,7 @@ const OPENERS={
   providers:()=>showProviders(),
   budgets:()=>showBudgets(),
   views:()=>showViews(),
+  snapshot:()=>showSnapshot(),
   // The palette needs a pointer-reachable trigger: Ctrl+K alone leaves it
   // unreachable for touch, switch and screen-reader users.
   palette:()=>{installPalette();$('#palette')?._open?.();},

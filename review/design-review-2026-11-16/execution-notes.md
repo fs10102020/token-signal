@@ -554,3 +554,39 @@ proof exists now, and it says not to ship it.
 Reverted. The lever that did ship is the catalogue precache trim (43d): 841 kB off every install,
 with no effect on the critical path. `points.json` stays fetched by the app, after the modules it
 depends on, which is the order a 200 kB/s visitor needs.
+
+## 2026-11-23 (f) — three things for the joy of it
+
+Deployed **`dpl_BWjma2W2PRY3VaFSRuusPYwUHbxr`**, verified at the staged URL and again at the alias
+(63/63 files, root=true, 120 probes, 0 leaks, 8 integrity files). Gate on the merged tree: **274
+checks, 23 suites, 0 failed**; `npm test` **356**.
+
+- **Snapshot card** — a 1200x630 canvas of the current view: wordmark, one scope line, three distinct
+  models with the company colour as the row's only accent, monthly fee and intelligence as labelled
+  figures, and a footer count with the date. Copy summary and Download PNG. `role="img"` with the
+  plain-text summary behind `aria-describedby`.
+- **Frontier tour** — walks the frontier points with the arrow keys, pans each into view, writes
+  progress into the existing live region, and ends on Escape, a second press, or any rail edit. It
+  only refocuses the scatter when focus was already there.
+- **Usage simulator** — in the detail dialog: what N million tokens a month costs on this plan.
+
+### What the review caught that the suites could not
+
+The independent reviewer found the one real bug: the simulator computed `fee + N x costOf`, and
+`costOf` is the **average** rate (fee divided by the allowance), so a $20 plan with a 10M allowance
+read "$40 a month at 10 million tokens" beside a line saying those tokens were included — exactly
+double, at the boundary, every time. It is now the fee inside the allowance and
+`fee + (N - allowance) x rate` beyond it, with the boundary pinned in tests. A confidently wrong
+price in a pricing product is the one defect this project does not ship.
+
+Reading the card's own draw calls found four more that no assertion covered: a filter label with no
+value after it, three rows of the same model, a bare "36", and the date printed twice. The child had
+also left a `cut()` call from a refactor that threw inside the draw path while the unit tests passed.
+
+### The budget re-pin, stated honestly
+
+Three features cost **+7,290 gzip bytes** against a previous headroom of **1,274**, so the ceilings
+moved to **158,000 / 175,500** (measured 153.0 KB / 170.2 KB). Before re-pinning, the dead
+`snapshot.row` key, a duplicated date formatter and ~940 bytes of comment prose were deleted. The
+first rationale cited the wrong history (150,611 / 167,970); the review caught it and it now cites
+the recorded baseline (149,354 / 166,726) with the real growth and headroom.

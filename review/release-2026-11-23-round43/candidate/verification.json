@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-23T04:35:19.727Z",
+  "checkedAt": "2026-11-23T05:26:29.272Z",
   "base": null,
   "extraHosts": [],
-  "candidate": "https://token-signal-azfjrj44e-fspersonal.vercel.app",
+  "candidate": "https://token-signal-mqji7u1xb-fspersonal.vercel.app",
   "suiteMode": null,
   "suiteSet": [],
   "files": {
     "candidate": {
-      "host": "https://token-signal-azfjrj44e-fspersonal.vercel.app",
+      "host": "https://token-signal-mqji7u1xb-fspersonal.vercel.app",
       "ok": 63,
       "mismatched": [],
       "missing": [],
@@ -15,14 +15,14 @@
     }
   },
   "exclusions": {
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app": {
+    "https://token-signal-mqji7u1xb-fspersonal.vercel.app": {
       "probes": 120,
       "leaked": [],
       "failed": []
     }
   },
   "headers": {
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app": {
+    "https://token-signal-mqji7u1xb-fspersonal.vercel.app": {
       "cspReportOnly": "default-src 'none'; script-src 'self' 'sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       "csp": null,
       "nosniff": "nosniff",
@@ -33,26 +33,26 @@
     }
   },
   "compression": {
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app/styles.css": {
+    "https://token-signal-mqji7u1xb-fspersonal.vercel.app/styles.css": {
       "status": 200,
       "encoding": "br",
       "contentLength": null,
       "decodedBytes": 118216,
       "cacheControl": "public, max-age=0, must-revalidate"
     },
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app/app.js": {
+    "https://token-signal-mqji7u1xb-fspersonal.vercel.app/app.js": {
       "status": 200,
       "encoding": "br",
       "contentLength": null,
       "decodedBytes": 196603,
       "cacheControl": "public, max-age=0, must-revalidate"
     },
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app/data/points.json": {
-      "status": 403,
-      "encoding": "gzip",
-      "contentLength": "10690",
-      "decodedBytes": 25123,
-      "cacheControl": "private, no-store, max-age=0"
+    "https://token-signal-mqji7u1xb-fspersonal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3390299,
+      "cacheControl": "public, max-age=0, must-revalidate"
     }
   },
   "suites": [],
@@ -83,8 +83,6 @@
     "suiteFail": 0,
     "suiteCrashed": 0
   },
-  "failures": [
-    "https://token-signal-azfjrj44e-fspersonal.vercel.app/data/points.json: 403"
-  ],
-  "ok": false
+  "failures": [],
+  "ok": true
 }

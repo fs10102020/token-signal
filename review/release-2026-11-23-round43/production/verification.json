@@ -1,13 +1,22 @@
 {
-  "checkedAt": "2026-11-23T04:46:58.757Z",
+  "checkedAt": "2026-11-23T05:27:06.424Z",
   "base": "https://token-signal.vercel.app",
-  "extraHosts": [],
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
   "candidate": null,
   "suiteMode": null,
   "suiteSet": [],
   "files": {
     "base": {
       "host": "https://token-signal.vercel.app",
+      "ok": 63,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
       "ok": 63,
       "mismatched": [],
       "missing": [],
@@ -61,6 +70,11 @@
       "files": 8,
       "checked": 8,
       "generatedAt": "2026-11-16T04:29:49.083Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 8,
+      "checked": 8,
+      "generatedAt": "2026-11-16T04:29:49.083Z"
     }
   },
   "targetedRemote": {
@@ -74,11 +88,11 @@
   "totals": {
     "deployFiles": 64,
     "publicFiles": 63,
-    "fileMatches": 63,
-    "fileChecks": 63,
+    "fileMatches": 126,
+    "fileChecks": 126,
     "exclusionProbes": 120,
     "exclusionLeaks": 0,
-    "integrityChecked": 8,
+    "integrityChecked": 16,
     "suitePass": 0,
     "suiteFail": 0,
     "suiteCrashed": 0

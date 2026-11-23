@@ -1,6 +1,6 @@
 {
-  "createdAt": "2026-11-23T04:20:36.003Z",
-  "head": "400914504538742ed416404e4dbf7fcb247a3b4f",
+  "createdAt": "2026-11-23T05:13:00.554Z",
+  "head": "e7c5353fa7de9b887b560e70d177f94d4fa42fab",
   "dirty": false,
   "allowDirty": false,
   "trackedChanges": [],
@@ -67,7 +67,7 @@
     "robots.txt": "5952ebb22d6c16079a08f6366a4331d14c8dfdf2275ef4daee008e2b492e735a",
     "sitemap.xml": "5c41147d644a661fcd3367a6cd889de31e78cce28dfcda7c54bad8136fcb7a1c",
     "styles.css": "c583ac7c0d515db571da26b4b73200051f3936afcd7b7b6c4e14b812d003669e",
-    "sw.js": "ffcd41cde6453184141dce75b8aad5a9633078e04c306d207d08b4cf0f769a2f",
+    "sw.js": "7663c35f820cdb8070da8e826f3b1fcb2411930404c498488cf41d6e84edb414",
     "vercel.json": "28423c4b6229563a4d58102a9785499281bf3c4c27d700c9e1520daa105cfaee",
     "views.js": "f8da23dbb3a99718b1c769ad1b5a2bf62b93f3176e8daa49f0a34f53b8ed7283"
   }

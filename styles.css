@@ -564,9 +564,13 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
    flow rather than over a padding gutter, which returns 27px to the value —
    the same width the score fields give theirs. */
 .number-field.currency-input { align-items: stretch; justify-content: flex-start; gap: 0; padding-inline: 0; }
-.number-field.currency-input > .number-step { display: grid; width: 22px; min-width: 22px; }
-.number-field.currency-input > .number-unit { position: static; inset-inline-start: auto; transform: none; padding-inline: 0; margin-inline-end: 2px; color: var(--ink-muted); font-size: 11px; }
-.number-field.currency-input input { flex: 1 1 auto; min-width: 0; padding: 0 2px; text-align: center; }
+.number-field.currency-input > .number-step { display: grid; width: 24px; min-width: 24px; }
+/* 24px steppers are the WCAG 2.5.8 target floor, and they cost the value 4px.
+   Two small refunds keep the field from losing ground: the input drops its 2px
+   side padding and the sign drops its 2px margin, so a three-digit value still
+   fits while the buttons stop being sub-minimum. */
+.number-field.currency-input > .number-unit { position: static; inset-inline-start: auto; transform: none; padding-inline: 0; margin-inline-end: 0; color: var(--ink-muted); font-size: 11px; }
+.number-field.currency-input input { flex: 1 1 auto; min-width: 0; padding: 0; text-align: center; }
 .number-field .number-unit { flex: 0 0 auto; align-self: center; padding-inline: 6px 0; color: var(--ink-muted); font-size: 11px; }
 .number-message { color: var(--bad); font-size: 11px; line-height: 1.4; margin: 4px 0 0; }
 /* The phone rail pins inputs to 17px so iOS never zooms; the prefix follows,

@@ -519,3 +519,18 @@ assertion or promote a build whose gate did not certify it, the commit stays on 
 record. Production remains `dpl_AMZ36VBYd4hFAPSEWk2esKzUyTSV`, verified 63/63 at the alias.
 
 **Next attempt should run when the desktop is idle**, not write another tolerance.
+
+## 2026-11-23 (d) — the held commit shipped in an idle window
+
+Section 43(c) held `6d4daf0` because four releases crashed on the host's load. The next attempt ran at
+load1 2.67 and the gate certified it on the first try: **274 checks, 23 suites, 0 failed in 12.8 min**,
+staged `dpl_9AcF3Qiu5mVPLyMFck94SFRteTdf`, promoted over `dpl_AMZ36VBYd4hFAPSEWk2esKzUyTSV`, and both
+production checks passed.
+
+Verified at the alias at 05:27:06Z: **126/126 file hashes across both hosts, 0 mismatched, 0 missing,
+root=true, 120 probes, 0 leaks, 16 integrity checks** — `sw.js` among them, so the catalogue
+archives are out of the precache in the build that is actually serving.
+
+The lesson stands and is the one worth keeping: the gate was never wrong about the build, only about
+the machine. Waiting for an idle host cost less than the five tolerances it would have taken to make
+a loaded host pass.

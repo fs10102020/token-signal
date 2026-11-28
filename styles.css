@@ -794,7 +794,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent
 /* The simulator reads as one compact row: a label, a narrow numeric field with
    its unit, and a two-line readout underneath. */
 .sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 4px; font-size: 12px; color: var(--ink-muted); }
-.sim-row input { width: 6.5em; }
+/* The frame carries the width and the steppers are added to it, so the value
+   keeps the box it had as a bare input instead of paying for the −/+ chrome. */
+.sim-row .number-field { width: calc(6.5em + 56px); }
+.sim-row .number-field input { width: auto; }
 .sim-readout { white-space: pre-line; margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink); }
 .detail-actions>a:last-child { font-size: 12px; }
 .view-list { display: grid; gap: 8px; margin: 14px 0; }
@@ -844,6 +847,21 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .budget-tools .text-button { min-height: var(--control); }
 .budget-form>span { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .budget-form label { display: grid; gap: 6px; font-size: 11px; color: var(--ink-muted); }
+/* A number field inside a dialog is the rail's control, not a UA spinner: the
+   same −/+ steppers and the same centred value. The caption keeps its own 11px
+   type, so the value's size is declared here instead of inherited from
+   whichever surface the field happens to sit in. */
+.budget-form .number-field,
+.provider-model .number-field { width: 100%; }
+.budget-form .number-field input,
+.provider-model .number-field input,
+.sim-row .number-field input { font-size: 12px; }
+/* The phone rail pins every text input to 17px so iOS never zooms, and a
+   stepper then costs 60px of a three-across dialog column: 124px per field
+   against 77-100px available below 600px. The grid gives way, not the field —
+   two columns while three fit, one below that, so no value is ever clipped. */
+@media (max-width: 599px) { .budget-form>span { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 359px) { .budget-form>span { grid-template-columns: minmax(0,1fr); } }
 .active-filters { display: none; flex-wrap: wrap; gap: 6px; margin: 10px 16px 0; }
 .active-filters:empty { display: none; }
 /* An active-filter chip is a segment too: same geometry, same radius, and the
@@ -857,9 +875,15 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .provider-models { display: grid; gap: 10px; margin: 14px 0 4px; }
 .provider-model { display: grid; grid-template-columns: minmax(0,2fr) repeat(3,minmax(0,1fr)) auto; gap: 8px; align-items: end; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .provider-model label { display: grid; gap: 6px; font-size: 11px; color: var(--ink-muted); }
-.provider-model input { width: 100%; min-width: 0; }
+/* Only the free-text field is a direct child of the label; a number input has
+   already been wrapped in its .number-field frame, which owns the width. */
+.provider-model label > input { width: 100%; min-width: 0; }
 .provider-row-actions { display: flex; gap: 4px; white-space: nowrap; }
 @media (max-width: 700px) { .provider-model { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+/* Two columns still split the row into 98px cells at 320, which a 17px value
+   plus two 30px steppers cannot survive; one column gives the rate fields the
+   full row width. */
+@media (max-width: 380px) { .provider-model { grid-template-columns: minmax(0,1fr); } }
 .compare-table { border-collapse: collapse; min-width: 620px; width: 100%; font-size: 12px; }
 .compare-table td { padding: 13px; border: 1px solid var(--rule); text-align: start; vertical-align: top; }
 .compare-table th { padding: 13px; border: 1px solid var(--rule); text-align: start; vertical-align: top; background: var(--surface-2); }
@@ -1065,7 +1089,6 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .filters .search-field input { padding-inline-start: 28px; }
   .filters .currency-input input { padding-inline: 2px; }
   .filters .currency-input>.number-unit { inset-inline-start: 34px; }
-  .filters .budget-form input { padding-inline-start: 8px; }
   .filters select { padding: 5px 8px; font-size: 15px !important; }
   .filters .listbox { font-size: 15px; }
   .provider-picker>summary { padding: 5px 8px; }

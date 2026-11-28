@@ -341,7 +341,7 @@ function toast(text){
   const target=$('#modal').open?$('#modal-status'):$('#toast');
   target.textContent=text;target.hidden=false;toastTimer=setTimeout(()=>target.hidden=true,4500);
 }
-function modal(surface,title,html){$('#modal-status').hidden=true;$('#modal').dataset.dialog=surface;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
+function modal(surface,title,html){$('#modal-status').hidden=true;$('#modal').dataset.dialog=surface;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;buildNumberFields($('#modal-content'));const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){
   $('#modal').close();
   // A closed <details> keeps its children in the layout in Chromium, so a rect
@@ -2086,6 +2086,12 @@ function buildNumberField(input){
   // For the currency variant the holder is the field itself, so the message
   // goes beside it in the labelled column rather than inside the frame.
   (currency?outer.parentNode:outer).append(message);
+}
+// A dialog renders its own markup, so its number fields are upgraded the moment
+// it opens rather than once at boot: the same −/+ control the rail uses, never
+// the UA spinner.
+function buildNumberFields(root){
+  for(const input of (root||document).querySelectorAll('input[type="number"]'))buildNumberField(input);
 }
 function syncNumberFields(issues){
   const list=issues||(typeof rangeIssues==='function'?rangeIssues(state):[]);

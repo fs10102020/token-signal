@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "Wide headers share a row, title left and controls right",
+    "Toolbar actions keep the chip-scale face, intrinsic width and control floors",
+    "Allowance rows keep a compact natural rhythm beside either chart size",
+    "Floating grip spans the control strip and focus outlines the complete card",
+    "Filter sidebar is compact and the tablet grid keeps single gaps",
+    "Compact headers fit all widths, enlarged text and both themes",
+    "Filter icon glyphs centre on the field text and never overlap it",
+    "Phone charts and ranking compress onto the title line",
+    "Phone filter search and presets stay inside the panel gutters at dense size",
+    "Edit presets is centered under the price presets at every width",
+    "The label lock is a footer toggle beside the legend, not plot chrome",
+    "Token allowance tabs stay beside the title on one row in the longest locales",
+    "Phone card layout hides the density option that cannot apply",
+    "Footer omits crossed-out jump links and keeps the remaining controls"
+  ],
+  "failures": [],
+  "errors": []
+}

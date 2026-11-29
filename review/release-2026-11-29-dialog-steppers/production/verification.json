@@ -1,0 +1,250 @@
+{
+  "checkedAt": "2026-11-29T04:56:09.025Z",
+  "base": "https://token-signal.vercel.app",
+  "extraHosts": [
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "candidate": null,
+  "suiteMode": "targeted",
+  "suiteSet": [
+    "check-browser",
+    "check-compact",
+    "check-polish",
+    "check-views"
+  ],
+  "files": {
+    "base": {
+      "host": "https://token-signal.vercel.app",
+      "ok": 63,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "ok": 63,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal.vercel.app": {
+      "cspReportOnly": "default-src 'none'; script-src 'self' 'sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "csp": null,
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains",
+      "xFrameOptions": "DENY",
+      "permissionsPolicy": "camera=(), microphone=(), geolocation=()"
+    }
+  },
+  "compression": {
+    "https://token-signal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 120990,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 209397,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3390299,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [
+    {
+      "suite": "check-browser",
+      "host": "https://token-signal.vercel.app",
+      "pass": 37,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 50426
+    },
+    {
+      "suite": "check-compact",
+      "host": "https://token-signal.vercel.app",
+      "pass": 14,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 37623
+    },
+    {
+      "suite": "check-polish",
+      "host": "https://token-signal.vercel.app",
+      "pass": 21,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 54527
+    },
+    {
+      "suite": "check-views",
+      "host": "https://token-signal.vercel.app",
+      "pass": 15,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 39000
+    },
+    {
+      "suite": "check-browser",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 37,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 85419
+    },
+    {
+      "suite": "check-compact",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 14,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 38224
+    },
+    {
+      "suite": "check-polish",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 21,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 63893
+    },
+    {
+      "suite": "check-views",
+      "host": "https://token-signal-fspersonal.vercel.app",
+      "pass": 15,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 41504
+    }
+  ],
+  "integrity": {
+    "base": {
+      "files": 8,
+      "checked": 8,
+      "generatedAt": "2026-11-16T04:29:49.083Z"
+    },
+    "extra:https://token-signal-fspersonal.vercel.app": {
+      "files": 8,
+      "checked": 8,
+      "generatedAt": "2026-11-16T04:29:49.083Z"
+    }
+  },
+  "targetedRemote": {
+    "mode": "targeted",
+    "set": [
+      "check-browser",
+      "check-compact",
+      "check-polish",
+      "check-views"
+    ],
+    "checks": 174,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": [
+      {
+        "host": "https://token-signal.vercel.app",
+        "checks": 87,
+        "failed": 0,
+        "crashed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 37,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-compact": {
+            "pass": 14,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-polish": {
+            "pass": 21,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-views": {
+            "pass": 15,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          }
+        }
+      },
+      {
+        "host": "https://token-signal-fspersonal.vercel.app",
+        "checks": 87,
+        "failed": 0,
+        "crashed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 37,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-compact": {
+            "pass": 14,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-polish": {
+            "pass": 21,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-views": {
+            "pass": 15,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          }
+        }
+      }
+    ]
+  },
+  "totals": {
+    "deployFiles": 64,
+    "publicFiles": 63,
+    "fileMatches": 126,
+    "fileChecks": 126,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 16,
+    "suitePass": 174,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "failures": [],
+  "ok": true
+}

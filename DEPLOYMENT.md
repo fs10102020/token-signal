@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - round43 (2026-11-23)
+## Current production release - dialog-steppers (2026-11-29)
+
+Deployment `dpl_6ZHrPftPAuYkZVuwjcKRNpsfKuqt`, immutable URL https://token-signal-gbe4dvwjp-fspersonal.vercel.app, promoted over `dpl_BWjma2W2PRY3VaFSRuusPYwUHbxr`. Source `8d9fae9`; 64 frozen files, 8821965 bytes. Candidate proof 63/63 file matches; 87 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. Production proof 126/126 file matches across both aliases, with 0 exclusion leaks; 174 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. See [the release report](review/release-2026-11-29-dialog-steppers/release-report.md) and [the receipt](review/release-2026-11-29-dialog-steppers/release.json).
+
+## Previous production release - round43 (2026-11-23)
 
 Deployment `dpl_9AcF3Qiu5mVPLyMFck94SFRteTdf`, immutable URL https://token-signal-mqji7u1xb-fspersonal.vercel.app, promoted over `dpl_AMZ36VBYd4hFAPSEWk2esKzUyTSV`. Source `e7c5353`; 64 frozen files, 8791885 bytes. Candidate proof 63/63 file matches; remote suites skipped (--no-suites). Production proof 126/126 file matches across both aliases, with 0 exclusion leaks; remote suites skipped (--no-suites). See [the release report](review/release-2026-11-23-round43/release-report.md) and [the receipt](review/release-2026-11-23-round43/release.json).
 

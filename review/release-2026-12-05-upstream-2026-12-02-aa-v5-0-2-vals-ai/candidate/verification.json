@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-12-05T07:53:34.248Z",
+  "base": null,
+  "extraHosts": [],
+  "candidate": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+  "suiteMode": "targeted",
+  "suiteSet": [
+    "check-browser",
+    "check-compact",
+    "check-polish",
+    "check-views"
+  ],
+  "files": {
+    "candidate": {
+      "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+      "ok": 66,
+      "mismatched": [],
+      "missing": [],
+      "root": true
+    }
+  },
+  "exclusions": {
+    "https://token-signal-qa3rfa18v-fspersonal.vercel.app": {
+      "probes": 120,
+      "leaked": [],
+      "failed": []
+    }
+  },
+  "headers": {
+    "https://token-signal-qa3rfa18v-fspersonal.vercel.app": {
+      "cspReportOnly": "default-src 'none'; script-src 'self' 'sha256-eFyimH6vHjdDPeDuyKdsuMq/JrEDWIbp3+sheyCgJbg='; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "csp": null,
+      "nosniff": "nosniff",
+      "referrer": "strict-origin-when-cross-origin",
+      "hsts": "max-age=63072000; includeSubDomains",
+      "xFrameOptions": "DENY",
+      "permissionsPolicy": "camera=(), microphone=(), geolocation=()"
+    }
+  },
+  "compression": {
+    "https://token-signal-qa3rfa18v-fspersonal.vercel.app/styles.css": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 120990,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-qa3rfa18v-fspersonal.vercel.app/app.js": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 209791,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    },
+    "https://token-signal-qa3rfa18v-fspersonal.vercel.app/data/points.json": {
+      "status": 200,
+      "encoding": "br",
+      "contentLength": null,
+      "decodedBytes": 3927249,
+      "cacheControl": "public, max-age=0, must-revalidate"
+    }
+  },
+  "suites": [
+    {
+      "suite": "check-browser",
+      "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+      "pass": 37,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 29487
+    },
+    {
+      "suite": "check-compact",
+      "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+      "pass": 14,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 32932
+    },
+    {
+      "suite": "check-polish",
+      "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+      "pass": 21,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 49217
+    },
+    {
+      "suite": "check-views",
+      "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+      "pass": 15,
+      "fail": 0,
+      "code": 0,
+      "crashed": false,
+      "durationMs": 29840
+    }
+  ],
+  "integrity": {
+    "candidate": {
+      "files": 10,
+      "checked": 10,
+      "generatedAt": "2026-12-05T06:51:17.595Z"
+    }
+  },
+  "targetedRemote": {
+    "mode": "targeted",
+    "set": [
+      "check-browser",
+      "check-compact",
+      "check-polish",
+      "check-views"
+    ],
+    "checks": 87,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": [
+      {
+        "host": "https://token-signal-qa3rfa18v-fspersonal.vercel.app",
+        "checks": 87,
+        "failed": 0,
+        "crashed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 37,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-compact": {
+            "pass": 14,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-polish": {
+            "pass": 21,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-views": {
+            "pass": 15,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          }
+        }
+      }
+    ]
+  },
+  "totals": {
+    "deployFiles": 67,
+    "publicFiles": 66,
+    "fileMatches": 66,
+    "fileChecks": 66,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 87,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "failures": [],
+  "ok": true
+}

@@ -15,7 +15,7 @@ export function detailNotes(p, meta){
   if(p.offer?.billingCycle==='annual')notes.push(t('note.annualPrepay',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)}));
   if(p.billing==='metered')return [...notes,t('note.meteredBlend')];
   if(p.offer?.notes?.length)return [...notes,...p.offer.notes];
-  if(p.unmetered)notes.push(t('note.devinPromo'));
+  if(p.unmetered&&p.promo_until)notes.push(t('note.devinPromo'));
   if(p.vendor==='Devin'&&p.model==='gpt-6-astra')notes.push(t('note.devinMax'));
   if(p.model==='omen-alpha')notes.push(t('note.omen'));
   if(p.model.includes('contributor'))notes.push(t('note.contributor'));

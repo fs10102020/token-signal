@@ -26,7 +26,12 @@ try{
   await check('score labels follow the benchmark kind on header, chart, point labels, detail modal and mobile',async p=>{
     const cases=[
       // [benchmark, header label, kind noun, chart title, point-label fragment]
+      ['aa-intelligence-5.0.2','Intelligence','Intelligence','Intelligence vs. cost','intelligence'],
       ['aa-intelligence-4.3.2','Intelligence','Intelligence','Intelligence vs. cost','intelligence'],
+      ['aa-coding-2.1','Coding score','Coding','Coding score vs. cost','coding score'],
+      ['vals-index-2.2','Intelligence','Intelligence','Intelligence vs. cost','intelligence'],
+      ['vals-vibe-code-1.1.1','Coding score','Coding','Coding score vs. cost','coding score'],
+      ['vals-terminal-bench-4','Agentic score','Agentic','Agentic score vs. cost','agentic score'],
       ['board-aa-coding-agent','Coding score','Coding','Coding score vs. cost','coding score'],
       ['board-terminal-bench-4','Agentic score','Agentic','Agentic score vs. cost','agentic score'],
       ['board-deepswe-1-1','Agentic score','Agentic','Agentic score vs. cost','agentic score'],

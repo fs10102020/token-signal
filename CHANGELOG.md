@@ -2,6 +2,54 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-12-04 — pricing snapshot e525d84, AA Intelligence v5.0.2 default, AA Coding v2.1 and Vals.ai benchmarks
+
+- **Pricing adopted at `e525d84` (2026-12-02), 345 → 410 points (382 subscriptions, 28 metered API references; 97 model families).**
+  `74` new plan × model rows enter (including **OpenDesign Go** `11` rows,
+  China-gated **Alibaba Cloud Bailian Token Plan** `20` rows across Lite/Essential/Standard/Pro,
+  **Step Plan** `10` peak/off-peak `step-5` rows and `4` legacy `stepfun_max_old_cn` rows,
+  **Command Code GOAT** `+7`, **OpenCode Go** `+5`, **Devin** `+6`, **Google AI** `+3`,
+  **Kimi Allegretto** `+3`, and `7` metered APIs), `19` existing rows are modified,
+  and `9` rows retire (`step-5-preview` across Command Code GOAT, OpenCode Go and Step Plan,
+  plus `opencode_go::{glm-5.2, kimi-k2.7-code, longcat-2.0}`). All `410` rows
+  carry `standard` classification (`0` promotions): `devin_pro::swe-2` transitions
+  to standing unmetered (`promo_until: null`, `endsOn: null`). Ten Gemini rows
+  adopt the new `gemini` workload (**90% cache reads / 9.5% fresh input / 0.5% output**),
+  with support added in `model.js` and `i18n.js` ([`review/upstream-2026-12-04/offer-terms.md`](review/upstream-2026-12-04/offer-terms.md)).
+- **AA Intelligence Index v5.0.2 becomes the default benchmark**
+  ([ADR-0014](docs/decisions/0014-aa-v5-0-2-and-vals-ai.md), superseding v5.0.1's
+  default literal in [ADR-0013](docs/decisions/0013-default-benchmark-v5-0-1.md)).
+  Incorporating Terminal-Bench 4.1 and regraded FrontierCode-AA 2.0, v5.0.2 scores
+  `234` of `410` rows (`57.1%`) and `45` of `97` active model families (`46/82`
+  reviewed slots including retired `step-5-preview`; `165/321` default-visible rows).
+  `data/aa-catalogue.json` holds the v5.0.2 extract (`293` configurations across
+  `210` releases), `data/aa-catalogue-v5.0.1.json` archives v5.0.1 (`290` configurations),
+  and the refresh receipt sits at
+  [`review/aa-2026-12-04/README.md`](review/aa-2026-12-04/README.md)
+  ([`catalogue-adoption-5.0.2.json`](review/aa-2026-12-04/catalogue-adoption-5.0.2.json)).
+  Older AA Intelligence versions (`v5.0.1`, `v5.0`, `v4.3.2`, `v4.3`, `v4.2`, `v4.1.1`)
+  remain selectable with zero cross-version score filling.
+- **AA Coding Agent v2.1 (`aa-coding-2.1`) added as a separate scale.** Maps `22/97`
+  model families (`115/410` rows, `2026-11-21`) in `meta.codingScoresV21` while
+  preserving `aa-coding-1.5` (`19/97` families, `125/410` rows) and `aa-coding-1.4`
+  (`20/97` families, `64/410` rows).
+- **Vals.ai added as a strictly separate reviewed benchmark family**
+  (`data/vals-catalogue.json`, `scripts/catalogue-vals.py`,
+  [`review/vals-2026-12-04/README.md`](review/vals-2026-12-04/README.md)):
+  **Vals Index v2.2** (`vals-index-2.2`, `45` Vals models, `34/97` families [`31` exact, `3` alias], `194/410` rows),
+  **Vibe Code Bench v1.1.1** (`vals-vibe-code-1.1.1`, `53` Vals models, `40/97` families [`36` exact, `4` alias], `213/410` rows),
+  and **Terminal-Bench 4.0 (Vals.ai)** (`vals-terminal-bench-4`, `72` Vals models, `54/97` families [`48` exact, `6` alias], `292/410` rows),
+  with explicit `VALS_MODEL_MAP` records across all `97` models and zero cross-filling.
+- **Upstream boards, downloads, vendored records and assets:**
+  `data/board-configurations.json` regenerated (`448` configurations across `8` boards;
+  `board-aa-intelligence` upgraded to v5.0.2, `board-terminal-bench-4-aa` to
+  Terminal-Bench 4.1 (AA), `board-aa-coding-agent` to Coding v2.1);
+  `data/vendor/real-api-pricing-e525d84/` vendored; `data/downloads/` regenerated
+  (`410` points, `1,552` mappings, `448` configurations, `1,299` evidence links);
+  `data/integrity.json` updated (`10` data files); `assets/inclusionai_small.jpg` added;
+  and new benchmark/workload keys ship across all twelve locales (`713` English base keys),
+  bringing the deploy set to `67` files.
+
 ## 2026-10-28 — upstream pricing refresh and the AA Intelligence Index v5.0
 
 - **Pricing adopted at `63e8bee0` (2026-10-27), 328 → 337 points.** Fourteen new

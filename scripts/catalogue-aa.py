@@ -16,7 +16,7 @@ root=pathlib.Path(__file__).resolve().parents[1]
 url='https://artificialanalysis.ai/leaderboards/models'
 model_page_url='https://artificialanalysis.ai/models/'
 methodology_url='https://artificialanalysis.ai/methodology/intelligence-benchmarking'
-supported=('4.2','4.3','4.3.2','5.0','5.0.1')
+supported=('4.2','4.3','4.3.2','5.0','5.0.1','5.0.2')
 
 def sha256_text(text):
   return hashlib.sha256(text.encode()).hexdigest()
@@ -40,7 +40,7 @@ def methodology_version(raw):
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('html',nargs='?')
-parser.add_argument('--version',help='Reviewed AA index version: 4.2, 4.3, 4.3.2 or 5.0')
+parser.add_argument('--version',help='Reviewed AA index version: 4.2, 4.3, 4.3.2, 5.0, 5.0.1 or 5.0.2')
 parser.add_argument('--methodology',help='Saved methodology page (path or URL) used to verify the index version; defaults to the live AA methodology page')
 parser.add_argument('--out-dir',help='Isolated data directory for fixture tests; defaults to ./data')
 parser.add_argument('--receipt',help='Adoption receipt path; defaults to <out-dir>/catalogue-adoption.json')
@@ -52,7 +52,7 @@ version_arg=args.version
 data_dir=pathlib.Path(args.out_dir).resolve() if args.out_dir else root/'data'
 html_arg=args.html
 if not version_arg:
-  raise ValueError('Pass --version after review (4.2, 4.3, 4.3.2, 5.0 or 5.0.1); the AA methodology page must confirm it')
+  raise ValueError('Pass --version after review (4.2, 4.3, 4.3.2, 5.0, 5.0.1 or 5.0.2); the AA methodology page must confirm it')
 want=version_arg
 if want not in supported:
   raise ValueError(f'Unsupported AA index version v{want}; review catalogue mappings before updating')
@@ -163,11 +163,12 @@ def resolve_model_page(match):
     hit=resolve({**match,'slug':canonical},found,family_index)
   return hit
 result={'source':url,'retrievedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'htmlSha256':sha256_text(raw),'version':want,'models':sorted(records.values(),key=lambda x:x['name'])}
-if want in ('4.3.2','5.0','5.0.1'):
+if want in ('4.3.2','5.0','5.0.1','5.0.2'):
   result['methodology']=methodology_url
   result['methodologyVersion']=method_version
   result['methodologySha256']=sha256_text(methodology_raw)
   result['note']=('AA labels the leaderboard v4.3 while its current methodology identifies the v4.3.2 revision.' if want=='4.3.2'
+    else 'AA labels the leaderboard v5.0.2 from the 2026-12 index revision. Model records carry release.slug plus an effort suffix, so configuration keys are synthesized as <family>--<suffix>; the embedded payload lists a subset of AA\'s models, scored and unscored.' if want=='5.0.2'
     else 'AA labels the leaderboard v5.0.1 from the 2026-11 index revision. Model records now carry release.slug plus an effort suffix instead of a per-configuration slug, so configuration keys are synthesized as <family>--<suffix>; the embedded payload lists a subset of AA\'s models, scored and unscored.' if want=='5.0.1'
     else 'AA labels the leaderboard v5.0 from the 2026-10-27 index revision; the embedded payload lists a subset of AA\'s models, scored and unscored.')
 if methodology_override:result['methodologyOverride']=methodology_override
@@ -188,7 +189,7 @@ print(len(records),'catalogued variants v'+want)
 # Refresh only previously reviewed mappings by exact AA slug. Never fuzzy-match a new release.
 meta_path=data_dir/'meta.json'
 meta=json.loads(meta_path.read_text())
-target_key={'4.3.2':'modelScoresV432','4.3':'modelScoresV43','4.2':'modelScores','5.0':'modelScoresV5','5.0.1':'modelScoresV501'}[want]
+target_key={'4.3.2':'modelScoresV432','4.3':'modelScoresV43','4.2':'modelScores','5.0':'modelScoresV5','5.0.1':'modelScoresV501','5.0.2':'modelScoresV502'}[want]
 target=meta.get(target_key,{})
 if want=='4.3.2' and not target:
   target={key:{**match,'version':'4.3.2'} for key,match in meta.get('modelScoresV43',{}).items()}
@@ -199,10 +200,11 @@ if want=='5.0':
   seeded={key:{**match,'version':'5.0'} for key,match in meta.get('modelScoresV432',{}).items()}
   seeded.update(target)
   target=seeded
-# v5.0.1 is a patch revision of the same evaluation set, so it seeds from the
-# reviewed v5.0 slots and no other map: a v5.0 gap stays a gap.
-if want=='5.0.1':
-  seeded={key:{**match,'version':'5.0.1'} for key,match in meta.get('modelScoresV5',{}).items()}
+# v5.0.1 and v5.0.2 are patch revisions of the same evaluation set, so each
+# seeds from the immediately preceding v5.x map: a gap stays a gap.
+if want in ('5.0.1','5.0.2'):
+  prev_key='modelScoresV5' if want=='5.0.1' else 'modelScoresV501'
+  seeded={key:{**match,'version':want} for key,match in meta.get(prev_key,{}).items()}
   seeded.update(target)
   target=seeded
 refreshed=0;unmatched=[];changes=[]
@@ -214,7 +216,7 @@ for model,match in target.items():
     resolved_from='model page'
   # A v5 score is the only admissible value: an unscored upstream row must not
   # borrow the v4.x number, so the lookup fails instead of refreshing.
-  if fresh is not None and (want not in ('5.0','5.0.1') or fresh['score'] is not None):
+  if fresh is not None and (want not in ('5.0','5.0.1','5.0.2') or fresh['score'] is not None):
     # The public payload now uses /img/logos paths; the static site only serves bundled assets.
     archived=meta.get('modelScoresV43',{}).get(model,{})
     candidates=[match.get('logo'),archived.get('logo'),meta.get('companies',{}).get(fresh['company'],{}).get('logo')]
@@ -224,6 +226,14 @@ for model,match in target.items():
     # recorded as `resolvedSlug`, which is how a rename (step-5 -> step-5-preview)
     # stays visible without churning every slot on every refresh.
     merged={**match,**{key:value for key,value in fresh.items() if key!='slug'},'resolvedSlug':fresh['slug'],'resolvedVia':resolved_from,'logo':logo,'checkedAt':result['retrievedAt'][:10],'sourceCommit':meta.get('commit')}
+    if match.get('match')=='unmatched' and fresh.get('score') is not None:
+      v432_prev=meta.get('modelScoresV432',{}).get(model)
+      if v432_prev and v432_prev.get('match')!='unmatched':
+        merged['match']=v432_prev['match']
+        merged['note']=v432_prev.get('note','')
+      else:
+        merged['match']='variant'
+        merged['note']=''
     changed={field:[match.get(field),merged.get(field)] for field in ('name','score','rawScore','resolvedSlug') if match.get(field)!=merged.get(field)}
     if changed:changes.append({'model':model,**changed})
     # Re-stamp provenance at refresh time: these values were just re-verified
@@ -233,7 +243,7 @@ for model,match in target.items():
     refreshed+=1
   else:
     unmatched.append(model)
-    if want in ('5.0','5.0.1'):
+    if want in ('5.0','5.0.1','5.0.2'):
       # Keep the reviewed slot (slug, note, source) but record the gap instead
       # of a score: missing stays missing across index versions.
       target[model]={**match,'score':None,'rawScore':None,'version':want,'match':'unmatched',
@@ -251,6 +261,10 @@ elif want=='5.0.1':
   meta['aaVersionV501']='5.0.1';meta['aaDateV501']=result['retrievedAt'][:10];meta['aaCatalogueV501Count']=len(records)
   meta['aaV501Unmatched']=sorted(unmatched)
   meta.setdefault('benchmarks',{})['aa-intelligence-5.0.1']={'label':'AA Intelligence v5.0.1','short':'v5.0.1','version':'5.0.1','date':meta['aaDateV501'],'count':len(records),'kind':'intelligence','methodology':methodology_url}
+elif want=='5.0.2':
+  meta['aaVersionV502']='5.0.2';meta['aaDateV502']=result['retrievedAt'][:10];meta['aaCatalogueV502Count']=len(records)
+  meta['aaV502Unmatched']=sorted(unmatched)
+  meta.setdefault('benchmarks',{})['aa-intelligence-5.0.2']={'label':'AA Intelligence v5.0.2','short':'v5.0.2','version':'5.0.2','date':meta['aaDateV502'],'count':len(records),'kind':'intelligence','methodology':methodology_url}
 elif want=='4.3':
   meta['aaVersionV43']='4.3';meta['aaDateV43']=result['retrievedAt'][:10];meta['aaCatalogueV43Count']=len(records)
   meta.setdefault('benchmarks',{})['aa-intelligence-4.3']={'label':'AA Intelligence v4.3','short':'v4.3','version':'4.3','date':meta['aaDateV43'],'count':len(records),'kind':'intelligence'}

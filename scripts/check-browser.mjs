@@ -49,22 +49,22 @@ const initialRequests=[];
 p.on('request',r=>initialRequests.push(r.url()));
 await p.goto(base,{timeout:SLOW});await p.waitForSelector('.bar-row',{timeout:SLOW});await p.waitForTimeout(400);
 // Catalogue downloads are deferred: the first view must not fetch them.
-assert.equal(initialRequests.some(url=>/aa-catalogue/.test(url)),false,JSON.stringify(initialRequests.filter(u=>/aa-catalogue/.test(u))));
+assert.equal(initialRequests.some(url=>/(aa-catalogue|vals-catalogue)/.test(url)),false,JSON.stringify(initialRequests.filter(u=>/(aa-catalogue|vals-catalogue)/.test(u))));
 assert.ok(initialRequests.some(url=>/data\/points\.json/.test(url))&&initialRequests.some(url=>/data\/meta\.json/.test(url)),'initial data is fetched');
 ok('Initial load defers benchmark catalogue downloads');
 assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('.bar-row').count(),5);
-assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-5.0.1');
-assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v5.0.1, five allowance entries, device theme');
+assert.equal(await p.locator('#benchmark').inputValue(),'aa-intelligence-5.0.2');
+assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');ok('Initial v5.0.2, five allowance entries, device theme');
 assert.equal((await p.locator('#stats .stat').nth(1).textContent()).includes('$0.00000'),false,'unmetered offer is shown as lowest finite token cost');
-assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered/);
+assert.doesNotMatch(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/Unmetered|≈\$0/);
 await p.locator('#search').fill('SWE-2');
-// SWE-2 is free on Devin Pro for good (Cognition, 2026-11-12), but the payload still
-// frames it as a promotion ending 2026-10-31, so it stays retired from current offers
-// until upstream republishes it without that framing. The unmetered invariant itself
-// is unit-tested in tests/model.test.mjs against the raw promotion row.
-assert.match(await p.locator('#page-label').textContent(),/0 matching options/);
+// SWE-2 is a standing unmetered offer on Devin Pro (promo_until: null), so it stays
+// active as ≈$0 at the bottom of the finite ranking without a dated promo expiry note.
+assert.match(await p.locator('#page-label').textContent(),/1–1 of 1 option/);
+assert.match(await p.locator('#ranking-body tr').first().locator('.effective-money').textContent(),/≈\$0/);
+assert.equal(await p.locator('#ranking-body .promo-note').count(),0);
 await p.locator('#search').fill('');
-ok('A promoted-in-payload row stays retired instead of lingering as a $0 row');
+ok('Standing unmetered offer displays as ≈$0 without displacing lowest finite cost');
 // Model names keep the original value-grade colors; the effective cost stays plain text.
 {
   const row=p.locator('#ranking-body tr').first();
@@ -229,12 +229,13 @@ await p.locator('#bars-more').click();assert.equal(await p.locator('.bar-row').c
 await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),10);
 await p.locator('#bars-collapse').click();assert.equal(await p.locator('.bar-row').count(),5);assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-more');
 while(await p.locator('#bars-more').isVisible())await p.locator('#bars-more').click();
-// The only unmetered row (SWE-2) is retired, so every option draws a finite bar and
-// the note must not claim an omission.
-const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);assert.equal(await p.locator('.bar-row').count(),total);
-assert.doesNotMatch(await p.locator('#bar-note').textContent(),/Unmetered promotions omitted/);
+// SWE-2 is a standing unmetered offer on the default view, so one unmetered row is omitted
+// from the finite allowance bar chart and the note reports that omission.
+const total=Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]);const finiteTotal=total-1;
+assert.equal(await p.locator('.bar-row').count(),finiteTotal);
+assert.match(await p.locator('#bar-note').textContent(),/unmetered offers omitted/i);
 assert.equal(await p.evaluate(()=>document.activeElement.id),'bars-less');
-await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(total/5)*5-5);
+await p.locator('#bars-less').click();assert.equal(await p.locator('.bar-row').count(),Math.ceil(finiteTotal/5)*5-5);
 await p.locator('[data-bars=allowance]').click();assert.equal(await p.locator('.bar-row').count(),5);ok('Five-step expansion to total, fewer, collapse, focus and metric reset');
 // The header chips are gone: the same filter sets now live in the Views dialog
 // as built-in views, so every one of these paths is driven from there.
@@ -560,9 +561,9 @@ for(const width of [390,768,1024,1440]){
   await p.setViewportSize({width,height:900});await p.waitForTimeout(150);
   await p.locator('[data-open-data]').click();await p.locator('#modal [data-dialog-section="coverage"]').scrollIntoViewIfNeeded();
   const links=p.locator('#modal [data-dialog-section="coverage"] a[download]');
-  // Five catalogue extracts (v5.0.1, v5.0, v4.3.2, v4.3, v4.2) plus the mapping CSV.
-  assert.equal(await links.count(),6,'coverage downloads missing at '+width+'px');
-  for(let i=0;i<5;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
+  // Seven catalogue extracts (AA v5.0.2, v5.0.1, v5.0, v4.3.2, v4.3, v4.2, Vals.ai) plus the mapping CSV.
+  assert.equal(await links.count(),8,'coverage downloads missing at '+width+'px');
+  for(let i=0;i<7;i++)assert.ok(await links.nth(i).isVisible(),`coverage download ${i} hidden at ${width}px`);
   await p.keyboard.press('Escape');await p.locator('#modal').waitFor({state:'hidden'});
 }
 ok('Catalogue and mapping downloads reachable from Score coverage at 390–1440px');

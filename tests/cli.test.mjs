@@ -86,11 +86,25 @@ test('filters (company, provider, model, fee band) match the same filtered selec
   assert.deepEqual(band2.rows.map(r => r.id), expected.map(p => p.id));
 });
 
-test('--as-of drives offer expiry: the unmetered promo disappears after 2026-10-31', () => {
-  const active = jsonOut(run(['price', '--format', 'json', '--as-of', '2026-10-31'])).rows;
-  assert.ok(active.some(r => r.id === 'devin_pro::swe-2' && r.unmetered === true));
-  const expired = jsonOut(run(['price', '--format', 'json', '--as-of', '2026-11-01'])).rows;
-  assert.ok(!expired.some(r => r.id === 'devin_pro::swe-2'));
+test('--as-of keeps standing unmetered SWE-2 active and expires dated promos', () => {
+  const standing = jsonOut(run(['price', '--format', 'json', '--as-of', '2026-12-02'])).rows;
+  assert.ok(standing.some(r => r.id === 'devin_pro::swe-2' && r.unmetered === true && r.allowancePeriod === 'unmetered'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-cli-promo-'));
+  try {
+    const pts = JSON.parse(fs.readFileSync(path.join(root, 'data', 'points.json'), 'utf8'));
+    const mt = JSON.parse(fs.readFileSync(path.join(root, 'data', 'meta.json'), 'utf8'));
+    const swe = pts.points.find(p => p.id === 'devin_pro::swe-2');
+    swe.promo_until = '2026-10-31';
+    mt.offerTerms['devin_pro::swe-2'] = { ...mt.offerTerms['devin_pro::swe-2'], classification: 'promotion', endsOn: '2026-10-31' };
+    fs.writeFileSync(path.join(tmp, 'points.json'), JSON.stringify(pts));
+    fs.writeFileSync(path.join(tmp, 'meta.json'), JSON.stringify(mt));
+    const active = jsonOut(run(['price', '--data', tmp, '--format', 'json', '--as-of', '2026-10-31'])).rows;
+    assert.ok(active.some(r => r.id === 'devin_pro::swe-2' && r.unmetered === true && r.allowancePeriod === 'unmetered promotion'));
+    const expired = jsonOut(run(['price', '--data', tmp, '--format', 'json', '--as-of', '2026-11-01'])).rows;
+    assert.ok(!expired.some(r => r.id === 'devin_pro::swe-2'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('allowance ranks subscriptions with a finite allowance, largest usable tokens first', () => {
@@ -102,7 +116,7 @@ test('allowance ranks subscriptions with a finite allowance, largest usable toke
   assert.deepEqual(out.rows.map(r => r.id), expected.slice(0, 10).map(p => p.id));
   const tokensOut = out.rows.map(r => r.usableTokens);
   for (let i = 1; i < tokensOut.length; i++) assert.ok(tokensOut[i] <= tokensOut[i - 1], 'allowance must not increase');
-  assert.ok(out.rows.every(r => r.allowancePeriod !== 'unmetered promotion'));
+  assert.ok(out.rows.every(r => r.allowancePeriod !== 'unmetered' && r.allowancePeriod !== 'unmetered promotion'));
 });
 
 test('query supports --sort, --frontier, --scored and appends metered APIs with --api', () => {
@@ -143,7 +157,7 @@ test('show prints one point with model.js conditions; unknown ids exit 1', () =>
   assert.equal(out.point.effectivePerMillionUsd, null);
   assert.equal(out.point.usableTokens, null);
   assert.equal(out.point.allowanceTokens, null);
-  assert.equal(out.point.allowancePeriod, 'unmetered promotion');
+  assert.equal(out.point.allowancePeriod, 'unmetered');
   assert.deepEqual(out.point.conditions, conditionsFor(p, asOf()).map(c => c.label));
   assert.equal(out.dataset.commit, meta.commit);
   const table = run(['show', 'devin_pro::swe-2', '--as-of', ASOF]);

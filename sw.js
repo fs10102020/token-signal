@@ -31,7 +31,7 @@ const LOCALE_CHUNK = /^\/i18n\/[^/]+\.js$/;
 // five of them cost 977 kB of every install for a dialog most visitors never
 // open, so the current version stays in the precache and the archives follow the
 // locale-chunk policy: network first, cached on first use, cached copy offline.
-const CATALOGUE_ARCHIVE = /^\/data\/aa-catalogue-v\d[\d.]*\.json$/;
+const CATALOGUE_ARCHIVE = /^\/data\/(?:aa-catalogue-v\d[\d.]*|vals-catalogue)\.json$/;
 // Data files only change alongside the hash-derived cache name; the rest of the
 // release can change with identical data, so those are revalidated on load.
 const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/') || path === EVIDENCE_BUNDLE));

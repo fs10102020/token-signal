@@ -42,7 +42,7 @@ try{
   for(const logo of new Set(all.map(p=>p.logo).filter(Boolean))){
     assert.equal((await context.request.get(base+'/assets/'+logo)).status(),200,logo);
   }
-  for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v4.3.2.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
+  for(const path of ['app.js','model.js','chart.js','styles.css','favicon.svg','data/aa-catalogue.json','data/aa-catalogue-v5.0.1.json','data/aa-catalogue-v5.0.json','data/aa-catalogue-v4.3.2.json','data/aa-catalogue-v4.3.json','data/aa-catalogue-v4.2.json','data/vals-catalogue.json'])assert.equal((await context.request.get(base+'/'+path)).status(),200,path);
   ok('Every referenced logo, runtime module and catalogue is reachable');
   await pickProvider('OpenAI');await p.locator('#search').fill('astra');
   await p.locator('#benchmark').selectOption('aa-coding-1.5');
@@ -66,15 +66,21 @@ try{
   await p.locator('#share').click();await expect(p.locator('#share-url')).toHaveValue(p.url());await p.keyboard.press('Escape');
   ok('Share copies the active view and offers a usable fallback when clipboard access fails');
   await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();
+  const v502Event=p.waitForEvent('download');await p.getByRole('link',{name:'Download v5.0.2 catalogue'}).click();
+  const v502=JSON.parse(await fs.readFile(await (await v502Event).path(),'utf8'));
+  assert.equal(v502.version,'5.0.2');assert.equal(v502.models.length,meta.aaCatalogueV502Count);
   const catalogueEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download v4.3.2 catalogue'}).click();
   const catalogue=JSON.parse(await fs.readFile(await (await catalogueEvent).path(),'utf8'));
   assert.equal(catalogue.version,'4.3.2');assert.equal(catalogue.models.length,meta.aaCatalogueV432Count);
   const archiveEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download v4.3 catalogue',exact:true}).click();
   const archive=JSON.parse(await fs.readFile(await (await archiveEvent).path(),'utf8'));
-  assert.equal(archive.version,'4.3');assert.equal(archive.models.length,meta.aaCatalogueV43Count);await p.keyboard.press('Escape');
+  assert.equal(archive.version,'4.3');assert.equal(archive.models.length,meta.aaCatalogueV43Count);
+  const valsEvent=p.waitForEvent('download');await p.getByRole('link',{name:'Download Vals.ai catalogue'}).click();
+  const valsCat=JSON.parse(await fs.readFile(await (await valsEvent).path(),'utf8'));
+  assert.equal(valsCat.benchmarks['vals-index-2.2'].models.length,meta.valsCatalogueCounts.valsIndexV22);await p.keyboard.press('Escape');
   ok('Catalogue download contains the selected published snapshot');
-  await p.goto(base+'?provider=StepFun&q=step%205');await slowExpect(p.locator('.bar-row')).toHaveCount(4);
-  await p.locator('.model-link[data-detail="stepfun_plus_cn::step-5-preview"]').click();
+  await p.goto(base+'?provider=StepFun&q=step%203.7');await slowExpect(p.locator('.bar-row')).toHaveCount(3);
+  await p.locator('.model-link[data-detail="stepfun_plus_cn::step-3.7-flash"]').click();
   await expect(p.locator('#modal-content')).toContainText('85% cached input');
   await expect(p.locator('#modal-content')).toContainText('monthly pool');await p.keyboard.press('Escape');
   ok('Step Plan displays the updated workload and monthly allowance period');

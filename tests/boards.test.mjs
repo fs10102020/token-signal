@@ -17,7 +17,7 @@ test('board scores normalize from <board>__score columns', () => {
   const claude = all.find(p => p.model === 'claude-opus-5.5');
   assert.ok(claude, 'claude-opus-5.5 must exist');
   const s = scoreOf(claude, { benchmark: 'board-aa-intelligence' });
-  assert.equal(s, 57.6224);
+  assert.equal(s, 59.125);
 });
 
 test('self-reported flag is exposed', () => {

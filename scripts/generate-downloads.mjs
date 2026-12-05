@@ -22,7 +22,7 @@ export const DOWNLOAD_FILES = [
   'data/downloads/adopted.json',
 ];
 
-const VENDOR_DIR = 'data/vendor/real-api-pricing-3d1be6c';
+const VENDOR_DIR = 'data/vendor/real-api-pricing-e525d84';
 const VENDOR_RECORD = `${VENDOR_DIR}/research-files.json`;
 
 // The upstream repo and revision the vendored records were copied from. Both

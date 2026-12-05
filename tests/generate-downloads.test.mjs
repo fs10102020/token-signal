@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { evidenceFor, evidenceForRow, upstreamFrom, UPSTREAM, UPSTREAM_ADOPTED_CSV } from '../scripts/generate-downloads.mjs';
 
 const urls = links => links.map(link => link.url);
-const VENDOR_RECORD = new URL('../data/vendor/real-api-pricing-3d1be6c/research-files.json', import.meta.url);
+const VENDOR_RECORD = new URL('../data/vendor/real-api-pricing-e525d84/research-files.json', import.meta.url);
 const upstream = upstreamFrom(JSON.parse(fs.readFileSync(VENDOR_RECORD, 'utf8')));
 const read = relative => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 
@@ -79,7 +79,7 @@ test('the upstream record is not duplicated when the row already cites one', () 
 test('every adopted entry carries an absolute https evidence link', () => {
   const adopted = read('../data/downloads/adopted.json');
   const entries = Object.entries(adopted.entries);
-  assert.equal(entries.length, 345);
+  assert.equal(entries.length, 410);
   for (const [id, entry] of entries) {
     assert.ok(Array.isArray(entry.evidence) && entry.evidence.length >= 1, `${id} has no evidence link`);
     for (const link of entry.evidence) {
@@ -90,7 +90,7 @@ test('every adopted entry carries an absolute https evidence link', () => {
 
 test('every link in the bundle is the row\'s own source or the pinned upstream record', () => {
   const adopted = read('../data/downloads/adopted.json');
-  const research = read('../data/vendor/real-api-pricing-3d1be6c/research-files.json');
+  const research = read('../data/vendor/real-api-pricing-e525d84/research-files.json');
   for (const [id, entry] of Object.entries(adopted.entries)) {
     const own = evidenceForRow(`${entry.source} ${entry.decision_note}`, research.files);
     assert.deepEqual(entry.evidence, own, `${id} carries a link its own record does not support`);

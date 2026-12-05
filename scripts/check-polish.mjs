@@ -225,7 +225,7 @@ try{
     await expect(p.locator('#page-label')).toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
     // MiMo V2.6 is scored on both reviewed intelligence versions (v4.3.2 and
-    // the v5.0.1 default); Composer remains a real unscored result.
+    // the v5.0.2 default); Composer remains a real unscored result.
     await p.locator('#search').fill('Composer 2.5');
     await expect(p.locator('#page-label')).not.toContainText('0 matching options');
     await expect(p.locator('#stats .stat').nth(2).locator('strong')).toHaveText('—');
@@ -239,13 +239,12 @@ try{
     await p.keyboard.press('Escape');
     await expect(p.locator('.compare-checkbox').nth(3)).not.toBeChecked();
   });
-  await check('A retired promotion no longer resolves in the allowance panel',async p=>{
-    // SWE-2 is free permanently since 2026-11-12, but the pinned payload still frames
-    // it as a promotion ending 2026-10-31, so the row is retired and the panel says so
-    // rather than rendering a stale bar.
+  await check('Standing unmetered offer stays excluded from the finite allowance chart',async p=>{
+    // SWE-2 is a standing unmetered inclusion on Devin Pro (promo_until: null):
+    // it appears in matching options at ≈$0, while the finite allowance chart omits it.
     await p.locator('#search').fill('SWE-2');
-    await expect(p.locator('#page-label')).toContainText('0 matching options');
-    await expect(p.locator('#bars')).toContainText('No matching subscriptions');
+    await expect(p.locator('#page-label')).toContainText('1–1 of 1 option');
+    await expect(p.locator('#bars')).toContainText('Unmetered offers have no finite token allowance.');
   });
   await check('Pressed state is exposed for allowance modes and quick-view presets',async p=>{
     await expect(p.locator('[data-bars="efficiency"]')).toHaveAttribute('aria-pressed','true');

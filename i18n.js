@@ -195,7 +195,7 @@ export function tokensFor(n, locale = lang) {
 // ---- DOM application: data-i18n*(key) attributes on the static shell ----
 // Display-time map for the stored allowance-period values (the stored strings
 // stay canonical for CSV/CLI; only the UI reads through this).
-export const periodLabel = period => ({'four weeks':t('period.fourWeeks'),'monthly pool':t('period.monthlyPool'),'unmetered promotion':t('period.unmetered')})[period]||period;
+export const periodLabel = period => ({'four weeks':t('period.fourWeeks'),'monthly pool':t('period.monthlyPool'),'unmetered promotion':t('period.unmetered'),'unmetered':t('period.unmetered')})[period]||period;
 
 export function applyTranslations(root) {
   if (!root?.querySelectorAll) return;
@@ -310,23 +310,29 @@ export const messages = {
     'benchmark.hintSuffix': '* AA estimate, ≈ inferred alias, † vendor self-report. Tap a model for tested effort and source.',
     'benchmark.higher': 'Higher is better.',
     'benchmark.aaGroup': 'AA reviewed versions',
+    'benchmark.valsGroup': 'Vals.ai benchmarks',
     'benchmark.upstreamGroup': 'Upstream leaderboards',
 
     // Benchmark option labels (kept short: check-polish measures them with canvas metrics)
+    'bench.aa502': 'AA Intelligence v5.0.2',
     'bench.aa501': 'AA Intelligence v5.0.1',
     'bench.aa5': 'AA Intelligence v5.0',
     'bench.aa432': 'AA Intelligence v4.3.2',
     'bench.aa43': 'AA Intelligence v4.3',
     'bench.aa42': 'AA Intelligence v4.2',
     'bench.aa411': 'AA Intelligence v4.1.1',
+    'bench.coding21': 'AA Coding Agent v2.1',
     'bench.coding15': 'AA Coding Agent v1.5',
     'bench.coding14': 'AA Coding Agent v1.4',
-    'bench.boardAA': 'AA Intel Index v4.3',
+    'bench.valsIndex': 'Vals Index v2.2',
+    'bench.valsVibeCode': 'Vibe Code Bench v1.1.1',
+    'bench.valsTb4': 'Terminal-Bench 4.0 (Vals.ai)',
+    'bench.boardAA': 'AA Intel Index v5.0.2',
     'bench.tb4': 'Terminal-Bench 4.0',
-    'bench.tb4aa': 'Terminal-Bench 4.0 (AA)',
+    'bench.tb4aa': 'Terminal-Bench 4.1 (AA)',
     'bench.codeArena': 'Code Arena, WebDev',
     'bench.agentArena': 'Agent Arena, Overall',
-    'bench.boardCoding': 'AA Coding Index v1.5',
+    'bench.boardCoding': 'AA Coding Index v2.1',
     'bench.openDesign': 'OpenDesign Arena',
     'bench.deepswe': 'DeepSWE v1.1',
 
@@ -408,7 +414,7 @@ export const messages = {
     'bars.noteEfficiency': 'All token types per $1 at {usage}% usage',
     'bars.noteAllowance': 'Monthly tokens from source-defined pools at {usage}% usage',
     'bars.noteBand': '; monthly fee {band} only; fees above $300 belong to no band',
-    'bars.noteUnmetered': '; unmetered promotions omitted',
+    'bars.noteUnmetered': '; unmetered offers omitted',
     'bars.noteInitial': 'All token types at selected usage',
     'bars.more': 'Show 5 more ({shown}/{total})',
     'bars.moreRemaining': 'Show remaining {remaining} ({shown}/{total})',
@@ -544,6 +550,7 @@ export const messages = {
     'footer.sources': 'Sources',
     'footer.openData': 'Open data',
     'footer.aa': 'Artificial Analysis',
+    'footer.vals': 'Vals.ai',
     'footer.coverage': 'Score coverage',
     'footer.glossary': 'Glossary',
     'footer.offline': 'Offline data',
@@ -733,7 +740,7 @@ export const messages = {
     'method.offerTitle': 'Offer terms',
     'method.offerBody': 'Confidence and restrictions come from the pricing source. GLM prices at its midpoint scenario.',
     'method.provenanceTitle': 'Data provenance',
-    'method.provenance': 'Pricing {date}: {subs} subscription combinations, {apis} API references, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, retrieved {retrieved}. Integrity: {integrity}. Previous revision: {previous}.<br>AA Intelligence: v5.0.1 {v501date} ({v501count} variants); v5.0 {v50date} ({v50count}); v4.3.2 {v432date} ({v432count} variants); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Older Intelligence and Coding snapshots remain selectable.',
+    'method.provenance': 'Pricing {date}: {subs} subscription combinations, {apis} API references, <a href="{commitUrl}" target="_blank" rel="noopener noreferrer">commit {commit}</a>, retrieved {retrieved}. Integrity: {integrity}. Previous revision: {previous}.<br>AA Intelligence: v5.0.2 {v502date} ({v502count} variants); v5.0.1 {v501date} ({v501count}); v5.0 {v50date} ({v50count}); v4.3.2 {v432date} ({v432count}); v4.3 {v43date} ({v43count}); v4.2 {v42date} ({v42count}). Vals.ai: {valsDate}. Older Intelligence and Coding snapshots remain selectable.',
     'method.integrityVerified': 'SHA-256 verified at load ({hash}…)',
     'method.integrityNone': 'not verified in this edition',
     'method.previousNone': 'none recorded',
@@ -749,7 +756,7 @@ export const messages = {
     'term.score.title': 'Intelligence or coding score',
     'term.score.body': 'The reviewed Artificial Analysis score for the tested model variant and benchmark version. * marks an AA estimate; ≈ marks an inferred alias. Compare scores only within one benchmark version.',
     'term.allowance.title': 'Monthly allowance',
-    'term.allowance.body': 'The source-defined token pool for a plan, scaled by the usage slider. Models on one plan share one pool, so their allowances cannot be added. Unmetered promotions have no finite token rate.',
+    'term.allowance.body': 'The source-defined token pool for a plan, scaled by the usage slider. Models on one plan share one pool, so their allowances cannot be added. Unmetered offers have no finite token rate.',
     'term.frontier.title': 'Frontier option',
     'term.frontier.body': 'An option with no rival that has both a higher or equal score and a lower or equal token cost, with at least one strict improvement. The frontier line on the chart connects them.',
     'term.confidence.title': 'Allowance confidence',
@@ -761,11 +768,13 @@ export const messages = {
     'coverage.heading': '{matched} / {total} model families matched',
     'coverage.blurb': '{label}{datePart}. ≈ = inferred alias; * = AA estimate.',
     'coverage.datePart': ', {date}',
+    'coverage.catalogue502': 'Download v5.0.2 catalogue',
     'coverage.catalogue501': 'Download v5.0.1 catalogue',
     'coverage.catalogue5': 'Download v5.0 catalogue',
     'coverage.catalogue432': 'Download v4.3.2 catalogue',
     'coverage.catalogue43': 'Download v4.3 catalogue',
     'coverage.catalogue42': 'Download v4.2 catalogue',
+    'coverage.vals': 'Download Vals.ai catalogue',
     'coverage.mappingHosted': 'Mapping references ({count} rows) ship with the hosted edition.',
     'coverage.mapping': 'Download mapping references ({count} rows)',
 
@@ -977,9 +986,10 @@ export const messages = {
     'basis.standard': 'Standard workload: 97% cached input, 2.5% fresh input, 0.5% output.',
     'basis.anthropic': 'Anthropic workload: 97% cache reads, 2.5% cache writes at the 5-minute rate, 0.5% output.',
     'basis.lowCache': 'Low-cache workload: 85% cached input, 14.5% fresh input, 0.5% output.',
+    'basis.gemini': 'Gemini workload: 90% cache reads, 9.5% fresh input, 0.5% output.',
     'basis.measured': 'Raw token total; not workload-normalized. May be measured, an official token table, or derived from another raw allowance.',
     'basis.none': 'Source workload not specified.',
-    'basis.unmetered': 'Unmetered promotion; no finite allowance measured.',
+    'basis.unmetered': 'Unmetered access; no finite allowance measured.',
     'period.fourWeeks': 'four weeks',
     'period.monthlyPool': 'monthly pool',
     'period.unmetered': 'unmetered',

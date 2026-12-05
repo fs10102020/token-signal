@@ -26,9 +26,9 @@ const oldRaw=await fs.readFile(new URL('data/points.json',root),'utf8');
 const oldMetaRaw=await fs.readFile(new URL('data/meta.json',root),'utf8');
 const old=JSON.parse(oldRaw),meta=JSON.parse(oldMetaRaw),originMeta=JSON.parse(oldMetaRaw);
 if(next.generatedAt<old.generatedAt)throw new Error('Refusing to replace a newer snapshot with an older one');
-const codingVersion=next.boards.aa_coding_agent_index.name.match(/\bv(1\.[45])\b/)?.[1];
+const codingVersion=next.boards.aa_coding_agent_index.name.match(/\bv(1\.[45]|2\.1)\b/)?.[1];
 if(!codingVersion)throw new Error('Coding index changed; review its version before adoption');
-const codingKey=codingVersion==='1.5'?'codingScoresV15':'codingScores';
+const codingKey=codingVersion==='2.1'?'codingScoresV21':codingVersion==='1.5'?'codingScoresV15':'codingScores';
 const before=new Map(old.points.map(p=>[p.id,p]));
 const fields=['price_usd','monthly_yi','real_usd_per_mtok','confidence','vendor','plan','unmetered','promo_until'];
 const removed=old.points.filter(p=>!next.points.some(q=>q.id===p.id)).map(p=>p.id);
@@ -62,7 +62,7 @@ meta.categoricalPaletteAudit={...meta.categoricalPaletteAudit,count:Object.keys(
 const unreviewed=rows.filter(p=>p.offer.classification==='unreviewed').map(p=>p.id);
 const added=next.points.filter(p=>!before.has(p.id)).map(p=>p.id);
 // Benchmark transitions across every preserved mapping family.
-const transitionKeys=['modelScoresV432','modelScoresV43','modelScores','codingScores','codingScoresV15'];
+const transitionKeys=['modelScoresV502','modelScoresV501','modelScoresV5','modelScoresV432','modelScoresV43','modelScores','codingScores','codingScoresV15','codingScoresV21'];
 const transitions={changed:[],added:[],removed:[]};
 for(const key of transitionKeys){
   const oldMap=originMeta[key]||{},newMap=meta[key]||{};

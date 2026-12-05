@@ -1,14 +1,16 @@
 {
-  "generatedAt": "2026-11-16T04:29:49.083Z",
+  "generatedAt": "2026-12-05T06:51:17.595Z",
   "algorithm": "sha256",
   "files": {
     "data/aa-catalogue-v4.2.json": "a650f8f01f86e9b3ac7f9a6cae37af0c8816b7a539701a1cae53822081f32999",
     "data/aa-catalogue-v4.3.2.json": "7a95c346033825e37b1ab0edc8a9dd30caa4c4f5f866775c831777e8b12cac04",
     "data/aa-catalogue-v4.3.json": "84f7252327fcfd51770df9228fb45c940fe8de9bc1807386b8be503a6f9217ea",
+    "data/aa-catalogue-v5.0.1.json": "8cfacf37df0a038412adcd3c73faa505bc47ea00d46d0c3b9c181eb0c7416319",
     "data/aa-catalogue-v5.0.json": "e7596f21d7e97a061f03237820d37fd30bc88a991c0415d7c3638307a14185a4",
-    "data/aa-catalogue.json": "8cfacf37df0a038412adcd3c73faa505bc47ea00d46d0c3b9c181eb0c7416319",
-    "data/board-configurations.json": "d4baa2e690785af382469ff5ce15842e9e11778c0fbfff3d58c0b3b15bbe0ca5",
-    "data/meta.json": "78dc1760a20634b5ec8045f171b1cf2fb8425b5274751ef89bc1c5731af406dd",
-    "data/points.json": "afb685735d77e9232351685ad5f16361a7b6a142fce8efb67a6406e24a925160"
+    "data/aa-catalogue.json": "839c4a0cb619e91643795134e6402b2d0625180c7f0153974b64fc4b4ac57a45",
+    "data/board-configurations.json": "45ce7fc9269f8a8a5f63cdb42350f7b36a25289c65d2e27f801bab198f22951c",
+    "data/meta.json": "9413be5c3b62e3b3578a291b6ba0376da70181f376edde1bc0cf144ca889ab24",
+    "data/points.json": "7a03b33969b97b78d57aa3d027f0c273143ac7d5b6e2b7b86a90683590d4ef6d",
+    "data/vals-catalogue.json": "10d148d5d7e1a5967661542e2ec54a50024b11c110aa423ec62f5248baefb47d"
   }
 }

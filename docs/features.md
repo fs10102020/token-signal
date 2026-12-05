@@ -20,7 +20,7 @@ the distinct token costs in the current results) as colour plus font weight —
 600, 540 and 480 — so the grade still reads in greyscale and for colour-blind
 readers, and each row restates it as screen-reader text. The legend beside the
 heading is three coloured words and no marks, and no status dot appears
-anywhere in the ranking. Unmetered promotions stay neutral. The effective-cost
+anywhere in the ranking. Unmetered offers stay neutral. The effective-cost
 value is plain text. Score pills mark inferred
 aliases with ≈ and Artificial Analysis estimates with *. The dashed chart line
 is the frontier: options with no rival that is both cheaper and stronger.
@@ -40,19 +40,27 @@ title uses the compact "Per $1" / "Allowance" labels; below 386px the heading
 steps down one size so the switch keeps the title's row (Spanish is the longest
 case).
 
-## Upstream leaderboards
+## Benchmark groups and upstream leaderboards
 
-The benchmark filter carries two groups: the six reviewed Artificial Analysis
-versions and eight upstream leaderboards selectable as first-class benchmarks:
+The benchmark filter carries three groups: ten reviewed Artificial Analysis
+versions (Intelligence v5.0.2 default, v5.0.1, v5.0, v4.3.2, v4.3, v4.2,
+v4.1.1; Coding Agent v2.1, v1.5, v1.4), three reviewed Vals.ai benchmarks, and
+eight upstream leaderboards selectable as first-class benchmarks:
 
-- AA Intelligence Index v4.3 (upstream) — Intelligence Index, 2026-10-01
-- Terminal-Bench 4.0 — Resolution Rate %, 2026-09-21
-- Terminal-Bench 4.0 (AA) — Resolution Rate %, 2026-10-01
-- Code Arena · WebDev Overall — Arena Score, 2026-09-30
-- Agent Arena · Overall — Net Improvement %, 2026-09-30
-- AA Coding Agent Index v1.5 (upstream) — Coding Agent Index, 2026-10-01
+- Vals Index v2.2 — Accuracy %, 2026-12-03
+- Vibe Code Bench v1.1.1 — Accuracy %, 2026-12-03
+- Terminal-Bench 4.0 (Vals.ai) — Accuracy %, 2026-12-02
+
+Upstream leaderboards:
+
+- AA Intelligence Index v5.0.2 (upstream) — Intelligence Index, 2026-12-02
+- Terminal-Bench 4.0 — Resolution Rate %, 2026-10-06
+- Terminal-Bench 4.1 (AA) — Resolution Rate %, 2026-12-02
+- Code Arena · WebDev Overall — Arena Score, 2026-10-19
+- Agent Arena · Overall — Net Improvement %, 2026-10-19
+- AA Coding Agent Index v2.1 (upstream) — Coding Agent Index, 2026-11-21
 - OpenDesign Arena · Quality — Average task score, 2026-10-01
-- DeepSWE v1.1 — Pass@1 %, 2026-09-03
+- DeepSWE v1.1 — Pass@1 %, 2026-09-22
 
 Boards use their native units and are never cross-compared: the chart y-axis
 rescales to each board's range instead of a fixed 0–100, the overview stat

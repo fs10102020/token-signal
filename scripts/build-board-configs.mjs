@@ -10,7 +10,7 @@ const PINNED = JSON.parse(fs.readFileSync(new URL('../data/meta.json', import.me
 export const COMMIT = process.env.PRICING_COMMIT || PINNED;
 // Row count of derived/benchmark-configurations.json at the pinned revision.
 // A different count means the upstream payload was revised; review before regenerating.
-export const EXPECTED_ROWS = 556;
+export const EXPECTED_ROWS = 448;
 export const TIMEOUT_MS = Number(process.env.PRICING_TIMEOUT_MS || 30_000);
 
 export const configurationsUrl = (commit = COMMIT) =>

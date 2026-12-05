@@ -24,6 +24,17 @@ const DOWNLOAD_EXPORTS = [
   '/data/downloads/benchmark-points.csv',
   '/data/downloads/benchmark-configurations.csv',
 ];
+// Superseded AA catalogue extracts and Vals.ai catalogue follow the network-first
+// archive policy: omitted from install precache, cached on first fetch, served
+// from cache when offline, and 504 if both unreachable and uncached.
+const CATALOGUE_ARCHIVES = [
+  '/data/aa-catalogue-v5.0.1.json',
+  '/data/aa-catalogue-v5.0.json',
+  '/data/aa-catalogue-v4.3.2.json',
+  '/data/aa-catalogue-v4.3.json',
+  '/data/aa-catalogue-v4.2.json',
+  '/data/vals-catalogue.json',
+];
 // The per-locale dictionary chunks are not precached either: only the English
 // core (i18n.js) ships with the release, so a visitor who never leaves English
 // never downloads the other eleven dictionaries.
@@ -256,4 +267,44 @@ test('an unreachable and uncached locale chunk answers 504 so the page falls bac
   const served = await event.responded;
   assert.equal(served.status, 504);
   assert.equal(served.ok, false, 'the import must reject so the runtime can fall back');
+});
+
+test('install precaches current aa-catalogue.json but keeps archive catalogues and vals-catalogue out of precache', async () => {
+  const h = harness();
+  const waits = [];
+  h.handlers.install({ waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  const precached = h.events.addAll[0].paths;
+  assert.ok(precached.includes('/data/aa-catalogue.json'));
+  for (const file of CATALOGUE_ARCHIVES) {
+    assert.ok(!precached.includes(file), `${file} must not be precached`);
+    assert.ok(!h.stores.get(CACHE).has(file), `${file} must not be in the install cache`);
+  }
+});
+
+test('archived AA catalogues and vals-catalogue are handled network-first, cached on fetch, and served cached offline', async () => {
+  for (const file of ['/data/aa-catalogue-v5.0.1.json', '/data/vals-catalogue.json']) {
+    const h = harness({ network: url => response('net:' + url.split('/').pop()) });
+    const { event, waits } = fetchEvent('https://token-signal.test' + file);
+    h.handlers.fetch(event);
+    const served = await event.responded;
+    assert.equal(served.body, 'net:' + file.split('/').pop());
+    assert.equal(waits.length, 0, `${file} is network-first without background revalidation`);
+    assert.equal(h.stores.get(CACHE).get(file).body, 'net:' + file.split('/').pop(), `${file} is cached on first fetch`);
+
+    const offline = harness({
+      seed: { [CACHE]: { [file]: response('cached:' + file.split('/').pop()) } },
+      network: () => { throw new Error('offline'); },
+    });
+    const offEv = fetchEvent('https://token-signal.test' + file);
+    offline.handlers.fetch(offEv.event);
+    assert.equal((await offEv.event.responded).body, 'cached:' + file.split('/').pop());
+
+    const miss = harness({ network: () => { throw new Error('offline'); } });
+    const missEv = fetchEvent('https://token-signal.test' + file);
+    miss.handlers.fetch(missEv.event);
+    const missRes = await missEv.event.responded;
+    assert.equal(missRes.status, 504);
+    assert.equal(missRes.ok, false);
+  }
 });

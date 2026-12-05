@@ -58,7 +58,7 @@ try {
   const meta = JSON.parse(fs.readFileSync(path.join(root, 'data/meta.json'), 'utf8'));
   validatePayload(points);
   validateMeta(meta);
-  for (const catalogue of ['data/aa-catalogue.json', 'data/aa-catalogue-v5.0.json', 'data/aa-catalogue-v4.3.2.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json']) {
+  for (const catalogue of ['data/aa-catalogue.json', 'data/aa-catalogue-v5.0.1.json', 'data/aa-catalogue-v5.0.json', 'data/aa-catalogue-v4.3.2.json', 'data/aa-catalogue-v4.3.json', 'data/aa-catalogue-v4.2.json', 'data/vals-catalogue.json']) {
     JSON.parse(fs.readFileSync(path.join(root, catalogue), 'utf8'));
   }
   notes.push('data payload and metadata');

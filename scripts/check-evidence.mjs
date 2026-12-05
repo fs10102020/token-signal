@@ -26,7 +26,7 @@ try{
   // absolute https URL, so no fold can ever render a dead or scheme-less href.
   const bundle=await (await context.request.get(base+'/data/downloads/adopted.json')).json();
   const bundleEntries=Object.entries(bundle.entries);
-  assert.equal(bundleEntries.length,345,'the evidence bundle carries every adopted row');
+  assert.equal(bundleEntries.length,410,'the evidence bundle carries every adopted row');
   for(const [id,entry] of bundleEntries){
     assert.ok(entry.evidence&&entry.evidence.length>=1,`${id} carries no evidence link`);
     for(const link of entry.evidence)assert.match(link.url,/^https:\/\//,`${id} has a scheme-less evidence link: ${link.url}`);
@@ -69,7 +69,7 @@ try{
   // present somewhere in the fold instead of pinning the first link.
   const hrefs=await links.locator('a').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
   assert.ok(hrefs.length>=1,'the evidence fold lists at least one link');
-  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/3d1be6c8bd62a74a3b50c10eeace124b7241a5a9\/data\//.test(h));
+  const pinned=hrefs.filter(h=>/^https:\/\/github\.com\/[A-Za-z0-9]+\/real-api-pricing\/blob\/e525d84760f85eb3008184eb251a4663321d9f0a\/data\//.test(h));
   assert.ok(pinned.length>=1,`at least one evidence link is pinned to the upstream revision; got ${JSON.stringify(hrefs)}`);
   assert.equal(hrefs.filter(h=>!/^https:\/\//.test(String(h))).length,0,'every evidence link is an absolute https URL, never a scheme-less href');
   assert.equal(await links.locator('a[target="_blank"][rel="noopener noreferrer"]').count(),await links.locator('a').count(),'every evidence link is external-safe');
@@ -120,17 +120,19 @@ try{
   await p.keyboard.press('Escape');
   ok('Methodology explains the floor, the cache-write caveat, sources and archive handling');
 
-  // 4. No ≈$0 promotion is live at this snapshot (SWE-2 ended 2026-10-31), so
-  // the chart must draw no promo fence and no row may carry a promo note. The
-  // fence, the ≈$0 row pair and the no-finite-rate screen-reader text stay
-  // unit-tested in tests/model.test.mjs against the raw promotion row.
+  // 4. Standing unmetered offer (devin_pro::swe-2, promo_until: null) renders in the
+  // chart fence and ranking row as ≈$0 without an expiry promo note. Dated expiring
+  // promotions remain unit-tested in tests/model.test.mjs against an isolated payload.
   await p.goto(base);await expect(p.locator('.point').first()).toBeVisible({timeout:30000});
-  assert.equal(await p.locator('#scatter .promo-fence').count(),0,'no live promotion means no fence');
+  assert.equal(await p.locator('#scatter .promo-fence').count(),1,'standing unmetered offer draws its chart fence');
+  await expect(p.locator('#scatter .promo-fence')).toContainText('≈$0');
+  await expect(p.locator('#scatter .promo-fence')).not.toContainText('promo until');
   await p.locator('#search').fill('SWE-2');
-  await expect(p.locator('#page-label')).toContainText('0 matching options');
-  assert.equal(await p.locator('#ranking-body .promo-note').count(),0,'a retired promotion cannot render a promo note');
+  await expect(p.locator('#page-label')).toContainText('1–1 of 1 option');
+  await expect(p.locator('#ranking-body tr').first().locator('.effective-money')).toContainText('≈$0');
+  assert.equal(await p.locator('#ranking-body .promo-note').count(),0,'a standing unmetered offer renders no dated promo expiry note');
   await p.locator('#search').fill('');
-  ok('An ended promotion draws no chart fence and no promo row');
+  ok('Standing unmetered offer draws chart fence and ≈$0 row without dated promo note');
 
   if(process.env.STANDALONE_PATH){
     const file=await context.newPage();file.on('pageerror',e=>errors.push(e.message));

@@ -16,14 +16,16 @@ const sha256=file=>createHash('sha256').update(fs.readFileSync(file)).digest('he
 
 function isolatedDataDir(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ts-catalogue-'));
-  for(const name of ['meta.json','aa-catalogue.json','aa-catalogue-v5.0.json','aa-catalogue-v4.3.2.json','aa-catalogue-v4.3.json','aa-catalogue-v4.2.json']){
+  for(const name of ['meta.json','aa-catalogue.json','aa-catalogue-v5.0.1.json','aa-catalogue-v5.0.json','aa-catalogue-v4.3.2.json','aa-catalogue-v4.3.json','aa-catalogue-v4.2.json']){
     const from=path.join(root,'data',name);
     if(fs.existsSync(from))fs.copyFileSync(from,path.join(dir,name));
   }
   return dir;
 }
 function runParser(fixture,dataDir,{version='4.2',methodology='aa-methodology-4.2.html',receipt,extra=[]}={}){
-  const args=['scripts/catalogue-aa.py',path.join(fixtures,fixture),'--out-dir',dataDir,'--methodology',path.join(fixtures,methodology)];
+  const fixturePath=path.isAbsolute(fixture)?fixture:path.join(fixtures,fixture);
+  const methodologyPath=path.isAbsolute(methodology)?methodology:path.join(fixtures,methodology);
+  const args=['scripts/catalogue-aa.py',fixturePath,'--out-dir',dataDir,'--methodology',methodologyPath];
   if(version!==null)args.push('--version',version);
   if(receipt)args.push('--receipt',receipt);
   args.push(...extra);
@@ -230,4 +232,71 @@ test('AA parser resolves a slot the leaderboard omits from a saved model page',(
   assert.deepEqual(receipt.modelPages.failures,[],'a missing page is reported, never silently scored');
   assert.ok(receipt.modelPages.notSaved>=1,'slots without a saved page are counted, not failed');
   assert.ok(receipt.modelPages.resolved>=1,'the saved page parsed');
+});
+
+test('AA parser records a v5.0.2 refresh, archives v5.0.1 and recovers previously unmatched slots',()=>{
+  const dataDir=isolatedDataDir();
+  const tmpFixtures=fs.mkdtempSync(path.join(os.tmpdir(),'ts-aa502-'));
+  try{
+    // Seed aa-catalogue.json as v5.0.1 so the v5.0.2 refresh exercises archiving v5.0.1.
+    const prevPath=path.join(dataDir,'aa-catalogue.json');
+    const prevCat=JSON.parse(fs.readFileSync(prevPath,'utf8'));
+    prevCat.version='5.0.1';
+    fs.writeFileSync(prevPath,JSON.stringify(prevCat,null,2)+'\n');
+    // Seed meta.json with an unmatched slot in modelScoresV501 that HAS a v4.3.2 match
+    // (gpt-5.6-sol) AND a synthetic unmatched slot with NO v4.3.2 match, plus an
+    // explicitly unscored slot (kimi-k2.5).
+    const metaPath=path.join(dataDir,'meta.json');
+    const seededMeta=JSON.parse(fs.readFileSync(metaPath,'utf8'));
+    delete seededMeta.modelScoresV502;
+    seededMeta.modelScoresV501['gpt-5.6-sol']={...seededMeta.modelScoresV501['gpt-5.6-sol'],score:null,rawScore:null,match:'unmatched',note:'gap in v5.0.1'};
+    seededMeta.modelScoresV501['synthetic-v502-recovered']={name:'Synthetic Recovered (Max)',slug:'synthetic-v502-recovered',score:null,rawScore:null,estimated:false,version:'5.0.1',company:'Synthetic',color:'#9ca3af',logo:null,source:'https://artificialanalysis.ai/models/synthetic-v502-recovered',match:'unmatched',note:'gap in v5.0.1'};
+    seededMeta.modelScoresV501['kimi-k2.5']={...seededMeta.modelScoresV501['kimi-k2.5'],score:null,rawScore:null,match:'unmatched',note:'gap in v5.0.1'};
+    fs.writeFileSync(metaPath,JSON.stringify(seededMeta,null,2)+'\n');
+
+    const baseHtml=fs.readFileSync(path.join(fixtures,'aa-v501.html'),'utf8');
+    // Replace GPT-5.6 Sol's null score with a v5.0.2 score and inject Synthetic Recovered.
+    const extraRecord='{\\"name\\":\\"Synthetic Recovered (Max)\\",\\"release\\":{\\"slug\\":\\"synthetic-v502-recovered\\",\\"name\\":\\"Synthetic Recovered\\"},\\"suffix\\":\\"Max\\",\\"intelligenceIndex\\":41.4,\\"modelCreatorName\\":\\"Synthetic\\"}';
+    const v502Html=baseHtml
+      .replace('{\\"name\\":\\"GPT-5.6 Sol (Max)\\",\\"release\\":{\\"slug\\":\\"gpt-5-6-sol\\",\\"name\\":\\"GPT-5.6 Sol\\"},\\"suffix\\":\\"Max\\",\\"intelligenceIndex\\":null',
+               '{\\"name\\":\\"GPT-5.6 Sol (Max)\\",\\"release\\":{\\"slug\\":\\"gpt-5-6-sol\\",\\"name\\":\\"GPT-5.6 Sol\\"},\\"suffix\\":\\"Max\\",\\"intelligenceIndex\\":35.4')
+      .replace('"])</script>',extraRecord+'"])</script>');
+    const fixtureHtml=path.join(tmpFixtures,'aa-v502.html');
+    const methodHtml=path.join(tmpFixtures,'aa-methodology-5.0.2.html');
+    fs.writeFileSync(fixtureHtml,v502Html);
+    fs.writeFileSync(methodHtml,'<html><h3 class="x">Artificial Analysis Intelligence Index v5.0.2</h3></html>\n');
+
+    const refused=runParser(fixtureHtml,dataDir,{version:'5.0.1',methodology:methodHtml});
+    assert.notEqual(refused.status,0,'older v5.0.1 must be refused against v5.0.2 methodology without --allow-older');
+    assert.match(refused.stderr,/refusing to mix scales/);
+
+    const result=runParser(fixtureHtml,dataDir,{version:'5.0.2',methodology:methodHtml});
+    assert.equal(result.status,0,result.stderr);
+    const after=JSON.parse(fs.readFileSync(metaPath,'utf8'));
+    const catalogue=JSON.parse(fs.readFileSync(prevPath,'utf8'));
+    const archivedV501=JSON.parse(fs.readFileSync(path.join(dataDir,'aa-catalogue-v5.0.1.json'),'utf8'));
+    assert.equal(catalogue.version,'5.0.2');
+    assert.equal(archivedV501.version,'5.0.1','replaced v5.0.1 extract is archived');
+    assert.equal(after.aaVersionV502,'5.0.2');
+    assert.equal(after.benchmarks['aa-intelligence-5.0.2'].version,'5.0.2');
+    assert.deepEqual(after.modelScoresV501,seededMeta.modelScoresV501,'v5.0.1 map stays intact');
+    const v502=after.modelScoresV502;
+    assert.ok(v502,'v5.0.2 score map is written');
+    assert.ok(Object.values(v502).every(r=>r.version==='5.0.2'));
+    // Recovery fix (catalogue-aa.py lines 229-236): unmatched -> scored restores v4.3.2 match/note or defaults to variant/''.
+    assert.equal(v502['gpt-5.6-sol'].score,35);
+    assert.equal(v502['gpt-5.6-sol'].resolvedSlug,'gpt-5-6-sol--max');
+    assert.equal(v502['gpt-5.6-sol'].match,seededMeta.modelScoresV432['gpt-5.6-sol'].match);
+    assert.equal(v502['gpt-5.6-sol'].note,seededMeta.modelScoresV432['gpt-5.6-sol'].note);
+    assert.equal(v502['synthetic-v502-recovered'].score,41);
+    assert.equal(v502['synthetic-v502-recovered'].match,'variant');
+    assert.equal(v502['synthetic-v502-recovered'].note,'');
+    // Unscored slot remains an explicit unmatched gap.
+    assert.equal(v502['kimi-k2.5'].score,null);
+    assert.equal(v502['kimi-k2.5'].match,'unmatched');
+    assert.ok(after.aaV502Unmatched.includes('kimi-k2.5'));
+  }finally{
+    fs.rmSync(tmpFixtures,{recursive:true,force:true});
+    fs.rmSync(dataDir,{recursive:true,force:true});
+  }
 });

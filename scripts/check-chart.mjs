@@ -509,9 +509,8 @@ try{
     assert.notEqual(lineBefore,lineAfter,'the frontier line re-projects under the zoom transform');
     assert.ok(await p.locator('.frontier-label').count()>0,'frontier labels survive the zoom transform');
     assert.equal(await p.locator('#scatter .frontier-caption').count(),1,'the caption survives the zoom transform too');
-    // No promotion is live at this snapshot, so there is no fence to survive the
-    // transform; the absence is the assertion (fence geometry is unit-tested).
-    assert.equal(await p.locator('#scatter .promo-fence').count(),0,'no live promotion means no fence under zoom');
+    // Standing unmetered offer (devin_pro::swe-2) renders its ≈$0 fence and survives zoom.
+    assert.equal(await p.locator('#scatter .promo-fence').count(),1,'standing unmetered offer draws fence under zoom');
     await p.locator('#zoom-reset').click();await p.selectOption('#chart-labels','off');
     ok('Frontier is a solid 1px ink line with a 10px caption and survives zoom transforms');
   }

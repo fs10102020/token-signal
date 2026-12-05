@@ -97,7 +97,7 @@ try{
   assert.match(entry.decision_note,/未折算/,'the original decision note survives verbatim');
   assert.equal(entry.promo_until,null);
   const unmetered=linkedAdopted.entries['devin_pro::swe-2'];
-  assert.equal(unmetered.promo_until,'2026-10-31');
+  assert.equal(unmetered.promo_until,null);
   assert.ok(unmetered.evidence.some(item=>item.url.includes('devin-swe2-round1-2026-09-12.json')));
   ok('Served evidence bundle matches the pinned file and carries bilingual decisions with evidence links');
 
@@ -116,21 +116,22 @@ try{
   const svgEvent=p.waitForEvent('download');
   await p.locator('#chart-export-svg').click();
   const svgDownload=await svgEvent;
-  assert.equal(svgDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.1.svg');
+  assert.equal(svgDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.2.svg');
   const svgText=fs.readFileSync(await svgDownload.path(),'utf8');
   assert.ok(svgText.startsWith('<svg'),'svg root element');
   assert.match(svgText,/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(svgText,/viewBox="0 0 \d+/);
-  // No live promotion exists at this snapshot (SWE-2 ended 2026-10-31), so the
-  // ≈$0 fence must be absent rather than drawn against a retired row.
-  assert.doesNotMatch(svgText,/promo-fence/);
+  // Standing unmetered offer (devin_pro::swe-2, promo_until: null) renders the ≈$0
+  // fence without a dated "promo until" label.
+  assert.match(svgText,/promo-fence/);
+  assert.match(svgText,/≈\$0/);
   assert.doesNotMatch(svgText,/≈\$0, promo until/);
   assert.match(svgText,/style="[^"]*(fill|stroke):/,'computed paint styles are inlined');
   assert.match(svgText,/Cost per 1M tokens/);
   const pngEvent=p.waitForEvent('download');
   await p.locator('#chart-export-png').click();
   const pngDownload=await pngEvent;
-  assert.equal(pngDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.1.png');
+  assert.equal(pngDownload.suggestedFilename(),'token-signal-chart-aa-intelligence-5.0.2.png');
   const pngBytes=fs.readFileSync(await pngDownload.path());
   assert.deepEqual([...pngBytes.subarray(0,4)],[0x89,0x50,0x4e,0x47],'PNG signature');
   assert.ok(pngBytes.length>10000,`png raster is substantial (${pngBytes.length} bytes)`);

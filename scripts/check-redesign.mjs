@@ -54,9 +54,11 @@ try{
  await p.keyboard.press('Escape');
  ok('One compact document footer with four inline groups, unique controls and one pricing-source link');
  // The Data dialog round-trip left the viewport on the footer; the plot has to
- // be scrolled back into view before a point can be hit-tested.
+ // be scrolled back into view before a point can be hit-tested. Wait for the
+ // first-paint intro animation to finish so Playwright's click stability check
+ // does not retry and trigger a smooth scrollIntoView({block:'start'}).
  await p.locator('.scatter-panel').scrollIntoViewIfNeeded();
- await p.waitForFunction(()=>document.querySelector('#scatter .point')?.getBoundingClientRect().height>0,null,{timeout:15000});
+ await p.waitForFunction(()=>{const s=document.querySelector('#scatter');return s?.querySelector('.point')?.getBoundingClientRect().height>0&&!document.getAnimations().some(a=>(a.playState==='running'||a.playState==='pending')&&s.contains(a.effect?.target));},null,{timeout:15000});
  await tapTopmostPoint(p);
  const point=p.locator('.point-selected'),id=await point.getAttribute('data-point');
  const box=await point.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.waitForTimeout(100);

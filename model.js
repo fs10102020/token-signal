@@ -4,7 +4,7 @@
 // is the one exception: its links cite the pinned snapshot as recorded.
 import {t,tokensFor,getLang,planZh,validLang,displayNumber} from './i18n.js';
 export const SOURCE_REPO = 'https://github.com/Fei2411/real-api-pricing';
-export const defaults = {q:'',benchmark:'aa-intelligence-5.0.1',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
+export const defaults = {q:'',benchmark:'aa-intelligence-5.0.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
 // Monthly-fee bands for the allowance views, mirroring upstream's
 // config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
 // and 'all' is the undivided view. Fees above $300 belong to no band.
@@ -83,38 +83,42 @@ export const uiLabel = value => typeof value==='string' ? value.replace(/\s*·\s
 // presets (a UI default for scoreMin), not data claims: they carry no source
 // and are not benchmark values.
 export const BOARD_BENCHMARKS = {
-  'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v4.3 (upstream)', short:'AA Intel',    version:'4.3', threshold:45,   source:'https://artificialanalysis.ai/leaderboards/models'},
+  'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v5.0.2 (upstream)', short:'AA Intel',    version:'5.0.2', threshold:35, source:'https://artificialanalysis.ai/leaderboards/models'},
   'board-terminal-bench-4':   {board:'terminal_bench_4',      field:'tb4',         kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0',                    short:'TB 4.0',      version:'4.0', threshold:30,   source:'https://www.tbench.ai/leaderboard'},
-  'board-terminal-bench-4-aa':{board:'aa_terminal_bench_4',   field:'tb4aa',       kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0 (AA)',               short:'TB 4.0 (AA)', version:'4.0', threshold:30,   source:'https://artificialanalysis.ai/leaderboards/models'},
+  'board-terminal-bench-4-aa':{board:'aa_terminal_bench_4',   field:'tb4aa',       kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.1 (AA)',               short:'TB 4.1 (AA)', version:'4.1', threshold:30,   source:'https://artificialanalysis.ai/leaderboards/models'},
   'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena, WebDev Overall',            short:'Code Arena',  version:'',    threshold:null, source:'https://arena.ai/leaderboard/code'},
   'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena, Overall',                  short:'Agent Arena', version:'',    threshold:null, source:'https://arena.ai/leaderboard/agent'},
-  'board-aa-coding-agent':    {board:'aa_coding_agent_index', field:'aaCodingIdx', kind:'coding',       metric:'Coding Agent Index',   label:'AA Coding Agent Index v1.5 (upstream)', short:'Coding v1.5', version:'1.5', threshold:50,   source:'https://artificialanalysis.ai/agents/coding-agents'},
+  'board-aa-coding-agent':    {board:'aa_coding_agent_index', field:'aaCodingIdx', kind:'coding',       metric:'Coding Agent Index',   label:'AA Coding Agent Index v2.1 (upstream)', short:'Coding v2.1', version:'2.1', threshold:50,   source:'https://artificialanalysis.ai/agents/coding-agents'},
   'board-open-design-arena':  {board:'open_design_arena',     field:'openDesign',  kind:'arena',        metric:'Average task score',   label:'OpenDesign Arena, Quality',             short:'OpenDesign',  version:'',    threshold:null, source:'https://open-design.ai/zh/llm-arena-for-design/'},
   'board-deepswe-1-1':        {board:'deepswe_1_1',           field:'deepswe',     kind:'agentic',      metric:'Pass@1 %',             label:'DeepSWE v1.1',                          short:'DeepSWE',     version:'1.1', threshold:40,   source:'https://deepswe.datacurve.ai/'},
 };
+const VALS_BENCHMARKS = {
+  'vals-index-2.2': {map:'valsIndexV22', field:'valsIndex', kind:'intelligence', metric:'Accuracy %', label:'Vals Index v2.2', short:'Vals v2.2', version:'2.2', threshold:50, source:'https://www.vals.ai/benchmarks/vals_index'},
+  'vals-vibe-code-1.1.1': {map:'valsVibeCodeV111', field:'valsVibeCode', kind:'coding', metric:'Accuracy %', label:'Vibe Code Bench v1.1.1', short:'Vibe Code v1.1.1', version:'1.1.1', threshold:60, source:'https://www.vals.ai/benchmarks/vibe-code-v1-1-1'},
+  'vals-terminal-bench-4': {map:'valsTerminalBench4', field:'valsTb4', kind:'agentic', metric:'Accuracy %', label:'Terminal-Bench 4.0 (Vals.ai)', short:'TB 4.0 (Vals)', version:'4.0', threshold:30, source:'https://www.vals.ai/benchmarks/terminal-bench-4'},
+};
 export const BENCHMARK_ORDER = [
-  'aa-intelligence-5.0.1','aa-intelligence-5.0','aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1',
-  'aa-coding-1.5','aa-coding-1.4',
+  'aa-intelligence-5.0.2','aa-intelligence-5.0.1','aa-intelligence-5.0','aa-intelligence-4.3.2','aa-intelligence-4.3','aa-intelligence-4.2','aa-intelligence-4.1.1',
+  'aa-coding-2.1','aa-coding-1.5','aa-coding-1.4',
+  ...Object.keys(VALS_BENCHMARKS),
   ...Object.keys(BOARD_BENCHMARKS),
 ];
 export const BENCHMARKS = {
-  'aa-intelligence-5.0.1':{score:'v501Score',variant:'v501Variant',estimated:'v501Estimated',match:'v501Match',note:'v501Note',source:'v501Source',threshold:35,label:'AA Intelligence v5.0.1',short:'v5.0.1',version:'5.0.1',kind:'intelligence'},
-  'aa-intelligence-5.0':{score:'v5Score',variant:'v5Variant',estimated:'v5Estimated',match:'v5Match',note:'v5Note',source:'v5Source',threshold:35,label:'AA Intelligence v5.0',short:'v5.0',version:'5.0',kind:'intelligence'},
-  'aa-intelligence-4.3.2':{score:'v432Score',variant:'v432Variant',estimated:'v432Estimated',match:'v432Match',note:'v432Note',source:'v432Source',threshold:45,label:'AA Intelligence v4.3.2',short:'v4.3.2',version:'4.3.2',kind:'intelligence'},
-  'aa-intelligence-4.3':{score:'v43Score',variant:'v43Variant',estimated:'v43Estimated',match:'v43Match',note:'v43Note',source:'v43Source',threshold:45,label:'AA Intelligence v4.3',short:'v4.3',version:'4.3',kind:'intelligence'},
   'aa-intelligence-4.2':{score:'currentScore',variant:'scoreVariant',estimated:'currentEstimated',match:'scoreMatch',note:'scoreNote',source:'scoreSource',threshold:50,label:'AA Intelligence v4.2',short:'v4.2',version:'4.2',kind:'intelligence'},
   'aa-intelligence-4.1.1':{score:'archivedScore',variant:'archivedVariant',threshold:50,label:'AA Intelligence v4.1.1',short:'v4.1.1',version:'4.1.1',kind:'intelligence'},
-  'aa-coding-1.5':{score:'codingV15Score',variant:'codingV15Variant',source:'codingV15Source',estimated:'codingV15Estimated',match:'codingV15Match',note:'codingV15Note',threshold:50,label:'AA Coding Agent v1.5',short:'Coding v1.5',version:'1.5',kind:'coding'},
   'aa-coding-1.4':{score:'codingScore',variant:'codingVariant',source:'codingSource',estimated:'codingEstimated',match:'codingMatch',note:'codingNote',threshold:50,label:'AA Coding Agent v1.4',short:'Coding v1.4',version:'1.4',kind:'coding'}
 };
-for (const [key, cfg] of Object.entries(BOARD_BENCHMARKS)) {
-  BENCHMARKS[key] = {
-    score: cfg.field + 'Score', variant: cfg.field + 'Variant', estimated: cfg.field + 'Estimated',
-    selfReported: cfg.field + 'SelfReported', match: cfg.field + 'Match', note: cfg.field + 'Note',
-    source: cfg.field + 'Source', threshold: cfg.threshold, label: cfg.label, short: cfg.short,
-    version: cfg.version, kind: cfg.kind, board: cfg.board, metric: cfg.metric,
-  };
-}
+for (const [key,f,th,label,short,ver,kind] of [
+  ['aa-intelligence-5.0.2','v502',35,'AA Intelligence v5.0.2','v5.0.2','5.0.2','intelligence'],
+  ['aa-intelligence-5.0.1','v501',35,'AA Intelligence v5.0.1','v5.0.1','5.0.1','intelligence'],
+  ['aa-intelligence-5.0','v5',35,'AA Intelligence v5.0','v5.0','5.0','intelligence'],
+  ['aa-intelligence-4.3.2','v432',45,'AA Intelligence v4.3.2','v4.3.2','4.3.2','intelligence'],
+  ['aa-intelligence-4.3','v43',45,'AA Intelligence v4.3','v4.3','4.3','intelligence'],
+  ['aa-coding-2.1','codingV21',50,'AA Coding Agent v2.1','Coding v2.1','2.1','coding'],
+  ['aa-coding-1.5','codingV15',50,'AA Coding Agent v1.5','Coding v1.5','1.5','coding'],
+]) BENCHMARKS[key]={score:f+'Score',variant:f+'Variant',estimated:f+'Estimated',match:f+'Match',note:f+'Note',source:f+'Source',threshold:th,label,short,version:ver,kind};
+for (const [key, cfg] of Object.entries(VALS_BENCHMARKS)) { const f=cfg.field; BENCHMARKS[key]={...cfg,score:f+'Score',variant:f+'Variant',match:f+'Match',note:f+'Note',source:f+'Source'}; }
+for (const [key, cfg] of Object.entries(BOARD_BENCHMARKS)) { const f=cfg.field; BENCHMARKS[key]={...cfg,score:f+'Score',variant:f+'Variant',estimated:f+'Estimated',selfReported:f+'SelfReported',match:f+'Match',note:f+'Note',source:f+'Source'}; }
 export function benchmarkInfo(meta,b){
   const key=normalizeBenchmark(b);
   const def=BENCHMARKS[key]||{};
@@ -192,8 +196,8 @@ export function validatePayload(data){
   }
   const ids=new Set();
   for(const p of data.points){
-    if(p.workload!=null&&!['','standard','anthropic','lowCache','measured'].includes(p.workload))throw new Error('Unknown allowance workload; review before adoption');
-    const unmetered=p.unmetered===true&&p.billing==='subscription'&&p.real_usd_per_mtok===0&&p.monthly_yi===null&&validDate(p.promo_until);
+    if(p.workload!=null&&!['','standard','anthropic','lowCache','gemini','measured'].includes(p.workload))throw new Error('Unknown allowance workload; review before adoption');
+    const unmetered=p.unmetered===true&&p.billing==='subscription'&&p.real_usd_per_mtok===0&&p.monthly_yi===null&&(p.promo_until==null||validDate(p.promo_until));
     if(p.unmetered===true&&!unmetered)throw new Error('Invalid unmetered promotion');
     if(typeof p.id!=='string'||ids.has(p.id)||typeof p.model!=='string'||typeof p.plan!=='string'||typeof p.vendor!=='string'||!['subscription','metered'].includes(p.billing)||!(Number.isFinite(p.real_usd_per_mtok)&&(p.real_usd_per_mtok>0||unmetered)))throw new Error('Invalid pricing row');
     if(p.billing==='subscription'&&(!(Number.isFinite(p.price_usd)&&p.price_usd>0)||!(Number.isFinite(p.monthly_yi)&&p.monthly_yi>0)&&!unmetered))throw new Error('Invalid subscription allowance');
@@ -216,20 +220,10 @@ export function validateMeta(meta){
   if(!validDate(meta.pricingDate))throw new Error('Invalid pricing date metadata');
   if(!meta.modelScores||typeof meta.modelScores!=='object')throw new Error('Invalid v4.2 score map');
   if(!meta.modelScoresV432||typeof meta.modelScoresV432!=='object')throw new Error('Missing current v4.3.2 score map');
-  for(const [key,version] of [['modelScores','4.2'],['modelScoresV43','4.3'],['modelScoresV432','4.3.2']]){
-    for(const r of Object.values(meta[key]||{}))if(r.version!==version||!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error('Invalid versioned benchmark mapping');
-  }
-  for(const [key,version] of [['modelScoresV5','5.0'],['modelScoresV501','5.0.1']]){
-    for(const r of Object.values(meta[key]||{})){
-      // A v5.x index scale: a reviewed slot may be recorded without a
-      // score, but only as an explicit `unmatched` gap. A finite score keeps the
-      // usual range and AA model-URL provenance.
-      if(r.version!==version)throw new Error(`Invalid v${version} benchmark mapping`);
-      if(r.score==null){if(r.match!=='unmatched')throw new Error(`Invalid v${version} benchmark mapping`);continue;}
-      if(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error(`Invalid v${version} benchmark mapping`);
-    }
-  }
-  for(const [key,version] of [['codingScores','1.4'],['codingScoresV15','1.5']])for(const r of Object.values(meta[key]||{})){
+  for(const [key,version] of [['modelScores','4.2'],['modelScoresV43','4.3'],['modelScoresV432','4.3.2']])for(const r of Object.values(meta[key]||{}))if(r.version!==version||!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source))throw new Error('Invalid versioned benchmark mapping');
+  for(const [key,version] of [['modelScoresV5','5.0'],['modelScoresV501','5.0.1'],['modelScoresV502','5.0.2']])for(const r of Object.values(meta[key]||{}))if(r.version!==version||(r.score==null?r.match!=='unmatched':!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/models\//.test(r.source)))throw new Error(`Invalid v${version} benchmark mapping`);
+  for(const {map,version} of Object.values(VALS_BENCHMARKS))for(const r of Object.values(meta.valsScores?.[map]||{}))if(r.version!==version||(r.score==null?r.match!=='unmatched':!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/www\.vals\.ai\/benchmarks\//.test(r.source)))throw new Error(`Invalid Vals.ai v${version} benchmark mapping`);
+  for(const [key,version] of [['codingScores','1.4'],['codingScoresV15','1.5'],['codingScoresV21','2.1']])for(const r of Object.values(meta[key]||{})){
     if(r.version!==version||r.score!=null&&(!Number.isFinite(r.score)||r.score<0||r.score>100||!/^https:\/\/artificialanalysis\.ai\/agents\/coding-agents/.test(r.source||'')))throw new Error('Invalid coding benchmark mapping');
   }
   for(const offer of Object.values(meta.offerTerms||{}))if(offer.billingCycle==='annual'&&(!(Number.isFinite(offer.upfrontPrice)&&offer.upfrontPrice>0)||typeof offer.upfrontCurrency!=='string'||!/^[A-Z]{3}$/.test(offer.upfrontCurrency)))throw new Error('Invalid annual prepayment metadata');
@@ -259,78 +253,32 @@ export function normalize(data,meta){
     // Legacy aaScores fallback (variant-name keyed) for very old snapshots.
     const legacy = (!v42 && meta.aaScores) ? meta.aaScores[p.aa_intelligence_index__variant] : null;
     const v42rec = v42 || (legacy ? {name:p.aa_intelligence_index__variant, slug:p.aa_intelligence_index__variant, score:legacy.score, rawScore:legacy.score, estimated:!!legacy.estimated, version:'4.2', company:null, color:null, logo:null, source:meta.aaUrl, match:'variant', note:''} : null);
-    const v43rec = meta.modelScoresV43?.[p.model] ?? null;
-    const v432rec = meta.modelScoresV432?.[p.model] ?? null;
-    const v5rec = meta.modelScoresV5?.[p.model] ?? null;
-    const v501rec = meta.modelScoresV501?.[p.model] ?? null;
+    const [v43rec,v432rec,v5rec,v501rec,v502rec]=['modelScoresV43','modelScoresV432','modelScoresV5','modelScoresV501','modelScoresV502'].map(k=>meta[k]?.[p.model]??null);
+    const companyRec = v502rec||v501rec||v432rec||v43rec||v42rec||v5rec;
     const offer=meta.offerTerms?.[p.id]||{classification:'unreviewed',eligibility:[]};
     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
     const scenario=scenarioOf(p.id,p.plan);
     const intro=isIntroductory(offer);
     const branding=meta.modelBranding?.[p.model];
-    const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id];
-    const company=(v501rec||v432rec||v43rec||v42rec||v5rec)?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
-    const provider=p.id.startsWith('opencode_')?'OpenCode':p.id.startsWith('command_code_')?'Command Code':p.id.startsWith('ollama_')?'Ollama':p.id.startsWith('glm_coding_')?'GLM':p.id.startsWith('cursor_')?'Cursor':p.id.startsWith('devin_')?'Devin':p.id.startsWith('droid_')?'Factory':p.vendor;
-    const board = {};
-for (const cfg of Object.values(BOARD_BENCHMARKS)) {
-  const f = cfg.field, b = cfg.board;
-  board[f+'Score']        = p[b+'__score'] ?? null;
-  board[f+'Variant']      = p[b+'__variant'] ?? null;
-  board[f+'Estimated']    = p[b+'__score_is_estimated'] ?? false;
-  board[f+'SelfReported'] = p[b+'__score_is_self_reported'] ?? false;
-  board[f+'Match']        = p[b+'__mapping_kind'] || 'unmatched';
-  board[f+'Note']         = p[b+'__mapping_note'] || '';
-  board[f+'Source']       = p[b+'__source'] || cfg.source;
-  board[f+'Confidence']   = p[b+'__mapping_confidence'] || '';
-  board[f+'Low']          = p[b+'__score_low'] ?? null;
-  board[f+'High']         = p[b+'__score_high'] ?? null;
-  board[f+'ConfigCount']  = p[b+'__configuration_count'] ?? null;
-  board[f+'ConfigId']     = p[b+'__configuration_id'] ?? null;
-  board[f+'Harness']      = p[b+'__agent_harness'] ?? null;
-  board[f+'Effort']       = p[b+'__reasoning_effort'] ?? null;
-  board[f+'Mode']         = p[b+'__service_mode'] ?? null;
-  board[f+'MeanCost']     = p[b+'__mean_cost_usd_per_task'] ?? null;
-  board[f+'MedianCost']   = p[b+'__median_cost_usd_per_task'] ?? null;
-}
+    const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id],codingV21=meta.codingScoresV21?.[p.id];
+    const company=companyRec?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI',inclusionAI:'InclusionAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
+    const provider=({opencode_:'OpenCode',command_code_:'Command Code',ollama_:'Ollama',glm_coding_:'GLM',cursor_:'Cursor',devin_:'Devin',droid_:'Factory',opendesign_:'OpenDesign',aliyun_:'Alibaba'})[p.id.match(/^(?:command_code|glm_coding|[a-z]+)_/)?.[0]]||p.vendor;
+    const board={};
+    for(const cfg of Object.values(BOARD_BENCHMARKS)){
+      const f=cfg.field,b=cfg.board;
+      board[f+'Score']=p[b+'__score']??null;board[f+'Variant']=p[b+'__variant']??null;board[f+'Estimated']=p[b+'__score_is_estimated']??false;board[f+'SelfReported']=p[b+'__score_is_self_reported']??false;board[f+'Match']=p[b+'__mapping_kind']||'unmatched';board[f+'Note']=p[b+'__mapping_note']||'';board[f+'Source']=p[b+'__source']||cfg.source;board[f+'Confidence']=p[b+'__mapping_confidence']||'';board[f+'Low']=p[b+'__score_low']??null;board[f+'High']=p[b+'__score_high']??null;board[f+'ConfigCount']=p[b+'__configuration_count']??null;board[f+'ConfigId']=p[b+'__configuration_id']??null;board[f+'Harness']=p[b+'__agent_harness']??null;board[f+'Effort']=p[b+'__reasoning_effort']??null;board[f+'Mode']=p[b+'__service_mode']??null;board[f+'MeanCost']=p[b+'__mean_cost_usd_per_task']??null;board[f+'MedianCost']=p[b+'__median_cost_usd_per_task']??null;
+    }
+    for(const [f,rec,defMatch] of [['v502',v502rec,'unmatched'],['v501',v501rec,'unmatched'],['v5',v5rec,'unmatched'],['v432',v432rec,'unmatched'],['v43',v43rec,'variant']]){board[f+'Score']=rec?.score??null;board[f+'Estimated']=rec?.estimated??false;board[f+'Match']=rec?.match||defMatch;board[f+'Note']=rec?.note||meta.unmatchedNotes?.[p.model]||'';board[f+'Variant']=rec?.name||null;board[f+'Source']=rec?.source||meta.aaUrl;}
+    for(const [f,rec,ver] of [['codingV21',codingV21,'2.1'],['codingV15',codingV15,'1.5']]){board[f+'Score']=rec?.score??null;board[f+'Variant']=rec?.variant??null;board[f+'Source']=rec?.source||'https://artificialanalysis.ai/agents/coding-agents';board[f+'Estimated']=rec?.estimated||false;board[f+'Match']=rec?.match||'unmatched';board[f+'Note']=rec?.note||`No verified Coding Agent v${ver} configuration for this model.`;}
+    for(const cfg of Object.values(VALS_BENCHMARKS)){const f=cfg.field,r=meta.valsScores?.[cfg.map]?.[p.model];board[f+'Source']=r?.source||cfg.source;board[f+'Match']=r?.match||'unmatched';board[f+'Note']=r?.note||'';board[f+'Score']=r?.score??null;board[f+'Variant']=r?.name?`${r.harness?r.harness+' - ':''}${r.name}${r.effort&&!r.name.includes(`(${r.effort})`)?` (${r.effort})`:''}`:null;board[f+'Low']=r?.scoreLow??null;board[f+'High']=r?.scoreHigh??null;board[f+'Harness']=r?.harness??null;board[f+'Effort']=r?.effort??null;board[f+'MeanCost']=r?.costPerTest??null;}
     return {...p, ...board,
       company,
-      companyColor:(v501rec||v432rec||v43rec||v42rec||v5rec)?.color||companyMeta?.color||'#9ca3af',
-      logo:branding?.logo||(v501rec||v432rec||v43rec||v42rec||v5rec)?.logo||companyMeta?.logo||null,
+      companyColor:companyRec?.color||companyMeta?.color||'#9ca3af',
+      logo:branding?.logo||companyRec?.logo||companyMeta?.logo||null,
       logoLabel:branding?.label||company,
       vendor:provider,
       plan:getLang()==='zh-CN'?planZh(p.plan):englishPlan(p.plan_en||p.plan),
       display:p.model_display||p.model,
-      // AA Intelligence Index v5.0.1 (2026-11 revision of the v5 evaluation
-      // set: same slots, re-scored). Sits first in the selector and never
-      // borrows a v5.0 or v4.x number.
-      v501Score:v501rec?.score??null,
-      v501Estimated:v501rec?.estimated??false,
-      v501Match:v501rec?.match||'unmatched',
-      v501Note:v501rec?.note||meta.unmatchedNotes?.[p.model]||'',
-      v501Variant:v501rec?.name||null,
-      v501Source:v501rec?.source||meta.aaUrl,
-      // AA Intelligence Index v5.0 (2026-10-27 revision). A new scale, so an
-      // unscored slot never borrows a v4.x number and stays unscored.
-      v5Score:v5rec?.score??null,
-      v5Estimated:v5rec?.estimated??false,
-      v5Match:v5rec?.match||'unmatched',
-      v5Note:v5rec?.note||meta.unmatchedNotes?.[p.model]||'',
-      v5Variant:v5rec?.name||null,
-      v5Source:v5rec?.source||meta.aaUrl,
-      // Current v4.3.2 snapshot. Missing exact reviewed matches stay unscored.
-      v432Score:v432rec?.score??null,
-      v432Estimated:v432rec?.estimated??false,
-      v432Match:v432rec?.match||'unmatched',
-      v432Note:v432rec?.note||meta.unmatchedNotes?.[p.model]||'',
-      v432Variant:v432rec?.name||null,
-      v432Source:v432rec?.source||meta.aaUrl,
-      // Archived v4.3. Never fall back to it in the current view.
-      v43Score:v43rec?.score??null,
-      v43Estimated:v43rec?.estimated??false,
-      v43Match:v43rec?.match||'variant',
-      v43Note:v43rec?.note||meta.unmatchedNotes?.[p.model]||'',
-      v43Variant:v43rec?.name||null,
-      v43Source:v43rec?.source||meta.aaUrl,
       // v4.2 (preserved default for old links).
       currentScore:v42rec?.score??null,
       currentEstimated:v42rec?.estimated??false,
@@ -341,19 +289,13 @@ for (const cfg of Object.values(BOARD_BENCHMARKS)) {
       scoreVersion:v42rec?.version||'4.2',
       archivedScore:meta.archivedScores?.[p.id]?.intelligence??null,
       archivedVariant:meta.archivedScores?.[p.id]?.intelligenceVariant??null,
-      codingV15Score:codingV15?.score??null,
-      codingV15Variant:codingV15?.variant??null,
-      codingV15Source:codingV15?.source||'https://artificialanalysis.ai/agents/coding-agents',
-      codingV15Estimated:codingV15?.estimated||false,
-      codingV15Match:codingV15?.match||'unmatched',
-      codingV15Note:codingV15?.note||'No verified Coding Agent v1.5 configuration for this model.',
       codingScore:coding?coding.score:meta.archivedScores?.[p.id]?.coding??null,
       codingVariant:coding?coding.variant:meta.archivedScores?.[p.id]?.codingVariant??null,
       codingSource:coding?.source||SOURCE_REPO+'/blob/'+(meta.archiveCommit||meta.commit)+'/derived/points.json',
       codingEstimated:coding?.estimated||false,
       codingMatch:coding?.match||'archived',
       codingNote:coding?.note||'Archived configuration reference; the subscription harness and effort are not verified.',
-      allowancePeriod:p.unmetered?'unmetered promotion':(p.id.startsWith('kimi_')||p.id.startsWith('stepfun_')||p.id.startsWith('mimo_token_')||p.id.startsWith('opencode_')||p.id.startsWith('command_code_'))?'monthly pool':'four weeks',
+      allowancePeriod:p.unmetered?(p.promo_until?'unmetered promotion':'unmetered'):/^(?:kimi|stepfun|mimo_token|opencode|command_code|opendesign|aliyun_token)_/.test(p.id)?'monthly pool':'four weeks',
       allowance:p.monthly_yi==null?null:p.monthly_yi*1e8,
       existing,future:futureByName,futureByName,historical,
       special:existing||futureByName||historical,
@@ -384,7 +326,7 @@ export function conditionsFor(p, asOf=new Date()){
 export const rowFlags=(p,asOf)=>conditionsFor(p,asOf).map(c=>c.label);
 export function workloadBasis(p){
   if(p.unmetered)return t('basis.unmetered');
-  return ({standard:t('basis.standard'),anthropic:t('basis.anthropic'),lowCache:t('basis.lowCache'),measured:t('basis.measured')})[p.workload]||t('basis.none');
+  return ({standard:t('basis.standard'),anthropic:t('basis.anthropic'),lowCache:t('basis.lowCache'),gemini:t('basis.gemini'),measured:t('basis.measured')})[p.workload]||t('basis.none');
 }
 export const scoreOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].score]??null;
 export const variantOf=(p,s)=>p[BENCHMARKS[normalizeBenchmark(s.benchmark)].variant]??null;
@@ -396,8 +338,9 @@ export function selfReportedOf(p,{benchmark}={}){
 }
 export function scoreRangeOf(p,{benchmark}={}){
   const key=normalizeBenchmark(benchmark), def=BENCHMARKS[key];
-  if(!def||!def.board)return null;
-  const f=BOARD_BENCHMARKS[key].field, lo=p[f+'Low'], hi=p[f+'High'];
+  const f=def?.board?BOARD_BENCHMARKS[key].field:def?.field;
+  if(!f)return null;
+  const lo=p[f+'Low'], hi=p[f+'High'];
   return (lo==null&&hi==null)?null:[lo,hi];
 }
 export function confidenceOf(p,{benchmark}={}){

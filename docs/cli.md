@@ -25,7 +25,7 @@ Or call it directly: `node cli/token-signal.mjs price --limit 10`.
 | Command | Behavior |
 |---|---|
 | `price [options]` | Rank subscriptions by effective $/MTok, cheapest first (`model.js` state `sort=value`). |
-| `allowance [options]` | Rank subscriptions with a known monthly allowance, largest usable tokens first (excludes metered APIs and unmetered promotions). |
+| `allowance [options]` | Rank subscriptions with a known monthly allowance, largest usable tokens first (excludes metered APIs and unmetered offers). |
 | `query [options]` | Same filters; honors `--sort`, `--frontier`, `--scored`, `--api` and `--configuration all`. |
 | `list [kind]` | Discover IDs: `models` (default), `plans`, `companies`, `vendors`, `boards`. |
 | `show <point-id>` | Detail for one point: cost, allowance, benchmark match, conditions, evidence. Also resolves expanded `plan::model::config` ids. |
@@ -39,7 +39,7 @@ and `-V/--version` never load data.
 | Option | Meaning |
 |---|---|
 | `--format table\|json\|csv` | Output format, default `table`. JSON/CSV go to stdout alone so they can be piped. |
-| `--board <key>` | Benchmark board from `list boards`, default `aa-intelligence-5.0.1`. Legacy aliases (`current`, `v42`, `v43`, `archive`, `coding`) are accepted. |
+| `--board <key>` | Benchmark board from `list boards`, default `aa-intelligence-5.0.2`. Legacy aliases (`current`, `v42`, `v43`, `archive`, `coding`) are accepted. |
 | `--q <text>` | Free-text search over model, plan, provider and company. |
 | `--provider <name>` | Provider/vendor filter, repeatable (OR). |
 | `--company <name>` | Model developer/company filter, repeatable (OR). |

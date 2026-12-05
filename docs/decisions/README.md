@@ -19,7 +19,8 @@ rejected, and what it costs to reverse.
 | [ADR-0010](0010-i18n-lazy-load.md) | Per-locale i18n lazy loading; English inline, the other eleven on demand | Accepted | 2026-10-22 |
 | [ADR-0011](0011-aa-v5-index-version.md) | AA Intelligence Index v5.0 ships as a selectable version, v4.3.2 stays the default (default clause superseded by ADR-0013) | Accepted | 2026-10-28 |
 | [ADR-0012](0012-aa-v5-0-1-patch-revision.md) | AA Intelligence Index v5.0.1 ships as its own selectable version; v5.0 and older stay selectable | Accepted | 2026-11-15 |
-| [ADR-0013](0013-default-benchmark-v5-0-1.md) | AA Intelligence v5.0.1 becomes the default benchmark; the coverage cost is accepted and recorded | Accepted | 2026-11-20 |
+| [ADR-0013](0013-default-benchmark-v5-0-1.md) | AA Intelligence v5.0.1 becomes the default benchmark; the coverage cost is accepted and recorded (default version superseded by ADR-0014; currency policy retained) | Accepted | 2026-11-20 |
+| [ADR-0014](0014-aa-v5-0-2-and-vals-ai.md) | AA Intelligence v5.0.2 becomes the default benchmark; AA Coding v2.1, Vals.ai benchmarks, gemini workload and standing unmetered swe-2 adopted | Accepted | 2026-12-04 |
 
 Resolved planning questions that did not need their own ADR are recorded in
 [open-questions.md](open-questions.md).

@@ -1,0 +1,538 @@
+{
+  "action": "aa-catalogue-refresh",
+  "generatedAt": "2026-12-05T05:12:21.509175+00:00",
+  "version": "5.0.2",
+  "source": "https://artificialanalysis.ai/leaderboards/models",
+  "sourceKind": "saved",
+  "inputName": "leaderboards-models.html",
+  "inputSha256": "ed9d292458a77f933816c50d6a649c02f32a5b256a18bad4b8021f5dab26da75",
+  "leaderboardBannerVersion": null,
+  "methodology": {
+    "source": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
+    "version": "5.0.2",
+    "sha256": "e8c362f507b8b9ed7133802033ee01a86b9c941ee6ffda4fa9116b02161aa9a9"
+  },
+  "methodologyOverride": null,
+  "modelPages": {
+    "requested": 44,
+    "resolved": 44,
+    "notSaved": 0,
+    "failures": []
+  },
+  "previous": {
+    "version": "5.0.1",
+    "sha256": "8cfacf37df0a038412adcd3c73faa505bc47ea00d46d0c3b9c181eb0c7416319"
+  },
+  "catalogue": {
+    "file": "aa-catalogue.json",
+    "sha256": "839c4a0cb619e91643795134e6402b2d0625180c7f0153974b64fc4b4ac57a45",
+    "variants": 293,
+    "reviewed": 82,
+    "refreshed": 46,
+    "unmatched": [
+      "gpt-5.6-sol",
+      "kimi-k3",
+      "deepseek-v4-flash-vision-exp",
+      "glm-5.1",
+      "gemini-3.7-flash",
+      "hy3",
+      "step-3.7-flash",
+      "minimax-m2.5",
+      "qwen3.7-plus",
+      "claude-opus-4.8",
+      "longcat-2.0",
+      "mimo-v2.5",
+      "minimax-m2.7",
+      "grok-4.6",
+      "muse-spark-1.2",
+      "deepseek-v4-flash-fast",
+      "kimi-k2.6",
+      "kimi-k2.7-code-highspeed",
+      "glm-5.2",
+      "claude-fable-5",
+      "muse-spark-1.2-contributor",
+      "step-3.5-flash",
+      "deepseek-v4-flash",
+      "gpt-5.5",
+      "qwen3.7-max",
+      "grok-4.5",
+      "kimi-k2.7-code",
+      "qwen3.6-plus",
+      "glm-5.2-fast",
+      "claude-sonnet-5",
+      "qwen3.8-max",
+      "mimo-v2.5-pro",
+      "gemini-3.6-flash",
+      "kimi-k2.5",
+      "glm-5",
+      "qwen3.6-max-preview"
+    ],
+    "changed": [
+      {
+        "model": "qwen3.8-max-0902",
+        "rawScore": [
+          33.6545627367888,
+          33.6861915246676
+        ]
+      },
+      {
+        "model": "claude-opus-5",
+        "score": [
+          null,
+          44
+        ],
+        "rawScore": [
+          null,
+          44.1646231569372
+        ],
+        "resolvedSlug": [
+          null,
+          "claude-opus-5"
+        ]
+      },
+      {
+        "model": "gpt-5.6-terra",
+        "score": [
+          null,
+          32
+        ],
+        "rawScore": [
+          null,
+          32.242346264636
+        ],
+        "resolvedSlug": [
+          null,
+          "gpt-5-6-terra"
+        ]
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "score": [
+          33,
+          32
+        ],
+        "rawScore": [
+          32.5896393532027,
+          32.4041772319906
+        ]
+      },
+      {
+        "model": "gemini-3.8-flash",
+        "rawScore": [
+          30.8468119957291,
+          30.695296844214
+        ],
+        "resolvedSlug": [
+          "gemini-3-8-flash--high",
+          "gemini-3-8-flash"
+        ]
+      },
+      {
+        "model": "qwen3.8-27b",
+        "resolvedSlug": [
+          "qwen3-8-27b--xhigh",
+          "qwen3-8-27b"
+        ]
+      },
+      {
+        "model": "glm-5.3",
+        "rawScore": [
+          31.653381843882,
+          31.5523717428719
+        ],
+        "resolvedSlug": [
+          "glm-5-3--max",
+          "glm-5-3"
+        ]
+      },
+      {
+        "model": "muse-spark-1.3",
+        "score": [
+          null,
+          37
+        ],
+        "rawScore": [
+          null,
+          36.6172039139368
+        ],
+        "resolvedSlug": [
+          null,
+          "muse-spark-1-3"
+        ]
+      },
+      {
+        "model": "glm-5.3-flash",
+        "rawScore": [
+          27.803889160883,
+          27.742995221489
+        ],
+        "resolvedSlug": [
+          "glm-5-3-flash",
+          "glm-5-3-flash--max"
+        ]
+      },
+      {
+        "model": "gpt-5.6-luna",
+        "score": [
+          null,
+          24
+        ],
+        "rawScore": [
+          null,
+          23.7902433286348
+        ],
+        "resolvedSlug": [
+          null,
+          "gpt-5-6-luna"
+        ]
+      },
+      {
+        "model": "gpt-6-astra",
+        "resolvedSlug": [
+          "gpt-6-astra--max",
+          "gpt-6-astra"
+        ]
+      },
+      {
+        "model": "claude-fable-5.1",
+        "rawScore": [
+          49.1602124158081,
+          49.2782199915657
+        ]
+      },
+      {
+        "model": "inkling",
+        "score": [
+          12,
+          13
+        ],
+        "rawScore": [
+          12.4781698715401,
+          12.5286749220451
+        ]
+      },
+      {
+        "model": "minimax-m3",
+        "rawScore": [
+          18.8789083859255,
+          19.0483629313801
+        ]
+      },
+      {
+        "model": "muse-spark-1.3-contributor",
+        "score": [
+          null,
+          37
+        ],
+        "rawScore": [
+          null,
+          36.6172039139368
+        ],
+        "resolvedSlug": [
+          null,
+          "muse-spark-1-3"
+        ]
+      },
+      {
+        "model": "step-5-preview",
+        "rawScore": [
+          28.5283090216016,
+          28.5161663448339
+        ],
+        "resolvedSlug": [
+          "step-5",
+          "step-5-preview"
+        ]
+      },
+      {
+        "model": "grok-4.7",
+        "rawScore": [
+          35.4850117067196,
+          35.3663261006589
+        ]
+      },
+      {
+        "model": "gpt-6-sol",
+        "score": [
+          null,
+          44
+        ],
+        "rawScore": [
+          null,
+          44.1049959799214
+        ],
+        "resolvedSlug": [
+          null,
+          "gpt-6-sol"
+        ]
+      },
+      {
+        "model": "claude-opus-5.5",
+        "rawScore": [
+          59.1060336078904,
+          59.1249717392035
+        ]
+      },
+      {
+        "model": "mimo-v2.6-pro",
+        "rawScore": [
+          29.8897833093321,
+          29.9402883598371
+        ]
+      },
+      {
+        "model": "mimo-v2.6-flash",
+        "rawScore": [
+          26.7276981444568,
+          26.8287082454669
+        ]
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "rawScore": [
+          54.6087338138148,
+          54.6592388643199
+        ],
+        "resolvedSlug": [
+          "gpt-6-1-sol--max",
+          "gpt-6-1-sol"
+        ]
+      },
+      {
+        "model": "claude-sonnet-5.5",
+        "rawScore": [
+          54.54133407109,
+          54.7282014953324
+        ]
+      },
+      {
+        "model": "claude-haiku-5.5",
+        "score": [
+          36,
+          37
+        ],
+        "rawScore": [
+          36.4845435880142,
+          36.5350486385192
+        ]
+      },
+      {
+        "model": "gemini-4-argon",
+        "score": [
+          50,
+          51
+        ],
+        "rawScore": [
+          50.4121935905389,
+          50.513203691549
+        ]
+      },
+      {
+        "model": "gemini-4-argon-contributor",
+        "score": [
+          50,
+          51
+        ],
+        "rawScore": [
+          50.4121935905389,
+          50.513203691549
+        ]
+      },
+      {
+        "model": "claude-fable-5.2",
+        "rawScore": [
+          64.563595756626,
+          64.7656159586463
+        ]
+      },
+      {
+        "model": "kimi-k3.1-pro",
+        "score": [
+          46,
+          47
+        ],
+        "rawScore": [
+          46.4526236744189,
+          46.553633775429
+        ]
+      },
+      {
+        "model": "muse-wonder",
+        "rawScore": [
+          43.5748225998431,
+          43.7263377513583
+        ]
+      },
+      {
+        "model": "gemini-4-carbon",
+        "score": [
+          null,
+          60
+        ],
+        "rawScore": [
+          null,
+          60.1267489305361
+        ],
+        "resolvedSlug": [
+          null,
+          "gemini-4-carbon--high"
+        ]
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "score": [
+          null,
+          54
+        ],
+        "rawScore": [
+          null,
+          54.0707438832693
+        ],
+        "resolvedSlug": [
+          null,
+          "gemini-4-hydrogen--xhigh"
+        ]
+      },
+      {
+        "model": "gemini-4-neon",
+        "score": [
+          null,
+          62
+        ],
+        "rawScore": [
+          null,
+          61.5497642907825
+        ],
+        "resolvedSlug": [
+          null,
+          "gemini-4-neon--xhigh"
+        ]
+      },
+      {
+        "model": "gpt-6.2-astra",
+        "score": [
+          null,
+          62
+        ],
+        "rawScore": [
+          null,
+          62.189304109902
+        ],
+        "resolvedSlug": [
+          null,
+          "gpt-6-2-astra--max"
+        ]
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "score": [
+          null,
+          57
+        ],
+        "rawScore": [
+          null,
+          57.2576209885477
+        ],
+        "resolvedSlug": [
+          null,
+          "gpt-6-2-sol--max"
+        ]
+      },
+      {
+        "model": "hy4",
+        "score": [
+          null,
+          35
+        ],
+        "rawScore": [
+          null,
+          34.5713610139983
+        ],
+        "resolvedSlug": [
+          null,
+          "tencent-hy4"
+        ]
+      },
+      {
+        "model": "hy4-flash",
+        "score": [
+          null,
+          24
+        ],
+        "rawScore": [
+          null,
+          24.3039032635036
+        ],
+        "resolvedSlug": [
+          null,
+          "tencent-hy4-flash"
+        ]
+      },
+      {
+        "model": "ling-3.1-flash-1019",
+        "score": [
+          null,
+          30
+        ],
+        "rawScore": [
+          null,
+          29.654715329433
+        ],
+        "resolvedSlug": [
+          null,
+          "ling-3-1-flash"
+        ]
+      },
+      {
+        "model": "muse-ember",
+        "score": [
+          null,
+          36
+        ],
+        "rawScore": [
+          null,
+          36.0920058571983
+        ],
+        "resolvedSlug": [
+          null,
+          "muse-ember--max"
+        ]
+      },
+      {
+        "model": "qwen4-max",
+        "score": [
+          null,
+          43
+        ],
+        "rawScore": [
+          null,
+          42.7904442277464
+        ],
+        "resolvedSlug": [
+          null,
+          "qwen4-max"
+        ]
+      },
+      {
+        "model": "step-5",
+        "score": [
+          null,
+          40
+        ],
+        "rawScore": [
+          null,
+          40.3986490634184
+        ],
+        "resolvedSlug": [
+          null,
+          "step-5"
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "file": "meta.json",
+    "sha256": "9e1dad5971f4e33a5389fa4ab764909661366fba6dbd81e088a160f8d4f9bea2",
+    "target": "modelScoresV502"
+  }
+}

@@ -19,10 +19,10 @@ try{
   const goto=async query=>{await p.goto(base+query);await p.locator('.bar-row').first().waitFor();};
   const detail=async id=>{await p.locator(`.model-link[data-detail="${id}"]`).click();await p.locator('#modal[open]').waitFor();return p.locator('#modal-content').textContent();};
   await goto('');
-  assert.equal(data.points.length,345);assert.equal(meta.commit,'3d1be6c8bd62a74a3b50c10eeace124b7241a5a9');
+  assert.equal(data.points.length,410);assert.equal(meta.commit,'e525d84760f85eb3008184eb251a4663321d9f0a');
   assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),selectRows(all,defaults).rows.length);
-  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/29 \/ 82 model families/);await p.keyboard.press('Escape');
-  ok('Published snapshot has 345 entries and 29/82 reviewed model-family coverage on the default v5.0.1');
+  await p.locator('[data-open-data]').click();await p.locator('#modal-content [data-open-coverage]').click();assert.match(await p.locator('#modal-content').textContent(),/45 \/ 97 model families/);await p.keyboard.press('Escape');
+  ok('Published snapshot has 410 entries and 45/97 reviewed model-family coverage on the default v5.0.2');
   await goto('?provider=Factory');await p.waitForFunction(()=>!/Loading/.test(document.querySelector('#page-label').textContent));assert.equal(Number((await p.locator('#page-label').textContent()).match(/of (\d+) options/)[1]),28);
   const factoryText=await detail('droid_max::gpt-6-luna');
   assert.match(factoryText,/not a direct measurement/);assert.match(factoryText,/Anthropic workload/);
@@ -61,7 +61,7 @@ try{
   assert.ok(csv.includes(meta.commit)&&csv.includes('Allowance evidence date')&&csv.includes('Model developer'));
   ok('Annual billing, raw estimates and evidence survive ranking, details, comparison and CSV');
   const added=all.filter(x=>meta.pricingUpdateNotes.addedIds.includes(x.id));
-  assert.equal(added.length,14);
+  assert.equal(added.length,13);
   for(const row of added){
     await goto('?'+new URLSearchParams({provider:row.vendor,q:row.display,special:'1',scenario:'all'}));
     const text=await detail(row.id);
@@ -69,6 +69,19 @@ try{
     assert.doesNotMatch(text,/Eligibility not yet reviewed|NaN|Infinity/);await p.keyboard.press('Escape');
   }
   ok(`All ${added.length} added offer details retain evidence dates and valid values`);
+  for(const [id,query,checksFor] of [
+    ['opendesign_go::deepseek-v4.1-flash','?provider=OpenDesign&q=DeepSeek%20V4.1%20Flash',['OpenDesign','OpenDesign Go','monthly pool','Standard workload: 97% cached input, 2.5% fresh input, 0.5% output.','2026-11-23']],
+    ['aliyun_token_lite_cn::qwen4-max','?provider=Alibaba&q=Qwen4%20Max',['Alibaba','Alibaba Cloud Bailian Token Plan Lite','monthly pool','China plan','Standard workload: 97% cached input, 2.5% fresh input, 0.5% output.','2026-11-16']],
+    ['google_ai_pro_us::gemini-4-neon','?provider=Google&q=Gemini%204%20Neon',['Google','Google AI Pro','four weeks','Gemini workload: 90% cache reads, 9.5% fresh input, 0.5% output.','2026-11-20']],
+  ]){
+    await goto(query);
+    await detail(id);
+    const fullModal=await p.locator('#modal').textContent();
+    for(const needle of checksFor)assert.ok(fullModal.includes(needle),`${id} missing ${needle}`);
+    assert.doesNotMatch(fullModal,/Eligibility not yet reviewed|NaN|Infinity/);
+    await p.keyboard.press('Escape');
+  }
+  ok('e525d84 OpenDesign Go, Alibaba Bailian Token Plan and gemini workload details display expected provider, period and basis');
   for(const width of [320,390,820,1440])for(const theme of ['light','dark']){
     await p.setViewportSize({width,height:width<761?844:1000});
     await goto('?provider=MiniMax&q=MiniMax%20M%20Plan%20Go');

@@ -1,13 +1,8 @@
-// Canonical upstream owner. The owner was renamed FeiZhuLulu -> Fei2411 and
-// GitHub redirects the retired path, so both spellings resolve; every link
-// the runtime builds points at the canonical owner. The frozen downloads pack
-// is the one exception: its links cite the pinned snapshot as recorded.
+// Canonical upstream owner (FeiZhuLulu redirects to Fei2411); frozen downloads keep pinned links.
 import {t,tokensFor,getLang,planZh,validLang,displayNumber} from './i18n.js';
 export const SOURCE_REPO = 'https://github.com/Fei2411/real-api-pricing';
 export const defaults = {q:'',benchmark:'aa-intelligence-5.0.2',scoreMin:'',scoreMax:'',priceMin:'',priceMax:'',provider:'all',usage:100,confidence:'all',unscored:true,special:false,unique:false,frontier:false,intro:false,scenario:'midpoint',configuration:'best',sort:'value',dir:'',api:false,bars:'efficiency',chartColors:'value',labels:'off',expanded:false,feeBand:'all',lang:'en'};
-// Monthly-fee bands for the allowance views, mirroring upstream's
-// config/allowance-fee-bands.json: $30/$100/$300 close their bands inclusively,
-// and 'all' is the undivided view. Fees above $300 belong to no band.
+// Monthly-fee bands ($30/$100/$300 inclusive upper bounds; 'all' is undivided).
 export const FEE_BANDS = [
   {id:'0-30',min:0,max:30,minInclusive:true,maxInclusive:true,label:'$0–$30'},
   {id:'30-100',min:30,max:100,minInclusive:false,maxInclusive:true,label:'>$30–$100'},
@@ -15,12 +10,7 @@ export const FEE_BANDS = [
 ];
 export const feeBandIds = ['all',...FEE_BANDS.map(b=>b.id)];
 export const MAX_Q_LENGTH = 200;
-// One shared sanitizer for full or partial filter objects. URLs, stored views
-// and imported view files all pass through it, so retired enum values cannot
-// reach `state` through a path that skipped stateFromURL (a saved
-// `labels:nearby` used to blank the select and keep writing the stale value
-// back into the address bar). Unknown enum values fall back to defaults, the
-// legacy `benchmark=current` alias resolves to v4.2, and `q` is capped.
+// Shared sanitizer for URLs, stored views and imports (caps q, migrates retired enums/aliases).
 const FILTER_ENUMS = {
   chartColors: ['value','company'],
   labels: ['off','frontier','floating'],
@@ -71,12 +61,7 @@ export const feeBandLabel = band => {const spec=FEE_BANDS.find(b=>b.id===band);c
 // Localize known levels, but fall back to the raw value so an imported view
 // carrying junk never renders the i18n key.
 export const confidenceLevelLabel = level => {const raw=String(level ?? '');const key='confidence.level.'+raw;const value=t(key);return value===key?raw:value;};
-// A benchmark name is UI chrome, but three of them are authored in the reviewed
-// meta layer as "Code Arena · WebDev Overall" style pairs — a conjunctive
-// middot the copy sweep removed from every dictionary. The meta value is still
-// the best name available, so read it through a display-time rewrite rather
-// than editing data/ (payload strings belong upstream). A middot separating two
-// title-cased names is a comma: the same relationship, no decorative glyph.
+// Rewrite conjunctive middots/em-dashes in upstream board names to commas at display time.
 export const uiLabel = value => typeof value==='string' ? value.replace(/\s*·\s*/g, ', ').replace(/\s*—\s*/g, ', ') : value;
 // Upstream leaderboard boards bundled in data/points.json as "<board>__<field>" columns.
 // Thresholds in BOARD_BENCHMARKS/BENCHMARKS are the "High score" quick-view
@@ -246,52 +231,48 @@ export function pricingAuditFor(meta){
   const link=url=>typeof url==='string'&&/^https:\/\/[^\s"'<>]+$/.test(url)?url:'#';
   return {checkedAt:typeof audit?.checkedAt==='string'&&audit.checkedAt?audit.checkedAt:'—',source:link(audit?.source),globalSource:link(audit?.globalSource),glm:typeof audit?.glm==='string'?audit.glm:''};
 }
+const COMPANIES={Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI',inclusionAI:'InclusionAI'};
+const PROVIDERS={opencode_:'OpenCode',command_code_:'Command Code',ollama_:'Ollama',glm_coding_:'GLM',cursor_:'Cursor',devin_:'Devin',droid_:'Factory',opendesign_:'OpenDesign',aliyun_:'Alibaba'};
+const BK=[['Score','__score'],['Variant','__variant'],['Estimated','__score_is_estimated'],['SelfReported','__score_is_self_reported'],['Match','__mapping_kind'],['Note','__mapping_note'],['Source','__source'],['Confidence','__mapping_confidence'],['Low','__score_low'],['High','__score_high'],['ConfigCount','__configuration_count'],['ConfigId','__configuration_id'],['Harness','__agent_harness'],['Effort','__reasoning_effort'],['Mode','__service_mode'],['MeanCost','__mean_cost_usd_per_task'],['MedianCost','__median_cost_usd_per_task']];
+const BOARD_KEYS=Object.values(BOARD_BENCHMARKS).map(c=>[c.source,...BK.flatMap(([a,b])=>[c.field+a,c.board+b])]);
+const VALS_KEYS=Object.values(VALS_BENCHMARKS).map(c=>[c.map,c.source,...['Source','Match','Note','Score','Variant','Low','High','Harness','Effort','MeanCost'].map(s=>c.field+s)]);
+const AA_KEYS=[['modelScoresV502','unmatched','v502'],['modelScoresV501','unmatched','v501'],['modelScoresV5','unmatched','v5'],['modelScoresV432','unmatched','v432'],['modelScoresV43','variant','v43']].map(([m,d,f])=>[m,d,...['Score','Estimated','Match','Note','Variant','Source'].map(s=>f+s)]);
+const CODING_KEYS=[['codingScoresV21','2.1','codingV21'],['codingScoresV15','1.5','codingV15']].map(([m,v,f])=>[m,`No verified Coding Agent v${v} configuration for this model.`,...['Score','Variant','Source','Estimated','Match','Note'].map(s=>f+s)]);
 export function normalize(data,meta){
   validateMeta(meta);
+  const zh=getLang()==='zh-CN',now=new Date(),archSrc=SOURCE_REPO+'/blob/'+(meta.archiveCommit||meta.commit)+'/derived/points.json';
   return validatePayload(data).points.map(p=>{
-    const v42 = meta.modelScores?.[p.model] ?? null;
-    // Legacy aaScores fallback (variant-name keyed) for very old snapshots.
-    const legacy = (!v42 && meta.aaScores) ? meta.aaScores[p.aa_intelligence_index__variant] : null;
-    const v42rec = v42 || (legacy ? {name:p.aa_intelligence_index__variant, slug:p.aa_intelligence_index__variant, score:legacy.score, rawScore:legacy.score, estimated:!!legacy.estimated, version:'4.2', company:null, color:null, logo:null, source:meta.aaUrl, match:'variant', note:''} : null);
-    const [v43rec,v432rec,v5rec,v501rec,v502rec]=['modelScoresV43','modelScoresV432','modelScoresV5','modelScoresV501','modelScoresV502'].map(k=>meta[k]?.[p.model]??null);
-    const companyRec = v502rec||v501rec||v432rec||v43rec||v42rec||v5rec;
+    const v42=meta.modelScores?.[p.model]??null;
+    const legacy=(!v42&&meta.aaScores)?meta.aaScores[p.aa_intelligence_index__variant]:null;
+    const v42rec=v42||(legacy?{name:p.aa_intelligence_index__variant,slug:p.aa_intelligence_index__variant,score:legacy.score,rawScore:legacy.score,estimated:!!legacy.estimated,version:'4.2',company:null,color:null,logo:null,source:meta.aaUrl,match:'variant',note:''}:null);
+    const companyRec=meta.modelScoresV502?.[p.model]||meta.modelScoresV501?.[p.model]||meta.modelScoresV432?.[p.model]||meta.modelScoresV43?.[p.model]||v42rec||meta.modelScoresV5?.[p.model];
     const offer=meta.offerTerms?.[p.id]||{classification:'unreviewed',eligibility:[]};
     const existing=offer.eligibility.includes('existing'),futureByName=!!offer.startsOn,historical=offer.eligibility.includes('historical');
-    const scenario=scenarioOf(p.id,p.plan);
-    const intro=isIntroductory(offer);
-    const branding=meta.modelBranding?.[p.model];
-    const coding=meta.codingScores?.[p.id],codingV15=meta.codingScoresV15?.[p.id],codingV21=meta.codingScoresV21?.[p.id];
-    const company=companyRec?.company||({Zhipu:'Z AI',Muse:'Meta',Meituan:'LongCat',xAI:'SpaceXAI',inclusionAI:'InclusionAI'}[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
-    const provider=({opencode_:'OpenCode',command_code_:'Command Code',ollama_:'Ollama',glm_coding_:'GLM',cursor_:'Cursor',devin_:'Devin',droid_:'Factory',opendesign_:'OpenDesign',aliyun_:'Alibaba'})[p.id.match(/^(?:command_code|glm_coding|[a-z]+)_/)?.[0]]||p.vendor;
-    const board={};
-    for(const cfg of Object.values(BOARD_BENCHMARKS)){
-      const f=cfg.field,b=cfg.board;
-      board[f+'Score']=p[b+'__score']??null;board[f+'Variant']=p[b+'__variant']??null;board[f+'Estimated']=p[b+'__score_is_estimated']??false;board[f+'SelfReported']=p[b+'__score_is_self_reported']??false;board[f+'Match']=p[b+'__mapping_kind']||'unmatched';board[f+'Note']=p[b+'__mapping_note']||'';board[f+'Source']=p[b+'__source']||cfg.source;board[f+'Confidence']=p[b+'__mapping_confidence']||'';board[f+'Low']=p[b+'__score_low']??null;board[f+'High']=p[b+'__score_high']??null;board[f+'ConfigCount']=p[b+'__configuration_count']??null;board[f+'ConfigId']=p[b+'__configuration_id']??null;board[f+'Harness']=p[b+'__agent_harness']??null;board[f+'Effort']=p[b+'__reasoning_effort']??null;board[f+'Mode']=p[b+'__service_mode']??null;board[f+'MeanCost']=p[b+'__mean_cost_usd_per_task']??null;board[f+'MedianCost']=p[b+'__median_cost_usd_per_task']??null;
-    }
-    for(const [f,rec,defMatch] of [['v502',v502rec,'unmatched'],['v501',v501rec,'unmatched'],['v5',v5rec,'unmatched'],['v432',v432rec,'unmatched'],['v43',v43rec,'variant']]){board[f+'Score']=rec?.score??null;board[f+'Estimated']=rec?.estimated??false;board[f+'Match']=rec?.match||defMatch;board[f+'Note']=rec?.note||meta.unmatchedNotes?.[p.model]||'';board[f+'Variant']=rec?.name||null;board[f+'Source']=rec?.source||meta.aaUrl;}
-    for(const [f,rec,ver] of [['codingV21',codingV21,'2.1'],['codingV15',codingV15,'1.5']]){board[f+'Score']=rec?.score??null;board[f+'Variant']=rec?.variant??null;board[f+'Source']=rec?.source||'https://artificialanalysis.ai/agents/coding-agents';board[f+'Estimated']=rec?.estimated||false;board[f+'Match']=rec?.match||'unmatched';board[f+'Note']=rec?.note||`No verified Coding Agent v${ver} configuration for this model.`;}
-    for(const cfg of Object.values(VALS_BENCHMARKS)){const f=cfg.field,r=meta.valsScores?.[cfg.map]?.[p.model];board[f+'Source']=r?.source||cfg.source;board[f+'Match']=r?.match||'unmatched';board[f+'Note']=r?.note||'';board[f+'Score']=r?.score??null;board[f+'Variant']=r?.name?`${r.harness?r.harness+' - ':''}${r.name}${r.effort&&!r.name.includes(`(${r.effort})`)?` (${r.effort})`:''}`:null;board[f+'Low']=r?.scoreLow??null;board[f+'High']=r?.scoreHigh??null;board[f+'Harness']=r?.harness??null;board[f+'Effort']=r?.effort??null;board[f+'MeanCost']=r?.costPerTest??null;}
-    return {...p, ...board,
+    const scenario=scenarioOf(p.id,p.plan),intro=isIntroductory(offer,now);
+    const branding=meta.modelBranding?.[p.model],coding=meta.codingScores?.[p.id],arch=meta.archivedScores?.[p.id];
+    const company=companyRec?.company||(COMPANIES[p.vendor]||p.vendor),companyMeta=meta.companies?.[company];
+    const provider=PROVIDERS[p.id.match(/^(?:command_code|glm_coding|[a-z]+)_/)?.[0]]||p.vendor;
+    const unm=meta.unmatchedNotes?.[p.model]||'';
+    const o={...p,
       company,
       companyColor:companyRec?.color||companyMeta?.color||'#9ca3af',
       logo:branding?.logo||companyRec?.logo||companyMeta?.logo||null,
       logoLabel:branding?.label||company,
       vendor:provider,
-      plan:getLang()==='zh-CN'?planZh(p.plan):englishPlan(p.plan_en||p.plan),
+      plan:zh?planZh(p.plan):englishPlan(p.plan_en||p.plan),
       display:p.model_display||p.model,
-      // v4.2 (preserved default for old links).
       currentScore:v42rec?.score??null,
       currentEstimated:v42rec?.estimated??false,
       scoreMatch:v42rec?.match||'variant',
-      scoreNote:v42rec?.note||meta.unmatchedNotes?.[p.model]||'',
+      scoreNote:v42rec?.note||unm,
       scoreVariant:v42rec?.name||p.aa_intelligence_index__variant,
       scoreSource:v42rec?.source||meta.aaUrl,
       scoreVersion:v42rec?.version||'4.2',
-      archivedScore:meta.archivedScores?.[p.id]?.intelligence??null,
-      archivedVariant:meta.archivedScores?.[p.id]?.intelligenceVariant??null,
-      codingScore:coding?coding.score:meta.archivedScores?.[p.id]?.coding??null,
-      codingVariant:coding?coding.variant:meta.archivedScores?.[p.id]?.codingVariant??null,
-      codingSource:coding?.source||SOURCE_REPO+'/blob/'+(meta.archiveCommit||meta.commit)+'/derived/points.json',
+      archivedScore:arch?.intelligence??null,
+      archivedVariant:arch?.intelligenceVariant??null,
+      codingScore:coding?coding.score:arch?.coding??null,
+      codingVariant:coding?coding.variant:arch?.codingVariant??null,
+      codingSource:coding?.source||archSrc,
       codingEstimated:coding?.estimated||false,
       codingMatch:coding?.match||'archived',
       codingNote:coding?.note||'Archived configuration reference; the subscription harness and effort are not verified.',
@@ -300,8 +281,12 @@ export function normalize(data,meta){
       existing,future:futureByName,futureByName,historical,
       special:existing||futureByName||historical,
       scenario,intro,offer,
-      // Conditions are derived centrally via conditionsFor(); stored flags remain for compatibility.
     };
+    for(const k of BOARD_KEYS){o[k[1]]=p[k[2]]??null;o[k[3]]=p[k[4]]??null;o[k[5]]=p[k[6]]??false;o[k[7]]=p[k[8]]??false;o[k[9]]=p[k[10]]||'unmatched';o[k[11]]=p[k[12]]||'';o[k[13]]=p[k[14]]||k[0];o[k[15]]=p[k[16]]||'';o[k[17]]=p[k[18]]??null;o[k[19]]=p[k[20]]??null;o[k[21]]=p[k[22]]??null;o[k[23]]=p[k[24]]??null;o[k[25]]=p[k[26]]??null;o[k[27]]=p[k[28]]??null;o[k[29]]=p[k[30]]??null;o[k[31]]=p[k[32]]??null;o[k[33]]=p[k[34]]??null;}
+    for(const k of AA_KEYS){const r=meta[k[0]]?.[p.model];o[k[2]]=r?.score??null;o[k[3]]=r?.estimated??false;o[k[4]]=r?.match||k[1];o[k[5]]=r?.note||unm;o[k[6]]=r?.name||null;o[k[7]]=r?.source||meta.aaUrl;}
+    for(const k of CODING_KEYS){const r=meta[k[0]]?.[p.id];o[k[2]]=r?.score??null;o[k[3]]=r?.variant??null;o[k[4]]=r?.source||'https://artificialanalysis.ai/agents/coding-agents';o[k[5]]=r?.estimated||false;o[k[6]]=r?.match||'unmatched';o[k[7]]=r?.note||k[1];}
+    for(const k of VALS_KEYS){const r=meta.valsScores?.[k[0]]?.[p.model];o[k[2]]=r?.source||k[1];o[k[3]]=r?.match||'unmatched';o[k[4]]=r?.note||'';o[k[5]]=r?.score??null;o[k[6]]=r?.name?`${r.harness?r.harness+' - ':''}${r.name}${r.effort&&!r.name.includes(`(${r.effort})`)?` (${r.effort})`:''}`:null;o[k[7]]=r?.scoreLow??null;o[k[8]]=r?.scoreHigh??null;o[k[9]]=r?.harness??null;o[k[10]]=r?.effort??null;o[k[11]]=r?.costPerTest??null;}
+    return o;
   });
 }
 export function isFutureActive(p, asOf=new Date()){

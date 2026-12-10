@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "ok": true,
+  "releasedAt": "2026-12-10T06:30:18.230Z",
+  "deploymentId": "dpl_5H9acbs7X3nNxdoupcYS6qXjt9bB",
+  "immutableUrl": "https://token-signal-kslcb2p4t-fspersonal.vercel.app",
+  "aliases": [
+    "https://token-signal.vercel.app",
+    "https://token-signal-fspersonal.vercel.app"
+  ],
+  "previousDeployment": "dpl_9iLAXYPPaumgmvhxgwM4oysVhpiZ",
+  "head": "548d1f9b3b3efb9aa1258b0a7ad809de1b3b38d2",
+  "dirty": false,
+  "files": 67,
+  "candidateManifest": "candidate.json",
+  "candidate": {
+    "deployFiles": 67,
+    "publicFiles": 66,
+    "fileMatches": 66,
+    "fileChecks": 66,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 10,
+    "suitePass": 87,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "production": {
+    "deployFiles": 67,
+    "publicFiles": 66,
+    "fileMatches": 132,
+    "fileChecks": 132,
+    "exclusionProbes": 120,
+    "exclusionLeaks": 0,
+    "integrityChecked": 20,
+    "suitePass": 174,
+    "suiteFail": 0,
+    "suiteCrashed": 0
+  },
+  "targetedRemote": {
+    "mode": "targeted",
+    "set": [
+      "check-browser",
+      "check-compact",
+      "check-polish",
+      "check-views"
+    ],
+    "checks": 174,
+    "failed": 0,
+    "crashed": 0,
+    "hosts": [
+      {
+        "host": "https://token-signal.vercel.app",
+        "checks": 87,
+        "failed": 0,
+        "crashed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 37,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-compact": {
+            "pass": 14,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-polish": {
+            "pass": 21,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-views": {
+            "pass": 15,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          }
+        }
+      },
+      {
+        "host": "https://token-signal-fspersonal.vercel.app",
+        "checks": 87,
+        "failed": 0,
+        "crashed": 0,
+        "suites": {
+          "check-browser": {
+            "pass": 37,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-compact": {
+            "pass": 14,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-polish": {
+            "pass": 21,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          },
+          "check-views": {
+            "pass": 15,
+            "fail": 0,
+            "code": 0,
+            "crashed": false
+          }
+        }
+      }
+    ]
+  },
+  "rolledBackTo": null
+}

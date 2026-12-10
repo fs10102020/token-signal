@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "App bar stays 52px with the title left and actions right at every width",
+    "Side-by-side panel headers share one height with aligned title and control centerlines",
+    "Corner radius tokens apply consistently across surfaces and controls",
+    "Ranking header keeps the sort beside the title and the value legend right-aligned",
+    "Interactive controls share the documented families and size floors",
+    "Desktop footer has one line; every link and selector remains usable on phones",
+    "Footer appearance values render unclipped in every locale",
+    "Empty and unscored-only selections report a missing best score explicitly",
+    "Rejected fourth comparison does not claim the option was added",
+    "Standing unmetered offer stays excluded from the finite allowance chart",
+    "Pressed state is exposed for allowance modes and quick-view presets",
+    "Measure switch is unboxed and uses short labels at every width",
+    "Keyboard focus in ranking stays above both mobile overlays",
+    "Every benchmark label fits the desktop sidebar and mobile filter panel",
+    "Theme changes paint controls in the new palette without an intermediate transition",
+    "Comparison limit feedback is visible inside the open detail dialog",
+    "Comparison checkbox padding is clickable and removal targets are large enough",
+    "Long mobile dialogs keep Close visible without covering status feedback",
+    "Scrolled dialog header covers content at desktop and phone widths",
+    "Text-spacing and RTL stress preserve ranking values, controls and local scrolling",
+    "Reading paragraphs stay compact while method, eligibility, detail and comparison dialogs remain usable"
+  ],
+  "failures": [],
+  "errors": []
+}

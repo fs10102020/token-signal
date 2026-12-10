@@ -2,7 +2,11 @@
 
 Production: https://token-signal-fspersonal.vercel.app and https://token-signal.vercel.app (linked project `fspersonal/token-signal`). Commands and working rules: `README.md` and `AGENTS.md`. Release receipts and machine-readable proof: `review/`.
 
-## Current production release - upstream-2026-12-02-aa-v5-0-2-vals-ai (2026-12-05)
+## Current production release - audit-birep-cleanup (2026-12-10)
+
+Deployment `dpl_5H9acbs7X3nNxdoupcYS6qXjt9bB`, immutable URL https://token-signal-kslcb2p4t-fspersonal.vercel.app, promoted over `dpl_9iLAXYPPaumgmvhxgwM4oysVhpiZ`. Source `548d1f9`; 67 frozen files, 10272547 bytes. Candidate proof 66/66 file matches; 87 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. Production proof 132/132 file matches across both aliases, with 0 exclusion leaks; 174 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. See [the release report](review/release-2026-12-10-audit-birep-cleanup/release-report.md) and [the receipt](review/release-2026-12-10-audit-birep-cleanup/release.json).
+
+## Previous production release - upstream-2026-12-02-aa-v5-0-2-vals-ai (2026-12-05)
 
 Deployment `dpl_9iLAXYPPaumgmvhxgwM4oysVhpiZ`, immutable URL https://token-signal-qa3rfa18v-fspersonal.vercel.app, promoted over `dpl_6ZHrPftPAuYkZVuwjcKRNpsfKuqt`. Source `8db243f`; 67 frozen files, 10272175 bytes. Candidate proof 66/66 file matches; 87 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. Production proof 132/132 file matches across both aliases, with 0 exclusion leaks; 174 targeted remote suite checks (check-browser, check-compact, check-polish, check-views), 0 failed. See [the release report](review/release-2026-12-05-upstream-2026-12-02-aa-v5-0-2-vals-ai/release-report.md) and [the receipt](review/release-2026-12-05-upstream-2026-12-02-aa-v5-0-2-vals-ai/release.json).
 

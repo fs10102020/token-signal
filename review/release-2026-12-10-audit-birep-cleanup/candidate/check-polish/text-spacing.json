@@ -1,0 +1,386 @@
+[
+  {
+    "width": 320,
+    "theme": "dark",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "dark",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "dark",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "dark",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "dark",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "light",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "light",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "light",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 820,
+    "theme": "light",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "option": "value",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "option": "intelligence",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "option": "monthly",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "option": "allowance",
+    "layout": {
+      "overflow": false,
+      "contained": true,
+      "titleAlign": "start",
+      "titleOverlap": false,
+      "clipped": []
+    }
+  }
+]

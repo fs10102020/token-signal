@@ -15,7 +15,7 @@ const SLOW=remoteHost?90000:30000;
 
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-views';
 fs.mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],failures=[],errors=[];
 async function check(name,run){
   const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});

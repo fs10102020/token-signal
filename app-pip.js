@@ -370,7 +370,7 @@ export function bindFloatingStats($ = selector => document.querySelector(selecto
   // `{once:true}`: that unregisters on any key, not on a Tab.
   let kbDock=0;
   document.addEventListener('keydown',e=>{
-    if(kbDock||e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(kbDock||e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey||!wide.matches)return;
     kbDock=1;if(card.docked||!cardEl.getBoundingClientRect().width)return;
     setDocked(card.x+card.w/2<viewport().w/2?'left':'right',false);
   });

@@ -9,7 +9,7 @@ const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePa
 const base=process.env.TEST_URL||'http://127.0.0.1:3001';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-offline';
 fs.mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const errors=[],checks=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
 try{

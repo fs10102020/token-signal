@@ -54,7 +54,7 @@ const missing = scenarios
 if (missing.length) failMissingBaselines(missing, { root, suite: 'check-screenshots', initCommand: 'node scripts/check-screenshots.mjs --init-baseline' });
 
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--disable-dev-shm-usage', '--no-sandbox'] });
 const failures = [];
 
 for (const scenario of scenarios) {

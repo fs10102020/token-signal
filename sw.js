@@ -31,7 +31,7 @@ const LOCALE_CHUNK = /^\/i18n\/[^/]+\.js$/;
 // five of them cost 977 kB of every install for a dialog most visitors never
 // open, so the current version stays in the precache and the archives follow the
 // locale-chunk policy: network first, cached on first use, cached copy offline.
-const CATALOGUE_ARCHIVE = /^\/data\/(?:aa-catalogue-v\d[\d.]*|vals-catalogue)\.json$/;
+const CATALOGUE_ARCHIVE = /^\/data\/(?:aa-catalogue-v\d[\d.]*|vals-catalogue|board-configurations)\.json$/;
 // Data files only change alongside the hash-derived cache name; the rest of the
 // release can change with identical data, so those are revalidated on load.
 const SHELL = new Set(RELEASE_FILES.filter(path => !path.startsWith('/data/') || path === EVIDENCE_BUNDLE));
@@ -39,10 +39,16 @@ let release = null;
 
 async function releaseId() {
   if (release) return release;
-  const response = await fetch('/data/integrity.json', { cache: 'no-store' });
-  const manifest = await response.json();
-  release = (manifest.files['data/points.json'] || 'points').slice(0, 12) + '-' + (manifest.files['data/meta.json'] || 'meta').slice(0, 12);
-  return release;
+  try {
+    const response = await fetch('/data/integrity.json', { cache: 'no-store' });
+    const manifest = await response.json();
+    release = (manifest.files['data/points.json'] || 'points').slice(0, 12) + '-' + (manifest.files['data/meta.json'] || 'meta').slice(0, 12);
+    return release;
+  } catch (error) {
+    const existing = (await caches.keys()).filter(key => key.startsWith(PREFIX));
+    if (existing.length) return existing[existing.length - 1].slice(PREFIX.length);
+    throw error;
+  }
 }
 
 self.addEventListener('install', event => {

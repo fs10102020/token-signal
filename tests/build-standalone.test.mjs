@@ -63,6 +63,7 @@ test('standalone build: prose intact, guards present, every anchor fires',{skip:
     assert.ok(body.includes(shareGuard),'share() file:// guard missing (silent anchor no-op?)');
     assert.ok(body.includes("data=JSON.parse(document.getElementById('embedded-points')"),'embedded data init missing');
     assert.ok(!/<\/script/i.test(body),'raw </script inside module bundle');
+    assert.ok(!/rel="modulepreload"/i.test(out),'dead modulepreload link survived in standalone HTML');
     assert.ok(!body.includes('<!--'),'raw <!-- would flip the script data state');
     assert.ok(!/^export /m.test(body),'top-level export statements survived the strip');
     assert.ok(!/^import /m.test(body),'import lines survived the strip');

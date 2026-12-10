@@ -34,6 +34,7 @@ const CATALOGUE_ARCHIVES = [
   '/data/aa-catalogue-v4.3.json',
   '/data/aa-catalogue-v4.2.json',
   '/data/vals-catalogue.json',
+  '/data/board-configurations.json',
 ];
 // The per-locale dictionary chunks are not precached either: only the English
 // core (i18n.js) ships with the release, so a visitor who never leaves English
@@ -282,8 +283,8 @@ test('install precaches current aa-catalogue.json but keeps archive catalogues a
   }
 });
 
-test('archived AA catalogues and vals-catalogue are handled network-first, cached on fetch, and served cached offline', async () => {
-  for (const file of ['/data/aa-catalogue-v5.0.1.json', '/data/vals-catalogue.json']) {
+test('archived AA catalogues, vals-catalogue, and board-configurations are handled network-first, cached on fetch, and served cached offline', async () => {
+  for (const file of ['/data/aa-catalogue-v5.0.1.json', '/data/vals-catalogue.json', '/data/board-configurations.json']) {
     const h = harness({ network: url => response('net:' + url.split('/').pop()) });
     const { event, waits } = fetchEvent('https://token-signal.test' + file);
     h.handlers.fetch(event);
@@ -306,5 +307,39 @@ test('archived AA catalogues and vals-catalogue are handled network-first, cache
     const missRes = await missEv.event.responded;
     assert.equal(missRes.status, 504);
     assert.equal(missRes.ok, false);
+  }
+});
+
+test('cold-start offline wakeups serve the existing release cache even if integrity.json is unreachable', async () => {
+  const handlers = {};
+  const stores = new Map([[CACHE, new Map([
+    ['/index.html', response('cached-offline-html')],
+    ['/data/points.json', response('cached-offline-points')],
+  ])]]);
+  const caches = {
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name);
+      return {
+        async match(path) { return store.get(path); },
+        async put(path, value) { store.set(path, value); },
+      };
+    },
+    async keys() { return [...stores.keys()]; },
+    async delete(name) { return stores.delete(name); },
+  };
+  const offlineFetch = async () => { throw new Error('offline'); };
+  const self = {
+    location: { origin: 'https://token-signal.test' },
+    clients: { async claim() {} },
+    skipWaiting() {},
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+  };
+  vm.runInContext(SW_SOURCE, vm.createContext({ self, caches, fetch: offlineFetch, URL, console, Response: FakeResponse }));
+  for (const [reqPath, expected] of [['/index.html', 'cached-offline-html'], ['/data/points.json', 'cached-offline-points']]) {
+    const ev = fetchEvent('https://token-signal.test' + reqPath);
+    handlers.fetch(ev.event);
+    const res = await ev.event.responded;
+    assert.equal(res.body, expected);
   }
 });

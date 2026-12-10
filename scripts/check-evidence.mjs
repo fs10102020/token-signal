@@ -14,7 +14,7 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-evidence';
 fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));

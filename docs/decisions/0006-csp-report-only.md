@@ -34,7 +34,7 @@ no policy at all.
 Ship `Content-Security-Policy-Report-Only` with this baseline:
 
 ```text
-default-src 'none'; script-src 'self' 'sha256-<bootstrap-hash>'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+default-src 'none'; script-src 'self' 'sha256-<bootstrap-hash>'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
 
 The hash is computed from the inline theme bootstrap in `index.html` and must

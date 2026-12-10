@@ -26,6 +26,22 @@ test('range issues identify fields, retain precedence and keep the string contra
   }
   assert.deepEqual(rangeIssues({...defaults,priceMin:'-1',priceMax:'-2'}),[price]);
   assert.deepEqual(rangeIssues({...defaults,scoreMin:'-2',scoreMax:'-1'}),[{fields:['scoreMin','scoreMax'],message:'Benchmark score: enter a non-negative number.'}]);
+  assert.deepEqual(rangeIssues({...defaults,scoreMax:'101'}),[{fields:['scoreMax'],message:'Benchmark score: enter a valid score for this benchmark.'}]);
+  assert.deepEqual(rangeIssues({...defaults,benchmark:'board-code-arena',scoreMin:'1400',scoreMax:'1750'}),[]);
+  assert.deepEqual(rangeIssues({...defaults,benchmark:'board-agent-arena',scoreMin:'-10',scoreMax:'5'}),[]);
+  assert.deepEqual(rangeIssues({...defaults,benchmark:'board-agent-arena',scoreMin:'NaN'}),[{fields:['scoreMin'],message:'Benchmark score: enter a valid score for this benchmark.'}]);
+});
+test('board-agent-arena negative scores always sort ahead of unscored rows in both directions',()=>{
+  const desc=selectRows(all,{...defaults,benchmark:'board-agent-arena',sort:'intelligence',dir:'',unscored:true},atSnapshot()).rows;
+  const firstNullDesc=desc.findIndex(p=>scoreOf(p,{benchmark:'board-agent-arena'})==null);
+  assert.ok(firstNullDesc>0);
+  assert.ok(desc.slice(0,firstNullDesc).some(p=>scoreOf(p,{benchmark:'board-agent-arena'})<0));
+  assert.ok(desc.slice(firstNullDesc).every(p=>scoreOf(p,{benchmark:'board-agent-arena'})==null));
+  const asc=selectRows(all,{...defaults,benchmark:'board-agent-arena',sort:'intelligence',dir:'asc',unscored:true},atSnapshot()).rows;
+  const firstNullAsc=asc.findIndex(p=>scoreOf(p,{benchmark:'board-agent-arena'})==null);
+  assert.equal(firstNullAsc,firstNullDesc);
+  assert.ok(asc.slice(firstNullAsc).every(p=>scoreOf(p,{benchmark:'board-agent-arena'})==null));
+  assert.ok(scoreOf(asc[0],{benchmark:'board-agent-arena'})<0);
 });
 test('adopted rows keep the subscription seller distinct from the model developer',()=>{
   assert.ok(all.length>0);

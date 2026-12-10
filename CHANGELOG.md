@@ -2,6 +2,12 @@
 
 Release receipts and full evidence live under `review/`; the deployment history and receipts index live in `DEPLOYMENT.md`.
 
+## 2026-12-10 — audit remediation, Birep UI consistency, Arena score bounds & docs consolidation
+
+- **UI consistency, RTL & WCAG 2.2 AA fixes:** fixed RTL centering and narrow-viewport containment for `#palette` and `#footer-device`, restored sticky desktop `.ranking-table thead th` (`overflow: clip` + `top: 52px`), fixed light-mode `3:1` borders on `.button.danger` and `#label-lock[aria-pressed="true"]`, added `zh-CN` trigger gap, mirrored RTL `#usage` slider fill and logical `.summary-filter`/`row-linked` borders, fixed `.view-status` specificity, styled active `.dialog-nav-item[aria-current="true"]`, unified `.provider-picker > summary` with `.listbox-trigger` (`12px/40px` + SVG chevron), aligned `#export`, `.allowance-label`, `11px` `<kbd>`, removed `#palette` blur/shadow & dead `#modal-eyebrow`, guarded phone Tab auto-dock (`!wide.matches`) in `app-pip.js`, and refreshed desktop screenshot baselines.
+- **Scale-aware Arena bounds, SW, CLI & bundler:** added explicit `minScore`/`maxScore` metadata per benchmark in `model.js` (`board-code-arena` `[0, null]`, `board-agent-arena` `[null, null]`, others `[0, 100]`), ordered unscored rows strictly after finite negative scores in `selectRows()` and `showCompare()`, synced `#score-min`/`#score-max` input bounds dynamically on render, allowed negative CLI score flags and forwarded `--as-of` to CSV exports, fixed `sw.js` cold-start offline `releaseId()` fallback and `board-configurations.json` caching, fixed missing `node:os` import in `check-performance.mjs`, cleaned orphaned standalone `modulepreload` tags and social PNG bloat in `build-standalone.py`, and unified Playwright Chromium fallback discovery across all 23 browser suites.
+- **Docs & repository cleanup:** rewrote `AGENTS.md` (harness-agnostic, Fish-safe, zero pre-code plan gates), reconciled `README.md`, `DEPLOYMENT.md`, `CHANGELOG.md`, `docs/**`, and `tasks/todo.md` with `1647599`, and removed 6 tracked root scratch files plus 13 already-landed `.patch` files under `review/plans/`.
+
 ## 2026-12-04 — pricing snapshot e525d84, AA Intelligence v5.0.2 default, AA Coding v2.1 and Vals.ai benchmarks
 
 - **Pricing adopted at `e525d84` (2026-12-02), 345 → 410 points (382 subscriptions, 28 metered API references; 97 model families).**
@@ -50,6 +56,40 @@ Release receipts and full evidence live under `review/`; the deployment history 
   and new benchmark/workload keys ship across all twelve locales (`713` English base keys),
   bringing the deploy set to `67` files.
 
+## 2026-11-29 — dialog steppers & accessibility polish (`dpl_6ZHrPftPAuYkZVuwjcKRNpsfKuqt`)
+
+- Dialog numeric inputs (`budget-form`, custom provider rates, and the usage simulator)
+  now render the site's `−/+` `.number-field` stepper component instead of bare browser spinners,
+  wrapping cleanly to two or one column down to `320px`.
+- First `Tab` automatically docks the wide floating statistics card (`app-pip.js`) to satisfy
+  WCAG 2.4.11 focus-not-obscured rules; provider logos wait for decode before passing checks.
+
+## 2026-11-23 — snapshot card, frontier tour & usage simulator (`dpl_9AcF3Qiu5mVPLyMFck94SFRteTdf`)
+
+- Added a **Snapshot** canvas/PNG and plain-text summary dialog (5th app-bar action)
+  backed by pure helpers in `app-core.js`, an interactive **Frontier tour** across plotted
+  frontier options, and a **Usage simulator** inside the detail dialog.
+- Shell files in `sw.js` switched background revalidation from `cache: 'reload'` to
+  conditional `cache: 'no-cache'` and removed redundant archive catalogues from precache.
+
+## 2026-11-20 – 2026-11-21 — instrument redesign v2, command palette & cross-highlighting (`dpl_GmWYvS1894rtHF7kqoHwmY2rgVpQ` -> `dpl_GxBMpHBZ9sxGw3PCxuB8ThoP5zux`)
+
+- **Instrument redesign:** shipped `assets/fonts/AlloVariable.woff2` (`ROND=40`, tabular figures),
+  warm graphite (`#131311`) / warm paper (`#F1F1ED`) surface tokens, 2-radius system (`6px` frames / `2px` controls),
+  52px sticky bar with `<h1 class="sr-only">`, custom accessible component family (`.listbox`, `.number-field`,
+  `.segmented-item`, range, custom checkbox), consolidated 12 dialogs into 8 (adding `Glossary`,
+  moving presets to `Views`, moving prices/eligibility to `Methodology`, moving CSV to `Data`),
+  removed colored value dots (`color` + weight `600`/`540`/`480`), and replaced physics hover chips
+  with a deterministic 8-slot `Nearest` solver + footer `#label-lock`.
+- **Command palette & interaction:** added lazy `Ctrl/Cmd+K` palette with pointer/touch trigger in the footer,
+  row↔chart hover cross-highlighting, authored initial frontier draw animation, and accessible
+  listbox/trigger naming refinements across all 23 browser suites.
+
+## 2026-11-16 — upstream 2026-11-10 snapshot, AA v5.0.1 default & Devin SWE-2 standing terms (`dpl_Db5crecaNPzna15zgppzMroc5NiX`)
+
+- Adopted `aa-intelligence-5.0.1` (`modelScoresV501`, [ADR-0012](docs/decisions/0012-aa-v5-0-1-patch-revision.md) / [ADR-0013](docs/decisions/0013-default-benchmark-v5-0-1.md))
+  and updated Devin SWE-2 offer classification.
+
 ## 2026-10-28 — upstream pricing refresh and the AA Intelligence Index v5.0
 
 - **Pricing adopted at `63e8bee0` (2026-10-27), 328 → 337 points.** Fourteen new
@@ -85,7 +125,7 @@ Release receipts and full evidence live under `review/`; the deployment history 
   twelve locales: 675 base keys / 690 Russian keys. The deploy set grows to 62
   files with the preserved catalogue extract.
 
-## 2026-10-22 — per-locale i18n lazy loading: English inline, the other eleven on demand
+## 2026-10-22 — per-locale i18n lazy loading, app extraction & owner normalization (S1, S3, S7, D5)
 
 - The first-load graph fell from **284,676 to 116,633 gzip bytes (−59%)**.
   `i18n.js` now carries the runtime plus the inline English dictionary
@@ -114,21 +154,6 @@ Release receipts and full evidence live under `review/`; the deployment history 
   re-pinned from 300,000 to 130,000. The timing medians are untouched.
 - Decision and rationale: [ADR-0010](docs/decisions/0010-i18n-lazy-load.md),
   which supersedes [ADR-0008](docs/decisions/0008-i18n-lazy-load-deferred.md).
-
-## 2026-10-22 — one dictionary on the critical path, and app.js down to its wiring
-
-- Per-locale i18n lazy loading (S3): English ships inline in `i18n.js` and each
-  of the other eleven dictionaries is a self-registering chunk in `i18n/`
-  fetched only when that language is chosen. The first-load graph drops
-  284,676 → 116,633 gzip bytes (−59%); a non-English visit costs one extra
-  round trip and no flash of English under a foreign `lang`. `ensureLocale`
-  validates the locale before building the import specifier, coalesces
-  concurrent loads and falls back to English with a translated toast. The
-  service worker precaches the English core only, serves chunks network-first
-  and answers 504 when neither network nor cache can satisfy one. The standalone
-  edition still inlines all twelve and asserts every `registerLocale` call.
-  Budgets are re-pinned down (code 130,000, chunk 20,000, worst non-English
-  visit 155,000). ADR-0010 supersedes ADR-0008.
 - `app.js` 2,189 → 1,754 lines (S1): the 428-line floating-statistics binder
   moves to `app-pip.js` and the detail-dialog note builder to `app-detail.js`,
   registered in the allowlist, the service worker, the standalone build, the

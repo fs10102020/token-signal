@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — dictionary-packaging and deferral clauses superseded by [ADR-0010](0010-i18n-lazy-load.md) (English ships inline in `i18n.js`; eleven non-English chunks lazy-load from `i18n/<code>.js`) and [ADR-0007](0007-date-time-and-locale-display.md) (`Intl` decimal-comma number display).
 
 ## Date
 

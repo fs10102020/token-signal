@@ -14,7 +14,7 @@ const remoteHost=!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base);
 const SLOW=remoteHost?90000:30000;
 
 const out=process.env.QA_OUTPUT||'/tmp/token-signal-qa';fs.mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const errors=[],checks=[];
 const ok=(name)=>{checks.push(name);console.log('PASS',name)};
 // The rail hides four secondary filters behind one More disclosure; open it

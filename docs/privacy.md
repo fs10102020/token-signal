@@ -20,9 +20,11 @@ providers deletes provider records.
 
 ## Network use
 
-- Page loads fetch only this site's own files.
-- `Refresh` asks GitHub for the pinned pricing snapshot; the request contains
-  no personal data.
+- Page loads fetch only this site's own files (including the self-hosted
+  `assets/fonts/AlloVariable.woff2` webfont under `font-src 'self'` and lazy
+  same-origin locale/catalogue JSON chunks; zero third-party fonts or beacons).
+- `Refresh` is user-initiated and asks GitHub for the pinned pricing snapshot;
+  the request contains no personal data.
 - Offline mode serves the cached release with no network access.
 - Outbound links (source repositories, Artificial Analysis) open with plain
   browser navigation once you follow them.

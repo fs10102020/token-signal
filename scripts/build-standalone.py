@@ -144,7 +144,8 @@ def build():
     # Appearance persistence may be unavailable on file://; model/theme code already guards localStorage.
     # Logo assets sit flat in assets/ (the webfont lives in assets/fonts and is
     # inlined into the CSS above), so only files belong in the logo map.
-    assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir() if p.is_file()}
+    NON_LOGO_ASSETS = {'og.png', 'icon-192.png', 'icon-512.png'}
+    assets = {p.name: 'data:' + str(mimetypes.guess_type(p.name)[0]) + ';base64,' + base64.b64encode(p.read_bytes()).decode() for p in (root / 'assets').iterdir() if p.is_file() and p.name not in NON_LOGO_ASSETS}
     app = 'const assetMap=' + json.dumps(assets) + ';\n' + app
     app = sub_once(app, 'src="/assets/${esc(p.logo)}"', 'src="${assetMap[p.logo]}"', 'asset map swap')
     for cat_file, dl in [('data/aa-catalogue.json', 'aa-catalogue.json'), ('data/aa-catalogue-v5.0.1.json', 'aa-catalogue-v5.0.1.json'), ('data/aa-catalogue-v5.0.json', 'aa-catalogue-v5.0.json'), ('data/aa-catalogue-v4.3.2.json', 'aa-catalogue-v4.3.2.json'), ('data/aa-catalogue-v4.3.json', 'aa-catalogue-v4.3.json'), ('data/aa-catalogue-v4.2.json', 'aa-catalogue-v4.2.json'), ('data/vals-catalogue.json', 'vals-catalogue.json')]:
@@ -168,6 +169,8 @@ def build():
     # The font preload points at /assets/, which does not exist beside a file://
     # document; the face is inlined into the stylesheet instead.
     html = resub_once(html, r'<link rel="preload" href="/assets/fonts/AlloVariable\.woff2"[^>]*>', '', 'font preload removal')
+    html, n_preloads = re.subn(r'<link rel="modulepreload"[^>]*>', '', html)
+    assert n_preloads == 9, f'expected 9 modulepreload links removed, found {n_preloads}'
     html = sub_once(html, '/favicon.svg', favicon, 'favicon inline')
     html = sub_once(html, '<link rel="stylesheet" href="/styles.css">', '<style>' + escape_inline_text(css, 'style') + '</style>', 'css inline')
     # One explicit parts list: every stripped module must appear here or the

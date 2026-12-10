@@ -28,17 +28,9 @@ not done. Do not narrate the investigation that produced the plan.
 If a dependency is open, name the owner and the trigger that closes it. A plan
 that depends on an undecided question is a draft, not an approved plan.
 
-## Checkpoint
+## Go/No-Go Checks (optional)
 
-The go/no-go gate before implementation. Delete none of these; answer them.
-
-- [ ] <question that changes the plan's shape, or measurement that must pass>
-- [ ] <decision owner and date, if a person must sign off>
-- [ ] <what stops the work: a failed measurement, an unanswered contract question,
-      a baseline that cannot be refreshed>
-
-Proceed only when every box is checked. Record the answer and date in the status
-log. If the checkpoint fails, update the plan; do not start coding around it.
+List any assumption, baseline constraint, or owner decision that could change the design before investing in full implementation.
 
 ## Acceptance
 

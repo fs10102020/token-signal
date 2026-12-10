@@ -29,16 +29,15 @@ Chart selection is stationary: click or focus a point to inspect it in the
 panel below the plot. API reference points can be shown alongside
 subscriptions, and Coding benchmarks can be selected from Filters.
 
-The Labels menu picks None, Frontier or All. Frontier paints the top columns
-as labelled chips with dashed leader lines. All floats a chip per point near
-the cursor (five on phones, five otherwise) with spring-and-repulsion motion, a
-velocity lead ahead of the pointer and a persistent touch dot on touch devices.
-A dashed lock seated inside the plot's lower-right corner freezes the labels in place;
-while locked the chips stay where they are and the pointer passes through to
-the plot. On phones the allowance measure switch beside the Token allowance
-title uses the compact "Per $1" / "Allowance" labels; below 386px the heading
-steps down one size so the switch keeps the title's row (Spanish is the longest
-case).
+The Labels menu picks None, Frontier or Nearest. Frontier paints the top columns
+as labelled chips with dashed leader lines. Nearest places clean non-overlapping
+chips near hovered or selected points through a deterministic 8-slot solver
+(capped at 3 below 480px), with a lock/unlock toggle (`#label-lock`) seated in
+the chart footer. Progressive spotlight quiets distant points during hover, row↔chart
+cross-highlighting links table rows to plotted points, a Frontier tour steps across
+frontier options, and scroll/+/-/0/drag pan and zoom the plot. On phones the
+allowance measure switch beside the Tokens title keeps full labels while stepping
+the heading down slightly below 430px/386px so the switch stays on the title row.
 
 ## Benchmark groups and upstream leaderboards
 
@@ -83,15 +82,27 @@ most once and only when needed.
 
 The View menu above the table controls which metric columns are visible
 (score, confidence, fee, cost, tokens) and whether rows use the Compact or Comfortable
-density. These preferences stay on the device. The filtered CSV export always
-contains every column regardless of what is hidden. Desktop headers stay
-sticky while scrolling, and every row has a Copy action.
+density. These preferences stay on the device. Filtered CSV export and static
+dataset downloads live in the **Data** dialog (`Download CSV` always contains every
+column regardless of UI toggles). Desktop headers stay sticky under the 52px bar
+while scrolling, and every desktop row includes copy, watchlist star, and detail controls.
+
+## Eight consolidated dialogs, Snapshot & Command palette
+
+- **Eight dialogs inside `#modal`:** Model detail (including the interactive **Usage simulator**),
+  Compare (up to 3 options), Methodology (combining methodology, **Prices & eligibility**,
+  and provenance), Data (`Download CSV`, complete pack downloads, **Score coverage** & archives,
+  and Sources), Glossary, Views (combining built-in presets, saved views, and budget presets),
+  Device (`Offline data` and `My providers`), and **Snapshot** (downloadable 1200×630 PNG
+  summary card and copyable plain-text summary).
+- **Command palette (`Ctrl/Cmd+K`, or footer `Search and run`):** fuzzy jumps across
+  models, benchmarks, theme, accent, language, filter toggles, and dialogs.
 
 ## Saved views and the watchlist
 
-Star any option in the ranking or in its detail dialog to watch it. The
-Watching chip filters the whole page to watched offers and explains any
-watched IDs that are no longer in the pricing snapshot. Names, filters and the
+Star any option in the ranking or in its detail dialog to watch it. A **Watching**
+built-in view inside the **Views** dialog filters the explorer to watched offers
+and explains any watched IDs that are no longer in the pricing snapshot. Names, filters and the
 watchlist are stored under one versioned local record (`ts-views`, currently
 version 2); records written by earlier versions migrate when read instead of
 being discarded, and an unknown version is rejected rather than coerced. The
@@ -230,7 +241,7 @@ the gates are part of the product:
   a reviewed dependency change and never a way to silence an unexplained
   failure. The gate needs the npm registry, so it stays out of `preflight`,
   which must work offline.
-- `npm run verify` rebuilds the standalone and runs the 24 browser suites
+- `npm run verify` rebuilds the standalone and runs the 23 browser suites
   serially under an exclusive lock. A suite that exits non-zero without a
   `FAIL` line is recorded as **crashed** rather than as a pass, and the run
   fails. Timing and screenshot baselines are fail-closed: a check run never

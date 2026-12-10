@@ -24,3 +24,7 @@ review/archive/
 
 # Debug dumps (never commit)
 *.out
+
+# Local harness scratch (never commit)
+.hermes/
+debug-*.out

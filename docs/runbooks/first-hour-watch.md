@@ -51,7 +51,7 @@ re-check.
 
 Open both aliases in a fresh profile (not the profile that ran the suites).
 
-1. **Ranking renders** — rows, grades, fee chips. Not "Loading pricing
+1. **Ranking renders** — rows, grades, budget presets. Not "Loading pricing
    snapshot…" forever.
 2. **Chart renders** — dots, axis labels, the promo fence if a promo is active.
 3. **Detail modal** — open one row, check the evidence fold and its links.

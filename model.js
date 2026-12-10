@@ -71,8 +71,8 @@ export const BOARD_BENCHMARKS = {
   'board-aa-intelligence':    {board:'aa_intelligence_index', field:'aaIntel',     kind:'intelligence', metric:'Intelligence Index',   label:'AA Intelligence Index v5.0.2 (upstream)', short:'AA Intel',    version:'5.0.2', threshold:35, source:'https://artificialanalysis.ai/leaderboards/models'},
   'board-terminal-bench-4':   {board:'terminal_bench_4',      field:'tb4',         kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.0',                    short:'TB 4.0',      version:'4.0', threshold:30,   source:'https://www.tbench.ai/leaderboard'},
   'board-terminal-bench-4-aa':{board:'aa_terminal_bench_4',   field:'tb4aa',       kind:'agentic',      metric:'Resolution Rate %',    label:'Terminal-Bench 4.1 (AA)',               short:'TB 4.1 (AA)', version:'4.1', threshold:30,   source:'https://artificialanalysis.ai/leaderboards/models'},
-  'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena, WebDev Overall',            short:'Code Arena',  version:'',    threshold:null, source:'https://arena.ai/leaderboard/code'},
-  'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena, Overall',                  short:'Agent Arena', version:'',    threshold:null, source:'https://arena.ai/leaderboard/agent'},
+  'board-code-arena':         {board:'arena_code',            field:'arenaCode',   kind:'arena',        metric:'Arena Score',          label:'Code Arena, WebDev Overall',            short:'Code Arena',  version:'',    threshold:null, minScore:0, maxScore:null, source:'https://arena.ai/leaderboard/code'},
+  'board-agent-arena':        {board:'arena_agent_mode',      field:'arenaAgent',  kind:'arena',        metric:'Net Improvement %',    label:'Agent Arena, Overall',                  short:'Agent Arena', version:'',    threshold:null, minScore:null, maxScore:null, source:'https://arena.ai/leaderboard/agent'},
   'board-aa-coding-agent':    {board:'aa_coding_agent_index', field:'aaCodingIdx', kind:'coding',       metric:'Coding Agent Index',   label:'AA Coding Agent Index v2.1 (upstream)', short:'Coding v2.1', version:'2.1', threshold:50,   source:'https://artificialanalysis.ai/agents/coding-agents'},
   'board-open-design-arena':  {board:'open_design_arena',     field:'openDesign',  kind:'arena',        metric:'Average task score',   label:'OpenDesign Arena, Quality',             short:'OpenDesign',  version:'',    threshold:null, source:'https://open-design.ai/zh/llm-arena-for-design/'},
   'board-deepswe-1-1':        {board:'deepswe_1_1',           field:'deepswe',     kind:'agentic',      metric:'Pass@1 %',             label:'DeepSWE v1.1',                          short:'DeepSWE',     version:'1.1', threshold:40,   source:'https://deepswe.datacurve.ai/'},
@@ -118,6 +118,8 @@ export function benchmarkInfo(meta,b){
     metric:m.metric||def.metric||'',
     short:m.short||def.short||'',
     threshold:def.threshold,
+    minScore:def.minScore===undefined?0:def.minScore,
+    maxScore:def.maxScore===undefined?100:def.maxScore,
     source:def.source||'',
     count:m.count,
   };
@@ -367,12 +369,23 @@ const comparableCost=(p,s)=>p.unmetered?Infinity:costOf(p,s);
 export function isFrontier(p,rows,s){const score=scoreOf(p,s);if(score==null||p.unmetered)return false;const cost=costOf(p,s);return !rows.some(q=>q.id!==p.id&&!q.unmetered&&scoreOf(q,s)!=null&&costOf(q,s)<=cost*(1+1e-10)&&scoreOf(q,s)>=score&&(costOf(q,s)<cost*(1-1e-10)||scoreOf(q,s)>score));}
 export function rangeIssues(s){
   const issues=[];
-  for(const [min,max,label]of[['priceMin','priceMax',t('range.priceLabel')],['scoreMin','scoreMax',t('range.scoreLabel')]]){
-    const lo=s[min],hi=s[max];
-    if(lo!==''&&hi!==''&&Number(lo)>Number(hi))issues.push({fields:[min,max],message:t('range.minmax',{label})});
+  const loPrice=s.priceMin,hiPrice=s.priceMax,priceLabel=t('range.priceLabel');
+  if(loPrice!==''&&hiPrice!==''&&Number(loPrice)>Number(hiPrice))issues.push({fields:['priceMin','priceMax'],message:t('range.minmax',{label:priceLabel})});
+  else{
+    const fields=['priceMin','priceMax'].filter(key=>s[key]!==''&&(!Number.isFinite(Number(s[key]))||Number(s[key])<0));
+    if(fields.length)issues.push({fields,message:t('range.nonNegative',{label:priceLabel})});
+  }
+  const loScore=s.scoreMin,hiScore=s.scoreMax,scoreLabel=t('range.scoreLabel');
+  const def=BENCHMARKS[normalizeBenchmark(s.benchmark)]||{};
+  const minB=def.minScore===undefined?0:def.minScore;
+  const maxB=def.maxScore===undefined?100:def.maxScore;
+  if(loScore!==''&&hiScore!==''&&Number(loScore)>Number(hiScore))issues.push({fields:['scoreMin','scoreMax'],message:t('range.minmax',{label:scoreLabel})});
+  else{
+    const nonNeg=minB===0?['scoreMin','scoreMax'].filter(key=>s[key]!==''&&(!Number.isFinite(Number(s[key]))||Number(s[key])<0)):[];
+    if(nonNeg.length)issues.push({fields:nonNeg,message:t('range.nonNegative',{label:scoreLabel})});
     else{
-      const fields=[min,max].filter(key=>s[key]!==''&&(!Number.isFinite(Number(s[key]))||Number(s[key])<0));
-      if(fields.length)issues.push({fields,message:t('range.nonNegative',{label})});
+      const bad=['scoreMin','scoreMax'].filter(key=>{if(s[key]==='')return false;const n=Number(s[key]);return !Number.isFinite(n)||(minB!==null&&n<minB)||(maxB!==null&&n>maxB);});
+      if(bad.length)issues.push({fields:bad,message:t('range.invalid',{label:scoreLabel})});
     }
   }
   return issues;
@@ -401,12 +414,20 @@ export function selectRows(all,s,asOf=new Date()){
   if(s.unique){const best=new Map();for(const p of base){const q=best.get(p.model);if(!q||comparableCost(p,s)<comparableCost(q,s)-1e-10||(comparableCost(p,s)===comparableCost(q,s)&&p.price_usd<q.price_usd))best.set(p.model,p);}base=[...best.values()];}
   const frontier=base.filter(p=>isFrontier(p,base,{...s,benchmark:bench}));
   let rows=s.frontier?[...frontier]:[...base];
-  rows.sort((a,b)=>{if(s.sort==='intelligence')return(scoreOf(b,{benchmark:bench})??-1)-(scoreOf(a,{benchmark:bench})??-1)||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='monthly')return a.price_usd-b.price_usd||comparableCost(a,s)-comparableCost(b,s);if(s.sort==='allowance')return (b.unmetered?-Infinity:b.allowance)-(a.unmetered?-Infinity:a.allowance)||a.price_usd-b.price_usd;return comparableCost(a,s)-comparableCost(b,s)||a.price_usd-b.price_usd||a.display.localeCompare(b.display)||a.id.localeCompare(b.id);});
-  // `dir` is the header-sort direction: '' keeps each mode's natural traversal
-  // (cost/fee cheapest first, score/allowance largest first); 'asc'/'desc' flip
-  // it from a column header click or a shared link.
   const naturalDir={value:'asc',intelligence:'desc',monthly:'asc',allowance:'desc'}[s.sort]||'asc';
-  if(s.dir&&s.dir!==naturalDir)rows.reverse();
+  const flip=Boolean(s.dir&&s.dir!==naturalDir);
+  rows.sort((a,b)=>{
+    if(s.sort==='intelligence'){
+      const sa=scoreOf(a,{benchmark:bench}),sb=scoreOf(b,{benchmark:bench});
+      if((sa==null)!==(sb==null))return sa==null?1:-1;
+      if(sa!=null&&sb!=null&&sa!==sb)return flip?sa-sb:sb-sa;
+      return (flip?-1:1)*(comparableCost(a,s)-comparableCost(b,s));
+    }
+    if(s.sort==='monthly')return a.price_usd-b.price_usd||comparableCost(a,s)-comparableCost(b,s);
+    if(s.sort==='allowance')return (b.unmetered?-Infinity:b.allowance)-(a.unmetered?-Infinity:a.allowance)||a.price_usd-b.price_usd;
+    return comparableCost(a,s)-comparableCost(b,s)||a.price_usd-b.price_usd||a.display.localeCompare(b.display)||a.id.localeCompare(b.id);
+  });
+  if(flip&&s.sort!=='intelligence')rows.reverse();
   // Tied token prices always receive the same grade. Tiers use distinct-cost thirds.
   const costs=[...new Set(rows.filter(p=>!p.unmetered).map(p=>Number(costOf(p,s).toPrecision(8))))].sort((a,b)=>a-b);
   const grades=new Map(rows.map(p=>{if(p.unmetered)return[p.id,'unmetered'];const i=costs.indexOf(Number(costOf(p,s).toPrecision(8)));const frac=costs.length<=1?0:i/(costs.length-1);return[p.id,frac<=1/3?'great':frac<=2/3?'okay':'poor'];}));

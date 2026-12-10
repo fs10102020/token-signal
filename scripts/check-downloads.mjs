@@ -20,7 +20,7 @@ fs.mkdirSync(out,{recursive:true});
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const checks=[],errors=[],receipt={};
 const ok=name=>{checks.push(name);console.log('PASS',name)};
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 try{
   // 1. The committed pack is byte-identical to a fresh generation; the release
   // re-derives these files instead of trusting a hand-edited copy.

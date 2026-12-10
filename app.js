@@ -319,7 +319,7 @@ function drawSnapshot(){
   const alt=$('#snapshot-text');if(alt)alt.textContent=snapshotTextVersion(model);
 }
 function showSnapshot(){
-  modal('snapshot',t('snapshot.open'),`<h2>${esc(t('snapshot.open'))}</h2><canvas id="snapshot-canvas" width="${SNAP_W}" height="${SNAP_H}" role="img" aria-describedby="snapshot-text" style="width:100%;max-width:${SNAP_W}px;height:auto;image-rendering:auto;border:1px solid var(--rule);border-radius:var(--radius-control);display:block"></canvas><p id="snapshot-text" class="sr-only"></p><div class="view-actions"><button class="button primary" id="snapshot-copy">${esc(t('snapshot.copy'))}</button><button class="button" id="snapshot-download">${esc(t('snapshot.download'))}</button></div><p class="view-status" id="snapshot-status" role="status"></p>`);
+  modal('snapshot',t('snapshot.open'),`<h2>${esc(t('snapshot.open'))}</h2><canvas id="snapshot-canvas" width="${SNAP_W}" height="${SNAP_H}" role="img" aria-describedby="snapshot-text"></canvas><p id="snapshot-text" class="sr-only"></p><div class="view-actions"><button class="button primary" id="snapshot-copy">${esc(t('snapshot.copy'))}</button><button class="button" id="snapshot-download">${esc(t('snapshot.download'))}</button></div><p class="view-status" id="snapshot-status" role="status"></p>`);
   drawSnapshot();
 }
 // The failure text goes in a sibling: writing it into the status node would
@@ -341,7 +341,7 @@ function toast(text){
   const target=$('#modal').open?$('#modal-status'):$('#toast');
   target.textContent=text;target.hidden=false;toastTimer=setTimeout(()=>target.hidden=true,4500);
 }
-function modal(surface,title,html){$('#modal-status').hidden=true;$('#modal').dataset.dialog=surface;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;buildNumberFields($('#modal-content'));const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal-eyebrow').textContent=title;$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
+function modal(surface,title,html){$('#modal-status').hidden=true;$('#modal').dataset.dialog=surface;if(!$('#modal').open){lastFocus=document.activeElement;lastFocusChart=!!lastFocus?.closest('#scatter,#chart-selection');}const device=$('#footer-device');if(device?.open)device.open=false;$('#modal-content').innerHTML=html;buildNumberFields($('#modal-content'));const heading=$('#modal-content h2');if(heading){heading.id='modal-title';$('#modal').setAttribute('aria-labelledby',heading.id);}$('#modal').showModal();$('#modal').scrollTop=0;$('#close-modal').focus();}
 function closeModal(){
   $('#modal').close();
   // A closed <details> keeps its children in the layout in Chromium, so a rect
@@ -392,7 +392,7 @@ function syncForm(){const lm=$('#lang-mode');if(lm)lm.value=getLang();for(const 
   $('#chart-colors').value=state.chartColors;$('#chart-labels').value=state.labels;$('#sort').value=state.sort;$('#show-api').checked=state.api;$('#usage-output').textContent=state.usage+'%';$$('[data-bars]').forEach(b=>{const active=b.dataset.bars===state.bars;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   // Mirror the native state onto the themed surfaces. One call per family, so a
   // new control cannot ship without its visible half.
-  refreshListboxes();syncNumberFields();syncRange();syncSegmented();syncGroupClears();
+  syncScoreInputBounds();refreshListboxes();refreshSteppers();syncNumberFields();syncRange();syncSegmented();syncGroupClears();
   syncProviderPicker();}
 function updateURL(){const q=queryFor(state);history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}
 // A tour walks the frontier, so it only ends when the ranked set itself moves:
@@ -445,6 +445,7 @@ function render(){
   if(watchNote){watchNote.hidden=!watchingView||staleWatch===0;watchNote.textContent=staleWatch>0?tCount('watch.note',staleWatch,{count:staleWatch}):'';}
   page=Math.max(1,Math.min(page,Math.ceil(rows.length/pageSize)||1));
   $('#usage-output').textContent=state.usage+'%';
+  syncScoreInputBounds();
   const issues=rangeIssues(state),invalid=new Set(issues.flatMap(issue=>issue.fields));
   $('#filter-validation').textContent=issues.map(issue=>issue.message).join(' ');
   for(const name of ['priceMin','priceMax','scoreMin','scoreMax']){
@@ -1385,7 +1386,7 @@ function showPoint(id){
   const p=rowFor(id);if(!p)return;
   const point=plot?.byId.get(id),groups=point?pointGroup(point):[p];
   if(groups.length<2){showDetail(id);return;}
-  modal('detail',t('chart.overlapEyebrow'),`<h2>${esc(tCount('chart.overlapTitle',groups.length,{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)}: ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
+  modal('detail','',`<h2>${esc(tCount('chart.overlapTitle',groups.length,{count:groups.length}))}</h2><p>${esc(t('chart.overlapSubtitle'))}</p><div class="overlap-list">${groups.map(q=>`<button class="button" data-detail="${esc(q.id)}"><i style="background:${esc(planColor(q))}"></i><span>${esc(q.display)}<small>${esc(q.plan)}: ${precise(costOf(q,state))} / 1M</small></span></button>`).join('')}</div>`);
 }
 function showDetail(id){
   const p=rowFor(id);if(!p)return;
@@ -1434,7 +1435,7 @@ function showCompare(){
   const ps=chosenRows();
   if(!ps.length){modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.none'))}</p>`);return;}
   if(ps.length===1){modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${t('compare.one',{name:esc(ps[0].display),plan:esc(ps[0].plan)})}</p><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div>`);return;}
-  const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-1)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
+  const minCost=Math.min(...ps.filter(p=>!p.unmetered).map(p=>costOf(p,state))),minFee=Math.min(...ps.map(p=>p.price_usd)),maxScore=Math.max(...ps.map(p=>scoreOf(p,state)??-Infinity)),maxAllowance=Math.max(0,...ps.filter(p=>!p.unmetered).map(p=>allowanceOf(p,state)));
   const binfo=benchmarkInfo(meta,normalizeBenchmark(state.benchmark));
   const row=(title,fn,best)=>`<tr><td>${title}</td>${ps.map(p=>`<td class="${best?.(p)?'best-cell':''}">${fn(p)}</td>`).join('')}</tr>`;
   modal('compare',t('compare.title'),`<h2>${esc(t('compare.title'))}</h2><p>${esc(t('compare.blurb'))}</p><div class="compare-scroll"><table class="compare-table"><caption>${esc(t('compare.caption',{label:binfo.label,usage:state.usage}))}</caption><thead><tr><th>${esc(t('compare.yourOptions'))}</th>${ps.map(p=>`<th>${esc(p.display)}<small>${esc(p.plan)}${p.scenario?`: ${esc(scenarioLocal(p.scenario))}`:''}</small></th>`).join('')}</tr></thead><tbody>${row(t('compare.monthlyFee'),p=>money(p.price_usd),p=>p.price_usd===minFee)}${row(t('compare.effective'),p=>p.unmetered?t('row.unmetered'):precise(costOf(p,state)),p=>!p.unmetered&&Math.abs(costOf(p,state)-minCost)<1e-10)}${row(scoreLabel(binfo.kind),p=>(matchOf(p,state)==='alias'&&scoreOf(p,state)!=null?'≈':'')+scoreText(p)+' ('+binfo.short+')',p=>scoreOf(p,state)!=null&&scoreOf(p,state)===maxScore)}${row(t('compare.usableTokens'),p=>tokens(allowanceOf(p,state)),p=>!p.unmetered&&allowanceOf(p,state)===maxAllowance)}${row(t('compare.allowancePeriod'),p=>esc(periodLabel(p.allowancePeriod)))}${row(t('compare.workloadBasis'),p=>esc(workloadBasis(p)))}${row(t('compare.evidenceDate'),p=>esc(p.data_date||t('compare.notSupplied')))}${row(t('compare.billingTerms'),p=>p.offer?.billingCycle==='annual'?esc(t('compare.upfrontAnnual',{currency:p.offer.upfrontCurrency,price:usdLabel(p.offer.upfrontPrice)})):t('compare.monthly'))}${row(t('compare.tokensPerDollar'),p=>tokens(1e6/costOf(p,state)))}${row(t('compare.allowanceConfidence'),p=>esc(confidenceLevelLabel(p.confidence)))}${row(t('compare.testedVariant'),p=>`<p>${esc(variantOf(p,state)||t('compare.noScore'))}</p>`)}${row(t('compare.offerConditions'),p=>{const c=conditionsFor(p);return c.length?esc(c.map(x=>x.label).join('; ')):t('compare.currentOffer');})}${row(t('compare.glmScenario'),p=>esc(p.scenario?scenarioLocal(p.scenario):'—'))}</tbody></table></div><div class="compare-export-row"><button class="button" id="compare-export">${esc(t('compare.exportCsv'))}</button></div><div class="detail-note"><p>${esc(t('compare.note'))}</p></div>`);
@@ -1445,7 +1446,7 @@ function showMethod(focus=''){
   // (plan v2 §8.7): the audit is methodology, so it reads with the formula.
   const audit=pricingAuditFor(meta);
   const pricingSection=`<section class="dialog-section" id="method-pricing" data-dialog-section="pricing"><h3>${esc(t('pricing.title'))}</h3><p>${esc(t('pricing.snapshot',{date:meta.pricingDate,checkedAt:audit.checkedAt}))}</p><h4>${esc(t('pricing.glmTitle'))}</h4><p>${t('pricing.glmBody',{legacy:esc(audit.source),global:esc(audit.globalSource)})}</p><p>${esc(t('pricing.glmScenarios'))}</p><h4>${esc(t('pricing.billingTitle'))}</h4><p>${esc(t('pricing.billingBody'))}</p><h4>${esc(t('pricing.otherTitle'))}</h4><p>${esc(t('pricing.otherBody'))}</p></section>`;
-  modal('methodology',t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p>${dialogNav(t('method.title'),[['pricing',t('pricing.title')]])}<div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:bDefault?.version||'',datePart:bDefault?.date?esc(t('method.scoresDate',{date:bDefault.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div>${pricingSection}<h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v502date:esc(bDefault?.date||''),v502count:meta.aaCatalogueV502Count||'',v501date:esc(b501?.date||''),v501count:meta.aaCatalogueV501Count||'',v50date:esc(b50?.date||''),v50count:meta.aaCatalogueV5Count||'',v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount,valsDate:esc(meta.valsDate||'')})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p class="source-links"><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a><a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a><a href="https://www.vals.ai/benchmarks" target="_blank" rel="noopener noreferrer">${esc(t('footer.vals'))}</a><a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
+  modal('methodology',t('method.title'),`<h2>${esc(t('method.title'))}</h2><p>${esc(t('method.intro'))}</p>${dialogNav(t('method.title'),[['overview',t('method.title')],['pricing',t('pricing.title')]])}<div id="method-overview" data-dialog-section="overview"><div class="formula">${esc(t('method.formula'))}</div><div class="method-grid"><div class="method-box"><h3>${esc(t('method.valueColorsTitle'))}</h3><p>${esc(t('method.valueColorsBody'))}</p></div><div class="method-box"><h3>${esc(t('method.scoresTitle'))}</h3><p>${t('method.scoresBody',{version:bDefault?.version||'',datePart:bDefault?.date?esc(t('method.scoresDate',{date:bDefault.date})):''})}</p></div><div class="method-box"><h3>${esc(t('method.tokenTitle'))}</h3><p>${esc(t('method.tokenBody'))}</p></div><div class="method-box"><h3>${esc(t('method.frontierTitle'))}</h3><p>${esc(t('method.frontierBody'))}</p></div><div class="method-box"><h3>${esc(t('method.floorTitle'))}</h3><p>${esc(t('method.floorBody'))}</p></div><div class="method-box"><h3>${esc(t('method.offerTitle'))}</h3><p>${t('method.offerBody')}</p></div></div></div>${pricingSection}<h3>${esc(t('method.provenanceTitle'))}</h3><p>${t('method.provenance',{date:timeHTML(meta.pricingDate,meta.pricingDate),subs:all.filter(p=>p.billing==='subscription').length,apis:all.filter(p=>p.billing==='metered').length,commitUrl:SOURCE_REPO+'/commit/'+esc(meta.commit),commit:esc(meta.commit.slice(0,7)),retrieved:timeHTML(meta.retrievedAt,dateOnly(meta.retrievedAt)||t('method.notRecorded')),integrity:integrity?esc(t('method.integrityVerified',{hash:integrity.points})):esc(t('method.integrityNone')),previous:meta.previousPricing?esc(`${(meta.previousPricing.commit||'').slice(0,7)} (${(meta.previousPricing.pricingDate||'')})`):esc(t('method.previousNone')),v502date:esc(bDefault?.date||''),v502count:meta.aaCatalogueV502Count||'',v501date:esc(b501?.date||''),v501count:meta.aaCatalogueV501Count||'',v50date:esc(b50?.date||''),v50count:meta.aaCatalogueV5Count||'',v432date:esc(b432?.date||''),v432count:meta.aaCatalogueV432Count||'',v43date:esc(b43?.date||''),v43count:meta.aaCatalogueV43Count||'',v42date:esc(b42?.date||meta.aaDate||''),v42count:meta.aaCatalogueV42Count||meta.aaCatalogueCount,valsDate:esc(meta.valsDate||'')})}</p><p>${esc(t('method.refreshBody'))}</p><h3>${esc(t('method.archiveTitle'))}</h3><p>${esc(t('method.archiveBody'))}</p><h3>${esc(t('method.sourcesTitle'))}</h3><p class="source-links"><a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">${esc(t('method.realApi'))}</a><a href="${meta.aaUrl}" target="_blank" rel="noopener noreferrer">${esc(t('footer.aa'))}</a><a href="https://www.vals.ai/benchmarks" target="_blank" rel="noopener noreferrer">${esc(t('footer.vals'))}</a><a href="${SOURCE_REPO}/blob/${esc(meta.commit)}/SOURCES.md" target="_blank" rel="noopener noreferrer">${esc(t('method.attribution'))}</a></p><p>${esc(t('method.apiNote'))}</p>`);
   if(focus)jumpTo(focus);
 }
 async function refreshPricing(){
@@ -1483,7 +1484,7 @@ function pruneProviders(){if(state.provider==='all')return;const known=providerL
 function syncProviderPicker(){
   const list=providerList(state);
   for(const b of $$('[data-provider]'))b.checked=list.includes(b.dataset.provider);
-  const summary=$('#provider');
+  const summary=$('#provider-label')||$('#provider');
   if(summary)summary.textContent=!list.length?t('provider.all'):list.length===1?list[0]:tCount('filter.providers',list.length,{count:list.length});
   // The provider picker is a <details>, not a listbox, so its per-field clear
   // is the sibling button the rail markup carries.
@@ -1582,7 +1583,7 @@ async function clearOfflineData(){
 // from the page itself — the same string the receipt records.
 function offlineSection(){
   const buildLine=meta?.commit?t('offline.build',{commit:meta.commit.slice(0,7)}):'';
-  return `<section class="dialog-section" id="device-offline" data-dialog-section="offline"><h3>${esc(t('offline.title'))}</h3><p id="offline-status">${esc(offlineStatusText())}</p><p>${esc(t('offline.body'))}</p>${buildLine?`<p class="view-status" id="offline-build">${esc(buildLine)}</p>`:''}<div class="view-actions"><button class="button primary" id="sw-update">${esc(t('offline.check'))}</button><button class="button danger" id="sw-clear">${esc(t('offline.clear'))}</button></div><p class="view-status" id="offline-note" role="status"></p></section>`;
+  return `<section class="dialog-section" id="device-offline" data-dialog-section="offline"><h3>${esc(t('offline.title'))}</h3><p id="offline-status">${esc(offlineStatusText())}</p><p>${esc(t('offline.body'))}</p>${buildLine?`<p class="muted-note" id="offline-build">${esc(buildLine)}</p>`:''}<div class="view-actions"><button class="button primary" id="sw-update">${esc(t('offline.check'))}</button><button class="button danger" id="sw-clear">${esc(t('offline.clear'))}</button></div><p class="view-status" id="offline-note" role="status"></p></section>`;
 }
 function syncOnlineState(){
   const off=!navigator.onLine,refresh=$('#refresh');
@@ -1668,6 +1669,11 @@ function labelFor(el){
     if(by)return by;
   }
   return el.closest('label');
+}
+function labelCaption(el){
+  const label=labelFor(el);
+  if(!label)return '';
+  return [...label.childNodes].filter(n=>n!==el&&!n.classList?.contains('listbox')).map(n=>n.textContent).join('').trim();
 }
 function listboxSignature(sel){
   return [...sel.children].map(node=>node.tagName==='OPTGROUP'
@@ -1832,21 +1838,26 @@ function refreshListbox(sel){
     popup.replaceChildren(...listboxOptionRows(sel));
     if(listboxOpen===popup)positionListbox(popup,trigger);
   }
+  const liveLabel=labelCaption(sel)||sel.getAttribute('aria-label')||'';
+  if(liveLabel)trigger.dataset.label=liveLabel;
   const selected=sel.selectedOptions[0];
   const valueText=selected?selected.textContent.trim():'';
   trigger.querySelector('.listbox-value').textContent=valueText;
-  if(trigger.dataset.label)trigger.setAttribute('aria-label',`${trigger.dataset.label}: ${valueText}`);
+  if(trigger.dataset.label){
+    trigger.setAttribute('aria-label',`${trigger.dataset.label}: ${valueText}`);
+    if(!trigger.hasAttribute('aria-labelledby'))popup.setAttribute('aria-label',trigger.dataset.label);
+  }else if(sel.getAttribute('aria-label')){
+    const bare=sel.getAttribute('aria-label');
+    trigger.setAttribute('aria-label',bare);
+    popup.setAttribute('aria-label',bare);
+  }
   trigger.dataset.value=sel.value;
   for(const row of listboxRows(popup))row.setAttribute('aria-selected',String(row.dataset.value===sel.value));
   const clear=trigger.parentElement.querySelector('.listbox-clear');
   if(clear){
     clear.hidden=!(sel.name in defaults)||String(sel.value)===String(defaults[sel.name]);
-    // The clear's name is composed from the field label and the dictionary, so
-    // it is rewritten here rather than baked once at build time: a locale
-    // switch re-renders through refreshListboxes() and must not leave the
-    // previous language (or a raw key) on the button.
-    const label=labelFor(sel);
-    const name=`${label?label.textContent.trim():sel.name}: ${t('filters.clearField')}`;
+    const cap=labelCaption(sel)||sel.name;
+    const name=`${cap}: ${t('filters.clearField')}`;
     if(clear.getAttribute('aria-label')!==name)clear.setAttribute('aria-label',name);
   }
 }
@@ -1983,13 +1994,30 @@ function bindListboxDelegates(){
 // rangeIssues() message the form already prints shown inline under the field.
 // The currency variant reuses the existing .currency-input box so the $ stays a
 // real child of it (the field, the sign and the steppers are one flex row).
+function syncScoreInputBounds(){
+  const def=benchmarkInfo(meta,state.benchmark);
+  const minAttr=def.minScore===null?'':String(def.minScore??0);
+  const maxAttr=def.maxScore===null?'':String(def.maxScore??100);
+  for(const id of ['#score-min','#score-max']){
+    const el=$(id);if(!el)continue;
+    if(minAttr==='')el.removeAttribute('min');else el.min=minAttr;
+    if(maxAttr==='')el.removeAttribute('max');else el.max=maxAttr;
+  }
+}
+function refreshSteppers(){
+  for(const input of $$('.number-field input[type="number"]')){
+    const cap=labelCaption(input)||input.name;
+    for(const btn of input.closest('.number-field')?.querySelectorAll('.number-step')||[]){
+      if(btn.dataset.stepOp)btn.setAttribute('aria-label',`${cap} ${btn.dataset.stepOp} ${btn.dataset.stepVal}`);
+    }
+  }
+}
 function buildNumberField(input){
   if(input.closest('.number-field'))return;
   const step=Number(input.step)||1;
-  const min=input.min===''?null:Number(input.min),max=input.max===''?null:Number(input.max);
   const decimals=(String(input.step).split('.')[1]||'').length;
   const outer=input.parentNode;
-  const label=labelFor(input)?.textContent.trim()||input.name;
+  const label=labelCaption(input)||input.name;
   const currency=outer.classList.contains('currency-input');
   const holder=currency?outer:document.createElement('span');
   if(currency)holder.classList.add('number-field');
@@ -2002,6 +2030,7 @@ function buildNumberField(input){
   minus.type='button';
   minus.className='number-step number-step-minus';
   minus.tabIndex=-1;
+  minus.dataset.stepOp='−';minus.dataset.stepVal=String(step);
   minus.setAttribute('aria-label',`${label} − ${step}`);
   minus.dataset.tooltip=`−${step}`;
   minus.textContent='−';
@@ -2009,6 +2038,7 @@ function buildNumberField(input){
   plus.type='button';
   plus.className='number-step number-step-plus';
   plus.tabIndex=-1;
+  plus.dataset.stepOp='+';plus.dataset.stepVal=String(step);
   plus.setAttribute('aria-label',`${label} + ${step}`);
   plus.dataset.tooltip=`+${step}`;
   plus.textContent='+';
@@ -2020,13 +2050,11 @@ function buildNumberField(input){
   };
   const nudge=delta=>{
     const field=liveInput();
+    const min=field.min===''?null:Number(field.min),max=field.max===''?null:Number(field.max);
     const current=field.value===''?null:Number(field.value);
-    // From empty, + steps to the first valid value above zero (not to 0, which
-    // would need a second click) and − to the floor.
     let next=current===null?(delta>0?Math.max(step,min??step):(min??0)):current+delta*step;
     if(min!==null&&next<min)next=min;
     if(max!==null&&next>max)next=max;
-    if(next<0)next=0;
     next=Number(next.toFixed(Math.max(decimals,2)));
     field.value=Number.isFinite(next)?String(next):'';
     field.dispatchEvent(new Event('input',{bubbles:true}));
@@ -2531,6 +2559,18 @@ function bind(){
   $('#modal').addEventListener('cancel',e=>{e.preventDefault();closeModal();});
   $('#modal').addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#modal').open)return;const els=[...$('#modal').querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);if(!els.length){e.preventDefault();return;}const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $('#clear-compare').onclick=()=>{chosen.clear();syncComparison();};$('#open-compare').onclick=showCompare;
+  const clampDevicePanel=()=>{
+    const d=$('#footer-device'),panel=d?.querySelector('.footer-device-panel');
+    if(!d?.open||!panel)return;
+    panel.style.translate='';
+    const r=panel.getBoundingClientRect();
+    let dx=0;
+    if(r.left<8)dx=Math.ceil(8-r.left);
+    else if(r.right>innerWidth-8)dx=Math.floor(innerWidth-8-r.right);
+    if(dx)panel.style.translate=`${dx}px 0`;
+  };
+  $('#footer-device')?.addEventListener('toggle',clampDevicePanel);
+  window.addEventListener('resize',clampDevicePanel);
   document.addEventListener('click',e=>{
     const menu=$('#view-menu');if(menu?.open&&!menu.contains(e.target))menu.open=false;
     const device=$('#footer-device');if(device?.open&&!device.contains(e.target))device.open=false;
@@ -2911,7 +2951,7 @@ function downloadsSection(){
   const revision=meta?.commit?`${esc(meta.commit.slice(0,7))}`:'unknown';
   const provenance=meta?.commit?t('downloads.provenance',{revision,date:esc(meta.pricingDate)}):t('downloads.provenanceBare');
   const offlineNote=!standalone&&!navigator.onLine?t('downloads.offlineNote'):'';
-  return `<section class="dialog-section" id="data-downloads" data-dialog-section="downloads"><h3>${esc(t('downloads.heading'))}</h3><p>${provenance}</p><div class="download-list">${rows}</div><h4>${esc(t('downloads.chartHeading'))}</h4><p class="muted-note">${esc(t('downloads.chartNote'))}</p><div class="download-actions"><button class="button" type="button" id="chart-export-png">${esc(t('downloads.chartPng'))}</button><button class="button" type="button" id="chart-export-svg">${esc(t('downloads.chartSvg'))}</button></div>${standalone?`<p class="muted-note">${t('downloads.standaloneNote',{repo:SOURCE_REPO,revision})}</p>`:`<p class="muted-note">${esc(offlineNote)}</p>`}</section>`;
+  return `<section class="dialog-section" id="data-downloads" data-dialog-section="downloads"><h3>${esc(t('downloads.heading'))}</h3><p>${provenance}</p><div class="download-list">${rows}</div><h4>${esc(t('downloads.chartHeading'))}</h4><p class="muted-note">${esc(t('downloads.chartNote'))}</p><div class="download-actions"><button class="button" type="button" id="chart-export-png">${esc(t('downloads.chartPng'))}</button><button class="button" type="button" id="chart-export-svg">${esc(t('downloads.chartSvg'))}</button></div>${standalone?`<p class="muted-note">${t('downloads.standaloneNote',{repo:SOURCE_REPO,revision})}</p>`:offlineNote?`<p class="muted-note">${esc(offlineNote)}</p>`:''}</section>`;
 }
 function sourcesSection(){
   const standalone=location.protocol==='file:';
@@ -2936,7 +2976,7 @@ const OPENERS={
   palette:()=>{installPalette();$('#palette')?._open?.();},
 };
 function showData(focus=''){
-  modal('data',t('footer.data'),`<h2>${esc(t('footer.data'))}</h2>${dialogNav(t('footer.data'),[['downloads',t('footer.downloads')],['coverage',t('footer.coverage')],['sources',t('footer.sources')]])}<div class="download-list"><button class="download-row" type="button" id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"><span class="download-file">${esc(t('footer.csv'))}</span><small>${esc(t('footer.csvTitle'))}</small></button></div>${downloadsSection()}${coverageSection()}${sourcesSection()}`);
+  modal('data',t('footer.data'),`<h2>${esc(t('footer.data'))}</h2>${dialogNav(t('footer.data'),[['downloads',t('footer.downloads')],['coverage',t('footer.coverage')],['sources',t('footer.sources')]])}<div class="download-list"><button class="download-row" type="button" id="export" title="${esc(t('footer.csvTitle'))}" aria-label="${esc(t('footer.csvTitle'))}"><span class="download-file">${esc(t('footer.csv'))}${icon('download','mini')}</span><small>${esc(t('footer.csvTitle'))}</small></button></div>${downloadsSection()}${coverageSection()}${sourcesSection()}`);
   if(focus)jumpTo(focus);
 }
 // Named entry points are kept: they are the old dialogs' public names, and each
@@ -3074,7 +3114,7 @@ function installPalette(){
   const dialog=document.createElement('dialog');
   dialog.id='palette';dialog.className='palette';
   dialog.setAttribute('aria-label',t('palette.title'));dialog.setAttribute('data-i18n-aria-label','palette.title');
-  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox" aria-label="${esc(t('palette.title'))}" data-i18n-aria-label="palette.title"></ul><p class="palette-empty" role="status" aria-live="polite" hidden></p><div class="palette-foot"><span>↑ ↓</span><span>↵</span><span>esc</span></div></div>`;
+  dialog.innerHTML=`<div class="palette-box"><div class="palette-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${esc(t('palette.placeholder'))}" data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><ul class="palette-list" id="palette-list" role="listbox" aria-label="${esc(t('palette.title'))}" data-i18n-aria-label="palette.title"></ul><p class="palette-empty" role="status" aria-live="polite" hidden></p><div class="palette-foot"><span>↑ ↓</span><span>↵</span></div></div>`;
   document.body.appendChild(dialog);
   const input=dialog.querySelector('#palette-input'),list=dialog.querySelector('#palette-list');
   let items=[],active=0;
@@ -3090,11 +3130,11 @@ function installPalette(){
       const el=$(sel);if(!el)continue;
       const label=labelFor(el)?.textContent.trim()||el.name;
       const on=el.checked;
-      push(t('palette.toggle'),label,on?'✓':'',()=>{el.checked=!on;el.dispatchEvent(new Event('change',{bubbles:true}));});
+      push(t('palette.toggle'),label,on?'✓':'',()=>{el.checked=!on;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
     }
     for(const [opener,key] of [['[data-open-method]','footer.methodology'],['[data-open-data]','footer.data'],['[data-open-glossary]','footer.glossary'],['#views','toolbar.views'],['#share','toolbar.share']]){
       const el=$(opener);if(!el)continue;
-      push(t('palette.dialog'),t(key),'',()=>{dialog.close();el.click();},'dialog');
+      push(t('palette.dialog'),t(key),'',()=>el.click(),'dialog');
     }
     return out;
   };
@@ -3137,6 +3177,7 @@ function installPalette(){
   const run=(i)=>{
     const target=dialog._shown?.[i];
     if(!target)return;
+    if(target.it.group==='model'||target.it.group==='dialog')returnFocus=null;
     dialog.close();
     target.it.run();
   };
@@ -3189,7 +3230,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented)return;
   // The dialog is the topmost surface: Escape must close it before any
   // popover behind it, or the modal stays open under a closed menu.
-  if(document.querySelector('#modal')?.open)return;
+  if(document.querySelector('#modal')?.open||document.querySelector('#palette')?.open)return;
   for(const id of ['#view-menu','#footer-device','#provider-picker']){
     const d=document.querySelector(id);
     if(d?.open){e.preventDefault();d.open=false;d.querySelector('summary')?.focus();return;}

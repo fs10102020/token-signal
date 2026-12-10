@@ -30,12 +30,12 @@ breaks it.** Run the parity check before concluding anything.
 ## Probing
 
 ```sh
-# Both aliases, root and a hashed asset
-for host in token-signal.vercel.app token-signal-fspersonal.vercel.app; do
-  for path in / /app.js /data/points.json; do
-    curl -sS -o /dev/null -w "$host$path %{http_code} %{time_total}s\n" "https://$host$path"
-  done
-done
+curl -sS -o /dev/null -w 'token-signal.vercel.app/ %{http_code} %{time_total}s\n' https://token-signal.vercel.app/
+curl -sS -o /dev/null -w 'token-signal.vercel.app/app.js %{http_code} %{time_total}s\n' https://token-signal.vercel.app/app.js
+curl -sS -o /dev/null -w 'token-signal.vercel.app/data/points.json %{http_code} %{time_total}s\n' https://token-signal.vercel.app/data/points.json
+curl -sS -o /dev/null -w 'token-signal-fspersonal.vercel.app/ %{http_code} %{time_total}s\n' https://token-signal-fspersonal.vercel.app/
+curl -sS -o /dev/null -w 'token-signal-fspersonal.vercel.app/app.js %{http_code} %{time_total}s\n' https://token-signal-fspersonal.vercel.app/app.js
+curl -sS -o /dev/null -w 'token-signal-fspersonal.vercel.app/data/points.json %{http_code} %{time_total}s\n' https://token-signal-fspersonal.vercel.app/data/points.json
 ```
 
 Record the three expected states: `200` (healthy), `403` + challenge marker

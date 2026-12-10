@@ -1,7 +1,7 @@
 # ADR-0013 — AA Intelligence v5.0.1 becomes the default benchmark
 
 Date: 2026-11-20
-Status: accepted
+Status: Accepted (default benchmark superseded by [ADR-0014](0014-aa-v5-0-2-and-vals-ai.md); currency policy retained)
 
 ## Context
 

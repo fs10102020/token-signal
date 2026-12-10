@@ -141,12 +141,7 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
    fighting the next frame's value). */
 .app-bar::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: var(--ink); opacity: var(--bar-rule, 0); pointer-events: none; }
 .section-heading { justify-content: space-between; text-align: start; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 12px; max-width: 1640px; margin: 0 auto; padding: 0 4%; height: 100%; }
-.app-brand { gap: 8px; font-size: 13px; flex: 0 0 auto; }
-/* The wordmark link is a link, so it takes the coarse-pointer tap floor the
-   rest of the bar holds (the toolbar buttons beside it are --control square);
-   the mark inside keeps its visual size. */
-.app-brand { min-height: var(--control); }
-@media (pointer: coarse) { .app-brand { min-width: var(--control); justify-content: start; } }
+.app-brand { gap: 8px; font-size: 13px; flex: 0 0 auto; min-height: var(--control); min-width: var(--control); justify-content: start; }
 .app-brand .brand-mark { width: 22px; height: 22px; }
 .app-brand .brand-mark .icon { width: 14px; height: 14px; }
 /* Toolbar actions keep the dense fee-chip face — intrinsic width, xs radius,
@@ -170,7 +165,6 @@ main { max-width: 1640px; margin: auto; padding-inline: 4%; }
 .button.primary { background: var(--accent-fill); border-color: var(--accent-boundary); color: var(--accent-fill-ink); }
 .button.small { padding: 7px 10px; min-height: var(--control); }
 .text-button { background: none; border: 0; padding: 4px 0; color: var(--ink-muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; text-align: start; line-height: 1.5; min-height: 32px; }
-.eyebrow { font-family: var(--display); font-size: 11px; line-height: 1.6; font-weight: 620; color: var(--ink-muted); }
 .explorer-layout { grid-column: 1 / -1; display: grid; grid-template-columns: var(--sidebar-width) minmax(0,1fr); align-items: start; gap: 16px; }
 .filters { border: 1px solid var(--rule); background: var(--surface); border-radius: var(--radius-frame); padding: 10px; }
 .filter-heading { justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -193,14 +187,13 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .filter-more > summary::-webkit-details-marker { display: none; }
 .filter-more > summary::after { content: "▾"; color: var(--ink-muted); font-size: 11px; transition: transform .12s ease; }
 .filter-more[open] > summary::after { transform: rotate(180deg); }
-.filter-more[open] > summary::after { margin-inline-start: auto; padding-inline-end: 4px; }
 .filter-more > .filter-group { border-top: 0; margin-top: 0; padding-top: 2px; }
 /* The clear rides the heading line, out of the legend: a legend's text is the
    fieldset's accessible name, and "Budget Clear" is not the group's name. */
 .group-tools { position: absolute; inset-inline-end: 0; top: 0; display: flex; justify-content: flex-end; }
 .field { margin-bottom: 7px; }
 .filter-group > .field:last-of-type { margin-bottom: 0; }
-.field>label:not(.check-label), .field-label { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 4px; text-align: center; }
+.field>label:not(.check-label), .field-label { display: block; font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 4px; text-align: start; }
 .field select { width: 100%; font-size: 12px; min-height: var(--control); }
 .field .listbox { width: 100%; font-size: 12px; }
 /* Per-field clear: a small × in the field's trailing edge, shown only while the
@@ -226,7 +219,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .range-fields { display: flex; align-items: end; gap: 7px; margin-top: 5px; }
 .range-fields>div { flex: 1; min-width: 0; }
 .range-fields>span { padding-bottom: 9px; color: var(--ink-muted); }
-.range-fields label { font-size: 11px; color: var(--ink-muted); display: block; margin-bottom: 3px; text-align: center; }
+.range-fields label { font-size: 11px; font-weight: 620; color: var(--ink-muted); display: block; margin-bottom: 3px; text-align: start; }
 .range-fields input { width: 100%; font-family: var(--display); font-size: 12px; font-weight: 400; }
 .currency-input { position: relative; }
 .currency-input>span { position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); }
@@ -339,7 +332,7 @@ legend.filter-group-head { padding-inline: 0; margin-bottom: 2px; }
 .chart-tabs button.active,
 .budget-presets button.active,
 .chip.active { color: var(--ink); border-color: var(--accent); background: var(--tint); font-weight: 620; }
-.bars { display: grid; gap: 12px; padding: 12px 20px 12px 16px; flex: 1; align-content: start; }
+.bars { display: grid; gap: 12px; padding-block: 12px; padding-inline: 16px 20px; flex: 1; align-content: start; }
 .bar-row { min-height: var(--control); width: 100%; border: 0; background: none; padding: 0; text-align: start; border-radius: var(--radius-control); }
 .bar-meta { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 4px; font-size: 12px; }
 .bar-name { min-width: 0; overflow-wrap: anywhere; }
@@ -474,7 +467,7 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
    the same "neither all nor none" language the indeterminate checkbox draws. */
 .view-menu>summary[data-mixed]::before { content: ""; position: absolute; inset-block-end: 5px; inset-inline-start: 5px; inline-size: 8px; block-size: 2px; background: var(--accent-fill); }
 .view-menu>summary { position: relative; }
-.view-menu-panel { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-control); display: grid; gap: 2px; }
+.view-menu-panel { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-frame); display: grid; gap: 2px; }
 .view-menu-density { display: grid; gap: 2px; }
 .view-menu-head { margin: 6px 0 2px; font-size: 11px; font-weight: 620; color: var(--ink-muted); }
 .view-menu-panel .check-label { font-size: 12px; min-height: 32px; }
@@ -599,7 +592,7 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 /* The usage slider lives in the Tokens panel, not the rail: the panel shows
    tokens, per dollar and total on one axis, so the reading has a subject beside
    it. Its inset is the bar list's own, so slider and bars share one column. */
-.usage-control { margin: 0 20px 12px 16px; }
+.usage-control { margin-block: 0 12px; margin-inline: 16px 20px; }
 .usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .usage-head > label { font-size: 12px; font-weight: 620; color: var(--ink); text-align: start; }
 .usage-value-wrap { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; color: var(--ink-muted); font-family: var(--display); font-size: 12px; }
@@ -611,6 +604,7 @@ td:nth-child(3) .model-name { letter-spacing: -.005em; }
 .usage-scale { display: flex; justify-content: space-between; color: var(--ink-muted); font-family: var(--display); font-size: 11px; font-weight: 400; }
 .usage-control input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; min-height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
 .usage-control input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-control); background: linear-gradient(to right, var(--accent-fill) 0 var(--range-fill, 100%), var(--surface-2) var(--range-fill, 100%) 100%); border: 1px solid var(--rule); }
+html[dir="rtl"] .usage-control input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--accent-fill) 0 var(--range-fill, 100%), var(--surface-2) var(--range-fill, 100%) 100%); }
 .usage-control input[type=range]::-moz-range-track { height: 4px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--rule); }
 .usage-control input[type=range]::-moz-range-progress { height: 4px; border-radius: var(--radius-control); background: var(--accent-fill); }
 .usage-control input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); }
@@ -648,7 +642,7 @@ input[type=checkbox]:disabled { cursor: not-allowed; opacity: .45; }
    re-measures around the new control. */
 .appearance-select .listbox-trigger { padding: 4px 6px; gap: 4px; }
 .field .listbox-trigger { padding: 9px 10px; }
-.chart-controls .listbox-trigger { padding: 4px 6px; }
+.chart-controls .listbox-trigger { padding: 4px 6px; gap: 4px; }
 .ranking-heading .listbox-trigger { padding: 9px 10px; }
 @media (max-width: 760px) {
   .field .listbox-trigger { padding: 5px 8px; font-size: 15px; }
@@ -706,8 +700,9 @@ input[type=checkbox]:disabled { cursor: not-allowed; opacity: .45; }
 .ranking-table[data-density=comfortable] td { padding-top: 18px; padding-bottom: 18px; }
 .ranking-table[data-density=comfortable] .model-name { font-size: 15px; }
 @media (min-width:1101px) {
+  .ranking-panel { overflow: clip; }
   .table-scroll { overflow-x: clip; overflow-y: visible; }
-  .ranking-table thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--rule); }
+  .ranking-table thead th { position: sticky; top: 52px; z-index: 2; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--rule); }
 }
 .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-muted); gap: 10px; }
 .pagination>div { display: flex; align-items: center; gap: 10px; }
@@ -755,10 +750,9 @@ dialog { --modal-top-pad: 16px; background: var(--surface); color: var(--ink); b
    for a 4px blur nobody asked for. */
 dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent); }
 .modal-top { position: sticky; top: 0; z-index: 2; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; padding-top: var(--modal-top-pad); padding-bottom: 8px; }
-.modal-top .eyebrow { display: none; }
 .modal-status { position: sticky; top: calc(52px + var(--modal-top-pad)); z-index: 1; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--accent); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); font-size: 12px; }
 #modal-content h2 { font-size: 28px; margin-bottom: 12px; }
-#modal-content>p { color: var(--ink-muted); font-size: 13px; margin: 12px 0; line-height: 1.75; }
+#modal-content>p:not(.view-status) { color: var(--ink-muted); font-size: 13px; margin: 12px 0; line-height: 1.75; }
 #modal-content>p, .detail-note p { max-inline-size: 60ch; }
 #modal-content h3 { margin: 22px 0 10px; }
 /* Merged panels (plan v2 §8): a former dialog is a labelled section separated by
@@ -768,10 +762,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent
 .dialog-section:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .dialog-section>h3:first-child { margin-top: 0; }
 .dialog-section h4 { font-size: 12px; font-weight: 620; color: var(--ink); margin: 16px 0 6px; }
-.dialog-section>p, .dialog-section>.muted-note { font-size: 12px; color: var(--ink-muted); line-height: 1.8; margin: 8px 0; max-inline-size: 60ch; }
+.dialog-section>p:not(.view-status), .dialog-section>.muted-note { font-size: 12px; color: var(--ink-muted); line-height: 1.8; margin: 8px 0; max-inline-size: 60ch; }
 .dialog-nav { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 18px; padding: 2px; border: 1px solid var(--control-line); border-radius: var(--radius-control); background: var(--surface-2); }
 .dialog-nav-item { flex: 1 1 auto; min-height: var(--control); padding: 2px 10px; background: none; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--ink-muted); font-size: 11px; }
 .dialog-nav-item:hover { color: var(--ink); border-color: var(--control-line); }
+.dialog-nav-item[aria-current="true"] { color: var(--ink); font-weight: 620; background: var(--surface); border-color: var(--control-line); }
 .coverage-links, .source-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .coverage-links a { font-size: 12px; }
 #modal-content a { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
@@ -810,11 +805,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent
 .view-apply[aria-pressed="true"] { color: var(--accent); font-weight: 620; }
 .view-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .view-row>div { min-width: 0; }
+#snapshot-canvas { display: block; width: 100%; max-width: 1200px; height: auto; border: 1px solid var(--rule); border-radius: var(--radius-control); }
 .download-list { display: grid; gap: 8px; margin: 14px 0; }
 .download-row { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink); text-decoration: none; cursor: pointer; }
-/* The CSV export is the one download that is an action, not a file: its title
-   sits centred in the row instead of hugging the left edge like a filename. */
-#export .download-file, #export small { justify-content: center; text-align: center; }
 a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent); }
 .download-file { display: flex; align-items: center; gap: 6px; font-weight: 500; overflow-wrap: anywhere; }
 .download-row small { color: var(--ink-muted); font-size: 12px; }
@@ -830,13 +823,13 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .view-save input { flex: 1 1 220px; min-width: 0; }
 .view-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .view-actions .button { cursor: pointer; }
-.button.danger { color: var(--bad); border-color: color-mix(in srgb,var(--bad) 40%,var(--rule)); }
+.button.danger { color: var(--bad); border-color: var(--bad); }
 .view-status { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: var(--warn); }
 .provider-picker { position: relative; }
-.provider-picker>summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--control); border: 1px solid var(--rule); background: var(--surface); border-radius: var(--radius-control); padding: 9px 10px; font-size: 15px; }
+.provider-picker>summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--control); border: 1px solid var(--control-line); background: var(--surface); border-radius: var(--radius-control); padding: 9px 10px; font-size: 12px; transition: background .15s, border-color .15s; }
 .provider-picker>summary::-webkit-details-marker { display: none; }
-.provider-picker>summary::after { content: "▾"; margin-inline-start: auto; color: var(--ink-muted); font-size: 11px; }
-.provider-picker[open]>summary { border-color: var(--accent); }
+.provider-picker>summary:hover, .provider-picker[open]>summary { border-color: var(--accent); background: var(--surface-2); }
+.provider-picker[open]>summary .listbox-caret { transform: rotate(-90deg); color: var(--accent); }
 .provider-options { display: grid; gap: 2px; max-height: 260px; overflow: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); }
 .provider-check { font-size: 12px; }
 /* Edit presets is the only tool under the preset row now: the per-section
@@ -934,7 +927,7 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
 .footer-device>summary { list-style: none; cursor: pointer; align-items: center; min-height: var(--control); }
 .footer-device>summary::-webkit-details-marker { display: none; }
 .footer-device:not([open]) > .footer-device-panel, .view-menu:not([open]) > .view-menu-panel { display: none; }
-.footer-device-panel { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: stretch; gap: 2px; min-width: 168px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
+.footer-device-panel { position: absolute; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); bottom: calc(100% + 6px); z-index: 30; display: grid; justify-items: stretch; gap: 2px; min-width: 168px; padding: 6px; border: 1px solid var(--rule); border-radius: var(--radius-frame); background: var(--surface); }
 /* Each option is a full-width row, so the whole row is the target — the same
    contract the Language, Accent and Theme menus keep. */
 .footer-device-panel .text-button { width: 100%; min-height: var(--control); padding-inline: 8px; border-radius: var(--radius-control); white-space: nowrap; justify-content: flex-start; }
@@ -973,11 +966,11 @@ a.download-row:hover, a.download-row:focus-visible { border-color: var(--accent)
    like every other toggle in the app. */
 #label-lock { display: none; width: var(--control); height: var(--control); margin: 0; padding: 0;
   align-items: center; justify-content: center;
-  background: transparent; border: 1px solid var(--rule);
+  background: transparent; border: 1px solid var(--control-line);
   border-radius: var(--radius-control); color: var(--ink-muted); }
 .scatter-panel.labels-on #label-lock { display: inline-flex; }
 #label-lock:hover { color: var(--accent); border-color: var(--accent); background: transparent; }
-#label-lock[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#label-lock[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 #label-lock>.icon { width: 16px; color: currentColor; }
 .chart-selection { min-height: 96px; align-items: center; justify-content: space-between; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface-2); display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 12px; gap: 12px; margin: 0 16px 8px; }
 /* Empty state: one 32px line of hint text, no card and no border. Selecting a
@@ -1091,7 +1084,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .filters .currency-input>.number-unit { inset-inline-start: 34px; }
   .filters select { padding: 5px 8px; font-size: 15px !important; }
   .filters .listbox { font-size: 15px; }
-  .provider-picker>summary { padding: 5px 8px; }
+  .provider-picker>summary { padding: 5px 8px; font-size: 15px; }
   .field>label:not(.check-label) { margin-bottom: 2px; }
   .range-fields { gap: 6px; margin-top: 4px; }
   .budget-presets button { padding: 3px 0; }
@@ -1124,7 +1117,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .ranking-table td:nth-child(5):before,
   .ranking-table td:nth-child(6):before,
   .ranking-table td:nth-child(7):before { display: block; font-family: var(--display); font-size: 11px; font-weight: 400; color: var(--ink-muted); margin-bottom: 8px; content: attr(data-card-label); }
-  .allowance-label { display: block; font-family: var(--display); font-size: 11px; font-weight: 620; color: var(--ink-muted); margin-bottom: 8px; }
+  .allowance-label { display: block; font-family: var(--display); font-size: 11px; font-weight: 400; color: var(--ink-muted); margin-bottom: 8px; }
   @container ranking (max-width:16em) {
     .ranking-table tr { grid-template-columns: minmax(0,1fr); }
   }
@@ -1143,7 +1136,8 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   .mobile-summary>button { background: none; border: 0; display: flex; align-items: center; justify-content: space-between; text-align: start; font-size: 11px; padding: 3px 5px; min-height: var(--control); }
   .mobile-summary b { color: var(--accent); }
   .mobile-summary span span { color: var(--ink-muted); }
-  .mobile-summary .summary-filter { justify-content: center; border-left: 1px solid var(--rule); }
+  .mobile-summary .summary-filter { justify-content: center; border-inline-start: 1px solid var(--rule); }
+  .footer-device-panel { left: auto; inset-inline-end: 0; transform: none; }
   #mobile-summary-details { grid-column: 1/-1; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 10px 5px 20px; max-height: 45dvh; overflow: auto; }
   #mobile-summary-details .stat strong { font-size: 21px; }
   #mobile-summary-details .stat em { display: block; margin: 4px 0 0; }
@@ -1275,6 +1269,7 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   *::before { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  *::backdrop { transition: none !important; animation: none !important; }
 }
 
 /* Print is a first-class output surface, not a screenshot: a fixed light
@@ -1345,68 +1340,33 @@ input:not([type=checkbox],[type=radio],[type=range]) { min-height: var(--control
   a { color: inherit; text-decoration: none; }
 }
 
-/* color-mix() needs Chromium 111+ / Safari 16.2+. Without it every mixed colour
-   above is invalid at computed-value time, so a tinted chip or control border
-   would fall back to transparent and disappear. These are the nearest solid
-   tokens, and tests/css-fallbacks.test.mjs fails if a new color-mix() rule
-   arrives without a fallback here. */
-@supports not (background: color-mix(in srgb, red, blue)) {
-  :root, :root[data-theme=light] { --tint: var(--surface-2); }
-  .button.danger { border-color: var(--bad); }
-  .model-chip { background: var(--surface); }
-  .model-chip.frontier-label { border-color: var(--accent); }
-  #label-lock { border-color: var(--rule); }
-  #label-lock[aria-pressed="true"] { border-color: var(--accent); }
-  .stats-card { border-color: var(--rule); }
-  .ranking-table tbody tr.row-linked:not(.selected) { background: var(--tint); }
-  .grid-line { stroke: var(--ink-muted); }
-  /* Without color-mix() the bar falls back to the opaque ground: a translucent
-     ground that resolves to transparent would let content bleed through. */
-  .app-bar { background: var(--ground); }
-  dialog::backdrop { background: rgb(0 0 0 / 60%); }
-}
-
-/* ==========================================================================
-   One instrument: the ranking row and its chart point are the same object
-   --------------------------------------------------------------------------
-   Hovering either side lights both and quiets the rest, so reading a number in
-   the table and finding that plan in the plot stop being two separate tasks.
-   Pointer-driven only; the keyboard keeps its own focus rings and never has
-   anything dimmed underneath it.
-   ========================================================================== */
-/* Opacity only: a ring that eases in reads as lag on hover, and a keyboard
-   focus ring caught mid-transition is a lie about its own width. */
 #scatter.linking .point:not(.point-linked) { opacity: .34; }
 #scatter.linking .point.point-linked { stroke-width: 3; stroke: var(--ink); opacity: 1; }
 #scatter.linking .plot-mark { opacity: 1; }
 .ranking-table tbody tr { transition: background-color .12s ease; }
-/* A selected row already carries its own treatment; stacking the linked wash
-   on it dropped the accent text to 4.17:1. The two states are exclusive. */
 .ranking-table tbody tr.row-linked:not(.selected) { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: inset 2px 0 0 var(--accent); }
+html[dir="rtl"] .ranking-table tbody tr.row-linked:not(.selected) { box-shadow: inset -2px 0 0 var(--accent); }
 .ranking-table tbody tr.row-linked .model-name { color: var(--ink); }
 .ranking-table tbody tr.row-linked .model-sub { color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) {
   .point, .ranking-table tbody tr { transition: none; }
 }
-
-/* The caret is part of the palette too; the default is nobody's design. */
 input, textarea, [contenteditable] { caret-color: var(--accent); }
 
-/* ==========================================================================
-   Command palette (Ctrl/Cmd+K)
-   ========================================================================== */
+/* Command palette (Ctrl/Cmd+K) */
 .palette { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; }
-.palette::backdrop { background: color-mix(in srgb, var(--ground) 62%, transparent); backdrop-filter: blur(2px); }
-.palette-box { position: absolute; inset-inline-start: 50%; top: 14vh; transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); border: 1px solid var(--rule); border-radius: var(--radius-frame); background: var(--surface); box-shadow: 0 24px 60px -24px rgb(0 0 0 / .55); overflow: hidden; }
+.palette-box { position: absolute; left: 50%; top: 14vh; transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); border: 1px solid var(--rule); border-radius: var(--radius-frame); background: var(--surface); overflow: hidden; }
 .palette-field { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
 .palette-field .icon { width: 15px; height: 15px; color: var(--ink-muted); flex: 0 0 auto; }
 .palette-field input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--ink); font-size: 15px; padding: 4px 0; }
 .palette-field input:focus-visible { outline: none; }
-.palette-field kbd { font: inherit; font-size: 10px; color: var(--ink-muted); border: 1px solid var(--rule); border-radius: var(--radius-control); padding: 1px 5px; }
+.palette-field:focus-within { border-bottom-color: var(--accent); }
+.palette-field kbd { font: inherit; font-size: 11px; color: var(--ink-muted); border: 1px solid var(--rule); border-radius: var(--radius-control); padding: 1px 5px; }
 .palette-list { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 420px); overflow: auto; scrollbar-gutter: stable; }
-.palette-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--ink); cursor: pointer; }
+.palette-item { display: flex; align-items: center; min-height: var(--control); gap: 10px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--ink); cursor: pointer; }
 .palette-item[aria-selected="true"] { background: var(--tint); }
 .palette-item .palette-kind { font-size: 11px; color: var(--ink-muted); margin-inline-start: auto; white-space: nowrap; }
+.palette-item .palette-kind-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .palette-item .palette-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-item .palette-sub { color: var(--ink-muted); font-size: 11px; white-space: nowrap; }
 .palette-empty { padding: 14px 12px; color: var(--ink-muted); }
@@ -1416,52 +1376,30 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
   .palette-list { max-height: 60vh; }
 }
 
-/* Transient surfaces arrive rather than pop. Opacity only on the dialog: its
-   centring is positional and a transform here would fight it. */
 @keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ts-rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
-/* The panel lifts rather than fades: text must never render at partial
-   opacity, which is both a contrast failure while it lasts and what made axe
-   measure the dialog mid-animation. The scrim still fades. */
 @keyframes ts-lift { from { translate: 0 6px; } to { translate: 0 0; } }
 #modal[open] { animation: ts-lift .14s cubic-bezier(.22,1,.36,1); }
 #modal[open]::backdrop { animation: ts-fade .14s ease-out; }
 .toast:not([hidden]) { animation: ts-rise .14s cubic-bezier(.22,1,.36,1); }
-
-/* Press states: every button used to land without answering the finger. */
 .button:active, .icon-button:active { background: var(--surface-2); transform: translateY(.5px); }
 .text-button:active { color: var(--ink); }
 .chip:active { background: var(--surface-2); }
-
-/* The card stays click-through by design: it floats over content that must
-   remain usable. The accessibility cost is documented in the round notes — a
-   click on a figure reaches the row control underneath it — and the fix is to
-   dock the card, not to turn it into a click shield the whole page has to
-   work around. */
-@media (min-width:761px) and (min-aspect-ratio:4/3) {
-  .stats-card { pointer-events: none; }
-}
-/* A whole region is not a control: focus lands there for navigation, and a
-   ring around the page would say nothing. */
-#explorer:focus, #explorer:focus-visible { outline: none; }
-
-/* 9 — two controls used the 1.46:1 decorative rule as their only boundary. */
-.provider-picker > summary, #label-lock { border-color: var(--control-line); }
-
-/* Press states that survive their own base rules: `.toolbar .button` sets
-   background:none, and the primary button was flashing from accent to grey. */
 .toolbar .button:active { background: var(--surface-2); border-color: var(--control-line); }
 .button.primary:active { background: var(--accent); filter: brightness(.92); }
-
-/* Last, so it wins by source order: at 320 the wordmark cannot fit beside four
-   icon buttons, and a later block re-showed it at equal specificity. */
+@media (min-width:761px) and (min-aspect-ratio:4/3) { .stats-card { pointer-events: none; } }
+#explorer:focus, #explorer:focus-visible { outline: none; }
 @media (max-width:379px) { .app-brand .app-wordmark { display: none; } }
-
-/* The palette's focus lives in an input with no outline; the field itself says
-   where you are. */
-.palette-field:focus-within { border-bottom-color: var(--accent); }
-/* A repeated group label is for the screen reader, not the eye. */
-.palette-item .palette-kind-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-/* Selected mark: accent alone can sit at 1.01:1 against its own fill, so the
-   ring keeps the ink stroke and the accent becomes an outline outside it. */
 .scatter .point-selected:not(:focus-visible) { stroke: var(--ink); stroke-width: 3; outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* color-mix() solid fallbacks for Chromium <111 / Safari <16.2 */
+@supports not (background: color-mix(in srgb, red, blue)) {
+  :root, :root[data-theme=light] { --tint: var(--surface-2); }
+  .model-chip { background: var(--surface); }
+  .model-chip.frontier-label { border-color: var(--accent); }
+  .stats-card { border-color: var(--rule); }
+  .ranking-table tbody tr.row-linked:not(.selected) { background: var(--tint); }
+  .grid-line { stroke: var(--ink-muted); }
+  .app-bar { background: var(--ground); }
+  dialog::backdrop { background: rgb(0 0 0 / 60%); }
+}

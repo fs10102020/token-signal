@@ -1,10 +1,8 @@
 # Execution notes — Plan v2 build (branch `design/instrument`)
 
-**Status: paused mid-build at the owner's request. Nothing is published. `main` and production are
-untouched; all work is on `design/instrument`, 12 commits ahead of `origin/main`.**
+**Status: Historical build notes — all redesign phases landed on `design/instrument` (through `1647599`), shipped to production in `dpl_9iLAXYPPaumgmvhxgwM4oysVhpiZ` (see [DEPLOYMENT.md](../../DEPLOYMENT.md)), and superseded by current HEAD.**
 
-Every phase of `plan-v2.md` that produces UI is merged and gated. What remains is the release tail:
-one copy sweep, the baseline re-pin, two host-sensitive suites, the review pass, and the deploy.
+All phases of `plan-v2.md` landed, baselined, and deployed in the Nov 2026 release wave.
 
 ## Merged (all on `design/instrument`)
 

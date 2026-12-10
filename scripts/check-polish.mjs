@@ -20,7 +20,7 @@ const SLOW=remoteHost?90000:30000;
 
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-polish-20260928';
 fs.mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],failures=[],errors=[];
 // A CDP capture can fail with "Unable to capture screenshot" under compositor
 // pressure (large full-page frames on a loaded host). The capture is evidence,

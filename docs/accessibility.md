@@ -4,14 +4,19 @@
 
 - `scripts/check-a11y.mjs` runs axe-core with zero serious or critical findings
   across both themes, all five accents, the detail/comparison/methodology/
-  coverage/pricing dialogs, mobile filters, the expanded chart and a selected
+  data/glossary/views/device/snapshot dialogs, custom ARIA listboxes, `−/+` number
+  steppers, `Ctrl/Cmd+K` palette, mobile filters, the expanded chart and a selected
   chart point.
-- Keyboard journeys cover the ranking, comparison, dialogs, chart navigation
-  and focus restoration after closing dialogs.
-- Contrast is checked against rendered surfaces (including selected rows and
-  secondary panels) with a 4.5:1 text and 3:1 boundary target.
-- Forced-colors and increased-contrast modes, 320px reflow and 200% text are
-  part of the suite.
+- Keyboard journeys cover custom listboxes (`role="listbox"` + typeahead),
+  filter controls, `Ctrl/Cmd+K` palette, Frontier tour, chart zoom/pan, comparison,
+  all eight consolidated dialogs, first-Tab auto-docking of the floating stats card
+  (WCAG 2.4.11), and focus restoration after closing overlays.
+- Contrast is checked against rendered surfaces (including selected rows, active
+  accent borders/controls, and secondary panels) with a 4.5:1 text and 3:1
+  non-text boundary target; value grades use color plus font weight (`600`/`540`/`480`)
+  and screen-reader labels.
+- Forced-colors and increased-contrast modes, 320px reflow, 24px dense / 44px touch
+  target floors (WCAG 2.5.8), and 200% text scaling are part of the suite.
 - Motion respects `prefers-reduced-motion` and stops when settled, hidden or
   interrupted.
 

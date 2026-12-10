@@ -29,7 +29,8 @@ function block(start) {
 }
 
 const fallback = block(fallbackStart);
-const outside = css.slice(0, fallbackStart);
+const afterFallback = css.slice(fallbackStart + fallback.length);
+const outside = css.slice(0, fallbackStart) + '\n' + afterFallback;
 
 // Selectors of every declaration that uses color-mix(), ignoring the token
 // definitions: --tint is covered by the :root rule in the fallback block.
@@ -50,6 +51,10 @@ test('every color-mix() selector has a solid fallback', () => {
     return !fallback.includes(selector);
   });
   assert.deepEqual(missing, [], `color-mix() rules without a fallback: ${missing.join(', ')}`);
+});
+
+test('the @supports not fallback block is the final color-mix cascade layer', () => {
+  assert.ok(!afterFallback.includes('color-mix('), 'color-mix() rule declared after @supports not fallback block');
 });
 
 test('the fallback block redefines the tint token for both themes', () => {

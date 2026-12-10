@@ -58,7 +58,6 @@ Deployment `dpl_9etBjza2BcBE2NwWkHN32iiNASCp`, immutable URL https://token-signa
 
 Deployment `dpl_CiehTz2oRFwARSyPzkrgXZx23BVy`, immutable URL https://token-signal-d0lp2znux-fspersonal.vercel.app, promoted over `dpl_2iZ4EZRZM5dqGsZRi3XNvZv1BoGU`. Source `0698f00`; 47 frozen files, 7685102 bytes. Candidate proof 46/46 file matches; production proof 92/92 file matches across both aliases, with 0 exclusion leaks. The staged run skipped remote suites (`--no-suites`); a separate targeted remote pass ran 121 suite checks — check-i18n, check-browser, check-compact and check-polish on the primary alias, check-browser and check-compact on the secondary — 0 failed ([logs](review/release-2026-10-16-i18n-ten-locales/targeted-remote/)). See [the release report](review/release-2026-10-16-i18n-ten-locales/release-report.md) and [the receipt](review/release-2026-10-16-i18n-ten-locales/release.json).
 
-This is the deployed state, not the repository state: the wave 1-9 work (locale number display, the print surface, the audit gate, the CSP report-only header and the rest) is committed but not yet published. A new staged release moves this heading to "Previous production release" and inserts its own, so only one section ever claims to be current.
 
 ## Previous production release - ranking-options-measure (2026-10-16)
 
@@ -124,7 +123,7 @@ The only path that uploads is the staged release: `npm run release -- --execute`
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy-Report-Only` | `default-src 'none'`; `script-src 'self' '<bootstrap-hash>'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self' https://api.github.com https://raw.githubusercontent.com`; `img-src 'self' data: blob:`; `worker-src 'self'`; `base-uri 'none'`; `form-action 'none'`; `frame-ancestors 'none'` |
+| `Content-Security-Policy-Report-Only` | `default-src 'none'`; `script-src 'self' '<bootstrap-hash>'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self' https://api.github.com https://raw.githubusercontent.com`; `img-src 'self' data: blob:`; `font-src 'self'`; `worker-src 'self'`; `manifest-src 'self'`; `base-uri 'none'`; `form-action 'none'`; `frame-ancestors 'none'` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |

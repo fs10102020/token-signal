@@ -118,7 +118,6 @@ registerLocale('zh-CN', {
     'chart.nearTitle': '此点附近有 {count} 个选项',
     'chart.nearTitlePlural': '此点附近有 {count} 个选项',
     'chart.nearSubtitle': '选择一个选项查看评分、成本与条件。',
-    'chart.overlapEyebrow': '图表选项',
     'scoreLabel.intelligence': '智能指数',
     'scoreLabel.coding': '编程得分',
     'scoreLabel.agentic': '智能体得分',
@@ -727,6 +726,7 @@ registerLocale('zh-CN', {
     'range.scoreLabel': '基准分数',
     'range.minmax': '{label}：最小值不能大于最大值。',
     'range.nonNegative': '{label}：请输入非负数。',
+    'range.invalid': '{label}：请输入适用于当前基准的有效分数。',
 
     'feeband.all': '全部费用',
     'feeband.0-30': '$0–$30',

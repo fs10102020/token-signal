@@ -13,7 +13,8 @@ rejected, and what it costs to reverse.
 | [ADR-0003](0003-vercel-pinned-cli-staged-release.md) | Vercel CLI deployment, pinned CLI and staged release | Accepted | 2026-10-03 |
 | [ADR-0004](0004-runtime-i18n.md) | Runtime i18n: twelve locales in one dictionary module | Accepted | 2026-10-14 to 2026-10-16 |
 | [ADR-0005](0005-privacy-no-telemetry.md) | Privacy: no telemetry, no third-party calls on load, device-local only | Accepted | 2026-09-08 |
-| [ADR-0006](0006-csp-report-only.md) | CSP Report-Only first; enforce only after a clean cycle | Accepted; Report-Only implemented 2026-10-18 | 2026-10-16 |
+| [ADR-0006](0006-csp-report-only.md) | CSP Report-Only first; enforce only after a clean cycle | Accepted; Report-Only implemented 2026-10-18 (`font-src 'self'` & `manifest-src 'self'` added) | 2026-10-16 |
+| [ADR-0007](0007-date-time-and-locale-display.md) | Date, UTC eligibility, and decimal-comma `Intl` display policy; exports stay canonical | Accepted | 2026-10-21 |
 | [ADR-0008](0008-i18n-lazy-load-deferred.md) | Per-locale i18n lazy loading deferred; keep the bundled dictionary | Superseded by ADR-0010 | 2026-10-18 |
 | [ADR-0009](0009-print-and-document-exports.md) | Print CSS is the document-export surface; generated Office artifacts deferred | Accepted; print slice implemented 2026-10-18 | 2026-10-18 |
 | [ADR-0010](0010-i18n-lazy-load.md) | Per-locale i18n lazy loading; English inline, the other eleven on demand | Accepted | 2026-10-22 |

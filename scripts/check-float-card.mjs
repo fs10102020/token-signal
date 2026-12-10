@@ -10,7 +10,7 @@ const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePa
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
 const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-float-card';fs.mkdirSync(out,{recursive:true});
 // Keep the real scrollbar so the right-edge gutter is observable.
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage'],ignoreDefaultArgs:['--hide-scrollbars']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage'],ignoreDefaultArgs:['--hide-scrollbars']});
 const checks=[],failures=[],errors=[];
 const box=(p,sel)=>p.locator(sel).evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}});
 const pos=p=>box(p,'#stats-card');

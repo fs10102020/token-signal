@@ -24,7 +24,7 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-fee-bands';
 fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 try{
   // 1. Boundaries per the upstream config: $30 closes the first band, $100 the
   // second, $300 the third; fees outside every band belong to no band.

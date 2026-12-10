@@ -20,7 +20,7 @@ const out=process.env.QA_OUTPUT||'/var/tmp/token-signal-ranking';
 fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 try{
   assert.equal(stateFromURL('?dir=sideways').dir,'','an unknown direction resets to natural');
   assert.equal(stateFromURL(queryFor({...defaults,sort:'monthly',dir:'desc'})).dir,'desc');

@@ -125,6 +125,11 @@ const numberFlag = (raw, name) => {
   if (!Number.isFinite(n) || n < 0) throw new CliError(`--${name} must be a non-negative number`);
   return raw;
 };
+const scoreFlag = (raw, name) => {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) throw new CliError(`--${name} must be a finite number`);
+  return raw;
+};
 const parseFormat = raw => {
   if (raw === undefined) return 'table';
   if (!FORMATS.includes(raw)) throw new CliError(`--format must be one of ${FORMATS.join(', ')}`);
@@ -171,7 +176,10 @@ function buildState(flags, lists) {
     if (!['best', 'all'].includes(flags.get('configuration'))) throw new CliError('--configuration must be best or all');
     s.configuration = flags.get('configuration');
   }
-  for (const [flag, key] of [['min-score', 'scoreMin'], ['max-score', 'scoreMax'], ['min-price', 'priceMin'], ['max-price', 'priceMax'], ['min-fee', 'priceMin'], ['max-fee', 'priceMax']]) {
+  for (const [flag, key] of [['min-score', 'scoreMin'], ['max-score', 'scoreMax']]) {
+    if (flags.has(flag)) s[key] = scoreFlag(flags.get(flag), flag);
+  }
+  for (const [flag, key] of [['min-price', 'priceMin'], ['max-price', 'priceMax'], ['min-fee', 'priceMin'], ['max-fee', 'priceMax']]) {
     if (flags.has(flag)) s[key] = numberFlag(flags.get(flag), flag);
   }
   s.api = !!flags.get('api');
@@ -369,7 +377,7 @@ function rowCommand(command, parsed, ds) {
   const views = limited.map((p, i) => pointView(p, s, ds.meta, asOf, { rank: i + 1, grade: gradeOf(selection, p) }));
   const payload = { schemaVersion: 1, command, benchmark: benchmarkView(ds, s), usagePercent: s.usage, configuration: s.configuration, dataset: datasetView(ds), total, rows: views };
   if (format === 'json') { write(JSON.stringify(payload, null, 2)); return 0; }
-  if (format === 'csv') { write(csvFor(limited, s, ds.meta) + '\n'); return 0; }
+  if (format === 'csv') { write(csvFor(limited, s, ds.meta, asOf) + '\n'); return 0; }
   write(views.length ? formatTable(rowColumns(), views) : 'No matching points.');
   writeErr(`# ${total} matching point(s) · ${benchmarkView(ds, s).label} · usage ${s.usage}% · snapshot ${ds.meta.pricingDate} (${String(ds.meta.commit).slice(0, 12)})`);
   return 0;
@@ -461,7 +469,7 @@ function compareCommand(parsed, ds) {
     write(JSON.stringify({ schemaVersion: 1, command: 'compare', benchmark: benchmarkView(ds, s), usagePercent: s.usage, dataset: datasetView(ds), points: points.map(p => pointView(p, s, ds.meta, asOf)) }, null, 2));
     return 0;
   }
-  if (format === 'csv') { write(csvFor(points, s, ds.meta) + '\n'); return 0; }
+  if (format === 'csv') { write(csvFor(points, s, ds.meta, asOf) + '\n'); return 0; }
   const cap = 44;
   const fields = [
     ['Point id', p => p.id],

@@ -23,8 +23,9 @@ only places where network behavior needs a stated boundary.
 
 - No accounts, analytics, telemetry, cookies, session storage, IndexedDB,
   server-side storage or scheduled monitoring. No third-party scripts, CDNs or
-  webfonts at runtime; the font stack resolves to locally installed or system
-  faces.
+  external webfont requests: styling uses the self-hosted `assets/fonts/AlloVariable.woff2`
+  variable face (`font-src 'self'`, embedded inline in the standalone build) plus
+  local system fallbacks for non-Latin scripts.
 - Page loads fetch only same-origin files. Opening a model detail may lazily
   fetch the same-origin evidence bundle or board-configuration file. Nothing is
   sent to a third party.

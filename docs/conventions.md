@@ -4,9 +4,9 @@ The computation conventions this explorer follows come from the upstream
 [real-api-pricing](https://github.com/Fei2411/real-api-pricing) project,
 inherited with the data. This page is the English working summary of the
 pinned upstream
-[`CONVENTIONS.md`](https://github.com/Fei2411/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/CONVENTIONS.md)
+[`CONVENTIONS.md`](https://github.com/Fei2411/real-api-pricing/blob/e525d84760f85eb3008184eb251a4663321d9f0a/CONVENTIONS.md)
 (whose numeric values live in upstream
-[`data/conventions.json`](https://github.com/Fei2411/real-api-pricing/blob/5262576201a2d5b02c3cec79845ed85aecf97401/data/conventions.json)),
+[`data/conventions.json`](https://github.com/Fei2411/real-api-pricing/blob/e525d84760f85eb3008184eb251a4663321d9f0a/data/conventions.json)),
 followed by the contract under which upstream data is imported. The adopted
 mirror of the numeric conventions lives in `data/meta.json` under
 `pricingConventions`; where this page and the pinned upstream source
@@ -34,8 +34,9 @@ scores are relayed.
    cross-model price ratio is converted to tokens with the project mixes in
    `pricingConventions`:
    - *standard* (default): 97% cache reads / 2.5% fresh input / 0.5% output;
-   - *low cache* (channels measured below the standard cache rate: Step,
-     Google): 85% / 14.5% / 0.5%;
+   - *low cache* (channels measured below the standard cache rate: Step Plan):
+     85% / 14.5% / 0.5%;
+   - *gemini* (Google AI tiers): 90% cache reads / 9.5% fresh input / 0.5% output;
    - *Anthropic*: 97% cache reads / 2.5% cache writes / 0.5% output, with
      the fresh-input share priced at the 5-minute cache-write rate.
    These are comparison baselines, not measurements of any platform; mixes
@@ -135,7 +136,9 @@ How this repository consumes upstream:
 - **No scale mixing.** Score maps per index version stay separate; missing
   scores are never filled from another version or channel and names are
   never fuzzy-matched onto unsupported configurations (see
-  `docs/data-update.md`).
+  `docs/data-update.md`). Native benchmark bounds (`[0, 100]` on reviewed
+  versions and percentage boards, `>= 0` Elo on Code Arena, signed Net
+  Improvement % on Agent Arena) are preserved per benchmark.
 - **Integrity.** Every import passes validation, then `data/integrity.json`
   is regenerated and the app verifies the manifest before the first render.
 - **Attribution and licensing.** Upstream software is MIT

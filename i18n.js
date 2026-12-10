@@ -361,7 +361,6 @@ export const messages = {
     'chart.nearTitle': '{count} option near this point',
     'chart.nearTitlePlural': '{count} options near this point',
     'chart.nearSubtitle': 'Choose an option for its score, cost and conditions.',
-    'chart.overlapEyebrow': 'Chart options',
     'scoreLabel.intelligence': 'Intelligence',
     'scoreLabel.coding': 'Coding score',
     'scoreLabel.agentic': 'Agentic score',
@@ -999,6 +998,7 @@ export const messages = {
     'range.scoreLabel': 'Benchmark score',
     'range.minmax': '{label}: minimum must not exceed maximum.',
     'range.nonNegative': '{label}: enter a non-negative number.',
+    'range.invalid': '{label}: enter a valid score for this benchmark.',
 
     // Fee bands (display labels; ids stay canonical for links)
     'feeband.all': 'All fees',

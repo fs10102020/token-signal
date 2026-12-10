@@ -1,6 +1,7 @@
 // Focused browser checks for the site's data and export connections.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {normalize,selectRows,defaults} from '../model.js';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
@@ -11,7 +12,7 @@ const {expect}=await import(modulePath?new URL('test.mjs',pathToFileURL(modulePa
 // Assertions are unchanged; only how long they wait for the DOM.
 const slowExpect=expect.configure({timeout:20000});
 const base=process.env.TEST_URL||'http://127.0.0.1:3000';
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--disable-dev-shm-usage']});
 const checks=[],errors=[];
 const ok=name=>{checks.push(name);console.log('PASS',name)};
 // The rail hides four secondary filters behind one More disclosure; open it

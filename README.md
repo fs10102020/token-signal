@@ -45,7 +45,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 | `app-pip.js` | Floating statistics card: drag momentum, docking and morph |
 | `app-detail.js` | Detail-dialog note composition (pure, takes the committed meta) |
 | `model.js` | Data validation, normalization, benchmark registry, filtering, ranking, URL state and CSV |
-| `chart.js` | Frontier chip placement, floating hover-label physics/selection and directional keyboard navigation |
+| `chart.js` | Frontier chip placement, deterministic 8-slot `Nearest` label solver and directional keyboard navigation |
 | `i18n.js` | Locale runtime: interpolation, plurals, number/token formatting, DOM hooks, document language/direction and the inline English dictionary |
 | `i18n/<code>.js` | The other eleven locale dictionaries, imported on demand (one chunk per language) |
 | `views.js` | Saved views and watchlist logic (pure helpers) |
@@ -67,7 +67,7 @@ Ordinary test commands never deploy. `npm run release` is the only path that upl
 
 The runtime is dependency-free: `index.html`, `styles.css`, nine ES modules (plus eleven on-demand locale chunks in `i18n/`) and `sw.js`. Calculations and eligibility live in `model.js`; rendering derives from the same helpers. Serve this directory as the root, not its parent. The standalone `../token-signal.html` is a separate single-file build (embedded data and icons), not the Vercel deployment source.
 
-Type is the platform UI stack (`ui-sans-serif, system-ui, sans-serif`) with a monospace stack for numerals; no webfont is bundled or fetched, so the display family is whatever the reader's platform provides.
+Type is self-hosted `assets/fonts/AlloVariable.woff2` (instanced `ROND=40`, tabular figures, open-aperture alternates `cv01`/`cv02`, platform sans/CJK/RTL fallbacks) with zero third-party font fetches and zero monospace stacks.
 
 ## Data
 
@@ -85,7 +85,7 @@ Value tiers use distinct effective token-price thirds within the current selecti
 
 ## UI
 
-A responsive explorer with filters, an intelligence-vs-cost scatter chart (stationary selection, static Frontier chips or floating hover labels, keyboard navigation), a token-allowance chart, a value ranking with view/sort/CSV controls, comparison, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides and blurs into an edge tab. Themes: system/light/dark with five accents, device-local. Twelve locales (en, zh-CN, es, hi, ar, bn, pt-BR, ru, ur, id, de, ja) ship in one dependency-free dictionary: the footer Language selector persists to `ts-lang`, `?lang=<tag>` overrides it for a load and is persisted, and Arabic and Urdu render right-to-left. Display numbers follow the locale: the decimal-comma locales (de, es, id, pt-BR, ru) render `$1.234,50` and `18,33B`, every other locale keeps the canonical en-US shape, and CSV, CLI and JSON exports always use the canonical values. Saved views store data filters only, so applying a view never switches the interface language. CLI output stays canonical English; CSV headers and provenance columns are English-pinned while descriptive cells (plan names, conditions, workload basis) follow the active interface language. Details: [docs/features.md](docs/features.md).
+A responsive explorer with filters, a score-vs-cost scatter chart (stationary selection, Frontier or `Nearest` labels, tour, zoom/pan, progressive spotlight, row↔chart cross-highlighting, keyboard navigation), a token-allowance chart, a value ranking with view/sort controls (graded with color + weight, zero dots), comparison, Snapshot PNG/text export, lazy `Ctrl/Cmd+K` Command palette, Usage simulator inside Model details, saved views and a device-local watchlist. On wide viewports the selection overview floats as a draggable PiP-style card that slides into an edge tab (auto-docking on first `Tab`). Themes: system/light/dark with five accents, device-local. English ships inline in `i18n.js` while the other eleven dictionaries (`zh-CN`, `es`, `hi`, `ar`, `bn`, `pt-BR`, `ru`, `ur`, `id`, `de`, `ja`) load lazily from `i18n/<code>.js` (all twelve are inlined in the standalone build). Arabic and Urdu render right-to-left. Display numbers follow the locale: decimal-comma locales (`de`, `es`, `id`, `pt-BR`, `ru`) render `$1.234,50` and `18,33B`, every other locale keeps canonical en-US shapes, and CSV/CLI/JSON exports always keep canonical values (`csv` exports live inside the **Data** dialog alongside downloads and score coverage). Saved views store data filters only. Details: [docs/features.md](docs/features.md).
 
 ## Verification
 
@@ -99,11 +99,11 @@ The deployed package also carries a `Content-Security-Policy` in **report-only**
 
 ## Pending work
 
-- Accepted i18n limitation: hi, bn, ar and ur render through the platform's system-font fallback. No webfont subsets are bundled; this is the status quo for the dependency-free runtime, not a regression, and bundling Devanagari/Bengali/Arabic faces stays out of scope.
+- Accepted i18n limitation: `hi`, `bn`, `ar` and `ur` rely on platform system-font fallbacks alongside the self-hosted variable face `assets/fonts/AlloVariable.woff2`; bundling multi-megabyte Devanagari/Bengali/Arabic faces stays out of scope.
 - Accepted i18n limitation: de and ru text overflow is not reproduced or chased through screenshots; verification is delegated to the T1 locale-geometry extension (same-row/wrap assertions in the worst-case locales instead of en-only width pins).
 - Accepted i18n limitation: display numbers use `Intl` only for the five decimal-comma locales (de, es, id, pt-BR, ru); every other locale keeps the canonical en-US digit and grouping shape, so a locale outside that set sees en-US numerals even though its text is translated. CLI and JSON exports stay canonical en-US, and CSV headers and provenance columns stay English while descriptive cells follow the active interface language. See [ADR-0007](docs/decisions/0007-date-time-and-locale-display.md).
-- Per-locale i18n lazy loading is shipped: English ships inline with the runtime, the other eleven dictionaries are fetched as one chunk per language when a visitor opens that language ([ADR-0010](docs/decisions/0010-i18n-lazy-load.md)). The first-load graph fell from 284,676 to 116,633 gzip bytes.
-- Wording: the Methodology dialog renders `method.scoresBody` with the *selected* benchmark's version but calls it "Default". With v5.0 selectable that reads wrong for any non-default choice. Fixing it needs one new key in all twelve dictionaries, so it is queued rather than patched into the current wave.
+- Per-locale i18n lazy loading is shipped: English ships inline with the runtime, and the other eleven dictionaries load on demand ([ADR-0010](docs/decisions/0010-i18n-lazy-load.md)); current compressed size budgets live in [review/performance-baseline.json](review/performance-baseline.json).
+- Wording: on non-default benchmarks, `method.scoresBody` still labels the active benchmark summary with "Default:"; migrating all twelve dictionaries to an active-benchmark phrasing remains queued for a multi-locale string pass.
 - Scheduled re-check: the AA Intelligence Index migration. v5.0.2 is the default ([ADR-0014](docs/decisions/0014-aa-v5-0-2-and-vals-ai.md)) covering 234 of 410 rows (57.1%, 45 of 97 active families), superseding v5.0.1 ([ADR-0013](docs/decisions/0013-default-benchmark-v5-0-1.md)) under the currency-beats-coverage policy. Re-run `python3 scripts/catalogue-aa.py --version 5.0.2` (or the next reviewed AA methodology version) on each AA revision and watch the scored share against ADR-0013's reversal trigger.
 - Resolved & monitored: `devin_pro::swe-2` moved from its 2026-10-31 introductory promotion to standing unmetered access (`standard`, `endsOn: null`, `promo_until: null`) in the 2026-12-02 adoption ([ADR-0014](docs/decisions/0014-aa-v5-0-2-and-vals-ai.md)) after upstream dropped `promo_until` on 2026-11-21 per Cognition's 2026-11-12 announcement; keep watching for any resolution of the lingering `docs.devin.ai/desktop/models` wording conflict on future refreshes. No monitor runs by design.
 - RTL support is Tier-1 only: logical properties for text alignment and glyph gutters, `inset-inline-end` for the toolbar and view menu, mirrored pagination chevrons, direction-aware strip panning, and `.scatter` pinned to `direction: ltr` because its positions are data-driven. Full mirrored-affordance polish remains a documented follow-on, not an open-ended pre-commitment.
@@ -115,7 +115,9 @@ The deployed package also carries a `Content-Security-Policy` in **report-only**
 - `docs/plans/` — committed plan index and the plan template; `review/plans/` holds review and spike plans
 - `docs/decisions/` — dated architecture decision records and resolved open questions
 - `docs/data-update.md` — the pricing and catalogue adoption runbook
-- `docs/conventions.md` — the English summary of the upstream computation conventions and the data import contract
+- `docs/conventions.md` — upstream computation conventions and data import contract
+- `docs/cli.md` — offline CLI commands, options and output formats
+- `docs/runbooks/` — production watch, alerting, and rollback procedures
 - `tasks/todo.md` — short open-items register
 - `AGENTS.md` — working guide for agents operating this repository
 - `DEPLOYMENT.md` — current release, release procedure and the receipts index

@@ -1,6 +1,6 @@
 # Token Signal agent guide
 
-Working guide for `/home/frontstreet/Desktop/token-signal/token-index/token-signal-source/token-signal-source`. User instructions override anything below.
+Working guide for the Token Signal repository. User instructions override anything below.
 
 ## Operating rules
 
@@ -67,7 +67,7 @@ Serve this directory as web root; `../token-signal.html` is the standalone singl
 
 ## Release & environment notes
 
-- Linked Vercel project: `fspersonal/token-signal` (`https://token-signal.vercel.app`, `https://token-signal-fspersonal.vercel.app`), pinned CLI `vercel@59.26.0`, commit author `frontstreet.2020@gmail.com`.
+- Linked Vercel project: `fspersonal/token-signal` (`https://token-signal.vercel.app`, `https://token-signal-fspersonal.vercel.app`), pinned CLI `vercel@59.26.0`; keep the configured Vercel project member git author.
 - `npm run release` is dry-run by default; `--execute` runs staged freeze -> preflight -> verify -> `--prod --skip-domain` candidate parity -> promote -> alias parity -> receipt archiving under `review/release-*` and `DEPLOYMENT.md`.
 - `vercel.json` sends `Content-Security-Policy-Report-Only` pinned to the SHA-256 hash of `index.html`'s inline bootstrap script (`scripts/lib/headers.mjs` + `tests/headers.test.mjs`). Update the hash whenever the inline bootstrap changes.
-- Environment limits on this host: WebKit lacks system libs (`check-engines.mjs` reports it cleanly without failing Chromium/Firefox), GitHub Actions CI is unavailable remotely (`workflow` file retained for repo parity), and Vercel rate-limits at ~2,000 req/10 min per alias during remote verification (`--targeted` / `SUITE_DELAY_MS`).
+- Environment limits on constrained hosts: WebKit may lack system libs (`check-engines.mjs` reports it cleanly without failing Chromium/Firefox), and Vercel rate-limits at ~2,000 req/10 min per alias during remote verification (`--targeted` / `SUITE_DELAY_MS`).

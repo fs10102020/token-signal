@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run audit
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - name: Point the suites at Playwright's Chromium
         run: echo "CHROMIUM_PATH=$(node -e "import('playwright').then(p => console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
       - run: npm run preflight
@@ -55,7 +55,7 @@ jobs:
         run: |
           if git log -1 --pretty=%s | grep -q '^Record production release:'; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only HEAD^ HEAD | grep -qE '^(index\.html|app\.js|model\.js|chart\.js|styles\.css|favicon\.svg|assets/|data/)'; then
+          elif git diff --name-only HEAD^ HEAD | grep -qE '^(index\.html|app(-core|-detail|-pip)?\.js|model\.js|chart\.js|i18n(-all)?\.js|i18n/|providers\.js|views\.js|sw\.js|styles\.css|favicon\.svg|manifest\.webmanifest|vercel\.json|assets/|data/)'; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -71,7 +71,7 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.runtime.outputs.changed == 'true'
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
         if: steps.runtime.outputs.changed == 'true'
       - name: Point the suites at Playwright's Chromium
         if: steps.runtime.outputs.changed == 'true'
